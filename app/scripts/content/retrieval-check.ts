@@ -1,0 +1,33 @@
+// Usage: DATABASE_URL=... bun scripts/content/retrieval-check.ts
+// Runs representative student questions through the real retrieval code (keyword search, scope filter, trust rule)
+// against whatever database DATABASE_URL points at, and prints the best source for each. Read-only.
+import { pgDatabase } from "../../src/lib/db/pg-d1.server";
+import { retrieve } from "../../src/lib/curriculum/retrieval.server";
+import { queryTerms } from "../../src/lib/curriculum/text";
+
+const DB = pgDatabase(process.env.DATABASE_URL!) as never;
+const CASES: { q: string; subject: string | null; expect: string }[] = [
+  { q: "কাবুলিওয়ালা মিনিকে কী দিত?", subject: "bangla-1st", expect: "সপ্তবর্ণা" },
+  { q: "সমানুপাত কাকে বলে?", subject: "mathematics", expect: "গণিত" },
+  { q: "সালোকসংশ্লেষণ কী?", subject: "science", expect: "বিজ্ঞান" },
+  { q: "কোষ কাকে বলে?", subject: "science", expect: "বিজ্ঞান" },
+  { q: "মুক্তিযুদ্ধ কবে শুরু হয়?", subject: "bgs", expect: "বাংলাদেশ ও বিশ্বপরিচয়" },
+  { q: "সমাস কাকে বলে?", subject: "bangla-2nd", expect: "বাংলা ব্যাকরণ ও নির্মিতি" },
+  { q: "কম্পিউটারের ইনপুট ডিভাইস কী?", subject: "ict", expect: "তথ্য ও যোগাযোগ প্রযুক্তি" },
+  { q: "What is a noun?", subject: "english-2nd", expect: "English Grammar and Composition" },
+  { q: "What is a tense?", subject: "english-2nd", expect: "English Grammar and Composition" },
+  { q: "Write about a village fair", subject: "english-1st", expect: "English For Today" },
+  { q: "সালোকসংশ্লেষণ কী?", subject: null, expect: "বিজ্ঞান" },
+  { q: "quantum chromodynamics gluon", subject: null, expect: "" },
+];
+let ok = 0;
+for (const c of CASES) {
+  const r = await retrieve(DB, { grade: 7, medium: "bangla", subjectKey: c.subject, textbookId: null, chapterId: null }, queryTerms(c.q));
+  const top = r.excerpts[0]?.source;
+  const pass = c.expect ? top?.title === c.expect : r.excerpts.length === 0;
+  ok += pass ? 1 : 0;
+  console.log(`${pass ? "PASS" : "FAIL"} ${c.q} -> ${top ? `${top.title} · ch ${top.chapter?.position ?? "?"} ${top.chapter?.title ?? ""} · pdf p.${top.pdfPage} (printed ${top.printedPage ?? "?"}) · coverage ${r.bestCoverage.toFixed(2)}` : "no passage"}`);
+  if (top) console.log(`     "${r.excerpts[0].text.slice(0, 110).replace(/\s+/g, " ")}"`);
+}
+console.log(`SUMMARY ${ok}/${CASES.length}`);
+process.exit(0);

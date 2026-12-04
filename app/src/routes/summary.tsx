@@ -37,7 +37,7 @@ function Summary() {
           <ol className="space-y-2">{s.lines.map((l, i) => (
             <li key={i} className="leading-[1.75]"><span lang={s.chapter.language}>{l.text}</span> <span className="whitespace-nowrap text-xs text-ink-low">({l.printedPage ? tx(`printed page ${l.printedPage}`, `ছাপা পৃষ্ঠা ${l.printedPage}`) : tx(`PDF page ${l.page}`, `PDF পৃষ্ঠা ${l.page}`)}{l.kind === "definition" ? tx(", definition", ", সংজ্ঞা") : ""})</span></li>
           ))}</ol>
-          {s.formulas.length > 0 && <div><h3 className="font-semibold">{tx("Checked formulas in this chapter", "এই অধ্যায়ের যাচাই করা সূত্র")}</h3><ul>{s.formulas.map((f) => <li key={f.id} lang="bn">{f.name}: <MathText text={f.expression} /></li>)}</ul></div>}
+          {s.formulas.length > 0 && <div><h3 className="font-semibold">{tx("Checked formulas in this chapter", "এই অধ্যায়ের যাচাই করা সূত্র")}</h3><ul>{s.formulas.map((f) => <li key={f.id} lang="bn">{f.name}: <MathText commands text={f.expression} /></li>)}</ul></div>}
           <p className="text-xs text-ink-low">{tx(`Built from ${s.passages} checked passages.`, `${s.passages}টি যাচাই করা অংশ থেকে তৈরি।`)}</p>
         </section>
       ))}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { call } from "../auth/messages";
 import { MathText } from "../app/MathText";
@@ -18,10 +18,26 @@ function Semantic() {
   const [msg, setMsg] = useState("");
   const load = () => void call(semanticIndexStatus()).then((r) => r.ok && setS(r));
   useEffect(load, []);
+  const [running, setRunning] = useState(false);
+  const stop = useRef(false);
+  // Builds in batches until every student-visible passage is indexed. Free-tier rate limits pause it and it carries on;
+  // leaving the page stops it, and the next run continues where it left off.
+  const buildAll = async () => {
+    setRunning(true); stop.current = false;
+    let total = 0, waits = 0;
+    while (!stop.current) {
+      const r = await call(buildSemanticIndex(), 60000);
+      if (r.ok) { total += r.embedded; waits = 0; setMsg(`Indexed ${total} passages so far${r.done ? "; all done." : "…"}`); load(); if (r.done) break; continue; }
+      if (r.code === "rate_limited" && waits < 20) { waits++; setMsg(`Indexed ${total} so far. The provider's rate limit was reached; waiting 30 seconds (${waits})…`); await new Promise((res) => setTimeout(res, 30000)); continue; }
+      setMsg(`Stopped after ${total} passages: ${r.code}`); break;
+    }
+    setRunning(false); load();
+  };
   return (
     <section className={box} aria-labelledby="sem-h"><h3 id="sem-h" className="font-display text-lg font-bold">Meaning-based search index</h3>
-      {s && (s.configured ? <p className="text-sm">Model {s.model}: {s.indexed} of {s.visible} student-visible passages indexed.</p> : <p className="text-sm">Not configured. Set the secrets EMBED_API_KEY, EMBED_MODEL and EMBED_BASE_URL to switch on meaning-based search. Until then the tutor uses keyword search only, and says so.</p>)}
-      <button className={b} disabled={!s?.configured} onClick={async () => { setMsg("Working…"); const r = await call(buildSemanticIndex()); setMsg(r.ok ? `Indexed ${r.embedded} passages${r.done ? "; all done." : "; run again for more."}` : `Failed: ${r.code}`); load(); }}>Build index</button>
+      {s && (s.configured ? <p className="text-sm">Model {s.model}: {s.indexed} of {s.visible} student-visible passages indexed.</p> : <p className="text-sm">Not configured. Set GEMINI_API_KEY (used with gemini-embedding-001), or EMBED_API_KEY, EMBED_MODEL and EMBED_BASE_URL, to switch on meaning-based search. Until then the tutor uses keyword search only, and says so.</p>)}
+      <button className={b} disabled={!s?.configured || running} onClick={() => void buildAll()}>{running ? "Building…" : "Build index"}</button>
+      {running && <button type="button" className="ml-2 text-sm font-semibold underline" onClick={() => { stop.current = true; }}>Stop</button>}
       {msg && <p role="status" className="text-sm">{msg}</p>}
     </section>
   );
@@ -64,7 +80,7 @@ function Formulas() {
     <section className={box} aria-labelledby="fv-h"><h3 id="fv-h" className="font-display text-lg font-bold">FormulaVault review</h3>
       <ul className="space-y-2">{list.map((f) => (
         <li key={f.id} className="rounded-[12px] border border-line p-3 text-sm">
-          <p className="font-semibold" lang="bn">{f.name} · <MathText text={f.expression} /></p>
+          <p className="font-semibold" lang="bn">{f.name} · <MathText commands text={f.expression} /></p>
           <p className="text-ink-mid">{f.chapter_title} · printed page {f.printed_page ?? "—"} · {f.review_status} · {f.provenance}</p>
           <div className="mt-2 flex gap-2">
             {f.review_status !== "checked" && <button className={b} onClick={async () => { await call(reviewFormula({ data: { id: f.id, status: "checked", confirmed: true } })); load(); }}>Mark checked (I compared it with the book)</button>}

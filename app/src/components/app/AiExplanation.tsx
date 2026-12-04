@@ -48,7 +48,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BASIS[b.basis].cls}`}>{t(BASIS[b.basis].label)}</span>
               {b.cites.filter((c) => sourceNo(c) > 0).map((c) => <span key={c} className="text-[11px] font-semibold text-ink-mid">{tx(`Source ${sourceNo(c)}`, `উৎস ${sourceNo(c)}`)}</span>)}
             </div>
-            <p className="text-[15px] leading-relaxed"><MathText text={b.text} /></p>
+            <p className="text-[15px] leading-relaxed"><MathText commands text={b.text} /></p>
           </li>
         ))}
       </ol>

@@ -92,11 +92,17 @@ export async function retrieve(DB: D1Database, scope: Scope, terms: string[]): P
   if (!rows.length) return empty;
 
   const minScore = Math.min(...rows.map((r) => r.score));
+  // Textbook structure helps ranking: the chapter a passage sits in, and whether the passage defines the term or is an exercise block.
+  const bookIds = [...new Set(rows.map((r) => r.book_id))];
+  const chs = (await DB.prepare(`SELECT id, textbook_id, position, label, title, start_page, end_page FROM chapters WHERE textbook_id IN (${bookIds.map(() => "?").join(",")})`)
+    .bind(...bookIds).all<ChapterRow>()).results ?? [];
+  const chapterTitle = (r: HitRow) => chs.find((c) => c.textbook_id === r.book_id && c.start_page !== null && c.end_page !== null && r.page >= c.start_page && r.page <= c.end_page)?.title ?? "";
   const ranked = rows
     .map((r) => {
       const coverage = termCoverage(r.text, terms);
       const bm = minScore < 0 ? r.score / minScore : 0; // 0..1, higher is better
-      return { r, coverage, rank: coverage * 2 + bm };
+      const rank = coverage * 2 + bm + 0.6 * chapterMatch(chapterTitle(r), terms) + 0.8 * definesTerm(r.text, terms) + 0.5 * phraseMatch(r.text, terms) + 0.8 * lessonHeading(r.text, terms) - 0.8 * exerciseBlock(r.text);
+      return { r, coverage, rank };
     })
     .filter((x) => x.coverage > 0)
     .sort((a, b) => b.rank - a.rank);
@@ -109,6 +115,52 @@ export async function retrieve(DB: D1Database, scope: Scope, terms: string[]): P
   }
   const excerpts = await buildExcerpts(DB, picked.map((x) => x.r), terms);
   return { excerpts, bestCoverage: picked[0]?.coverage ?? 0, booksInScope, topChapter: excerpts[0]?.source.chapter ?? null };
+}
+
+const fold = (s: string) => s.normalize("NFC").toLowerCase();
+const termRoot = (t: string) => { const f = fold(t); return [...f].length > 5 ? [...f].slice(0, Math.max(4, [...f].length - 2)).join("") : f; };
+
+/** 1 when a query term (or its stem) appears in the title of the chapter the passage belongs to. */
+export function chapterMatch(title: string, terms: string[]): number {
+  const t = fold(title);
+  return t && terms.some((x) => [...x].length >= 3 && t.includes(termRoot(x))) ? 1 : 0;
+}
+
+/** 1 when the passage reads like a definition of a query term: the term shortly before a defining phrase. */
+export function definesTerm(text: string, terms: string[]): number {
+  const t = fold(text);
+  const marker = /(কাকে বলে|কে বলে|বলা হয়|বলে।|বলে \||হলো|হল এমন|is called|are called|is known as|refers to|means|is a word|are words|is the)/g;
+  for (const m of t.matchAll(marker)) {
+    const before = t.slice(Math.max(0, (m.index ?? 0) - 18), m.index);
+    if (terms.some((x) => [...x].length >= 3 && before.includes(termRoot(x)))) return 1;
+  }
+  return 0;
+}
+
+/** 1 when two consecutive query terms appear next to each other in the passage (a phrase like "ইনপুট ডিভাইস"). */
+export function phraseMatch(text: string, terms: string[]): number {
+  const t = fold(text).replace(/\s+/g, " ");
+  for (let i = 0; i + 1 < terms.length; i++) {
+    const a = termRoot(terms[i]), b = termRoot(terms[i + 1]);
+    if ([...a].length >= 2 && [...b].length >= 2 && new RegExp(`${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\S*\\s+${b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(t)) return 1;
+  }
+  return 0;
+}
+
+/** 1 when the passage carries a lesson heading about the query ("পাঠ ৯: ইনপুট ডিভাইস", "Lesson 3: Nouns"). */
+export function lessonHeading(text: string, terms: string[]): number {
+  const t = fold(text);
+  for (const m of t.matchAll(/(পাঠ|lesson|unit)\s*[০-৯0-9]+[^:।]{0,12}[:：]\s*([^\n।.]{1,60})/g)) {
+    if (terms.some((x) => [...x].length >= 3 && m[2].includes(termRoot(x)))) return 1;
+  }
+  return 0;
+}
+
+/** 1 for exercise blocks (multiple-choice options, numbered question lists), which answer nothing on their own. */
+export function exerciseBlock(text: string): number {
+  const options = (text.match(/(^|\s)[কখগঘ][.)]\s/g) ?? []).length + (text.match(/(^|\s)\(?[a-d][.)]\s/g) ?? []).length;
+  const questions = (text.match(/[?？]/g) ?? []).length;
+  return options >= 3 || questions >= 3 || /(উত্তর দাও|নিচের প্রশ্ন|সঠিক উত্তর|Answer the following|Fill in the blanks)/i.test(text) ? 1 : 0;
 }
 
 /** Turns passage rows into student-facing excerpts with their full source records (book, chapter, pages, trust). */

@@ -48,6 +48,7 @@ export const EXPLORER: Group[] = [
     id: "more", title: { en: "More", bn: "আরও" },
     items: [
       { id: "twin", to: "/twin", icon: "radar", name: "Learning Twin", blurb: { en: "What the evidence says about each topic", bn: "প্রতিটি টপিক নিয়ে প্রমাণ কী বলে" } },
+      { id: "persona", to: "/tutor", search: { settings: "1" }, icon: "tutor", name: "PersonaShift", blurb: { en: "Choose how IntelliTutor teaches you: mentor, guide, challenger, simplifier or exam coach", bn: "ইন্টেলিটিউটর কীভাবে শেখাবে বেছে নাও: মেন্টর, গাইড, চ্যালেঞ্জার, সহজকারী বা পরীক্ষা কোচ" } },
       { id: "desk", to: "/tutor", icon: "download", name: "Multimodal Desk", blurb: { en: "Ask IntelliTutor with a homework photo or your voice", bn: "হোমওয়ার্কের ছবি বা কণ্ঠ দিয়ে প্রশ্ন করো" } },
       { id: "notes", to: "/notes", icon: "pen", name: "SmartNotes", blurb: { en: "Private notes tied to chapters", bn: "অধ্যায়ভিত্তিক নিজের নোট" } },
       { id: "summary", to: "/summary", icon: "book", name: "IntelliSummary", blurb: { en: "Chapter summaries in the book's own sentences", bn: "বইয়ের নিজের বাক্যে অধ্যায়ের সারাংশ" } },

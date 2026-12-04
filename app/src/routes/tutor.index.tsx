@@ -12,7 +12,8 @@ import type { ThreadSummary } from "../lib/tutor/types";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/tutor/")({
-  validateSearch: (s: Record<string, unknown>): { subject?: SubjectId; book?: string; chapter?: string; q?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { subject?: SubjectId; book?: string; chapter?: string; q?: string; settings?: 1 } => ({
+    settings: s.settings === 1 || s.settings === "1" ? 1 : undefined,
     q: typeof s.q === "string" ? s.q.slice(0, 300) : undefined,
     subject: isSubjectId(s.subject) ? s.subject : undefined,
     book: typeof s.book === "string" ? s.book : undefined,
@@ -88,7 +89,7 @@ function TutorHome() {
                 ))}
               </ul>
             </div>
-            <details className="group rounded-[16px] border border-line bg-sheet" data-testid="tutor-settings">
+            <details className="group rounded-[16px] border border-line bg-sheet" data-testid="tutor-settings" open={search.settings === 1 || undefined}>
               <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-[14px] [&::-webkit-details-marker]:hidden">
                 <span className="font-semibold text-ink">{tx("Tutor settings", "টিউটর সেটিংস")}</span>
                 <span className="min-w-0 flex-1 truncate text-ink-low">

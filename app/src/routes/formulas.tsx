@@ -27,8 +27,8 @@ function Formulas() {
           return (
             <li key={f.id} className={`${card} space-y-2 p-5`} data-testid="formula">
               <h2 className="font-display text-lg font-bold" lang="bn">{f.name}</h2>{f.name_en && <p className="text-sm text-ink-mid">{f.name_en}</p>}
-              <p className="rounded-[12px] bg-lilac px-3 py-2 text-lg" lang="bn"><MathText text={f.expression} /></p>
-              {vars.length > 0 && <ul className="text-sm">{vars.map((v) => <li key={v.symbol} lang="bn"><MathText text={`$${v.symbol}$`} />: {v.meaning}</li>)}</ul>}
+              <p className="rounded-[12px] bg-lilac px-3 py-2 text-lg" lang="bn"><MathText commands text={f.expression} /></p>
+              {vars.length > 0 && <ul className="text-sm">{vars.map((v) => <li key={v.symbol} lang="bn"><MathText commands text={`$${v.symbol}$`} />: {v.meaning}</li>)}</ul>}
               {f.explanation && <p lang="bn" className="leading-relaxed">{f.explanation}</p>}
               {f.example && <p lang="bn" className="text-sm text-ink-mid">{tx("Book example: ", "বইয়ের উদাহরণ: ")}{f.example}</p>}
               <p className="text-xs text-ink-low">{f.book_title} · {f.chapter_title}{f.printed_page ? tx(` · printed page ${f.printed_page}`, ` · ছাপা পৃষ্ঠা ${f.printed_page}`) : ""} · {f.review_status === "teacher_reviewed" ? tx("teacher reviewed", "শিক্ষক পর্যালোচিত") : tx("checked, not yet reviewed by a teacher", "যাচাই করা, শিক্ষক এখনো পর্যালোচনা করেননি")}</p>

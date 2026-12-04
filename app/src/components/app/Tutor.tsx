@@ -51,7 +51,7 @@ export function PersonaPicker({ value, onChange }: { value: PersonaId; onChange:
   const { t, tx } = useLearner();
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-semibold text-ink-mid">{tx("Teaching approach", "শেখানোর ধরন")}</legend>
+      <legend className="mb-2 text-sm font-semibold text-ink-mid"><span lang="en">PersonaShift</span> · {tx("teaching approach", "শেখানোর ধরন")}</legend>
       <div className="flex flex-wrap gap-1.5" role="radiogroup">
         {PERSONA_IDS.map((id) => (
           <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)} className={`inline-flex h-9 items-center rounded-full border px-3 text-sm font-semibold transition-colors ${value === id ? "border-brand bg-brand text-sheet" : "border-ink-low/30 bg-sheet hover:border-ink"}`}>{t(PERSONAS[id].name)}</button>

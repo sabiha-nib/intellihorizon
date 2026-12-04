@@ -100,9 +100,19 @@ export async function complete(cfg: AiConfig, messages: AiMessage[], opts: { max
 // Secrets: EMBED_API_KEY and EMBED_MODEL (required), EMBED_BASE_URL (OpenAI-compatible /embeddings endpoint, https;
 // default https://api.openai.com/v1), EMBED_MIN_SIM (default 0.35). Without them retrieval is keyword-only, and the
 // admin Coverage tab and every tutor answer say so.
-export type EmbedConfig = { apiKey: string; model: string; baseUrl: string; minSim: number; timeoutMs: number };
+export type EmbedConfig = { apiKey: string; model: string; baseUrl: string; minSim: number; timeoutMs: number; dims?: number };
 
+// With no EMBED_* secrets, the Gemini key (if set) is used through Google's OpenAI-compatible endpoint with
+// gemini-embedding-001. Its vectors are trained so that a leading slice still works (Matryoshka), so they are kept at
+// GEMINI_EMBED_DIMS (default 256) numbers: small enough to compare a whole subject's passages per question.
 export function embedConfig(env: Env): EmbedConfig | null {
+  const timeoutMs = Math.min(Math.max(Number(env.AI_TIMEOUT_MS) || 15000, 2000), 60000);
+  const gemini = (env.GEMINI_API_KEY ?? "").trim();
+  if (!(env.EMBED_API_KEY ?? "").trim() && gemini && (env.GEMINI_EMBED ?? "on").trim().toLowerCase() !== "off") {
+    const dims = Math.min(Math.max(Math.round(Number(env.GEMINI_EMBED_DIMS) || 256), 64), 3072);
+    return { apiKey: gemini, model: (env.GEMINI_EMBED_MODEL ?? "").trim() || "gemini-embedding-001", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+      minSim: Math.min(Math.max(Number(env.EMBED_MIN_SIM) || 0.55, 0.05), 0.95), timeoutMs, dims };
+  }
   const apiKey = (env.EMBED_API_KEY ?? "").trim();
   const model = (env.EMBED_MODEL ?? "").trim();
   if (!apiKey || !model) return null;
@@ -122,7 +132,7 @@ export async function embed(cfg: EmbedConfig, texts: string[], fetcher: typeof f
     const j = (await res.json()) as { data?: { embedding?: number[]; index?: number }[] };
     const rows = (j.data ?? []).slice().sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
     if (rows.length !== texts.length || rows.some((r) => !Array.isArray(r.embedding) || !r.embedding.length)) return { ok: false, code: "bad_response" };
-    return { ok: true, vectors: rows.map((r) => r.embedding!) };
+    return { ok: true, vectors: rows.map((r) => (cfg.dims && r.embedding!.length > cfg.dims ? r.embedding!.slice(0, cfg.dims) : r.embedding!)) };
   } catch (e) {
     return { ok: false, code: (e as Error)?.name === "AbortError" ? "timeout" : "provider_error" };
   } finally {
