@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { call, msg } from "../components/auth/messages";
 import { Composer, ContextPicker, PersonaPicker, usePersona, type TutorContext, useTutorLang, LangPicker } from "../components/app/Tutor";
 import { SUBJECTS, isSubjectId, subjectById, type SubjectId } from "../lib/curriculum/registry";
-import { PageHeader, SignInPrompt, card } from "../components/app/kit";
+import { PERSONAS } from "../lib/tutor/teach";
+import { PageHeader, SignInPrompt } from "../components/app/kit";
 import { PaperPage } from "../components/edu/ui";
 import { ask, deleteThread, listThreads } from "../lib/api/tutor.functions";
 import type { ThreadSummary } from "../lib/tutor/types";
@@ -67,29 +68,43 @@ function TutorHome() {
 
   return (
     <PaperPage>
-      <main className="mx-auto w-full max-w-5xl px-4 pt-6 md:px-6">
-        <PageHeader title={tx("AI Tutor", "এআই টিউটর")} subtitle={tx("Every answer quotes your own textbook and shows exactly where it comes from. If it isn't in your book, I'll tell you instead of guessing.", "প্রতিটি উত্তর তোমার নিজের পাঠ্যবই থেকে নেওয়া, কোথা থেকে তাও দেখানো হয়। বইয়ে না থাকলে অনুমান না করে সরাসরি জানাব।")} />
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <section className={`${card} space-y-4 p-5 md:p-6`} aria-labelledby="ask-h">
-            <h2 id="ask-h" className="font-display text-xl font-bold">{tx("Ask a new question", "নতুন প্রশ্ন করো")}</h2>
-            <ContextPicker value={ctx} onChange={setCtx} />
-            <PersonaPicker value={persona} onChange={setPersona} /><LangPicker value={tutorLang} onChange={setTutorLang} />
+      <main className="mx-auto w-full max-w-[1240px] px-4 pt-4 md:px-8 md:pt-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <section className="min-w-0 space-y-5" aria-labelledby="ask-h">
+            <div>
+              <h1 id="ask-h" className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink md:text-[36px]">IntelliTutor</h1>
+              <p className="mt-2 text-[16px] text-ink-low">{tx("Answers from your own textbook, with the page they come from.", "উত্তর আসে তোমার নিজের পাঠ্যবই থেকে, পৃষ্ঠা নম্বরসহ।")}</p>
+            </div>
+            <Composer key={search.q ?? ""} onSend={send} busy={busy} autoFocus initial={search.q ?? ""} />
+            {err && <p className="text-sm font-medium text-again" role="alert">{err === "rate_limited" ? tx("You've asked a lot in a short time. Take a short break and try again.", "অল্প সময়ে অনেক প্রশ্ন হয়েছে। একটু বিরতি নিয়ে আবার চেষ্টা করো।") : t(msg(err) ?? msg("unknown")!)}</p>}
             {/* Suggested questions: only topics the checked Class 7 Mathematics passages actually cover. */}
             <div data-testid="tutor-suggestions">
-              <p className="text-[13px] font-semibold text-ink-mid">{tx("Try one (from the checked Class 7 Mathematics passages):", "একটি চেষ্টা করো (যাচাই করা ৭ম শ্রেণির গণিতের অংশ থেকে):")}</p>
+              <p className="text-[13px] font-semibold text-ink-low">{tx("Try one from Class 7 Mathematics", "৭ম শ্রেণির গণিত থেকে একটি চেষ্টা করো")}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {["ধারাবাহিক অনুপাত কাকে বলে?", "সমানুপাত কী? একটি উদাহরণ দাও।", "বহুরাশিক অনুপাত কীভাবে লিখতে হয়?", "What is a ratio? Explain with an example.", "৫০০ টাকার ২০% কত?"].map((q) => (
                   <li key={q}>
-                    <Link to="/tutor" search={{ q }} className="inline-flex min-h-[36px] items-center rounded-full border border-[#f9a8d4] bg-[#fce7f3] px-3 text-[14px] font-medium text-[#191d23] hover:bg-[#f9d3e8]" lang={/[a-z]/i.test(q) ? "en" : "bn"}>{q}</Link>
+                    <Link to="/tutor" search={{ q }} className="inline-flex min-h-[36px] items-center rounded-full border border-line bg-sheet px-3.5 text-[14px] text-ink-mid transition-colors hover:border-[#f9a8d4] hover:text-ink" lang={/[a-z]/i.test(q) ? "en" : "bn"}>{q}</Link>
                   </li>
                 ))}
               </ul>
             </div>
-            <Composer key={search.q ?? ""} onSend={send} busy={busy} autoFocus initial={search.q ?? ""} />
-            {err && <p className="text-sm font-medium text-again" role="alert">{err === "rate_limited" ? tx("You've asked a lot in a short time. Take a short break and try again.", "অল্প সময়ে অনেক প্রশ্ন হয়েছে। একটু বিরতি নিয়ে আবার চেষ্টা করো।") : t(msg(err) ?? msg("unknown")!)}</p>}
-            <details className="rounded-[14px] bg-paper/70 p-4 text-sm leading-relaxed text-ink-mid">
-              <summary className="cursor-pointer font-semibold text-ink">{tx("How the tutor works", "টিউটর কীভাবে কাজ করে")}</summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
+            <details className="group rounded-[16px] border border-line bg-sheet" data-testid="tutor-settings">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-[14px] [&::-webkit-details-marker]:hidden">
+                <span className="font-semibold text-ink">{tx("Tutor settings", "টিউটর সেটিংস")}</span>
+                <span className="min-w-0 flex-1 truncate text-ink-low">
+                  {(ctx.subject ? t(subjectById(ctx.subject)!.short) : tx("All subjects", "সব বিষয়")) + " · " + t(PERSONAS[persona].name) + " · " + (tutorLang === "auto" ? tx("Same language as my question", "প্রশ্নের ভাষায়") : tutorLang === "bn" ? "বাংলা" : tutorLang === "en" ? "English" : tx("Bangla + English terms", "বাংলা + ইংরেজি শব্দ"))}
+                </span>
+                <span aria-hidden className="text-ink-low transition-transform group-open:rotate-90">›</span>
+              </summary>
+              <div className="space-y-5 border-t border-line px-4 pb-5 pt-4">
+                <ContextPicker value={ctx} onChange={setCtx} />
+                <PersonaPicker value={persona} onChange={setPersona} />
+                <LangPicker value={tutorLang} onChange={setTutorLang} />
+              </div>
+            </details>
+            <details className="group rounded-[16px] border border-line text-sm leading-relaxed text-ink-mid">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 font-semibold text-ink [&::-webkit-details-marker]:hidden">{tx("How the tutor works", "টিউটর কীভাবে কাজ করে")}<span aria-hidden className="text-ink-low transition-transform group-open:rotate-90">›</span></summary>
+              <ul className="list-disc space-y-1 border-t border-line px-4 pb-4 pl-9 pt-3">
                 <li>{tx("It searches only your own class and textbook version (today: the eight Class 7 subjects, Bangla Version), and only inside the subject or book you choose. Name a book (like Anandapath) and it searches that book.", "শুধু তোমার নিজের শ্রেণি ও পাঠ্যবইয়ের ভার্সনে খোঁজে (আজ: ৭ম শ্রেণির আটটি বিষয়, বাংলা ভার্সন), আর তুমি যে বিষয় বা বই বাছবে শুধু তার ভেতরে। বইয়ের নাম লিখলে (যেমন আনন্দপাঠ) সেই বইয়েই খোঁজে।")}</li>
                 <li>{tx("It shows short passages from your book, each with its chapter and page. When an AI model is switched on, it explains only from those passages, and every part is labelled: from your textbook, worked out from it, general knowledge, or couldn't be checked.", "তোমার বই থেকে ছোট অংশ দেখায়, প্রতিটির অধ্যায় ও পৃষ্ঠাসহ। এআই মডেল চালু থাকলে শুধু ওই অংশ থেকেই ব্যাখ্যা করে, আর প্রতিটি অংশে লেবেল থাকে: পাঠ্যবই থেকে, তা থেকে বের করা, সাধারণ জ্ঞান, বা যাচাই করা যায়নি।")}</li>
                 <li>{tx("It searches words, not meaning, so using your textbook's own words works best.", "এটি অর্থ নয়, শব্দ খোঁজে, তাই বইয়ের শব্দ ব্যবহার করলে ভালো কাজ করে।")}</li>
@@ -98,19 +113,19 @@ function TutorHome() {
             </details>
           </section>
           <aside aria-labelledby="hist-h">
-            <h2 id="hist-h" className="font-display text-lg font-bold">{tx("Your conversations", "তোমার কথোপকথন")}</h2>
+            <h2 id="hist-h" className="font-display text-[13px] font-bold uppercase tracking-[0.14em] text-ink-low">{tx("Your conversations", "তোমার কথোপকথন")}</h2>
             <div className="mt-3 flex flex-wrap gap-1" role="radiogroup" aria-label={tx("Filter by subject", "বিষয় দিয়ে ছাঁকো")}>
-              <button type="button" role="radio" aria-checked={filter === null} onClick={() => setFilter(null)} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${filter === null ? "bg-brand text-sheet" : "bg-sheet text-ink-mid"}`}>{tx("All", "সব")}</button>
-              {SUBJECTS.map((s) => <button key={s.id} type="button" role="radio" aria-checked={filter === s.id} onClick={() => setFilter(s.id)} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${filter === s.id ? "bg-brand text-sheet" : "bg-sheet text-ink-mid"}`}>{t(s.short)}</button>)}
+              <button type="button" role="radio" aria-checked={filter === null} onClick={() => setFilter(null)} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${filter === null ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-low hover:text-ink"}`}>{tx("All", "সব")}</button>
+              {SUBJECTS.map((s) => <button key={s.id} type="button" role="radio" aria-checked={filter === s.id} onClick={() => setFilter(s.id)} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${filter === s.id ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-low hover:text-ink"}`}>{t(s.short)}</button>)}
             </div>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} aria-label={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} className="mt-3 h-11 w-full rounded-[12px] border border-ink-low/30 bg-sheet px-3 text-[15px] outline-none focus:border-ink" />
-            <ul className="mt-3 divide-y divide-ink-low/15">
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} aria-label={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} className="mt-3 h-10 w-full rounded-[12px] border border-line bg-sheet px-3 text-[14px] text-ink outline-none focus:border-[#f9a8d4]" />
+            <ul className="mt-3 divide-y divide-line">
               {threads === null && <li className="py-3"><div className="h-4 w-2/3 animate-pulse rounded bg-ink-low/20 motion-reduce:animate-none" /></li>}
               {threads?.length === 0 && <li className="py-3 text-sm text-ink-mid">{q ? tx("Nothing matches that.", "এমন কিছু নেই।") : tx("Your questions will appear here.", "তোমার প্রশ্নগুলো এখানে দেখা যাবে।")}</li>}
               {threads?.map((th) => (
                 <li key={th.id} className="group flex items-start gap-2 py-2.5">
                   <Link to="/tutor/$threadId" params={{ threadId: th.id }} className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold group-hover:underline">{th.title}</span>
+                    <span className="block truncate text-[14px] font-semibold text-ink group-hover:underline">{th.title}</span>
                     <span className="block truncate text-xs text-ink-low">{th.contextLabel ?? (th.subjectKey && subjectById(th.subjectKey) ? t(subjectById(th.subjectKey)!.label) : tx("All subjects", "সব বিষয়"))} · {new Date(th.updatedAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short" })}</span>
                   </Link>
                   <button type="button" aria-label={tx(`Delete "${th.title}"`, `"${th.title}" মুছে ফেলো`)} onClick={async () => { if (!confirm(tx("Delete this conversation?", "এই কথোপকথন মুছে ফেলবে?"))) return; const r = await call(deleteThread({ data: { id: th.id } })); if (r.ok) setThreads((x) => x?.filter((y) => y.id !== th.id) ?? null); }} className="rounded-full px-2 text-sm text-ink-low hover:text-again">

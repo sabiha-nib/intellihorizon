@@ -28,43 +28,34 @@ function More() {
           .toLowerCase()
           .includes(q.toLowerCase())),
   );
+  const you = MODULES.filter((m) => ["account", "settings", "help", "saved", "search", "history", "share", "missions", "admin"].includes(m.id) && (!m.admin || account?.role === "admin"));
   return (
     <Frame>
-      <div className="space-y-8">
-        <PageTitle
-          icon="more"
-          title={tx("All learning tools", "সব শেখার টুল")}
-          sub={tx("Every part of IntelliHorizon, grouped the way you study.", "ইন্টেলিহরাইজনের প্রতিটি অংশ, যেভাবে তুমি পড়ো সেভাবে সাজানো।")}
-        />
-        <label className="block max-w-md">
-          <span className="sr-only">{tx("Filter modules", "মডিউল খোঁজো")}</span>
-          <span className="flex h-12 items-center gap-2 rounded-full border border-line-strong bg-sheet px-4 focus-within:border-ink">
-            <Icon name="search" className="text-ink-low" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={tx("Find a tool", "টুল খোঁজো")}
-              className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none"
-            />
-          </span>
-        </label>
+      <div className="space-y-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <PageTitle icon="more" title={tx("All learning tools", "সব শেখার টুল")} />
+          <label className="block w-full max-w-sm">
+            <span className="sr-only">{tx("Filter modules", "মডিউল খোঁজো")}</span>
+            <span className="flex h-11 items-center gap-2 rounded-full border border-line bg-sheet px-4 focus-within:border-[#f9a8d4]">
+              <Icon name="search" size={17} className="text-ink-low" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={tx("Find a tool", "টুল খোঁজো")}
+                className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none"
+              />
+            </span>
+          </label>
+        </div>
         {q ? (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={tx("Matching tools", "মিলে যাওয়া টুল")}>
-            {mods.map((m) => (
-              <li key={m.id}><ToolCard to={m.to} icon={m.icon} title={t(m.label)} body={t(m.blurb)} /></li>
-            ))}
-            {!mods.length && <li className="text-[15px] text-ink-mid">{tx("Nothing matches that. Try a shorter word.", "কিছু মেলেনি। ছোট শব্দ দিয়ে চেষ্টা করো।")}</li>}
-          </ul>
+          <ToolList label={tx("Matching tools", "মিলে যাওয়া টুল")} items={mods.map((m) => ({ id: m.id, to: m.to, icon: m.icon, title: t(m.label), body: t(m.blurb) }))}
+            empty={tx("Nothing matches that. Try a shorter word.", "কিছু মেলেনি। ছোট শব্দ দিয়ে চেষ্টা করো।")} />
         ) : (
           <>
             <ModuleExplorer />
-            <section aria-labelledby="g-you">
-              <h2 id="g-you" className="mb-3 font-display text-[20px] font-bold">{tx("Your account and help", "তোমার অ্যাকাউন্ট ও সাহায্য")}</h2>
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {MODULES.filter((m) => ["account", "settings", "help", "saved", "search", "history", "share", "missions", "admin"].includes(m.id) && (!m.admin || account?.role === "admin")).map((m) => (
-                  <li key={m.id}><ToolCard to={m.to} icon={m.icon} title={t(m.label)} body={t(m.blurb)} /></li>
-                ))}
-              </ul>
+            <section aria-labelledby="g-you" className="max-w-[560px]">
+              <h2 id="g-you" className="mb-3 font-display text-[13px] font-bold uppercase tracking-[0.14em] text-ink-low">{tx("Account and help", "অ্যাকাউন্ট ও সাহায্য")}</h2>
+              <ToolList label={tx("Account and help", "অ্যাকাউন্ট ও সাহায্য")} items={you.map((m) => ({ id: m.id, to: m.to, icon: m.icon, title: t(m.label), body: t(m.blurb) }))} />
             </section>
           </>
         )}
@@ -73,14 +64,22 @@ function More() {
   );
 }
 
-function ToolCard({ to, icon, title, body }: { to: string; icon: IconName; title: string; body: string }) {
+function ToolList({ label, items, empty }: { label: string; items: { id: string; to: string; icon: IconName; title: string; body: string }[]; empty?: string }) {
+  if (!items.length) return <p className="text-[15px] text-ink-low">{empty}</p>;
   return (
-    <Link to={to as "/"} className="ih-card-link flex h-full items-start gap-3 rounded-[24px] border border-line bg-sheet p-4 shadow-[var(--shadow-quiet)]">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-[#f6f3f6] text-ink"><Icon name={icon} size={20} /></span>
-      <span className="min-w-0">
-        <span className="block text-[16px] font-semibold leading-tight">{title}</span>
-        <span className="mt-1 block text-[14px] leading-snug text-ink-mid">{body}</span>
-      </span>
-    </Link>
+    <ul aria-label={label} className="overflow-hidden rounded-[16px] border border-line bg-sheet">
+      {items.map((m) => (
+        <li key={m.id} className="border-t border-line first:border-t-0">
+          <Link to={m.to as "/"} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-[#232932]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#2a3039] text-ink-mid group-hover:text-[#f9a8d4]"><Icon name={m.icon} size={18} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold leading-tight text-white">{m.title}</span>
+              <span className="mt-0.5 block truncate text-[13px] text-ink-low">{m.body}</span>
+            </span>
+            <Icon name="arrow" size={15} className="shrink-0 text-ink-low" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

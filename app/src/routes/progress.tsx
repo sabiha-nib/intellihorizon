@@ -42,18 +42,15 @@ function Progress() {
       <div className="space-y-8">
         <PageTitle
           icon="progress"
-          title={tx("Progress", "অগ্রগতি")}
-          sub={tx(
-            "Everything here is counted from your own recorded answers, sessions and explanations.",
-            "এখানের সবকিছু তোমার নিজের জমা উত্তর, সেশন ও ব্যাখ্যা থেকে গোনা।",
-          )}
+          title={tx("Learning Analytics", "লার্নিং অ্যানালিটিক্স")}
+          sub={tx("Counted only from your own answers and sessions.", "শুধু তোমার নিজের উত্তর ও সেশন থেকে গোনা।")}
         />
         {!d ? (
           <Loading label={tx("Loading", "লোড হচ্ছে")} />
         ) : (
           <>
             <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-              <Panel tone="lift" className="flex items-center gap-5 p-6">
+              <Panel className="flex items-center gap-5 p-6">
                 <LevelRing
                   level={d.level.level}
                   progress={d.level.progress}
@@ -83,10 +80,6 @@ function Progress() {
               <Panel className="p-6">
                 <SectionTitle
                   title={tx("Activity and what it shows", "কাজ আর তার প্রমাণ")}
-                  sub={tx(
-                    "Doing things and showing understanding are counted separately.",
-                    "কাজ করা আর বোঝা দেখানো আলাদা করে গোনা হয়।",
-                  )}
                 />
                 <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
                   <Stat value={N(d.stats.attempts)} label={tx("answers given", "উত্তর দিয়েছ")} />

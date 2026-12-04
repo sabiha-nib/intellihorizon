@@ -83,7 +83,7 @@ export function TeachBack({ pack, onDone }: { pack: LessonPack; onDone: () => vo
   return (
     <div className="rounded-[14px] bg-sheet p-5 shadow-[0_12px_32px_-18px_rgba(87,112,122,0.35)] md:p-7">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-[#E57AA0] font-display text-lg font-bold text-[#b44a72]" aria-hidden="true">R</span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-[#E57AA0] font-display text-lg font-bold text-pink" aria-hidden="true">R</span>
         <div>
           <p className="font-semibold">{tx("Rumi, Class 5", "রুমি, পঞ্চম শ্রেণি")}</p>
           <p className="text-xs text-ink-low">{tx("A simulated younger learner, not a real person. Rumi listens for key ideas, not spelling, grammar or accent.", "একজন কাল্পনিক ছোট শিক্ষার্থী, আসল মানুষ নয়। রুমি মূল ধারণা খোঁজে, বানান, ব্যাকরণ বা উচ্চারণ নয়।")}</p>

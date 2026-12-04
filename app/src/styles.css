@@ -275,99 +275,139 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 .ih-appbar :focus-visible { outline-color: #f9a8d4; }
 
 
-/* ───────────── Signed-in app (Phase 7 redesign) ─────────────
- * Everything below is scoped to .ih-app, the wrapper of the signed-in application, so the public landing page keeps
- * its own look untouched. The palette is the official one; usage is deliberately narrow:
- *   charcoal #191D23 text and primary buttons · slate #57707A / mist #7B919C secondary text and navigation
- *   white / near-white surfaces · blush #FCE7F3 soft highlights · rose #F9A8D4 the single accent (active states)
- *   mauve #C5BAC4 and fog #DEDCDC for dividers and decoration only.
- * Contrast (on white): ink 16.9:1, slate 5.0:1, ink-low #5A6670 5.9:1; charcoal on rose 9.3:1; white on charcoal 16.9:1. */
+/* ───────────── Signed-in app (Phase 8: dark) ─────────────
+ * The signed-in app continues the landing page: night #191D23 is the ground, raised surfaces are night-2 #20252D
+ * (the landing's dark card), hairlines are fog at low opacity, text is near-white / fog / haze, and the accents are
+ * the landing's: blush #FCE7F3 for the primary action, rose #F9A8D4 for selection, focus and the one highlight.
+ * Everything is scoped to the signed-in wrapper (.ih-app, and the page body while it is mounted so dialogs match);
+ * the landing page (.ih-home) is never touched.
+ * Measured contrast: ink #F5F3F4 on #20252D 14.6:1 · ink-mid #C3C7CF 9.6:1 · ink-low #989DAA 5.6:1 (6.2:1 on night)
+ * · night on blush 14.4:1 · night on rose 9.3:1 · mint #86D4BD 9.0:1 · amber #F0C56F 9.6:1 · again #F5A9C8 8.4:1. */
+body:has(.ih-app), .ih-app {
+  --color-canvas: #191d23;
+  --color-sheet: #20252d;
+  --color-ink: #f5f3f4;
+  --color-ink-mid: #c3c7cf;
+  --color-ink-low: #989daa;
+  --color-lilac: #262c35;
+  --color-lilac-2: #2d343e;
+  --color-line: #2c323b;
+  --color-line-strong: #3a414b;
+  --color-brand: #fce7f3;
+  --color-brand-deep: #ffffff;
+  --color-brand-soft: #30262f;
+  --color-paper: #262c35;
+  --color-mint: #86d4bd;
+  --color-mint-soft: #1c2e2a;
+  --color-amber: #f0c56f;
+  --color-amber-soft: #302818;
+  --color-pink: #f9a8d4;
+  --color-pink-soft: #33252f;
+  --color-blush: #33252f;
+  --color-again: #f5a9c8;
+  --color-again-soft: #34242d;
+  --color-right: #86d4bd;
+  --color-thread: #fce7f3;
+  --color-thread-deep: #ffffff;
+  --color-cloth: #f5f3f4;
+  --color-cloth-mid: #c3c7cf;
+  --color-cloth-low: #989daa;
+  --color-night-0: #191d23;
+  --color-night-1: #20252d;
+  --color-night-2: #262c35;
+  --color-stitch: #3a414b;
+  --radius-panel: 20px;
+  --radius-item: 14px;
+  --radius-chip: 10px;
+  --shadow-quiet: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  --ih-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ih-fast: 150ms;
+  --ih-med: 240ms;
+  color-scheme: dark;
+}
+body:has(.ih-app) { background: #191d23; }
 .ih-app {
-  --color-canvas: #fbfafb;
-  --color-sheet: #ffffff;
-  --color-ink: #191d23;
-  /* Secondary text: slate one step deeper (#4D6570) so it stays AA on blush too: 5.9:1 on white, 5.2:1 on #FCE7F3. */
-  --color-ink-mid: #4d6570;
-  --color-ink-low: #5a6670;
-  --color-lilac: #f6f3f6;
-  --color-lilac-2: #efeaee;
-  --color-line: #ebe7ea;
-  --color-line-strong: #dedcdc;
-  --color-brand: #191d23;
-  --color-brand-deep: #191d23;
-  --color-brand-soft: #fce7f3;
-  --color-paper: #f6f3f6;
-  --radius-panel: 28px;
-  --radius-item: 18px;
-  --shadow-quiet: 0 1px 2px rgba(25, 29, 35, 0.04), 0 8px 24px -18px rgba(87, 112, 122, 0.35);
-  --shadow-lift: 0 1px 2px rgba(25, 29, 35, 0.05), 0 24px 48px -28px rgba(87, 112, 122, 0.45);
-  --ih-surface: rgba(255, 255, 255, 0.78);
-  --ih-surface-border: rgba(255, 255, 255, 0.9);
-  --ih-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ih-fast: 160ms;
-  --ih-med: 280ms;
   position: relative;
   min-height: 100dvh;
-  color: #191d23;
-  background:
-    radial-gradient(1100px 620px at 8% -12%, rgba(252, 231, 243, 0.95), rgba(252, 231, 243, 0) 62%),
-    radial-gradient(900px 600px at 102% 4%, rgba(232, 226, 240, 0.9), rgba(232, 226, 240, 0) 58%),
-    radial-gradient(900px 640px at 55% 115%, rgba(243, 236, 242, 0.9), rgba(243, 236, 242, 0) 60%),
-    #fbfafb;
-  background-attachment: fixed;
+  color: #f5f3f4;
+  background: #191d23;
+  isolation: isolate;
 }
-.ih-app :focus-visible { outline: 3px solid #191d23; outline-offset: 3px; border-radius: 12px; }
-.ih-float {
-  background: var(--ih-surface);
-  border: 1px solid var(--ih-surface-border);
-  box-shadow: 0 1px 2px rgba(25, 29, 35, 0.04), 0 20px 50px -30px rgba(87, 112, 122, 0.5);
-  -webkit-backdrop-filter: saturate(1.4) blur(18px);
-  backdrop-filter: saturate(1.4) blur(18px);
+/* One quiet horizon glow at the top of the work area, echoing the landing hero; fixed so it never scrolls into text. */
+.ih-app::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 420px; pointer-events: none; z-index: -1;
+  background: radial-gradient(70% 100% at 60% -30%, rgba(249, 168, 212, 0.10), rgba(197, 186, 196, 0.04) 45%, rgba(25, 29, 35, 0) 75%);
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ih-float { background: rgba(255, 255, 255, 0.96); } }
-.ih-nav-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 999px;
-  font-size: 15px; font-weight: 600; color: #4d6570; transition: background-color var(--ih-fast) var(--ih-ease), color var(--ih-fast) var(--ih-ease); }
-.ih-nav-item:hover { background: #f6f3f6; color: #191d23; }
-.ih-nav-item[aria-current="page"] { background: #191d23; color: #ffffff; }
-.ih-nav-item[aria-current="page"] .ih-nav-dot { background: #f9a8d4; }
-.ih-nav-sub { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #4d6570; }
-.ih-nav-sub:hover { background: #f6f3f6; color: #191d23; }
-.ih-nav-sub[aria-current="page"] { background: #fce7f3; color: #191d23; }
-.ih-app a.ih-card-link { transition: transform var(--ih-med) var(--ih-ease), box-shadow var(--ih-med) var(--ih-ease), border-color var(--ih-fast); }
-.ih-app a.ih-card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
-@keyframes ih-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.ih-enter { animation: ih-enter 420ms var(--ih-ease) both; }
-.ih-enter > * { animation: ih-enter 480ms var(--ih-ease) both; }
-.ih-enter > *:nth-child(2) { animation-delay: 40ms; } .ih-enter > *:nth-child(3) { animation-delay: 80ms; }
-.ih-enter > *:nth-child(4) { animation-delay: 120ms; } .ih-enter > *:nth-child(n+5) { animation-delay: 160ms; }
-@media (prefers-reduced-motion: reduce) { .ih-enter, .ih-enter > * { animation: none !important; } .ih-app a.ih-card-link:hover { transform: none; } }
-html[data-motion="reduce"] .ih-enter, html[data-motion="reduce"] .ih-enter > * { animation: none !important; }
+.ih-app ::selection { background: rgba(249, 168, 212, 0.35); color: #ffffff; }
+.ih-app :focus-visible { outline: 2px solid #f9a8d4; outline-offset: 2px; border-radius: 10px; }
+
+/* Things drawn on a light accent fill always use night text, whatever the old markup asked for (white text was
+ * written for the old slate and charcoal fills). */
+.ih-app :is(.bg-brand, .bg-thread, .bg-ink, .bg-cloth, .bg-mint, .bg-rose, .bg-amber-fill, .bg-fog),
+.ih-app :is(.bg-brand, .bg-thread, .bg-ink, .bg-cloth, .bg-mint, .bg-rose, .bg-amber-fill) :is(.text-white, .text-sheet, .text-ink) { color: #191d23; }
+.ih-app .bg-white { background-color: #20252d; }
+.ih-app .border-white { border-color: #20252d; }
+
+/* Shell */
+.ih-sidebar { background: #15181d; border-right: 1px solid #262b33; }
+.ih-nav-item { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 10px;
+  font-size: 15px; font-weight: 600; color: #b8bcc5; transition: background-color var(--ih-fast) var(--ih-ease), color var(--ih-fast) var(--ih-ease); }
+.ih-nav-item:hover { background: #1f242b; color: #ffffff; }
+.ih-nav-item[aria-current="page"] { background: #232932; color: #ffffff; box-shadow: inset 0 0 0 1px #2e353f; }
+.ih-nav-item[aria-current="page"] .ih-nav-ico { color: #f9a8d4; }
+.ih-nav-sub { display: flex; align-items: center; min-height: 34px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #a3a8b3;
+  transition: background-color var(--ih-fast) var(--ih-ease), color var(--ih-fast) var(--ih-ease); }
+.ih-nav-sub:hover { color: #ffffff; background: #1d2128; }
+.ih-nav-sub[aria-current="page"] { color: #ffffff; background: #1f242b; }
+.ih-nav-sub[aria-current="page"]::before { content: ""; width: 5px; height: 5px; margin-right: 8px; border-radius: 99px; background: #f9a8d4; }
+.ih-topbar { background: rgba(25, 29, 35, 0.86); border-bottom: 1px solid #262b33;
+  -webkit-backdrop-filter: saturate(1.2) blur(12px); backdrop-filter: saturate(1.2) blur(12px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ih-topbar { background: #191d23; } }
+.ih-tabbar { background: rgba(21, 24, 29, 0.94); border-top: 1px solid #262b33;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ih-chiprow { scrollbar-width: none; } .ih-chiprow::-webkit-scrollbar { display: none; }
+.ih-side-scroll { scrollbar-width: thin; scrollbar-color: #2c323b transparent; }
+
+/* Buttons: the landing's pills. Primary is blush with night text; quiet is a hairline pill. */
+.ih-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  background: #fce7f3; color: #191d23; font-family: var(--font-display); font-weight: 700; font-size: 16px;
+  transition: background-color var(--ih-fast) var(--ih-ease), transform var(--ih-fast) var(--ih-ease); }
+.ih-cta:hover { background: #ffffff; } .ih-cta:active { transform: scale(0.98); }
+.ih-btn-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid #3a414b; color: #f5f3f4; font-weight: 600; transition: background-color var(--ih-fast) var(--ih-ease), border-color var(--ih-fast); }
+.ih-btn-quiet:hover { background: #262c35; border-color: #4a525d; }
+
+/* Cards and links */
+.ih-app a.ih-card-link { transition: transform var(--ih-med) var(--ih-ease), background-color var(--ih-fast) var(--ih-ease), border-color var(--ih-fast) var(--ih-ease); }
+.ih-app a.ih-card-link:hover { transform: translateY(-2px); border-color: #3a414b; background-color: #232932; }
+.ih-app-hero { background:
+    radial-gradient(90% 120% at 85% 130%, rgba(249, 168, 212, 0.20), rgba(197, 186, 196, 0.07) 40%, rgba(32, 37, 45, 0) 70%),
+    linear-gradient(180deg, #222832 0%, #1e232b 100%);
+  border: 1px solid #2e353f; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 60px -36px rgba(0, 0, 0, 0.8); }
+.ih-gradient-word { background: linear-gradient(90deg, #fce7f3, #f9a8d4 55%, #c5bac4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Motion: short and interruptible; nothing waits on it. */
+@keyframes ih-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ih-enter { animation: ih-enter 260ms var(--ih-ease) both; }
+@keyframes ih-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ih-grow { transform-origin: left; animation: ih-grow 700ms var(--ih-ease) 120ms both; }
+@media (prefers-reduced-motion: reduce) { .ih-enter, .ih-grow { animation: none !important; } .ih-app a.ih-card-link:hover { transform: none; } }
+html[data-motion="reduce"] .ih-enter, html[data-motion="reduce"] .ih-grow { animation: none !important; }
+
 @media (min-width: 1024px) {
-  body:has(.ih-sidebar) .ih-main-col { padding-left: 304px; }
-  body:has(.ih-sidebar) .fixed.inset-x-0 { left: 304px; }
+  body:has(.ih-sidebar) .ih-main-col { padding-left: 248px; }
+  body:has(.ih-sidebar) .fixed.inset-x-0 { left: 248px; }
 }
-.ih-side-scroll { scrollbar-width: thin; scrollbar-color: rgba(87, 112, 122, 0.25) transparent; }
 
-/* Legacy screens inside the signed-in app follow the same language without per-screen edits:
- * older tokens map onto the new palette, older control shapes become pills and softer corners. */
-.ih-app {
-  --color-thread: #191d23;
-  --color-thread-deep: #191d23;
-  --color-night-0: #fbfafb;
-  --color-night-1: #f6f3f6;
-  --color-night-2: #efeaee;
-  --color-stitch: #dedcdc;
-  /* "Try again" and errors: a calm deep rose instead of alarm red (6.4:1 on blush, 7.2:1 on white). */
-  --color-again: #9e2f5d;
-  --color-again-soft: #fce7f3;
-}
+/* Radius scale: 10 for small controls, 14 for items and inputs, 20 for panels; buttons stay pills. */
 .ih-app :is(button, a).rounded-\[14px\]:is(.inline-flex, .flex), .ih-app :is(button, a).rounded-\[12px\].inline-flex { border-radius: 999px; }
-.ih-app .rounded-\[10px\] { border-radius: 12px; }
-.ih-app .rounded-\[12px\] { border-radius: 14px; }
-.ih-app .rounded-\[14px\] { border-radius: 16px; }
-.ih-app .rounded-\[20px\], .ih-app .rounded-\[22px\] { border-radius: 24px; }
-.ih-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .ih-app textarea, .ih-app select { border-radius: 16px; }
+.ih-app .rounded-\[10px\], .ih-app .rounded-\[12px\] { border-radius: 10px; }
+.ih-app .rounded-\[14px\], .ih-app .rounded-\[16px\], .ih-app .rounded-\[18px\] { border-radius: 14px; }
+.ih-app :is(.rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\], .rounded-\[26px\], .rounded-\[28px\], .rounded-\[30px\], .rounded-\[32px\]) { border-radius: 20px; }
+.ih-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .ih-app textarea, .ih-app select { border-radius: 12px; }
+.ih-app :is(input, textarea, select)::placeholder { color: #8d93a0; }
 
-/* Tutor composer: the rounded box shows focus, so the inner field doesn't draw a second ring. */
+/* Tutor composer: the box shows focus, so the field inside doesn't draw a second ring. */
 .ih-app form:focus-within > textarea#ask:focus-visible { outline: none; box-shadow: none; }
-.ih-app form:has(> textarea#ask):focus-within { border-color: #191d23; box-shadow: 0 0 0 3px #fce7f3, 0 18px 40px -26px rgba(87,112,122,.6); }
+.ih-app form:has(> textarea#ask):focus-within { border-color: #f9a8d4; box-shadow: 0 0 0 3px rgba(249, 168, 212, 0.18); }

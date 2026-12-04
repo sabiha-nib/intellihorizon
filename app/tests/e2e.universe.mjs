@@ -80,8 +80,8 @@ await pa.goto(`${BASE}/dashboard`);
 await pa.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
 check("dashboard greets the student by display name", /, Nadia\b/.test(await pa.locator("#main").innerText()));
 check("dashboard opens the Learning Library, IntelliTutor and IntelliQuiz", (await pa.locator("[data-explore]").count()) === 3 && (await pa.locator("[data-explore='library']").getAttribute("href")) === "/learn");
-check("dashboard says the one next step", /^Next: start with /.test(await pa.getByTestId("next-action").innerText()));
-check("first-session suggestion is the chapter with checked questions", await pa.getByText(/22 checked questions are ready/).isVisible());
+check("dashboard shows one next step: the chapter and a single Continue Learning action", (await pa.getByTestId("continue").getByRole("button", { name: "Continue Learning" }).count()) === 1 && (await pa.getByTestId("continue").locator("a, button").count()) === 1);
+check("first-session suggestion is the chapter with checked questions", /22 checked questions · about 10 min/.test(await pa.getByTestId("next-action").innerText()));
 await pa.goto(`${BASE}/`);
 check("signed-in visitor to / still sees the public home, with a dashboard link", (await pa.getByRole("link", { name: "Open my dashboard" }).count()) === 1);
 await pa.goto(`${BASE}/dashboard`);
@@ -153,7 +153,7 @@ await pa.getByText("Recommended next step").waitFor({ timeout: 10000 }).catch(()
 check("Knowledge Map node shows its evidence and a recommended next step", (await pa.getByText("Recommended next step", { exact: true }).count()) === 1 && (await pa.getByText("Questions right", { exact: true }).count()) === 1);
 await pa.goto(`${BASE}/dashboard`);
 await pa.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
-check("dashboard links the tutor and every learning tool (Knowledge Map, Horizon Path via All learning tools)", (await pa.locator("a[href='/tutor']").count()) >= 1 && (await pa.getByTestId("all-tools").getAttribute("href")) === "/more");
+check("dashboard links the tutor and every learning tool (Knowledge Map, Horizon Path via More)", (await pa.locator("a[href='/tutor']").count()) >= 1 && (await pa.locator("nav a[href='/more']").count()) >= 1);
 await pa.goto(`${BASE}/more`);
 check("All learning tools reaches Knowledge Map and Horizon Path", (await pa.locator("#main a[href='/knowledge-map']").count()) >= 1 && (await pa.locator("#main a[href='/path']").count()) >= 1);
 // Re-completing does not pay again
@@ -231,7 +231,7 @@ for (const p of ["/path", "/tutor", "/mistakes", "/dashboard", "/more", "/practi
 }
 check("no horizontal overflow at 390px on main routes", overflow.length === 0, overflow.join(" "));
 await pb.goto(`${BASE}/dashboard`);
-{ const bn = (await pb.locator("nav.fixed a").allTextContents()).map((t) => t.trim()).join("|"); check("phone bottom navigation has Home, Library, Tutor, Quiz and More", bn === "Home|Library|Tutor|Quiz|More", bn); }
+{ const bn = (await pb.locator("nav.fixed a").allTextContents()).map((t) => t.trim()).join("|"); check("phone bottom navigation has Home, Learn, Practice, Progress and More", bn === "Home|Learn|Practice|Progress|More", bn); }
 await pb.screenshot({ path: "/tmp/u-dash-mobile.png", fullPage: true });
 
 // 5. Admin access: wrong code refused, owner code works once, then refused for anyone else

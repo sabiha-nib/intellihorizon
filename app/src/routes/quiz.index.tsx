@@ -60,11 +60,11 @@ function QuizHome() {
   return (
     <Frame>
       <div className="space-y-8">
-        <PageTitle icon="practice" title={tx("IntelliQuiz", "ইন্টেলিকুইজ")} sub={tx("Practice with checked questions, see why each answer is right, and get a breakdown by topic and difficulty. Questions are textbook exercises unless labelled otherwise.", "যাচাই করা প্রশ্নে অনুশীলন করো, প্রতিটি উত্তর কেন ঠিক দেখো, আর টপিক ও কাঠিন্য অনুযায়ী বিশ্লেষণ পাও। আলাদা লেবেল না থাকলে প্রশ্নগুলো পাঠ্যবইয়ের অনুশীলনী।")} />
+        <PageTitle icon="practice" title={tx("IntelliQuiz", "ইন্টেলিকুইজ")} sub={tx("Checked textbook questions, with the reason behind every answer.", "যাচাই করা পাঠ্যবইয়ের প্রশ্ন, প্রতিটি উত্তরের কারণসহ।")} />
         {!d ? <Loading label={tx("Loading", "লোড হচ্ছে")} /> : (
           <>
             {d.total === 0 && <p className="text-ink-mid">{tx("No checked questions have been published yet.", "এখনো কোনো যাচাই করা প্রশ্ন প্রকাশিত হয়নি।")}</p>}
-            <p className="text-[15px] text-ink-mid">{tx(`${d.total} checked questions are available, all from ${d.chapters.length === 1 ? "one chapter" : `${d.chapters.length} chapters`}: ${d.chapters.map((c) => c.title).join(", ")}. More arrive as questions are reviewed.`, `${N(d.total)}টি যাচাই করা প্রশ্ন আছে, ${N(d.chapters.length)}টি অধ্যায় থেকে: ${d.chapters.map((c) => c.title).join(", ")}। প্রশ্ন পর্যালোচিত হলে আরও আসবে।`)}</p>
+            <p className="text-[14px] text-ink-low">{tx(`${d.total} checked questions · ${d.chapters.length === 1 ? "1 chapter" : `${d.chapters.length} chapters`}`, `${N(d.total)}টি যাচাই করা প্রশ্ন · ${N(d.chapters.length)}টি অধ্যায়`)}</p>
             <section aria-labelledby="modes-h" className="space-y-3">
               <SectionTitle id="modes-h" title={tx("Choose a mode", "একটি ধরন বাছো")} />
               <div role="radiogroup" aria-labelledby="modes-h" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -72,11 +72,11 @@ function QuizHome() {
                   const off = (m === "topic" && !d.topics.length) || (m === "mistakes" && d.mistakes === 0);
                   return (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={off} onClick={() => setMode(m)}
-                      className={`flex items-start gap-3 rounded-[18px] border-2 p-4 text-left transition-colors disabled:opacity-50 ${mode === m ? "border-brand bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>
-                      <Icon name={MODE_INFO[m].icon} className="mt-0.5 shrink-0 text-brand" />
+                      className={`flex items-start gap-3 rounded-[16px] border p-4 text-left transition-colors disabled:opacity-50 ${mode === m ? "border-[#f9a8d4] bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>
+                      <Icon name={MODE_INFO[m].icon} className={`mt-0.5 shrink-0 ${mode === m ? "text-[#f9a8d4]" : "text-ink-low"}`} />
                       <span>
-                        <span className="block font-semibold">{t(MODE_INFO[m].title)}{m === "daily" && d.daily ? (d.daily.status === "submitted" ? tx(" · done today", " · আজ শেষ") : tx(" · in progress", " · চলছে")) : ""}{m === "mistakes" ? ` · ${N(d.mistakes)}` : ""}</span>
-                        <span className="mt-0.5 block text-[14px] text-ink-mid">{t(MODE_INFO[m].body)}</span>
+                        <span className="block font-semibold text-ink">{t(MODE_INFO[m].title)}{m === "daily" && d.daily ? (d.daily.status === "submitted" ? tx(" · done today", " · আজ শেষ") : tx(" · in progress", " · চলছে")) : ""}{m === "mistakes" ? ` · ${N(d.mistakes)}` : ""}</span>
+                        <span className="mt-0.5 block text-[14px] text-ink-low">{t(MODE_INFO[m].body)}</span>
                       </span>
                     </button>
                   );
@@ -86,21 +86,21 @@ function QuizHome() {
             <Panel className="space-y-4 p-5">
               {(mode === "chapter" || mode === "exam") && (
                 <label className="block text-[15px] font-semibold">{tx("Chapter", "অধ্যায়")}
-                  <select value={chapterId} onChange={(e) => setChapterId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border-2 border-line bg-sheet px-3 text-[16px]">
+                  <select value={chapterId} onChange={(e) => setChapterId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border border-line bg-[#1d2128] px-3 text-[16px] text-ink">
                     {d.chapters.map((c) => <option key={c.id} value={c.id}>{c.book}: {c.position}. {c.title} ({N(c.n)})</option>)}
                   </select>
                 </label>
               )}
               {mode === "topic" && (
                 <label className="block text-[15px] font-semibold">{tx("Topic", "টপিক")}
-                  <select value={topicId} onChange={(e) => setTopicId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border-2 border-line bg-sheet px-3 text-[16px]">
+                  <select value={topicId} onChange={(e) => setTopicId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border border-line bg-[#1d2128] px-3 text-[16px] text-ink">
                     {d.topics.map((tp) => <option key={tp.id} value={tp.id}>{tp.title}{tp.title_en ? ` (${tp.title_en})` : ""} · {N(tp.n)}</option>)}
                   </select>
                 </label>
               )}
               {mode !== "daily" && (
                 <label className="block text-[15px] font-semibold">{tx("Number of questions", "প্রশ্নের সংখ্যা")}
-                  <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="mt-1 h-12 w-full max-w-[12rem] rounded-[12px] border-2 border-line bg-sheet px-3 text-[16px]">
+                  <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="mt-1 h-12 w-full max-w-[12rem] rounded-[12px] border border-line bg-[#1d2128] px-3 text-[16px] text-ink">
                     {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{N(n)}</option>)}
                   </select>
                   <span className="mt-1 block text-[13px] font-normal text-ink-low">{tx("If fewer checked questions fit your choice, you get all of them.", "তোমার বাছাইয়ে এর চেয়ে কম যাচাই করা প্রশ্ন থাকলে সবগুলো পাবে।")}</span>

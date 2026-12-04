@@ -97,12 +97,12 @@ export function Importer({ textbookId, onDone }: { textbookId: string; onDone: (
           <p className="mt-2 text-sm text-ink-mid">Page {progress.page} of {progress.total} · readable {tally.ok} · short {tally.low} · no text {tally.empty} · unreadable font {tally.legacy} · repeated {tally.duplicate} · passages {tally.passages}</p>
         </div>
       )}
-      {error && <p className="rounded-[12px] bg-again/10 p-3 text-sm text-[#8f3423]" role="alert">{error}</p>}
+      {error && <p className="rounded-[12px] bg-again/10 p-3 text-sm text-again" role="alert">{error}</p>}
       {report && (
         <div className="rounded-[14px] border border-ink-low/25 p-4 text-sm">
           <p className="font-semibold">Import {report.jobStatus.replace(/_/g, " ")}. Book status: {report.bookStatus.replace(/_/g, " ")}.</p>
           <p className="mt-1 text-ink-mid">{report.usable} pages indexed into {report.passages} passages.</p>
-          {report.duplicateOf && <p className="mt-1 text-[#8a5a12]">This file is identical to the one imported for "{report.duplicateOf}". Check you picked the right book.</p>}
+          {report.duplicateOf && <p className="mt-1 text-amber">This file is identical to the one imported for "{report.duplicateOf}". Check you picked the right book.</p>}
           {report.issues.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-mid">{report.issues.map((i) => <li key={i}>{i}</li>)}</ul>}
           {report.bookStatus === "needs_review" && <p className="mt-2 font-semibold">Students won't see this book until you check the report and sample pages below, then approve it.</p>}
         </div>

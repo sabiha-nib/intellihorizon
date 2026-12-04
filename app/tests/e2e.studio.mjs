@@ -50,7 +50,7 @@ const UA = userId("rafi.p4@example.com");
 
 async function askNew(q, { lang } = {}) {
   await pa.goto(`${BASE}/tutor`);
-  if (lang) await pa.getByRole("radio", { name: lang, exact: true }).click();
+  if (lang) { await pa.getByTestId("tutor-settings").locator("summary").click(); await pa.getByRole("radio", { name: lang, exact: true }).click(); }
   const n = tutorCount(UA);
   await pa.locator("#ask").fill(q);
   await pa.getByRole("button", { name: "Send" }).click();

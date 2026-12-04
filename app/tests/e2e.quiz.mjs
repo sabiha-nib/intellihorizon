@@ -97,7 +97,7 @@ check("opening the chapter moves a topic to 'Learning', not to any mastery state
 
 // ── IntelliQuiz: quick practice with immediate feedback
 await pa.goto(`${BASE}/quiz`);
-await pa.getByText(/22 checked questions are available/).waitFor({ timeout: 15000 });
+await pa.getByText(/22 checked questions · 1 chapter/).waitFor({ timeout: 15000 });
 check("quiz home states how many checked questions exist and where from", true);
 check("mistake replay is unavailable before any mistakes", await pa.getByRole("radio", { name: /Mistake replay/ }).isDisabled());
 await pa.getByRole("radio", { name: /Topic practice/ }).click();

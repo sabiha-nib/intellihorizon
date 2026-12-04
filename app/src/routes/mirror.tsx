@@ -165,7 +165,7 @@ function Mirror() {
             {gone ? (
               <p className="mt-4 font-semibold text-thread">{tx("Everything has been deleted. Your sky is fresh.", "সব মুছে ফেলা হয়েছে। তোমার আকাশ নতুন।")}</p>
             ) : !confirm ? (
-              <button type="button" onClick={() => setConfirm(true)} className="mt-4 rounded-[14px] border border-again px-4 py-2 font-semibold text-[#f08c76] hover:bg-again/15">
+              <button type="button" onClick={() => setConfirm(true)} className="mt-4 rounded-[14px] border border-again px-4 py-2 font-semibold text-again hover:bg-again/15">
                 {tx("Delete everything", "সব মুছে ফেলো")}
               </button>
             ) : (

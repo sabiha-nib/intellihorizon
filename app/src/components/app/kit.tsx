@@ -7,7 +7,7 @@ import { BOOKS, SUBJECTS, subjectById, type SubjectId } from "../../lib/curricul
 import type { SourceRef } from "../../lib/tutor/types";
 import { useLearner } from "../../lib/store";
 
-export const card = "rounded-[28px] border border-line bg-sheet shadow-[var(--shadow-quiet)]";
+export const card = "rounded-[20px] border border-line bg-sheet";
 
 export function PageHeader({
   title,
@@ -21,11 +21,11 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-display text-[30px] font-extrabold leading-[1.1] tracking-tight md:text-[40px]">
+        <h1 className="font-display text-[28px] font-bold leading-[1.12] tracking-[-0.02em] text-ink md:text-[36px]">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-2 max-w-[60ch] text-[16px] leading-relaxed text-ink-mid">{subtitle}</p>
+          <p className="mt-2 max-w-[58ch] text-[16px] leading-relaxed text-ink-low">{subtitle}</p>
         )}
       </div>
       {children}
@@ -95,7 +95,7 @@ const BOOK_STATUS: Record<string, { label: L; tone: string }> = {
   partial: { label: { en: "Some pages checked for the tutor", bn: "কিছু পৃষ্ঠা টিউটরের জন্য যাচাই করা" }, tone: "border-right/50 text-right" },
   needs_review: {
     label: { en: "Being checked", bn: "যাচাই চলছে" },
-    tone: "border-thread-deep/60 text-[#8a5a12]",
+    tone: "border-thread-deep/60 text-amber",
   },
   processing: {
     label: { en: "Being added", bn: "যোগ করা হচ্ছে" },
@@ -116,7 +116,7 @@ export function BookStatus({ status }: { status: string }) {
   const s = BOOK_STATUS[status] ?? BOOK_STATUS.discovered;
   return (
     <span
-      className={`inline-flex items-center rounded-full border border-dashed px-2.5 py-0.5 text-xs font-semibold ${s.tone}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${s.tone}`}
     >
       {t(s.label)}
     </span>

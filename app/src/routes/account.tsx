@@ -202,7 +202,7 @@ function Email({ a }: { a: AccountSummary }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="break-all text-[17px] font-semibold">{a.email}</p>
-          <p className={`mt-1 inline-flex items-center gap-1.5 text-sm font-semibold ${a.emailVerified ? "text-right" : "text-[#8a5a12]"}`}>
+          <p className={`mt-1 inline-flex items-center gap-1.5 text-sm font-semibold ${a.emailVerified ? "text-right" : "text-amber"}`}>
             <span aria-hidden="true">{a.emailVerified ? "✓" : "!"}</span>
             {a.emailVerified ? tx("Confirmed", "নিশ্চিত") : tx("Not confirmed yet", "এখনো নিশ্চিত হয়নি")}
           </p>

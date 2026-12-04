@@ -329,11 +329,25 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
       {!readOnly && onAskDifferently && found && (
         <div className="border-t border-ink-low/15 pt-3">
           <p className="mb-2 text-sm font-semibold text-ink-mid">{tx("Ask differently", "অন্যভাবে জিজ্ঞেস করো")}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {STYLE_IDS.filter((id) => id !== teach?.style && !(id === "bangla" && (teach?.lang ?? uiLang) === "bn") && !(id === "english" && (teach?.lang ?? uiLang) === "en")).map((id) => (
+          {(() => {
+            const ids = STYLE_IDS.filter((id) => id !== teach?.style && !(id === "bangla" && (teach?.lang ?? uiLang) === "bn") && !(id === "english" && (teach?.lang ?? uiLang) === "en"));
+            const first: readonly string[] = ["beginner", "example", "steps", "bangla", "english", "questions"];
+            const btn = (id: (typeof ids)[number]) => (
               <button key={id} type="button" onClick={() => onAskDifferently(id)} className="inline-flex min-h-9 items-center rounded-full border border-ink-low/30 bg-sheet px-3 py-1 text-sm font-semibold hover:border-ink">{t(STYLES[id])}</button>
-            ))}
-          </div>
+            );
+            const rest = ids.filter((id) => !first.includes(id));
+            return (
+              <>
+                <div className="flex flex-wrap gap-1.5">{ids.filter((id) => first.includes(id)).map(btn)}</div>
+                {rest.length > 0 && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-sm font-semibold text-ink-mid hover:text-ink">{tx("More ways to explain", "আরও উপায়ে ব্যাখ্যা")}</summary>
+                    <div className="mt-2 flex flex-wrap gap-1.5">{rest.map(btn)}</div>
+                  </details>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
       {!readOnly && (p.status === "grounded" || p.status === "partial") && (

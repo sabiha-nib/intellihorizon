@@ -318,7 +318,7 @@ export function FormAlert({ code, tone = "error", children }: { code?: string | 
   const { t } = useLearner();
   const m = msg(code);
   if (!m && !children) return null;
-  const c = tone === "error" ? "border-again/40 bg-again/8 text-[#8f3423]" : tone === "success" ? "border-right/40 bg-right/10 text-[#1f6040]" : "border-ink-low/30 bg-paper text-ink";
+  const c = tone === "error" ? "border-again/40 bg-again/8 text-again" : tone === "success" ? "border-right/40 bg-right/10 text-mint" : "border-ink-low/30 bg-paper text-ink";
   return (
     <div role={tone === "error" ? "alert" : "status"} className={`edu-rise rounded-[14px] border px-4 py-3 text-[15px] leading-relaxed ${c}`}>
       {children ?? (m ? t(m) : null)}

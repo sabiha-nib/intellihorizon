@@ -191,7 +191,7 @@ export function SourceTag({ source }: { source?: "verified" | "historical" | "ge
   const s = source ?? "generated";
   const label =
     s === "verified" ? tx("Checked curriculum fact", "যাচাই করা পাঠ্যক্রম তথ্য") : s === "historical" ? tx("Historical record", "ঐতিহাসিক নথি") : tx("IntelliHorizon explanation, may contain mistakes", "ইন্টেলিহরাইজনের ব্যাখ্যা, ভুল থাকতে পারে");
-  const c = s === "generated" ? "border-ink-low/50 text-ink-mid" : s === "historical" ? "border-[#C98B62] text-[#8a5a37]" : "border-right/60 text-right";
+  const c = s === "generated" ? "border-ink-low/50 text-ink-mid" : s === "historical" ? "border-[#C98B62] text-amber" : "border-right/60 text-right";
   return <span className={`inline-flex items-center rounded-full border border-dashed px-2.5 py-0.5 text-xs font-semibold ${c}`}>{label}</span>;
 }
 
