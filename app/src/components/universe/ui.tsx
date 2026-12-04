@@ -16,9 +16,9 @@ const TONE: Record<Tone, string> = {
 
 const BTN = {
   primary:
-    "bg-brand text-white hover:bg-brand-deep shadow-[0_1px_0_rgba(255,255,255,0.18)_inset,0_10px_24px_-14px_rgba(63,83,91,0.9)]",
-  secondary: "border border-line-strong bg-sheet text-ink hover:border-brand hover:text-brand-deep",
-  quiet: "text-brand-deep hover:bg-brand-soft",
+    "bg-brand text-white hover:bg-[#2b3139] shadow-[0_1px_0_rgba(255,255,255,0.14)_inset,0_12px_26px_-16px_rgba(25,29,35,0.7)]",
+  secondary: "border border-line-strong bg-sheet text-ink hover:border-ink hover:bg-lilac",
+  quiet: "text-ink hover:bg-brand-soft",
 } as const;
 const SIZE = {
   md: "h-12 px-5 text-[16px]",
@@ -30,7 +30,7 @@ export const btnClass = (
   size: keyof typeof SIZE = "md",
   extra = "",
 ) =>
-  `inline-flex items-center justify-center gap-2 rounded-[14px] font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${BTN[variant]} ${SIZE[size]} ${extra}`;
+  `inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${BTN[variant]} ${SIZE[size]} ${extra}`;
 
 export function Button({
   children,
@@ -121,9 +121,9 @@ export function Panel({
       ? "bg-lilac border-transparent"
       : tone === "lift"
         ? "bg-sheet border-line shadow-[var(--shadow-lift)]"
-        : "bg-sheet border-line";
+        : "bg-sheet border-line shadow-[var(--shadow-quiet)]";
   return (
-    <As className={`rounded-[24px] border ${t} ${className}`} {...rest}>
+    <As className={`rounded-[28px] border ${t} ${className}`} {...rest}>
       {children}
     </As>
   );
@@ -162,7 +162,7 @@ export function ProgressBar({
   size?: "sm" | "md";
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  const fill = tone === "mint" ? "bg-mint" : tone === "amber" ? "bg-amber-fill" : "bg-brand";
+  const fill = tone === "mint" ? "bg-mint" : tone === "amber" ? "bg-amber-fill" : "bg-[#57707a]";
   return (
     <div
       role="progressbar"
@@ -173,7 +173,7 @@ export function ProgressBar({
       className={`w-full overflow-hidden rounded-full bg-lilac-2 ${size === "sm" ? "h-1.5" : "h-2.5"}`}
     >
       <div
-        className={`h-full rounded-full ${fill} transition-[width] duration-500`}
+        className={`h-full rounded-full ${fill} transition-[width] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]`}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -196,13 +196,13 @@ export function LevelRing({
     c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#E2E8EA" strokeWidth="6" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke="#EFEAEE" strokeWidth="6" />
       <circle
         cx="32"
         cy="32"
         r={r}
         fill="none"
-        stroke="#57707A"
+        stroke="#F9A8D4"
         strokeWidth="6"
         strokeLinecap="round"
         strokeDasharray={c}
@@ -214,7 +214,7 @@ export function LevelRing({
         x="32"
         y="38"
         textAnchor="middle"
-        fontFamily="Bricolage Grotesque, system-ui"
+        fontFamily="Montserrat, system-ui"
         fontWeight="800"
         fontSize="20"
         fill="#191D23"
@@ -264,12 +264,12 @@ export function PageTitle({
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 items-start gap-3">
         {icon && (
-          <span className="mt-1 hidden h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-brand-soft text-brand sm:flex">
+          <span className="mt-1 hidden h-12 w-12 shrink-0 items-center justify-center rounded-[18px] bg-brand-soft text-ink sm:flex">
             <Icon name={icon} size={24} />
           </span>
         )}
         <div className="min-w-0">
-          <h1 className="font-display text-[30px] font-bold leading-[1.1] tracking-tight md:text-[38px]">
+          <h1 className="font-display text-[30px] font-extrabold leading-[1.1] tracking-tight md:text-[40px]">
             {title}
           </h1>
           {sub && (
@@ -306,8 +306,8 @@ export function Empty({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[24px] border border-dashed border-line-strong bg-sheet p-6">
-      <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-lilac text-brand">
+    <div className="flex flex-col items-start gap-3 rounded-[28px] border border-dashed border-line-strong bg-sheet/80 p-7">
+      <span className="flex h-12 w-12 items-center justify-center rounded-[18px] bg-brand-soft text-ink">
         <Icon name={icon} size={24} />
       </span>
       <h2 className="font-display text-[20px] font-bold leading-tight">{title}</h2>
@@ -321,7 +321,7 @@ export function Skeleton({ h = 160, className = "" }: { h?: number; className?: 
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-[24px] bg-lilac motion-reduce:animate-none ${className}`}
+      className={`animate-pulse rounded-[28px] bg-lilac motion-reduce:animate-none ${className}`}
       style={{ height: h }}
     />
   );

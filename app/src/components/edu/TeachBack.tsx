@@ -81,7 +81,7 @@ export function TeachBack({ pack, onDone }: { pack: LessonPack; onDone: () => vo
   };
 
   return (
-    <div className="rounded-[14px] bg-sheet p-5 shadow-[0_12px_32px_-18px_rgba(52,36,140,0.35)] md:p-7">
+    <div className="rounded-[14px] bg-sheet p-5 shadow-[0_12px_32px_-18px_rgba(87,112,122,0.35)] md:p-7">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-[#E57AA0] font-display text-lg font-bold text-[#b44a72]" aria-hidden="true">R</span>
         <div>

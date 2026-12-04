@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { L, Lang } from "../../content/types";
 import type { Glow } from "../../lib/model";
 import { useLearner } from "../../lib/store";
-import { AppHeader, PublicHeader } from "../universe/Shell";
+import { AppHeader, AppShell, PublicHeader } from "../universe/Shell";
 
 export const GLOW_LABEL: Record<Glow, L> = {
   unexplored: { en: "Not explored yet", bn: "এখনো দেখা হয়নি" },
@@ -231,12 +231,5 @@ export function PaperPage({ children }: { children: ReactNode }) {
 }
 
 function LegacyFrame({ children }: { children: ReactNode }) {
-  const { lang, account } = useLearner();
-  return (
-    <div className="relative min-h-dvh bg-canvas pb-28 lg:pb-12" lang={lang}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-[10px] focus:bg-brand focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
-      {account ? <AppHeader /> : <PublicHeader />}
-      <div id="main">{children}</div>
-    </div>
-  );
+  return <AppShell bare>{children}</AppShell>;
 }

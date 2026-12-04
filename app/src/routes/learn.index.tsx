@@ -28,12 +28,17 @@ function Learn() {
   const ready = data?.books.filter((b) => b.status === "indexed").length ?? 0;
   return (
     <PaperPage>
-      <main className="mx-auto w-full max-w-5xl space-y-7 px-4 pt-6 md:px-6">
+      <main className="mx-auto w-full max-w-[1180px] space-y-7 px-4 pt-5 md:px-8 md:pt-8">
+        <nav aria-label={tx("Breadcrumb", "অবস্থান")} className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-ink-mid">
+          <Link to="/dashboard" className="hover:text-ink">{tx("Home", "হোম")}</Link><span aria-hidden="true">›</span>
+          <span className="text-ink" aria-current="page">{tx("Learning Library", "লার্নিং লাইব্রেরি")}</span><span aria-hidden="true">›</span>
+          <span>{tx("Class 7", "৭ম শ্রেণি")}</span>
+        </nav>
         <PageHeader title={tx("Class 7 · your eight subjects", "৭ম শ্রেণি · তোমার আটটি বিষয়")} subtitle={tx("NCTB textbooks for the 2026 academic year, organised by subject. Bangla 1st Paper has two books: Soptoborna and Anandapath.", "২০২৬ শিক্ষাবর্ষের এনসিটিবি পাঠ্যবই, বিষয় অনুযায়ী সাজানো। বাংলা প্রথম পত্রে দুটি বই: সপ্তবর্ণা ও আনন্দপাঠ।")} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <fieldset>
             <legend className="mb-2 text-sm font-semibold text-ink-mid">{tx("Version (which official books)", "ভার্সন (কোন সরকারি বই)")}</legend>
-            <div role="radiogroup" className="flex gap-1 rounded-[14px] bg-sheet p-1 shadow-[0_1px_2px_rgba(52,36,140,0.12)]">
+            <div role="radiogroup" className="flex gap-1 rounded-[14px] bg-sheet p-1 shadow-[0_1px_2px_rgba(87,112,122,0.12)]">
               {(["bangla", "english"] as const).map((x) => (
                 <button key={x} type="button" role="radio" aria-checked={medium === x} onClick={() => setMedium(x)} className={`h-10 rounded-[10px] px-4 text-[15px] font-semibold ${medium === x ? "bg-brand text-sheet" : "text-ink-mid hover:text-ink"}`}>
                   {x === "bangla" ? tx("Bangla medium", "বাংলা মাধ্যম") : tx("English version", "ইংলিশ ভার্সন")}
@@ -57,10 +62,12 @@ function Learn() {
             </p>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {data.subjects.map((s) => (
-                <li key={s.id} className={`${card} flex flex-col p-5`}>
+                <li key={s.id} className={`${card} flex flex-col p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] motion-reduce:hover:translate-y-0`}>
                   <Link to="/subjects/$subjectId" params={{ subjectId: s.id }} search={{ medium }} className="group">
-                    <span aria-hidden="true" className="block h-1.5 w-10 rounded-full" style={{ background: s.hue }} />
-                    <span className="font-display mt-3 block text-lg font-bold leading-snug group-hover:underline">{t(s.label)}</span>
+                    <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-[18px]" style={{ background: `${s.hue}1f`, color: s.hue }}>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5Z" /><path d="M8 7h7" /></svg>
+                    </span>
+                    <span className="font-display mt-4 block text-[19px] font-bold leading-snug group-hover:underline">{t(s.label)}</span>
                     <span className="block text-sm text-ink-mid">{t({ en: s.label.bn, bn: s.label.en })}</span>
                   </Link>
                   <ul className="mt-3 space-y-2">
@@ -83,7 +90,7 @@ function Learn() {
             <p className="text-xs text-ink-low">{tx("Books are the owner-supplied NCTB PDFs. A book becomes searchable by the tutor only after its text is imported and an admin approves it. Excerpts are short and cited; NCTB permission is pending.", "বইগুলো মালিকের দেওয়া এনসিটিবি পিডিএফ। লেখা আমদানি ও অ্যাডমিনের অনুমোদনের পরেই টিউটর বইয়ে খুঁজতে পারে। উদ্ধৃতি সংক্ষিপ্ত ও উৎসসহ; এনসিটিবির অনুমতি প্রক্রিয়াধীন।")}</p>
           </>
         )}
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-night-0 p-6 text-cloth shadow-[0_18px_40px_-28px_rgba(52,36,140,0.55)]">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-night-0 p-6 text-cloth shadow-[0_18px_40px_-28px_rgba(87,112,122,0.55)]">
           <div>
             <h2 className="font-display text-xl font-bold">{tx("Interactive lessons", "ইন্টারঅ্যাকটিভ পাঠ")}</h2>
             <p className="mt-1 max-w-[52ch] text-cloth-mid">{tx("Three hands-on lessons written by IntelliHorizon: falling objects, comparing fractions and where a tree's mass comes from.", "ইন্টেলিহরাইজনের লেখা তিনটি হাতে-কলমে পাঠ: পড়ন্ত বস্তু, ভগ্নাংশ তুলনা আর গাছের ভর কোথা থেকে আসে।")}</p>

@@ -77,14 +77,15 @@ pa.on("pageerror", (e) => console.log("PAGEERROR A", e.message));
 await register(pa, { name: "Nadia Rahman", username: "nadia_r", email: "nadia@example.com" });
 check("new signup is a student, never an admin", sql("SELECT role FROM users WHERE email = 'nadia@example.com'")[0].role === "student");
 await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("heading", { name: "Nadia" }).waitFor({ timeout: 15000 });
-check("dashboard greets the student by display name", true);
-check("dashboard shows all eight subjects", (await pa.locator("a[href^='/subjects/']").count()) >= 8);
-check("first-session suggestion is the chapter with checked questions", await pa.getByText(/most checked questions so far \(22\)/).isVisible());
+await pa.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
+check("dashboard greets the student by display name", /, Nadia\b/.test(await pa.locator("#main").innerText()));
+check("dashboard opens the Learning Library, IntelliTutor and IntelliQuiz", (await pa.locator("[data-explore]").count()) === 3 && (await pa.locator("[data-explore='library']").getAttribute("href")) === "/learn");
+check("dashboard says the one next step", /^Next: start with /.test(await pa.getByTestId("next-action").innerText()));
+check("first-session suggestion is the chapter with checked questions", await pa.getByText(/22 checked questions are ready/).isVisible());
 await pa.goto(`${BASE}/`);
 check("signed-in visitor to / still sees the public home, with a dashboard link", (await pa.getByRole("link", { name: "Open my dashboard" }).count()) === 1);
 await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("button", { name: "Start a Learning Session" }).click();
+await pa.getByRole("button", { name: "Continue Learning" }).click();
 await pa.waitForURL(/\/practice\/session\//, { timeout: 15000 });
 const sessionUrl = pa.url();
 const sessionId = sessionUrl.split("/").pop();
@@ -151,8 +152,10 @@ await pa.getByRole("button", { name: /^2\. .*: Developing$/ }).first().click({ t
 await pa.getByText("Recommended next step").waitFor({ timeout: 10000 }).catch(() => undefined);
 check("Knowledge Map node shows its evidence and a recommended next step", (await pa.getByText("Recommended next step", { exact: true }).count()) === 1 && (await pa.getByText("Questions right", { exact: true }).count()) === 1);
 await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("heading", { name: "Nadia" }).waitFor({ timeout: 15000 });
-check("dashboard links the tutor, Knowledge Map and Horizon Path", (await pa.locator("a[href='/tutor']").count()) >= 1 && (await pa.locator("a[href='/knowledge-map']").count()) >= 1 && (await pa.locator("a[href='/path']").count()) >= 1);
+await pa.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
+check("dashboard links the tutor and every learning tool (Knowledge Map, Horizon Path via All learning tools)", (await pa.locator("a[href='/tutor']").count()) >= 1 && (await pa.getByTestId("all-tools").getAttribute("href")) === "/more");
+await pa.goto(`${BASE}/more`);
+check("All learning tools reaches Knowledge Map and Horizon Path", (await pa.locator("#main a[href='/knowledge-map']").count()) >= 1 && (await pa.locator("#main a[href='/path']").count()) >= 1);
 // Re-completing does not pay again
 await pa.goto(sessionUrl);
 await pa.getByRole("heading", { name: "Session complete" }).waitFor({ timeout: 15000 });
@@ -218,7 +221,7 @@ await pb.goto(`${BASE}/progress`);
 await pb.getByText("Your progress starts with one answer").waitFor({ timeout: 15000 });
 check("a new student's progress starts empty (nothing invented)", true);
 await pb.goto(`${BASE}/dashboard`);
-await pb.getByRole("heading", { name: "Rafi" }).waitFor({ timeout: 15000 });
+await pb.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
 const overflow = [];
 for (const p of ["/path", "/tutor", "/mistakes", "/dashboard", "/more", "/practice", "/progress", "/mastery", "/knowledge-map", "/achievements", "/missions", "/settings", "/help", "/learn", "/"]) {
   await pb.goto(`${BASE}${p}`);
@@ -228,7 +231,7 @@ for (const p of ["/path", "/tutor", "/mistakes", "/dashboard", "/more", "/practi
 }
 check("no horizontal overflow at 390px on main routes", overflow.length === 0, overflow.join(" "));
 await pb.goto(`${BASE}/dashboard`);
-check("phone bottom navigation has Home, Learn, Practice, AI Tutor and More", (await pb.locator("nav.fixed a").allTextContents()).join("|") === "Home|Learn|Practice|AI Tutor|More");
+{ const bn = (await pb.locator("nav.fixed a").allTextContents()).map((t) => t.trim()).join("|"); check("phone bottom navigation has Home, Library, Tutor, Quiz and More", bn === "Home|Library|Tutor|Quiz|More", bn); }
 await pb.screenshot({ path: "/tmp/u-dash-mobile.png", fullPage: true });
 
 // 5. Admin access: wrong code refused, owner code works once, then refused for anyone else

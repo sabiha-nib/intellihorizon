@@ -87,7 +87,7 @@ check("admin data endpoints refuse a signed-out visitor", anonOut.includes("not_
 
 // 3. Learning session integrity
 await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("button", { name: "Start a Learning Session" }).click();
+await pa.getByRole("button", { name: "Continue Learning" }).click();
 await pa.waitForURL(/\/practice\/session\//, { timeout: 15000 });
 const sessionId = pa.url().split("/").pop();
 await pa.getByRole("button", { name: "Start the session" }).click();
@@ -131,7 +131,7 @@ const h = res.headers();
 check("security headers are set (CSP, HSTS, referrer, permissions with camera off, no framing by other sites)", /frame-ancestors 'none'/.test(h["content-security-policy"] ?? "") && h["x-frame-options"] === "DENY" && !!h["strict-transport-security"] && !!h["referrer-policy"] && /camera=\(\)/.test(h["permissions-policy"] ?? ""), JSON.stringify(h).slice(0, 400));
 const files = [];
 const walk = (d) => { for (const f of readdirSync(d)) { const x = join(d, f); if (statSync(x).isDirectory()) walk(x); else if (/\.(js|html|json)$/.test(f)) files.push(x); } };
-walk("/home/user/website-17609620527ef5f4f428f302/app/dist/client");
+walk("/home/user/website-17609620527ef5f4f428f302/app/.output/public");
 const bundle = files.map((f) => readFileSync(f, "utf8")).join("\n");
 check("no owner code, admin token, owner-code hash or provider key in the browser bundle", !/EDU-[A-Z0-9]{5}-/.test(bundle) && !bundle.includes("local-test-admin-token") && !bundle.includes("919536ad4158793900e08e65d55d0bb81ebb984d06418d4d42c9588322eecabe") && !bundle.includes("test-key-not-secret"));
 

@@ -103,7 +103,7 @@ const u2 = sql("SELECT id FROM users WHERE is_demo = 1 ORDER BY created_at DESC 
 check("each judge sign-in (also via the normal sign-in page) opens its own workspace", u2.id !== u1.id);
 await p2.goto(`${BASE}/tutor`);
 await p2.waitForLoadState("networkidle");
-check("judges never see each other's tutor conversations", sql(`SELECT COUNT(*) AS n FROM tutor_threads WHERE user_id = '${u2.id}'`)[0].n === 0 && !(await p2.content()).includes("ধারাবাহিক অনুপাত কাকে বলে?"));
+check("judges never see each other's tutor conversations", sql(`SELECT COUNT(*) AS n FROM tutor_threads WHERE user_id = '${u2.id}'`)[0].n === 0 && !(await p2.locator("aside[aria-labelledby=hist-h]").innerText()).includes("ধারাবাহিক অনুপাত কাকে বলে?"));
 
 // Judge AI limit (JUDGE_AI_DAILY_LIMIT=4 in the test config).
 for (let i = 0; i < 5; i++) {

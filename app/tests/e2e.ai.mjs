@@ -116,7 +116,7 @@ await mode("ok");
 // 5. Keys stay on the server
 const files = [];
 const walk = (d) => { for (const f of readdirSync(d)) { const x = join(d, f); if (statSync(x).isDirectory()) walk(x); else if (/\.(js|html|css|json)$/.test(f)) files.push(x); } };
-walk("/home/user/website-17609620527ef5f4f428f302/app/dist/client");
+walk("/home/user/website-17609620527ef5f4f428f302/app/.output/public");
 check("the provider key never appears in the browser bundle", files.length > 0 && !files.some((f) => { const s = readFileSync(f, "utf8"); return s.includes("test-key-not-secret"); }));
 
 await browser.close();

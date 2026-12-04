@@ -91,7 +91,7 @@ export function QuestionCard({ q, reveal = true, onDone, cta }: { q: Question; r
   const mis = answer && !answer.correct ? findMisconception(q.concept, answer.misconception) : undefined;
 
   return (
-    <article className="rounded-[14px] bg-sheet p-5 shadow-[0_1px_0_rgba(52,36,140,0.08),0_12px_32px_-18px_rgba(52,36,140,0.35)] md:p-7">
+    <article className="rounded-[14px] bg-sheet p-5 shadow-[0_1px_0_rgba(87,112,122,0.08),0_12px_32px_-18px_rgba(87,112,122,0.35)] md:p-7">
       <div className="flex flex-wrap items-center gap-2">
         <SourceTag source={q.source} />
         <ReadAloud text={q.prompt[view]} lang={view} />

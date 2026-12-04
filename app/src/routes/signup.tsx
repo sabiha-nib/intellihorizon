@@ -257,7 +257,7 @@ function SignUp() {
               <legend className="mb-2 text-[15px] font-semibold">{tx("Country", "দেশ")}</legend>
               <div role="radiogroup" className="grid grid-cols-2 gap-1.5 rounded-[14px] bg-paper p-1.5">
                 {COUNTRIES.map((c) => (
-                  <button key={c.code} type="button" role="radio" aria-checked={form.country === c.code} onClick={() => set("country", c.code)} className={`h-11 rounded-[10px] text-[15px] font-semibold transition-all ${form.country === c.code ? "bg-sheet shadow-[0_1px_2px_rgba(52,36,140,0.18),0_4px_12px_-6px_rgba(52,36,140,0.4)]" : "text-ink-mid hover:text-ink"}`}>
+                  <button key={c.code} type="button" role="radio" aria-checked={form.country === c.code} onClick={() => set("country", c.code)} className={`h-11 rounded-[10px] text-[15px] font-semibold transition-all ${form.country === c.code ? "bg-sheet shadow-[0_1px_2px_rgba(87,112,122,0.18),0_4px_12px_-6px_rgba(87,112,122,0.4)]" : "text-ink-mid hover:text-ink"}`}>
                     {t(c.label)}
                   </button>
                 ))}
@@ -283,7 +283,7 @@ function SignUp() {
 
         {step === 2 && (
           <div className="edu-rise space-y-6">
-            <div className="flex items-center gap-4 rounded-[18px] bg-sheet p-4 shadow-[0_1px_0_rgba(52,36,140,0.06),0_16px_36px_-24px_rgba(52,36,140,0.5)]">
+            <div className="flex items-center gap-4 rounded-[18px] bg-sheet p-4 shadow-[0_1px_0_rgba(87,112,122,0.06),0_16px_36px_-24px_rgba(87,112,122,0.5)]">
               {form.avatar.kind === "file" ? <img src={form.avatar.url} alt="" className="h-16 w-16 rounded-full object-cover" /> : form.avatar.kind === "preset" ? <PresetArt id={form.avatar.id} size={64} /> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-night-2 text-xl font-bold text-cloth">{initials(form.fullName)}</span>}
               <div className="min-w-0">
                 <p className="truncate text-lg font-semibold">{form.fullName.trim()}</p>

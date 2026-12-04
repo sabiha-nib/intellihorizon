@@ -23,7 +23,7 @@ export const Route = createFileRoute("/account")({
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
   return (
-    <section className="rounded-[22px] bg-sheet p-5 shadow-[0_1px_0_rgba(52,36,140,0.06),0_18px_40px_-28px_rgba(52,36,140,0.55)] sm:p-7">
+    <section className="rounded-[22px] bg-sheet p-5 shadow-[0_1px_0_rgba(87,112,122,0.06),0_18px_40px_-28px_rgba(87,112,122,0.55)] sm:p-7">
       <h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>
       {desc && <p className="mt-1 text-[15px] text-ink-mid">{desc}</p>}
       <div className="mt-5">{children}</div>
@@ -127,7 +127,7 @@ function Profile({ a }: { a: AccountSummary }) {
           <legend className="mb-2 text-[15px] font-semibold">{tx("Country", "দেশ")}</legend>
           <div role="radiogroup" className="grid grid-cols-2 gap-1.5 rounded-[14px] bg-paper p-1.5">
             {COUNTRIES.map((c) => (
-              <button key={c.code} type="button" role="radio" aria-checked={f.country === c.code} onClick={() => set({ country: c.code })} className={`h-11 rounded-[10px] text-[15px] font-semibold ${f.country === c.code ? "bg-sheet shadow-[0_1px_2px_rgba(52,36,140,0.18)]" : "text-ink-mid"}`}>{tx(c.label.en, c.label.bn)}</button>
+              <button key={c.code} type="button" role="radio" aria-checked={f.country === c.code} onClick={() => set({ country: c.code })} className={`h-11 rounded-[10px] text-[15px] font-semibold ${f.country === c.code ? "bg-sheet shadow-[0_1px_2px_rgba(87,112,122,0.18)]" : "text-ink-mid"}`}>{tx(c.label.en, c.label.bn)}</button>
             ))}
           </div>
         </fieldset>
@@ -139,7 +139,7 @@ function Profile({ a }: { a: AccountSummary }) {
           <legend className="mb-2 text-[15px] font-semibold">{tx("Explain things to me in", "আমাকে বোঝাও")}</legend>
           <div role="radiogroup" className="grid grid-cols-2 gap-1.5 rounded-[14px] bg-paper p-1.5">
             {(["bn", "en"] as const).map((l) => (
-              <button key={l} type="button" role="radio" aria-checked={(f.explainLang ?? "en") === l} onClick={() => set({ explainLang: l })} className={`h-11 rounded-[10px] text-[15px] font-semibold ${(f.explainLang ?? "en") === l ? "bg-sheet shadow-[0_1px_2px_rgba(52,36,140,0.18)]" : "text-ink-mid"}`} lang={l}>{l === "bn" ? "বাংলা" : "English"}</button>
+              <button key={l} type="button" role="radio" aria-checked={(f.explainLang ?? "en") === l} onClick={() => set({ explainLang: l })} className={`h-11 rounded-[10px] text-[15px] font-semibold ${(f.explainLang ?? "en") === l ? "bg-sheet shadow-[0_1px_2px_rgba(87,112,122,0.18)]" : "text-ink-mid"}`} lang={l}>{l === "bn" ? "বাংলা" : "English"}</button>
             ))}
           </div>
           <p className="mt-2 text-sm text-ink-mid">{tx("This is the language of IntelliHorizon's guidance. Textbook excerpts stay in your textbook's language.", "এটি ইন্টেলিহরাইজনের নির্দেশনার ভাষা। পাঠ্যবইয়ের অংশ তোমার বইয়ের ভাষাতেই থাকে।")}</p>

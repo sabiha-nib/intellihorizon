@@ -10,17 +10,17 @@ export function StudioPage({ title, subtitle, next, needsAccount = true, why, no
   const { account } = useLearner();
   return (
     <PaperPage>
-      <main className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-6 md:px-6">
+      <main className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-5 md:px-8 md:pt-8">
         <PageHeader title={title} subtitle={subtitle} />
-        {note && <p className="rounded-[14px] bg-lilac px-3.5 py-2.5 text-sm leading-relaxed">{note}</p>}
+        {note && <p className="rounded-[18px] bg-sheet/70 px-4 py-3 text-[14px] leading-relaxed text-ink-mid">{note}</p>}
         {needsAccount && !account ? <SignInPrompt next={next} why={why ?? { en: "This belongs to your account.", bn: "এটি তোমার অ্যাকাউন্টের।" }} /> : children}
       </main>
     </PaperPage>
   );
 }
-export const btn = "inline-flex h-10 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-sheet hover:opacity-90 disabled:opacity-50";
-export const btnGhost = "inline-flex h-10 items-center justify-center rounded-full border border-ink-low/30 bg-sheet px-4 text-sm font-semibold hover:border-ink disabled:opacity-50";
-export const input = "w-full rounded-[12px] border border-ink-low/30 bg-sheet px-3 py-2 text-[15px] focus:border-brand focus:outline-none";
+export const btn = "inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#2b3139] disabled:opacity-50";
+export const btnGhost = "inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-sheet px-5 text-[15px] font-semibold transition-colors hover:border-ink hover:bg-lilac disabled:opacity-50";
+export const input = "w-full rounded-[16px] border border-line-strong bg-sheet px-4 py-2.5 text-[16px] transition-colors focus:border-ink focus:outline-none";
 export function Loading() { return <div className={`${card} h-32 animate-pulse motion-reduce:animate-none`} />; }
 export function ErrorLine({ code }: { code: string | null }) {
   const { tx } = useLearner();

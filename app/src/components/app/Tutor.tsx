@@ -466,7 +466,7 @@ export function Composer({ onSend, busy, autoFocus, initial = "" }: { onSend: (t
   };
   return (
     <div>
-    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex items-end gap-2 rounded-[22px] border border-ink-low/25 bg-sheet p-2 shadow-[0_18px_40px_-26px_rgba(52,36,140,0.6)] focus-within:border-ink">
+    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex items-end gap-2 rounded-[22px] border border-ink-low/25 bg-sheet p-2 shadow-[0_18px_40px_-26px_rgba(87,112,122,0.6)] focus-within:border-ink">
       <label htmlFor="ask" className="sr-only">{tx("Your question", "তোমার প্রশ্ন")}</label>
       <textarea
         id="ask"

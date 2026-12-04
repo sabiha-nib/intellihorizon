@@ -7,7 +7,7 @@ import { BOOKS, SUBJECTS, subjectById, type SubjectId } from "../../lib/curricul
 import type { SourceRef } from "../../lib/tutor/types";
 import { useLearner } from "../../lib/store";
 
-export const card = "rounded-[24px] border border-line bg-sheet shadow-[var(--shadow-quiet)]";
+export const card = "rounded-[28px] border border-line bg-sheet shadow-[var(--shadow-quiet)]";
 
 export function PageHeader({
   title,
@@ -21,7 +21,7 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl">
+        <h1 className="font-display text-[30px] font-extrabold leading-[1.1] tracking-tight md:text-[40px]">
           {title}
         </h1>
         {subtitle && (

@@ -191,7 +191,7 @@ export function DistrictCombobox({ value, onChange, error }: { value: string; on
         />
         <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-mid" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
         {open && (
-          <ul id={listId} role="listbox" className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-[14px] border border-ink-low/25 bg-sheet py-1.5 shadow-[0_18px_40px_-18px_rgba(52,36,140,0.45)]">
+          <ul id={listId} role="listbox" className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-[14px] border border-ink-low/25 bg-sheet py-1.5 shadow-[0_18px_40px_-18px_rgba(87,112,122,0.45)]">
             {options.length === 0 && <li className="px-4 py-3 text-sm text-ink-mid">{tx("No district matches that.", "এমন কোনো জেলা নেই।")}</li>}
             {options.map((d, i) => (
               <li
@@ -236,7 +236,7 @@ export function GradePicker({ value, onChange, error }: { value: number | null; 
             aria-checked={value === g.value}
             aria-label={t(g.label)}
             onClick={() => onChange(g.value)}
-            className={`h-11 rounded-[10px] text-[15px] font-bold transition-all duration-150 ${value === g.value ? "bg-sheet text-ink shadow-[0_1px_2px_rgba(52,36,140,0.18),0_4px_12px_-6px_rgba(52,36,140,0.4)]" : "text-ink-mid hover:text-ink"}`}
+            className={`h-11 rounded-[10px] text-[15px] font-bold transition-all duration-150 ${value === g.value ? "bg-sheet text-ink shadow-[0_1px_2px_rgba(87,112,122,0.18),0_4px_12px_-6px_rgba(87,112,122,0.4)]" : "text-ink-mid hover:text-ink"}`}
           >
             {t({ en: String(g.value), bn: ["৬", "৭", "৮", "৯", "১০"][g.value - 6] ?? String(g.value) })}
           </button>
@@ -296,7 +296,7 @@ export function CurriculumPicker({ value, other, otherText, onChange, errors }: 
 export function AuthButton({ children, loading, loadingLabel, disabled, type = "submit", onClick, tone = "primary" }: { children: ReactNode; loading?: boolean; loadingLabel?: string; disabled?: boolean; type?: "submit" | "button"; onClick?: () => void; tone?: "primary" | "quiet" | "danger" }) {
   const styles =
     tone === "primary"
-      ? "bg-brand text-sheet hover:bg-brand-deep shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_8px_20px_-12px_rgba(52,36,140,0.8)]"
+      ? "bg-brand text-sheet hover:bg-brand-deep shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_8px_20px_-12px_rgba(87,112,122,0.8)]"
       : tone === "danger"
         ? "bg-again text-sheet hover:bg-[#a9432f]"
         : "border border-ink-low/35 bg-sheet text-ink hover:border-ink";

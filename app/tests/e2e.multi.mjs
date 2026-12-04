@@ -164,7 +164,7 @@ check("admin: withheld answers listed for human review", /Withheld for human rev
 const html = (await pa.content()) + (await p.content());
 check("no provider key appears in any page", !["test-anthropic-key", "test-gemini-key", "test-openai-key"].some((k) => html.includes(k)));
 // Secret NAMES appear in the admin setup instructions; secret VALUES and the server-side adapter code must not ship.
-const bundles = execSync("cat /home/user/website-17609620527ef5f4f428f302/app/dist/client/assets/*.js | grep -c -E 'test-anthropic-key|test-gemini-key|test-openai-key|x-goog-api-key|anthropic-version|configuredProviders' || true", { encoding: "utf8" }).trim();
+const bundles = execSync("cat /home/user/website-17609620527ef5f4f428f302/app/.output/public/assets/*.js | grep -c -E 'test-anthropic-key|test-gemini-key|test-openai-key|x-goog-api-key|anthropic-version|configuredProviders' || true", { encoding: "utf8" }).trim();
 check("no provider key value or adapter code in the browser bundle", bundles === "0", bundles);
 
 await browser.close();
