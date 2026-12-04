@@ -58,3 +58,33 @@ describe("Gemini embeddings", () => {
     expect(auth).toBe("Bearer secret");
   });
 });
+
+import { callProvider, configuredProviders, geminiThinks } from "../src/lib/ai/providers";
+
+describe("Gemini speed and time limits", () => {
+  test("Gemini 3+ gets a low thinking level, earlier models get none", async () => {
+    expect(geminiThinks("gemini-3.8-flash")).toBe(true);
+    expect(geminiThinks("gemini-4-argon")).toBe(true);
+    expect(geminiThinks("gemini-2.5-flash")).toBe(false);
+    let body: { generationConfig?: { thinkingConfig?: { thinkingLevel?: string }; maxOutputTokens?: number } } = {};
+    const fetcher = (async (_u: string, init: RequestInit) => {
+      body = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const cfg = configuredProviders({ GEMINI_API_KEY: "k", GEMINI_MODEL: "gemini-3.8-flash" }).find((c) => c.id === "gemini")!;
+    await callProvider(cfg, { system: "s", user: "u" }, { maxTokens: 900 }, fetcher, 0);
+    expect(body.generationConfig?.thinkingConfig?.thinkingLevel).toBe("LOW");
+    expect(body.generationConfig?.maxOutputTokens).toBe(cfg.maxTokens + 1024);
+    const old = configuredProviders({ GEMINI_API_KEY: "k", GEMINI_MODEL: "gemini-2.5-flash" }).find((c) => c.id === "gemini")!;
+    await callProvider(old, { system: "s", user: "u" }, { maxTokens: 900 }, fetcher, 0);
+    expect(body.generationConfig?.thinkingConfig).toBeUndefined();
+  });
+  test("a call never runs past its deadline, retries included", async () => {
+    const slow = (async (_u: string, init: RequestInit) => new Promise((_res, rej) => { (init.signal as AbortSignal).addEventListener("abort", () => rej(Object.assign(new Error("aborted"), { name: "AbortError" }))); })) as unknown as typeof fetch;
+    const cfg = configuredProviders({ GEMINI_API_KEY: "k", GEMINI_MODEL: "gemini-3.8-flash" }).find((c) => c.id === "gemini")!;
+    const t0 = Date.now();
+    const r = await callProvider(cfg, { system: "s", user: "u" }, { deadlineAt: Date.now() + 2500 }, slow, 3);
+    expect(r.ok).toBe(false);
+    expect(Date.now() - t0).toBeLessThan(3500);
+  });
+});

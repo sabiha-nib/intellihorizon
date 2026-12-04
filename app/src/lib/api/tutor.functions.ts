@@ -150,6 +150,8 @@ export const ask = createServerFn({ method: "POST" })
     langMode: z.enum(LANG_MODES as [string, ...string[]]).default("auto"),
   }))
   .handler(async ({ data }) => {
+    // The whole answer must fit well inside the 60-second function limit and the page's wait, AI included.
+    const deadlineAt = Date.now() + 38000;
     const g = await guard();
     if (g.error) return g.error;
     const question = data.question.normalize("NFC").trim();
@@ -309,6 +311,7 @@ export const ask = createServerFn({ method: "POST" })
         ai = await explain(g.DB, bindings() as unknown as Record<string, string | undefined>, {
           userId: g.me.id, question, persona: data.persona, lang: explainLang, excerpts: r.excerpts, learner, evidence: status === "partial" ? "partial" : "sufficient",
           style: data.style ? STYLE_PROMPT[data.style] : null, socratic: (data.persona === "socratic" && data.style !== "direct") || data.style === "questions", previous, subjectKey: ctx.subjectId,
+          deadlineAt,
         });
       }
       payload = {

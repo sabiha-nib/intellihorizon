@@ -14,7 +14,7 @@ import { type CallMessage, type CallOptions, type CallResult, type ProviderConfi
 
 type Env = Record<string, string | undefined>;
 
-export type OrchestratorCtx = { DB: D1Database; env: Env; userId: string; purpose: string; fetcher?: typeof fetch };
+export type OrchestratorCtx = { DB: D1Database; env: Env; userId: string; purpose: string; fetcher?: typeof fetch; /** Epoch ms by which every AI call must be over. */ deadlineAt?: number };
 export type CallRole = "primary" | "fallback" | "verifier" | "independent";
 export type Failure = { provider: ProviderId; code: string };
 
@@ -113,7 +113,7 @@ export async function generate(ctx: OrchestratorCtx, task: Task, msg: CallMessag
   for (let i = 0; i < r.order.length; i++) {
     const cfg = providerFor(ctx.env, r.order[i])!;
     if (await overDailyCap(ctx.DB, cfg)) { failures.push({ provider: cfg.id, code: "daily_cap" }); continue; }
-    const res = await callProvider(cfg, msg, opts, ctx.fetcher, retries);
+    const res = await callProvider(cfg, msg, { ...opts, deadlineAt: opts.deadlineAt ?? ctx.deadlineAt }, ctx.fetcher, retries);
     const role: CallRole = i === 0 ? "primary" : "fallback";
     if (res.ok && (!opts.accept || opts.accept(res.text))) {
       await logCall(ctx, { group, task, strategy: r.strategy, role, cfg, res, status: opts.status ? opts.status(res.text) : "ok", checks: opts.checks?.(res.text), sources: opts.sources });
@@ -141,7 +141,7 @@ export async function consult(ctx: OrchestratorCtx, group: string, r: Route, id:
   if (!cfg) return null;
   // A second opinion is optional, so a provider at its free-tier cap is simply not consulted.
   if (await overDailyCap(ctx.DB, cfg)) return null;
-  const res = await callProvider(cfg, msg, opts, ctx.fetcher, num(ctx.env.AI_RETRIES, 1, 0, 3));
+  const res = await callProvider(cfg, msg, { ...opts, deadlineAt: opts.deadlineAt ?? ctx.deadlineAt }, ctx.fetcher, num(ctx.env.AI_RETRIES, 1, 0, 3));
   await logCall(ctx, { group, task: r.task, strategy: r.strategy, role, cfg, res, status: res.ok ? "ok" : res.code });
   return res;
 }

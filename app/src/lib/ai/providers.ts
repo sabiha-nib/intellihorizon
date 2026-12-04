@@ -49,12 +49,14 @@ export type ProviderConfig = {
   /** USD per million tokens, for cost estimates only. */
   price: { input: number; output: number } | null;
   legacyChat?: boolean;
+  /** Gemini 3+ thinking level (MINIMAL, LOW, MEDIUM, HIGH); null keeps LOW. */
+  thinking?: string | null;
   /** Calls per UTC day this deployment will make to the provider (keeps free-tier use under the vendor's cap). null = no cap. */
   dailyCap: number | null;
 };
 
 export type CallMessage = { system: string; user: string; image?: { mime: string; base64: string } | null };
-export type CallOptions = { maxTokens?: number; json?: boolean };
+export type CallOptions = { maxTokens?: number; json?: boolean; /** Epoch ms by which the call must be over (timeouts and retries shrink to fit). */ deadlineAt?: number };
 export type CallResult =
   | { ok: true; provider: ProviderId; text: string; model: string; usage: { input: number | null; output: number | null }; ms: number; attempts: number }
   | { ok: false; provider: ProviderId; code: "timeout" | "rate_limited" | "provider_error" | "bad_response" | "auth_failed" | "truncated"; status?: number; ms: number; attempts: number };
@@ -136,6 +138,7 @@ export function configuredProviders(env: Env): ProviderConfig[] {
       // Free-tier token-per-minute limits are small (Groq: 8K including the reply), so the compatible providers default lower.
       maxTokens: num(env[`${p}_MAX_TOKENS`], CHAT_COMPAT.includes(id) ? 1500 : 4096, 256, 16000),
       effort: (env[`${p}_EFFORT`] ?? "").trim().toLowerCase() || null,
+      thinking: ["MINIMAL", "LOW", "MEDIUM", "HIGH"].includes((env[`${p}_THINKING`] ?? "").trim().toUpperCase()) ? (env[`${p}_THINKING`] ?? "").trim().toUpperCase() : null,
       // All current Claude, Gemini and OpenAI flagship models accept images (per each vendor's model pages); the owner can
       // switch it off for a model that doesn't.
       // Groq/OpenRouter free text models don't take images unless the owner says the chosen model does.
@@ -219,7 +222,13 @@ function request(c: ProviderConfig, m: CallMessage, o: CallOptions): { url: stri
       body: {
         systemInstruction: { parts: [{ text: m.system }] },
         contents: [{ role: "user", parts: [{ text: m.user }, ...(m.image ? [{ inlineData: { mimeType: m.image.mime, data: m.image.base64 } }] : [])] }],
-        generationConfig: { maxOutputTokens: max, ...(o.json ? { responseMimeType: "application/json" } : {}) },
+        generationConfig: {
+          // Thinking tokens count against the output limit, so thinking models get room for both.
+          maxOutputTokens: geminiThinks(c.model) ? max + 1024 : max, ...(o.json ? { responseMimeType: "application/json" } : {}),
+          // Gemini 3 and later think before answering (medium by default), which is slow for long textbook prompts.
+          // Explanations come from the given passages, so a low level is enough. Earlier models reject this field.
+          ...(geminiThinks(c.model) ? { thinkingConfig: { thinkingLevel: c.thinking ?? "LOW" } } : {}),
+        },
       },
     };
   }
@@ -265,6 +274,9 @@ function parse(c: ProviderConfig, j: Record<string, unknown>): Parsed | null {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Gemini 3 and later accept thinkingConfig.thinkingLevel. */
+export const geminiThinks = (model: string) => /^gemini-([3-9]|\d{2,})/.test(model.trim());
+
 /**
  * One provider call with a timeout and at most `retries` retries on 429/5xx/timeout (short backoff).
  * Never throws; never includes the key or the prompt in what it returns.
@@ -274,9 +286,11 @@ export async function callProvider(c: ProviderConfig, m: CallMessage, o: CallOpt
   let attempts = 0;
   let last: CallResult | null = null;
   while (attempts <= retries) {
+    const left = o.deadlineAt ? o.deadlineAt - Date.now() : Infinity;
+    if (left < 1500) return last ?? { ok: false, provider: c.id, code: "timeout", ms: Date.now() - t0, attempts };
     attempts++;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), c.timeoutMs);
+    const timer = setTimeout(() => ctrl.abort(), Math.min(c.timeoutMs, left));
     try {
       const r = request(c, m, o);
       const res = await fetcher(r.url, { method: "POST", signal: ctrl.signal, headers: r.headers, body: JSON.stringify(r.body) });

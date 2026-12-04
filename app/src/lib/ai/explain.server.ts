@@ -77,6 +77,8 @@ function userPrompt(question: string, sources: (GroundSource & { book: string; c
 export type ExplainInput = {
   userId: string; question: string; persona: string; lang: "en" | "bn" | "mixed"; excerpts: Excerpt[]; learner: LearnerContext; evidence?: "sufficient" | "partial";
   style?: string | null; socratic?: boolean; subjectKey?: string | null;
+  /** Epoch ms by which the explanation must be ready; past it the student gets the passages without one. */
+  deadlineAt?: number;
   /** Bounded conversation memory: the previous question and what the tutor said or asked (never the whole history). */
   previous?: { question: string; tutorSaid: string | null; tutorAsked: string | null } | null;
 };
@@ -138,7 +140,7 @@ async function recordDispute(DB: D1Database, row: { userId: string; group: strin
 export async function explain(DB: D1Database, env: Env, input: ExplainInput, fetcher?: typeof fetch): Promise<AiExplanation & { orchestration?: Orchestration }> {
   if (!aiAvailable(env)) return { status: "not_configured", blocks: [], quotes: [] };
   if (!input.excerpts.length) return { status: "insufficient", blocks: [], quotes: [] };
-  const ctx: OrchestratorCtx = { DB, env, userId: input.userId, purpose: "explain", fetcher };
+  const ctx: OrchestratorCtx = { DB, env, userId: input.userId, purpose: "explain", fetcher, deadlineAt: input.deadlineAt };
   const allow = await allowance(ctx);
   if (allow.state !== "ok") return { status: "limit", blocks: [], quotes: [] };
   const grade = input.learner.grade ?? 7;
