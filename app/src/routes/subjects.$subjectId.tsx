@@ -5,7 +5,7 @@ import { call } from "../components/auth/messages";
 import { BookStatus, EmptyState, card } from "../components/app/kit";
 import { PaperPage } from "../components/edu/ui";
 import { getSubject } from "../lib/api/learning.functions";
-import { BOOKS, isSubjectId, subjectById } from "../lib/curriculum/registry";
+import { BOOKS, bnClass, isSubjectId, subjectById } from "../lib/curriculum/registry";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/subjects/$subjectId")({
@@ -32,7 +32,7 @@ function SubjectPage() {
     return (
       <PaperPage>
         <main className="mx-auto max-w-3xl px-4 pt-6">
-          <EmptyState title={tx("Not one of the eight subjects", "আটটি বিষয়ের একটি নয়")} body={tx("IntelliHorizon covers eight Class 7 subjects. This link doesn't match any of them.", "ইন্টেলিহরাইজন ৭ম শ্রেণির আটটি বিষয় কভার করে। এই লিংক তাদের কোনোটির সাথে মেলে না।")} action={<Link to="/learn" className="font-semibold underline decoration-dashed underline-offset-4">{tx("See the eight subjects", "আটটি বিষয় দেখো")}</Link>} />
+          <EmptyState title={tx("Not one of the eight subjects", "আটটি বিষয়ের একটি নয়")} body={tx("IntelliHorizon covers eight subjects. This link doesn't match any of them.", "ইন্টেলিহরাইজন আটটি বিষয় কভার করে। এই লিংক তাদের কোনোটির সাথে মেলে না।")} action={<Link to="/learn" className="font-semibold underline decoration-dashed underline-offset-4">{tx("See the eight subjects", "আটটি বিষয় দেখো")}</Link>} />
         </main>
       </PaperPage>
     );
@@ -46,8 +46,9 @@ function SubjectPage() {
         <header>
           <span aria-hidden="true" className="block h-1.5 w-14 rounded-full" style={{ background: s.hue }} />
           <h1 className="font-display mt-3 text-3xl font-bold tracking-tight md:text-4xl">{t(s.label)}</h1>
-          <p className="mt-1 text-ink-mid">{t({ en: s.label.bn, bn: s.label.en })} · {tx("Class 7", "৭ম শ্রেণি")} · {data ? (data.medium === "bangla" ? tx("Bangla medium", "বাংলা মাধ্যম") : tx("English version", "ইংলিশ ভার্সন")) : ""}</p>
-          {s.id === "bangla-1st" && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Soptoborna (prose and poems) and Anandapath (stories and a short play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সপ্তবর্ণা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটিকা)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
+          <p className="mt-1 text-ink-mid">{t({ en: s.label.bn, bn: s.label.en })} · {data ? tx(`Class ${data.grade}`, `${bnClass(data.grade)} শ্রেণি`) : ""} · {data ? (data.medium === "bangla" ? tx("Bangla medium", "বাংলা মাধ্যম") : tx("English version", "ইংলিশ ভার্সন")) : ""}</p>
+          {s.id === "bangla-1st" && data?.grade === 8 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Sahitya Kanika (prose and poems) and Anandapath (stories and a play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সাহিত্য-কণিকা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটক)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
+          {s.id === "bangla-1st" && data?.grade !== 8 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Soptoborna (prose and poems) and Anandapath (stories and a short play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সপ্তবর্ণা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটিকা)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
         </header>
         <nav aria-label={tx("Quick actions", "দ্রুত কাজ")} className="flex flex-wrap gap-2">
           <Link to="/tutor" search={{ subject: s.id }} className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-sheet">{tx(`Ask about ${s.short.en}`, `${s.short.bn} নিয়ে প্রশ্ন করো`)}</Link>

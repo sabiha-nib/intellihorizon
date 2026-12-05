@@ -39,7 +39,7 @@ function SearchPage() {
   return (
     <PaperPage>
       <main className="mx-auto w-full max-w-4xl space-y-6 px-4 pt-6 md:px-6">
-        <PageHeader title={tx("Search", "খোঁজো")} subtitle={tx("Subjects, books and chapters for Class 7. Signed in, it also searches your textbooks' text, your tutor conversations and your saved notes. Only yours.", "৭ম শ্রেণির বিষয়, বই ও অধ্যায়। সাইন ইন থাকলে পাঠ্যবইয়ের লেখা, তোমার টিউটর কথোপকথন আর সংরক্ষিত নোটেও খোঁজে। শুধু তোমারগুলো।")} />
+        <PageHeader title={tx("Search", "খোঁজো")} subtitle={tx("Subjects, books and chapters for your class. Signed in, it also searches your textbooks' text, your tutor conversations and your saved notes. Only yours.", "তোমার শ্রেণির বিষয়, বই ও অধ্যায়। সাইন ইন থাকলে পাঠ্যবইয়ের লেখা, তোমার টিউটর কথোপকথন আর সংরক্ষিত নোটেও খোঁজে। শুধু তোমারগুলো।")} />
         <form role="search" onSubmit={(e) => { e.preventDefault(); go({ q: text.trim() || undefined }); }} className="flex gap-2">
           <label htmlFor="sq" className="sr-only">{tx("Search", "খোঁজো")}</label>
           <input id="sq" type="search" value={text} maxLength={100} onChange={(e) => setText(e.target.value)} placeholder={tx("Try: Kabuliwala, photosynthesis, সন্ধি, Unit 3", "যেমন: কাবুলিওয়ালা, সালোকসংশ্লেষণ, সন্ধি, Unit 3")} className="h-12 flex-1 rounded-[14px] border border-ink-low/30 bg-sheet px-4 text-[16px] outline-none focus:border-ink" />

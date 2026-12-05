@@ -147,14 +147,14 @@ await pa.goto(threadUrl);
 await pa.waitForTimeout(2500);
 check("other account cannot read the conversation", (await pa.getByText(/process by which green plants/).count()) === 0, threadUrl);
 
-// 5. Class scope: a class 8 student gets no class 7 book
+// 5. Class scope: a class 9 student (no textbooks yet) gets no other class's book
 const C = await browser.newContext(); const pc = await C.newPage();
-await register(pc, { name: "Class Eight", username: "class_eight", email: "c8@example.com", grade: 8 });
+await register(pc, { name: "Class Nine", username: "class_nine", email: "c9@example.com", grade: 9 });
 await pc.goto(`${BASE}/tutor`);
 await pc.getByPlaceholder(/Ask a question/).fill("What is photosynthesis?");
 await pc.getByRole("button", { name: "Send" }).click();
-await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Class 7 has textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
-check("class 8 student is not served the class 7 book", true);
+await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Classes 7 and 8 have textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
+check("class 9 student is not served another class's book", true);
 
 // 6. Practice and progress
 await pb.goto(`${BASE}/practice`);

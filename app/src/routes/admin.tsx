@@ -19,6 +19,7 @@ import { JudgeAdmin } from "../components/admin/JudgeAdmin";
 import { ProviderEval } from "../components/admin/ProviderEval";
 import { ProviderConnections } from "../components/admin/ProviderConnections";
 import { aiAdminStatus } from "../lib/api/review.functions";
+import { SUPPORTED_GRADES } from "../lib/curriculum/registry";
 import { adminStatus, claimAdmin, importHistory, listBooks, previewPage, saveBook, setBookStatus, type AdminBook, type Row } from "../lib/api/admin.functions";
 import { SUBJECT_KEYS } from "../lib/curriculum/config";
 
@@ -96,7 +97,7 @@ function Admin() {
     setFormMsg(null);
     const r = await call(saveBook({ data: { id: sel, book: { ...form, edition: form.edition || null, officialUrl: form.officialUrl || null, licenseNote: form.licenseNote || null, pageOffset: form.pageOffset === "" ? null : Number(form.pageOffset) } } }));
     if (!r.ok) {
-      const m: Record<string, string> = { religion_excluded: "Religion subjects are out of scope in this phase.", official_url_not_nctb: "The official link must be on nctb.gov.bd.", duplicate_book: "A book for this class, version, subject and paper already exists.", subject_key_invalid: "Choose one of the eight registry subjects.", class_not_offered: "Only Class 7 (Bangla medium or English version) is offered." };
+      const m: Record<string, string> = { religion_excluded: "Religion subjects are out of scope in this phase.", official_url_not_nctb: "The official link must be on nctb.gov.bd.", duplicate_book: "A book for this class, version, subject and paper already exists.", subject_key_invalid: "Choose one of the eight registry subjects.", class_not_offered: "Only Classes 7 and 8 (Bangla medium or English version) are offered." };
       return setFormMsg(m[r.code] ?? `Not saved: ${r.code}`);
     }
     setFormMsg("Saved.");
@@ -144,7 +145,7 @@ function Admin() {
         )}
         {tab === "books" && <>
         <section className={`${card} space-y-3 p-5`} aria-labelledby="pack-h">
-          <h2 id="pack-h" className="font-display text-xl font-bold">Import the Class 7 OCR text pack</h2>
+          <h2 id="pack-h" className="font-display text-xl font-bold">Import an OCR text pack (Class 7 or Class 8)</h2>
           <PackImporter onDone={() => void load()} />
         </section>
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -164,7 +165,7 @@ function Admin() {
               <h2 className="font-display text-xl font-bold">{current ? "Textbook details" : "Register a textbook"}</h2>
               <p className="text-sm text-ink-mid">Copy title, subject name, paper and edition exactly as printed on the book. Leave anything you can't confirm empty.</p>
               <div className="grid gap-3 sm:grid-cols-3">
-                <label className="text-sm font-semibold">Class<select className={`${f} mt-1`} value={form.grade} onChange={(e) => setForm({ ...form, grade: Number(e.target.value) })}>{[7].map((g) => <option key={g} value={g}>{g}</option>)}</select></label>
+                <label className="text-sm font-semibold">Class<select className={`${f} mt-1`} value={form.grade} onChange={(e) => setForm({ ...form, grade: Number(e.target.value) })}>{SUPPORTED_GRADES.map((g) => <option key={g} value={g}>{g}</option>)}</select></label>
                 <label className="text-sm font-semibold">Version<select className={`${f} mt-1`} value={form.medium} onChange={(e) => setForm({ ...form, medium: e.target.value as "bangla" })}><option value="bangla">Bangla medium</option><option value="english">English version</option></select></label>
                 <label className="text-sm font-semibold">Book language<select className={`${f} mt-1`} value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value as "bn" })}><option value="bn">Bangla</option><option value="en">English</option></select></label>
                 <label className="text-sm font-semibold">Subject (registry)<select className={`${f} mt-1`} value={form.subjectKey} onChange={(e) => setForm({ ...form, subjectKey: e.target.value })}>{SUBJECT_KEYS.map((s) => <option key={s.key} value={s.key}>{s.label.en}</option>)}</select></label>

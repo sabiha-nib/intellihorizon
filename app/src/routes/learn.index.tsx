@@ -6,6 +6,7 @@ import { BookStatus, EmptyState, PageHeader, card } from "../components/app/kit"
 import { PaperPage } from "../components/edu/ui";
 import { btnClass } from "../components/universe/ui";
 import { getCatalog } from "../lib/api/learning.functions";
+import { bnClass } from "../lib/curriculum/registry";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/learn/")({
@@ -23,7 +24,7 @@ function Learn() {
   useEffect(() => {
     setData(null);
     setErr(false);
-    void call(getCatalog({ data: { grade: 7, medium } })).then((r) => (r.ok ? setData(r as Cat) : setErr(true)));
+    void call(getCatalog({ data: { grade: null, medium } })).then((r) => (r.ok ? setData(r as Cat) : setErr(true)));
   }, [medium]);
 
   const ready = data?.books.filter((b) => b.status === "indexed").length ?? 0;
@@ -31,7 +32,7 @@ function Learn() {
     <PaperPage>
       <main className="mx-auto w-full max-w-[1240px] space-y-7 px-4 pt-4 md:px-8 md:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <PageHeader title={tx("Your subjects", "তোমার বিষয়")} subtitle={tx("Class 7 · NCTB textbooks, 2026", "৭ম শ্রেণি · এনসিটিবি পাঠ্যবই, ২০২৬")} />
+          <PageHeader title={tx("Your subjects", "তোমার বিষয়")} subtitle={data ? tx(`Class ${data.grade} · NCTB textbooks, 2026`, `${bnClass(data.grade)} শ্রেণি · এনসিটিবি পাঠ্যবই, ২০২৬`) : tx("NCTB textbooks, 2026", "এনসিটিবি পাঠ্যবই, ২০২৬")} />
           <div role="radiogroup" aria-label={tx("Which official books", "কোন সরকারি বই")} className="flex gap-1 rounded-full border border-line bg-sheet p-1">
             {(["bangla", "english"] as const).map((x) => (
               <button key={x} type="button" role="radio" aria-checked={medium === x} onClick={() => setMedium(x)} className={`h-9 rounded-full px-4 text-[14px] font-semibold transition-colors ${medium === x ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-mid hover:text-ink"}`}>
@@ -40,8 +41,8 @@ function Learn() {
             ))}
           </div>
         </div>
-        {data && data.profileGrade !== null && data.profileGrade !== 7 && (
-          <p className="rounded-[14px] bg-sheet p-4 text-ink-mid">{tx(`Your profile says Class ${data.profileGrade}. IntelliHorizon is built for Classes 6–10, but so far only Class 7 has textbooks, so these are the Class 7 books.`, `তোমার প্রোফাইলে ${data.profileGrade} শ্রেণি দেওয়া আছে। ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ৭ম শ্রেণির পাঠ্যবই আছে, তাই এগুলো ৭ম শ্রেণির বই।`)}</p>
+        {data && data.profileGrade !== null && data.profileGrade !== data.grade && (
+          <p className="rounded-[14px] bg-sheet p-4 text-ink-mid">{tx(`Your profile says Class ${data.profileGrade}. IntelliHorizon is built for Classes 6–10, but so far only Classes ${data.supportedGrades.join(" and ")} have textbooks, so these are the Class ${data.grade} books.`, `তোমার প্রোফাইলে ${data.profileGrade} শ্রেণি দেওয়া আছে। ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ${data.supportedGrades.map(bnClass).join(" ও ")} শ্রেণির পাঠ্যবই আছে, তাই এগুলো ${bnClass(data.grade)} শ্রেণির বই।`)}</p>
         )}
         {err && <EmptyState title={tx("Couldn't load the subjects", "বিষয়গুলো লোড হয়নি")} body={tx("Check your connection and try again.", "সংযোগ দেখে আবার চেষ্টা করো।")} />}
         {!err && data === null && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <div key={i} className={`${card} h-40 animate-pulse motion-reduce:animate-none`} />)}</div>}

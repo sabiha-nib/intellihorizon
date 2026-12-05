@@ -1,0 +1,1120 @@
+[
+  {
+    "id": "490fc6b7-c8fb-5e5c-9408-7128361709fc",
+    "key": "sahittokonika",
+    "subjectId": "bangla-1st",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "সাহিত্য-কণিকা",
+    "titleLatin": "Sahitya Kanika",
+    "language": "bn",
+    "pdfPages": 138,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "সাহিত্য-কণিকা",
+      "সাহিত্য কণিকা",
+      "sahitya kanika",
+      "sahitto konika",
+      "sahityo konika",
+      "shahitto konika"
+    ],
+    "chapters": [
+      {
+        "id": "0888e019-2f40-56ef-8364-729f4b43539a",
+        "position": 1,
+        "label": "গদ্য ১",
+        "title": "অতিথির স্মৃতি (শরৎচন্দ্র চট্টোপাধ্যায়)",
+        "printedStart": 1,
+        "printedEnd": 6
+      },
+      {
+        "id": "ee7b07f6-fb5c-54f5-b957-470a676b0999",
+        "position": 2,
+        "label": "গদ্য ২",
+        "title": "পড়ে পাওয়া (বিভূতিভূষণ বন্দ্যোপাধ্যায়)",
+        "printedStart": 7,
+        "printedEnd": 15
+      },
+      {
+        "id": "ce096034-204f-5b8c-8aaa-866b0edeb500",
+        "position": 3,
+        "label": "গদ্য ৩",
+        "title": "ভাব ও কাজ (কাজী নজরুল ইসলাম)",
+        "printedStart": 16,
+        "printedEnd": 21
+      },
+      {
+        "id": "793c13c5-a9fc-5625-baf0-459fd8cd409d",
+        "position": 4,
+        "label": "গদ্য ৪",
+        "title": "লাইব্রেরি (মোতাহের হোসেন চৌধুরী)",
+        "printedStart": 22,
+        "printedEnd": 26
+      },
+      {
+        "id": "f7b05eda-8e28-5307-adb7-1e4842ea18a4",
+        "position": 5,
+        "label": "গদ্য ৫",
+        "title": "তৈলচিত্রের ভূত (মানিক বন্দ্যোপাধ্যায়)",
+        "printedStart": 27,
+        "printedEnd": 35
+      },
+      {
+        "id": "06625991-1e34-5764-9af1-48cdb2c52982",
+        "position": 6,
+        "label": "গদ্য ৬",
+        "title": "সুখী মানুষ (মমতাজউদদীন আহমদ)",
+        "printedStart": 36,
+        "printedEnd": 42
+      },
+      {
+        "id": "e1491459-29f4-5255-ba37-6bb565b8c21b",
+        "position": 7,
+        "label": "গদ্য ৭",
+        "title": "শিল্পকলার নানা দিক (মুস্তাফা মনোয়ার)",
+        "printedStart": 43,
+        "printedEnd": 47
+      },
+      {
+        "id": "0ff822bd-64a2-5a2e-a06c-5cc080488ecd",
+        "position": 8,
+        "label": "গদ্য ৮",
+        "title": "মংডুর পথে (বিপ্রদাশ বড়ুয়া)",
+        "printedStart": 48,
+        "printedEnd": 54
+      },
+      {
+        "id": "e606dcdd-6c8a-509f-918b-cfa62bdcc13e",
+        "position": 9,
+        "label": "গদ্য ৯",
+        "title": "বাংলা নববর্ষ (শামসুজ্জামান খান)",
+        "printedStart": 55,
+        "printedEnd": 61
+      },
+      {
+        "id": "e0abf31c-397e-52ae-80b8-0e634e957dad",
+        "position": 10,
+        "label": "গদ্য ১০",
+        "title": "বাংলা ভাষার জন্মকথা (হুমায়ুন আজাদ)",
+        "printedStart": 62,
+        "printedEnd": 66
+      },
+      {
+        "id": "56f729cf-3c7b-5ef7-8774-0cbba8853469",
+        "position": 11,
+        "label": "গদ্য ১১",
+        "title": "গণঅভ্যুত্থানের কথা (সংকলিত)",
+        "printedStart": 67,
+        "printedEnd": 73
+      },
+      {
+        "id": "9f1e204c-880b-5797-b3d0-d14d28873d44",
+        "position": 12,
+        "label": "কবিতা ১",
+        "title": "মানবধর্ম (লালন শাহ্)",
+        "printedStart": 74,
+        "printedEnd": 77
+      },
+      {
+        "id": "aea47e60-a9c2-52bb-b01d-91d2cb084fe3",
+        "position": 13,
+        "label": "কবিতা ২",
+        "title": "বঙ্গভূমির প্রতি (মাইকেল মধুসূদন দত্ত)",
+        "printedStart": 78,
+        "printedEnd": 81
+      },
+      {
+        "id": "fea3b484-2292-5912-98ba-c5ebc2654f13",
+        "position": 14,
+        "label": "কবিতা ৩",
+        "title": "প্রার্থনা (কায়কোবাদ)",
+        "printedStart": 82,
+        "printedEnd": 84
+      },
+      {
+        "id": "25b78f89-e976-5b61-a098-42730fd102b8",
+        "position": 15,
+        "label": "কবিতা ৪",
+        "title": "দুই বিঘা জমি (রবীন্দ্রনাথ ঠাকুর)",
+        "printedStart": 85,
+        "printedEnd": 91
+      },
+      {
+        "id": "7e0af7e4-19ce-5d32-943f-39bb5213aca2",
+        "position": 16,
+        "label": "কবিতা ৫",
+        "title": "পাছে লোকে কিছু বলে (কামিনী রায়)",
+        "printedStart": 92,
+        "printedEnd": 95
+      },
+      {
+        "id": "96d13fc0-3a8e-52df-8e5a-b0c638477e37",
+        "position": 17,
+        "label": "কবিতা ৬",
+        "title": "বাবুরের মহত্ত্ব (কালিদাস রায়)",
+        "printedStart": 96,
+        "printedEnd": 101
+      },
+      {
+        "id": "ee5d8e52-cd87-5355-b872-d61efee084cb",
+        "position": 18,
+        "label": "কবিতা ৭",
+        "title": "নারী (কাজী নজরুল ইসলাম)",
+        "printedStart": 102,
+        "printedEnd": 106
+      },
+      {
+        "id": "055e9b16-e6cc-56a5-b89f-c9a5f5b2d37d",
+        "position": 19,
+        "label": "কবিতা ৮",
+        "title": "আবার আসিব ফিরে (জীবনানন্দ দাশ)",
+        "printedStart": 107,
+        "printedEnd": 110
+      },
+      {
+        "id": "ad214a53-88a2-5401-890d-9fd724a5ffea",
+        "position": 20,
+        "label": "কবিতা ৯",
+        "title": "রূপাই (জসীমউদ্দীন)",
+        "printedStart": 111,
+        "printedEnd": 114
+      },
+      {
+        "id": "cacf371f-eb43-5be4-b0f2-77af7bba4ec1",
+        "position": 21,
+        "label": "কবিতা ১০",
+        "title": "নদীর স্বপ্ন (বুদ্ধদেব বসু)",
+        "printedStart": 115,
+        "printedEnd": 118
+      },
+      {
+        "id": "e4b1f32b-32a1-5c1f-8cbc-e0a2037f134c",
+        "position": 22,
+        "label": "কবিতা ১১",
+        "title": "জাগো তবে অরণ্য কন্যারা (সুফিয়া কামাল)",
+        "printedStart": 119,
+        "printedEnd": 122
+      },
+      {
+        "id": "a5bcb48a-8ad2-5cb6-9d3b-f4f7be613e0f",
+        "position": 23,
+        "label": "কবিতা ১২",
+        "title": "প্রার্থী (সুকান্ত ভট্টাচার্য)",
+        "printedStart": 123,
+        "printedEnd": 126
+      },
+      {
+        "id": "f1f4c8b1-8c05-5a21-bc2a-a1fdce9bb932",
+        "position": 24,
+        "label": "কবিতা ১৩",
+        "title": "একুশের গান (আবদুল গাফ্ফার চৌধুরী)",
+        "printedStart": 127,
+        "printedEnd": 132
+      }
+    ]
+  },
+  {
+    "id": "8270a497-9980-5e3c-8268-8be93e077941",
+    "key": "anandapath8",
+    "subjectId": "bangla-1st",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "আনন্দপাঠ",
+    "titleLatin": "Anandapath",
+    "language": "bn",
+    "pdfPages": 66,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "আনন্দপাঠ",
+      "anandapath",
+      "anondopath",
+      "ananda path",
+      "anandopath"
+    ],
+    "chapters": [
+      {
+        "id": "684be934-faf9-5fb7-87eb-51f304fab669",
+        "position": 1,
+        "label": null,
+        "title": "কাকতাড়ুয়া (সত্যজিৎ রায়)",
+        "printedStart": 1,
+        "printedEnd": 7
+      },
+      {
+        "id": "f7ee9c16-722c-596a-9b7c-5910005ec780",
+        "position": 2,
+        "label": null,
+        "title": "নয়া পত্তন (জহির রায়হান)",
+        "printedStart": 8,
+        "printedEnd": 14
+      },
+      {
+        "id": "a34c264d-3312-595c-a3ee-52f83a4b276e",
+        "position": 3,
+        "label": null,
+        "title": "হেমোপ্যাথি, এ্যালোপ্যাথি (হাসান আজিজুল হক)",
+        "printedStart": 15,
+        "printedEnd": 22
+      },
+      {
+        "id": "38346848-d2bd-5227-adca-103da9747086",
+        "position": 4,
+        "label": null,
+        "title": "ডেভিড কপারফিল্ড (চার্লস ডিকেন্স; রূপান্তর: আখতারুজ্জামান ইলিয়াস)",
+        "printedStart": 23,
+        "printedEnd": 31
+      },
+      {
+        "id": "77266fee-229c-5f3d-97e3-26911f5c06e3",
+        "position": 5,
+        "label": null,
+        "title": "মুক্তি (অ্যালেক্স হ্যালি; অনুবাদ: গীতি সেন)",
+        "printedStart": 32,
+        "printedEnd": 38
+      },
+      {
+        "id": "300b11ed-7340-5866-9d39-5e74a40a8a84",
+        "position": 6,
+        "label": null,
+        "title": "ফিলিস্তিনের চিঠি (ঘাসান কানাফানি; অনুবাদ: মানবেন্দ্র বন্দ্যোপাধ্যায়)",
+        "printedStart": 39,
+        "printedEnd": 44
+      },
+      {
+        "id": "b4ff04ec-33bb-59cb-911e-e74803bfe1e7",
+        "position": 7,
+        "label": null,
+        "title": "তিরন্দাজ (যোগীন্দ্রনাথ সরকার)",
+        "printedStart": 45,
+        "printedEnd": 50
+      },
+      {
+        "id": "82117cf8-6773-5d52-84e3-2e5bfbadcef1",
+        "position": 8,
+        "label": "নাটক",
+        "title": "মানসিংহ ও ঈসা খাঁ (ইব্রাহীম খাঁ)",
+        "printedStart": 51,
+        "printedEnd": 55
+      },
+      {
+        "id": "927cdc4b-2424-53f7-86e7-a9c2bc852e8e",
+        "position": 9,
+        "label": "ভ্রমণ-কাহিনি",
+        "title": "কাবুলের শেষ প্রহরে (সৈয়দ মুজতবা আলী)",
+        "printedStart": 56,
+        "printedEnd": 60
+      }
+    ]
+  },
+  {
+    "id": "a5463fc0-9cfd-53dc-9278-b458078131f5",
+    "key": "bangla2-8",
+    "subjectId": "bangla-2nd",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "বাংলা ব্যাকরণ ও নির্মিতি",
+    "titleLatin": "Bangla Byakaran o Nirmiti",
+    "language": "bn",
+    "pdfPages": 142,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "বাংলা ব্যাকরণ ও নির্মিতি",
+      "ব্যাকরণ ও নির্মিতি",
+      "byakaran o nirmiti"
+    ],
+    "chapters": [
+      {
+        "id": "4060265a-03f3-5ec6-8d43-092f192735e5",
+        "position": 1,
+        "label": "১",
+        "title": "ভাষা",
+        "printedStart": 1,
+        "printedEnd": 8
+      },
+      {
+        "id": "53b90a94-d8fb-5dc1-bf98-d5f3c7313909",
+        "position": 2,
+        "label": "২",
+        "title": "ধ্বনি ও বর্ণ",
+        "printedStart": 9,
+        "printedEnd": 15
+      },
+      {
+        "id": "78d4ced0-b34b-5bac-ada5-23e13a0ba6d9",
+        "position": 3,
+        "label": "৩",
+        "title": "সন্ধি",
+        "printedStart": 16,
+        "printedEnd": 24
+      },
+      {
+        "id": "5e1d7cae-9ec7-57df-9d9f-2640c6533476",
+        "position": 4,
+        "label": "৪",
+        "title": "শব্দ ও পদ",
+        "printedStart": 25,
+        "printedEnd": 47
+      },
+      {
+        "id": "3f750151-b4f3-5ce1-9ed3-710bcdf3f301",
+        "position": 5,
+        "label": "৫",
+        "title": "শব্দগঠন",
+        "printedStart": 48,
+        "printedEnd": 54
+      },
+      {
+        "id": "7b8d594c-6c4c-57bc-abc3-b805e30682ae",
+        "position": 6,
+        "label": "৬",
+        "title": "বাক্য",
+        "printedStart": 55,
+        "printedEnd": 60
+      },
+      {
+        "id": "6db2acde-1a89-5fd4-8055-6a9ca7d59619",
+        "position": 7,
+        "label": "৭",
+        "title": "বিরামচিহ্ন",
+        "printedStart": 61,
+        "printedEnd": 65
+      },
+      {
+        "id": "1df0edc9-8ab5-5f44-8f1f-47e3227e7f5c",
+        "position": 8,
+        "label": "৮",
+        "title": "বানান",
+        "printedStart": 66,
+        "printedEnd": 70
+      },
+      {
+        "id": "2f5360d2-0735-5f71-b7ca-dc6bf36c0fc2",
+        "position": 9,
+        "label": "৯",
+        "title": "অভিধান",
+        "printedStart": 71,
+        "printedEnd": 73
+      },
+      {
+        "id": "92390fed-f919-5a7f-a0b5-f8d9b7988e67",
+        "position": 10,
+        "label": "১০",
+        "title": "শব্দার্থ",
+        "printedStart": 74,
+        "printedEnd": 91
+      },
+      {
+        "id": "5322474e-27fc-5e57-a44e-91a8ce71b0f8",
+        "position": 11,
+        "label": "নির্মিতি ১",
+        "title": "অনুধাবন শক্তি",
+        "printedStart": 92,
+        "printedEnd": 92
+      },
+      {
+        "id": "1dffb783-75a7-55cb-bece-72bdb60c3f48",
+        "position": 12,
+        "label": "নির্মিতি ২",
+        "title": "সারাংশ ও সারমর্ম",
+        "printedStart": 93,
+        "printedEnd": 96
+      },
+      {
+        "id": "8db48b9d-c981-56ed-91f4-c8fc8fa1e5c8",
+        "position": 13,
+        "label": "নির্মিতি ৩",
+        "title": "ভাব-সম্প্রসারণ",
+        "printedStart": 97,
+        "printedEnd": 101
+      },
+      {
+        "id": "1de6139d-2856-58f0-820a-39e1b304da90",
+        "position": 14,
+        "label": "নির্মিতি ৪",
+        "title": "পত্র রচনা",
+        "printedStart": 102,
+        "printedEnd": 111
+      },
+      {
+        "id": "5fb636ed-6782-5b8d-a6f7-a7cdf8492e3d",
+        "position": 15,
+        "label": "নির্মিতি ৫",
+        "title": "প্রবন্ধ রচনা",
+        "printedStart": 112,
+        "printedEnd": 136
+      }
+    ]
+  },
+  {
+    "id": "71f58001-e50f-5018-ae75-72324cfe137c",
+    "key": "english1-8",
+    "subjectId": "english-1st",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "English For Today",
+    "titleLatin": "English For Today",
+    "language": "en",
+    "pdfPages": 162,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "english for today"
+    ],
+    "chapters": [
+      {
+        "id": "a7657116-a74d-5867-8377-632da62b4015",
+        "position": 1,
+        "label": "Unit 1",
+        "title": "A Glimpse of Our Culture",
+        "printedStart": 1,
+        "printedEnd": 12
+      },
+      {
+        "id": "675e3347-b209-59ee-8ea7-2093138a24ec",
+        "position": 2,
+        "label": "Unit 2",
+        "title": "Food and Nutrition",
+        "printedStart": 13,
+        "printedEnd": 19
+      },
+      {
+        "id": "9a1157d9-18ba-580b-94f8-590394e093ed",
+        "position": 3,
+        "label": "Unit 3",
+        "title": "Health and Hygiene",
+        "printedStart": 20,
+        "printedEnd": 33
+      },
+      {
+        "id": "d2211e4f-0675-50e8-863e-d9f4339779d2",
+        "position": 4,
+        "label": "Unit 4",
+        "title": "Check Your References",
+        "printedStart": 34,
+        "printedEnd": 43
+      },
+      {
+        "id": "1260fe5e-723d-5bbd-9fbb-a2e088870f3e",
+        "position": 5,
+        "label": "Unit 5",
+        "title": "Humans and Environment",
+        "printedStart": 44,
+        "printedEnd": 61
+      },
+      {
+        "id": "3fa446f2-abca-5159-82ff-dbf7c0e73a89",
+        "position": 6,
+        "label": "Unit 6",
+        "title": "Going on a Trip",
+        "printedStart": 62,
+        "printedEnd": 79
+      },
+      {
+        "id": "8f34a832-4dda-5ada-b019-2e679678eef0",
+        "position": 7,
+        "label": "Unit 7",
+        "title": "Occupations at Risk",
+        "printedStart": 80,
+        "printedEnd": 93
+      },
+      {
+        "id": "74371d46-67b2-5809-a309-11e4bd7956ad",
+        "position": 8,
+        "label": "Unit 8",
+        "title": "News! News! News!",
+        "printedStart": 94,
+        "printedEnd": 112
+      },
+      {
+        "id": "574d4b54-d44e-5659-a9be-4258967c0e56",
+        "position": 9,
+        "label": "Unit 9",
+        "title": "Things that Have Changed Our Lives",
+        "printedStart": 113,
+        "printedEnd": 131
+      },
+      {
+        "id": "e9159256-706e-5dd6-ae19-771dec8b5f52",
+        "position": 10,
+        "label": "Unit 10",
+        "title": "Fables",
+        "printedStart": 132,
+        "printedEnd": 140
+      },
+      {
+        "id": "820694e0-890b-5a9d-ac89-0ff06ea8da2d",
+        "position": 11,
+        "label": "Unit 11",
+        "title": "Women's Role in Uprisings",
+        "printedStart": 141,
+        "printedEnd": 144
+      },
+      {
+        "id": "8345ed54-8538-59a6-bfab-2e987f9bd379",
+        "position": 12,
+        "label": null,
+        "title": "Sample Question",
+        "printedStart": 145,
+        "printedEnd": 156
+      }
+    ]
+  },
+  {
+    "id": "1238c319-6b30-5de4-b18a-caa21f7c1363",
+    "key": "english2-8",
+    "subjectId": "english-2nd",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "English Grammar and Composition",
+    "titleLatin": "English Grammar and Composition",
+    "language": "en",
+    "pdfPages": 250,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "english grammar and composition",
+      "grammar and composition"
+    ],
+    "chapters": [
+      {
+        "id": "5b0a64f9-ec68-5094-a15d-0e0b00a8a92f",
+        "position": 1,
+        "label": "Unit 1",
+        "title": "Parts of Speech",
+        "printedStart": 1,
+        "printedEnd": 52
+      },
+      {
+        "id": "87374a36-0c8f-538f-bd49-a595106c4da5",
+        "position": 2,
+        "label": "Unit 2",
+        "title": "Modals",
+        "printedStart": 53,
+        "printedEnd": 69
+      },
+      {
+        "id": "c34ce2ee-96b9-57b0-8834-8e395127db6d",
+        "position": 3,
+        "label": "Unit 3",
+        "title": "Articles, linking words and Possessives",
+        "printedStart": 70,
+        "printedEnd": 89
+      },
+      {
+        "id": "31e9c2dd-8fc1-5ab0-af8a-2fd1a942df2a",
+        "position": 4,
+        "label": "Unit 4",
+        "title": "Degrees of Adjectives",
+        "printedStart": 90,
+        "printedEnd": 98
+      },
+      {
+        "id": "0ee2cc91-e6cf-597d-b681-51970cc3302f",
+        "position": 5,
+        "label": "Unit 5",
+        "title": "Tenses",
+        "printedStart": 99,
+        "printedEnd": 124
+      },
+      {
+        "id": "03890f45-a3f1-55aa-ae56-ff0e3dbe1c0f",
+        "position": 6,
+        "label": "Unit 6",
+        "title": "Infinitive, Gerund and Participle",
+        "printedStart": 125,
+        "printedEnd": 135
+      },
+      {
+        "id": "c6bdba38-a894-5707-b7c8-9f492cc66912",
+        "position": 7,
+        "label": "Unit 7",
+        "title": "Sentences",
+        "printedStart": 136,
+        "printedEnd": 149
+      },
+      {
+        "id": "14fb9ea0-8e6f-5680-a7fe-b29081d9be75",
+        "position": 8,
+        "label": "Unit 8",
+        "title": "Voice",
+        "printedStart": 150,
+        "printedEnd": 162
+      },
+      {
+        "id": "2c74d7ea-4ef8-5442-a683-15f0fc352494",
+        "position": 9,
+        "label": "Unit 9",
+        "title": "Direct and Indirect Speech",
+        "printedStart": 163,
+        "printedEnd": 175
+      },
+      {
+        "id": "00a80f26-c3d4-52be-b527-395fe4ab9b2b",
+        "position": 10,
+        "label": "Unit 10",
+        "title": "Suffixes and Prefixes",
+        "printedStart": 176,
+        "printedEnd": 179
+      },
+      {
+        "id": "98540036-36ad-5fad-aa16-5345a90dda6a",
+        "position": 11,
+        "label": "Unit 11",
+        "title": "Capitalisation and Punctuation",
+        "printedStart": 180,
+        "printedEnd": 187
+      },
+      {
+        "id": "8d435155-575f-5fe6-b449-184b66afe29b",
+        "position": 12,
+        "label": "Composition",
+        "title": "Writing process",
+        "printedStart": 188,
+        "printedEnd": 194
+      },
+      {
+        "id": "be55c525-382c-5c4c-8b24-4add345393d8",
+        "position": 13,
+        "label": "Composition",
+        "title": "Letter writing",
+        "printedStart": 195,
+        "printedEnd": 203
+      },
+      {
+        "id": "9741b496-fa5c-53e1-9a4f-fc509cc3e121",
+        "position": 14,
+        "label": "Composition",
+        "title": "Writing email",
+        "printedStart": 204,
+        "printedEnd": 208
+      },
+      {
+        "id": "09f22710-330c-5608-bb2e-362f62bf5181",
+        "position": 15,
+        "label": "Composition",
+        "title": "Developing Composition",
+        "printedStart": 209,
+        "printedEnd": 244
+      }
+    ]
+  },
+  {
+    "id": "7445b920-834b-59d7-8362-cccdcf43d78c",
+    "key": "math8",
+    "subjectId": "mathematics",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "গণিত",
+    "titleLatin": "Ganit",
+    "language": "bn",
+    "pdfPages": 190,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [],
+    "chapters": [
+      {
+        "id": "ddb87a3f-2400-5d00-9c75-60c738d719a2",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "প্যাটার্ন",
+        "printedStart": 1,
+        "printedEnd": 11
+      },
+      {
+        "id": "84bb9fd6-229c-57b7-9ac8-ac93bcb1b3d9",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "মুনাফা",
+        "printedStart": 12,
+        "printedEnd": 27
+      },
+      {
+        "id": "84ad9883-5eee-53ba-95e9-add3e74fae31",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "পরিমাপ",
+        "printedStart": 28,
+        "printedEnd": 46
+      },
+      {
+        "id": "0294c356-44cd-525f-b1ff-1a6dce051566",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "বীজগণিতীয় সূত্রাবলি ও প্রয়োগ",
+        "printedStart": 47,
+        "printedEnd": 74
+      },
+      {
+        "id": "338aacbf-1b86-5d83-a027-c59b48eb760a",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "বীজগণিতীয় ভগ্নাংশ",
+        "printedStart": 75,
+        "printedEnd": 96
+      },
+      {
+        "id": "1ccbedaf-4ec6-5e43-b768-18d18f26dcc3",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "সরল সহসমীকরণ",
+        "printedStart": 97,
+        "printedEnd": 114
+      },
+      {
+        "id": "52171f06-5447-5b04-a363-e85b74406bcd",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "সেট",
+        "printedStart": 115,
+        "printedEnd": 124
+      },
+      {
+        "id": "6f6a1eff-3bfe-5d1e-935d-922b44300a33",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "চতুর্ভুজ",
+        "printedStart": 125,
+        "printedEnd": 140
+      },
+      {
+        "id": "3fdd9cfe-9329-5abd-aad0-832bfc3937b4",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "পিথাগোরাসের উপপাদ্য",
+        "printedStart": 141,
+        "printedEnd": 147
+      },
+      {
+        "id": "7fd58761-508b-59d9-bdcc-7d588c8cc0ea",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "বৃত্ত",
+        "printedStart": 148,
+        "printedEnd": 158
+      },
+      {
+        "id": "b8acb3ff-40cd-5fb7-9ea1-119f67275538",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "তথ্য ও উপাত্ত",
+        "printedStart": 159,
+        "printedEnd": 174
+      },
+      {
+        "id": "0544cce6-9566-515d-96ca-6e3dc5ca2280",
+        "position": 12,
+        "label": null,
+        "title": "উত্তরমালা",
+        "printedStart": 175,
+        "printedEnd": 184
+      }
+    ]
+  },
+  {
+    "id": "998859c3-834a-5fc5-b8cd-048b9b0ba9e1",
+    "key": "science8",
+    "subjectId": "science",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "বিজ্ঞান",
+    "titleLatin": "Bigyan",
+    "language": "bn",
+    "pdfPages": 162,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [],
+    "chapters": [
+      {
+        "id": "a676f179-d23c-5d4e-b430-9e6c9043b22c",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "প্রাণিজগতের শ্রেণিবিন্যাস",
+        "printedStart": 1,
+        "printedEnd": 12
+      },
+      {
+        "id": "5a2eae06-1785-5b31-9c81-94b1846706ac",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "জীবের বৃদ্ধি ও বংশগতি",
+        "printedStart": 13,
+        "printedEnd": 23
+      },
+      {
+        "id": "94f128af-0c7e-5e11-af72-5dd4fb6f0130",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "ব্যাপন, অভিস্রবণ ও প্রস্বেদন",
+        "printedStart": 24,
+        "printedEnd": 33
+      },
+      {
+        "id": "adc85e69-eb03-5704-8145-51c93ee324ac",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "উদ্ভিদের বংশ বৃদ্ধি",
+        "printedStart": 34,
+        "printedEnd": 44
+      },
+      {
+        "id": "b78aad1d-f51d-552c-b602-21a677b0408a",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "সমন্বয় ও নিঃসরণ",
+        "printedStart": 45,
+        "printedEnd": 54
+      },
+      {
+        "id": "154b33b1-26b0-50e9-9fbc-8fba9e683b01",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "পরমাণুর গঠন",
+        "printedStart": 55,
+        "printedEnd": 64
+      },
+      {
+        "id": "cad1459b-acff-5d3b-a9d8-55697ff6f047",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "পৃথিবী ও মহাকর্ষ",
+        "printedStart": 65,
+        "printedEnd": 74
+      },
+      {
+        "id": "cfd7be0d-5a03-564f-b135-54e080bff254",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "রাসায়নিক বিক্রিয়া",
+        "printedStart": 75,
+        "printedEnd": 88
+      },
+      {
+        "id": "b4fc0ab6-3d14-5596-b2f6-f32bf9a2366f",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "বর্তনী ও চলবিদ্যুৎ",
+        "printedStart": 89,
+        "printedEnd": 97
+      },
+      {
+        "id": "868ecb8e-5d83-59b1-aea8-5f4d37117262",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "অম্ল, ক্ষারক ও লবণ",
+        "printedStart": 98,
+        "printedEnd": 107
+      },
+      {
+        "id": "8e19f151-78f9-57b3-8be9-186aebd3db40",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "আলো",
+        "printedStart": 108,
+        "printedEnd": 118
+      },
+      {
+        "id": "a6acee77-241e-558d-af51-bd862933203f",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "মহাকাশ ও উপগ্রহ",
+        "printedStart": 119,
+        "printedEnd": 128
+      },
+      {
+        "id": "44d01ed5-e5ff-57cc-b348-f6c40aaa94ec",
+        "position": 13,
+        "label": "ত্রয়োদশ অধ্যায়",
+        "title": "খাদ্য ও পুষ্টি",
+        "printedStart": 129,
+        "printedEnd": 146
+      },
+      {
+        "id": "852dba8e-f49e-5a9e-8506-8ac670aa3c96",
+        "position": 14,
+        "label": "চতুর্দশ অধ্যায়",
+        "title": "পরিবেশ এবং বাস্তুতন্ত্র",
+        "printedStart": 147,
+        "printedEnd": 156
+      }
+    ]
+  },
+  {
+    "id": "adcf1649-f532-5469-9bb1-65f7f579a935",
+    "key": "bgs8",
+    "subjectId": "bgs",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+    "titleLatin": "Bangladesh o Bishwaparichay",
+    "language": "bn",
+    "pdfPages": 149,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [],
+    "chapters": [
+      {
+        "id": "5bba0513-62d6-5757-87fe-a12a873dac76",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "ঔপনিবেশিক যুগ ও বাংলার স্বাধীনতা সংগ্রাম",
+        "printedStart": 1,
+        "printedEnd": 12
+      },
+      {
+        "id": "2ec7e1e1-6ddb-5eb5-91ea-3f13233fa228",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "ঔপনিবেশিক যুগের প্রত্নতাত্ত্বিক ঐতিহ্য",
+        "printedStart": 13,
+        "printedEnd": 18
+      },
+      {
+        "id": "be45e792-ae9b-59da-b9e8-f1f2c7d1e434",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "বাংলাদেশের মুক্তিযুদ্ধ ও গণতান্ত্রিক সংগ্রাম",
+        "printedStart": 19,
+        "printedEnd": 38
+      },
+      {
+        "id": "00ecdb69-6074-50c1-88fc-2539766c2da0",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "বাংলাদেশের অর্থনীতি",
+        "printedStart": 39,
+        "printedEnd": 48
+      },
+      {
+        "id": "a753d636-4afe-5515-b767-7ef7ce46106a",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "বাংলাদেশ : রাষ্ট্র ও সরকার ব্যবস্থা",
+        "printedStart": 49,
+        "printedEnd": 62
+      },
+      {
+        "id": "cb0cf35f-61c6-5c57-830f-85c340e0f912",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "বাংলাদেশের সাংস্কৃতিক পরিবর্তন",
+        "printedStart": 63,
+        "printedEnd": 74
+      },
+      {
+        "id": "7a327d54-288c-5abd-a8f9-ca012424c36f",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "সামাজিকীকরণ",
+        "printedStart": 75,
+        "printedEnd": 83
+      },
+      {
+        "id": "4172a68f-976f-5404-8dae-1a22f9253fad",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "বাংলাদেশের বিভিন্ন নৃগোষ্ঠী",
+        "printedStart": 84,
+        "printedEnd": 96
+      },
+      {
+        "id": "842916c3-1d5c-54ff-a754-7085466da946",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "বাংলাদেশের সামাজিক সমস্যা",
+        "printedStart": 97,
+        "printedEnd": 103
+      },
+      {
+        "id": "a1bb7cfe-8c50-5ee5-8592-5ca0e8ae951f",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "বাংলাদেশের জনসংখ্যা ও উন্নয়ন",
+        "printedStart": 104,
+        "printedEnd": 108
+      },
+      {
+        "id": "5063516a-66d2-54a3-8e77-fb025bebc92d",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "বাংলাদেশে জলবায়ু ও দুর্যোগ মোকাবিলা",
+        "printedStart": 109,
+        "printedEnd": 125
+      },
+      {
+        "id": "2f5bf115-7407-50c8-913f-ea2f6bf77105",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "বাংলাদেশের প্রাকৃতিক সম্পদ",
+        "printedStart": 126,
+        "printedEnd": 135
+      },
+      {
+        "id": "1df681e8-0b6e-531b-9d8d-67f5a3e51e1b",
+        "position": 13,
+        "label": "ত্রয়োদশ অধ্যায়",
+        "title": "বাংলাদেশ এবং বিভিন্ন আঞ্চলিক ও আন্তর্জাতিক সহযোগী সংস্থা",
+        "printedStart": 136,
+        "printedEnd": 143
+      }
+    ]
+  },
+  {
+    "id": "06f1d5bc-d969-5892-a8be-1a4ce28203f4",
+    "key": "ict8",
+    "subjectId": "ict",
+    "grade": 8,
+    "medium": "bangla",
+    "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+    "titleLatin": "Tathya o Jogajog Projukti",
+    "language": "bn",
+    "pdfPages": 85,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [],
+    "chapters": [
+      {
+        "id": "2ee6607e-ac07-5bdf-b5ca-3d69c667a3da",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "তথ্য ও যোগাযোগ প্রযুক্তির গুরুত্ব",
+        "printedStart": 1,
+        "printedEnd": 19
+      },
+      {
+        "id": "2c710946-918a-5d5b-9a14-0fd6aac7a1cd",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "কম্পিউটার নেটওয়ার্ক",
+        "printedStart": 20,
+        "printedEnd": 36
+      },
+      {
+        "id": "fa5f2a74-c860-5aa4-bdbd-1584cd47406d",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "তথ্য ও যোগাযোগ প্রযুক্তির নিরাপদ ও নৈতিক ব্যবহার",
+        "printedStart": 37,
+        "printedEnd": 52
+      },
+      {
+        "id": "2a73b934-b4b5-5c95-bdc6-1f8a2d166df5",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "স্প্রেডশিটের ব্যবহার",
+        "printedStart": 53,
+        "printedEnd": 63
+      },
+      {
+        "id": "30fed0ad-a08a-54a4-80f9-1b4684d5b9a5",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "শিক্ষা ও দৈনন্দিন জীবনে ইন্টারনেটের ব্যবহার",
+        "printedStart": 64,
+        "printedEnd": 78
+      }
+    ]
+  }
+]

@@ -158,7 +158,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
     return (
       <div className="space-y-3">
         <p className="text-[16px] leading-relaxed">{p.unsupported ? tx(`${p.unsupported.en} isn't one of the subjects IntelliHorizon covers, so I can't answer from a textbook.`, `${p.unsupported.bn} ইন্টেলিহরাইজনের বিষয়ের মধ্যে নেই, তাই পাঠ্যবই থেকে উত্তর দিতে পারছি না।`) : t(LEAD.unsupported_subject)}</p>
-        <p className="text-sm text-ink-mid">{tx("IntelliHorizon covers exactly these eight Class 7 subjects:", "ইন্টেলিহরাইজন ৭ম শ্রেণির ঠিক এই আটটি বিষয় কভার করে:")}</p>
+        <p className="text-sm text-ink-mid">{tx("IntelliHorizon covers exactly these eight subjects:", "ইন্টেলিহরাইজন ঠিক এই আটটি বিষয় কভার করে:")}</p>
         <SubjectList />
         <p className="text-sm text-ink-mid">{tx("For other subjects, please ask your teacher.", "অন্য বিষয়ের জন্য শিক্ষককে জিজ্ঞেস করো।")}</p>
       </div>
@@ -184,7 +184,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
   const mentioned = p.conflict && p.status !== "subject_conflict" ? subjectById(p.conflict.named) : null;
   const noBooksWhy = p.status === "no_books"
     ? !p.offering
-      ? tx("IntelliHorizon is built for Classes 6–10, but only Class 7 has textbooks so far. Your profile is set to a different class, so I won't answer from another class's books; you can still browse the Class 7 books.", "ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ৭ম শ্রেণির পাঠ্যবই আছে। তোমার প্রোফাইলে অন্য শ্রেণি দেওয়া আছে, তাই অন্য শ্রেণির বই থেকে উত্তর দেব না; তবু ৭ম শ্রেণির বই দেখতে পারো।")
+      ? tx("IntelliHorizon is built for Classes 6–10, but only Classes 7 and 8 have textbooks so far. Your profile is set to a different class, so I won't answer from another class's books; you can still browse the Class 7 and Class 8 books.", "ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ৭ম ও ৮ম শ্রেণির পাঠ্যবই আছে। তোমার প্রোফাইলে অন্য শ্রেণি দেওয়া আছে, তাই অন্য শ্রেণির বই থেকে উত্তর দেব না; তবু ৭ম ও ৮ম শ্রেণির বই দেখতে পারো।")
       : p.offering.status === "books_not_supplied"
         ? tx("The English-version textbooks haven't been added yet. Nothing has been made up to fill the gap.", "ইংলিশ ভার্সনের পাঠ্যবই এখনো যোগ হয়নি। ফাঁক পূরণে কিছু বানানো হয়নি।")
         : tx("These books are registered but their text hasn't been imported and checked yet.", "বইগুলো নিবন্ধিত, কিন্তু লেখা এখনো আমদানি ও যাচাই হয়নি।")
