@@ -56,7 +56,7 @@ function Thread() {
     setErr(null);
     const scope = subjectOverride ? { subjectId: subjectOverride, textbookId: null, chapterId: null } : { subjectId: ctx.subject, textbookId: ctx.book, chapterId: ctx.chapter };
     if (subjectOverride) setCtx({ subject: subjectOverride, book: null, chapter: null });
-    const r = await call(ask({ data: { threadId, question: text, ...scope, scopeExplicit: true, persona, style, langMode: tutorLang } }), 50000);
+    const r = await call(ask({ data: { threadId, question: text, ...scope, scopeExplicit: true, persona, style, langMode: tutorLang } }), 58000);
     setPending(null);
     if (!r.ok) { setErr(r.code); return false; }
     setMessages((m) => [...m, ...r.messages]);

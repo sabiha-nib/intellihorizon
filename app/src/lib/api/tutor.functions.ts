@@ -151,7 +151,7 @@ export const ask = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     // The whole answer must fit well inside the 60-second function limit and the page's wait, AI included.
-    const deadlineAt = Date.now() + 38000;
+    const deadlineAt = Date.now() + 44000;
     const g = await guard();
     if (g.error) return g.error;
     const question = data.question.normalize("NFC").trim();

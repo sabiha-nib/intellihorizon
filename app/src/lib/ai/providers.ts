@@ -49,6 +49,8 @@ export type ProviderConfig = {
   /** USD per million tokens, for cost estimates only. */
   price: { input: number; output: number } | null;
   legacyChat?: boolean;
+  /** True when the owner set a per-call timeout (AI_TIMEOUT_MS or <PROVIDER>_TIMEOUT_MS); it then always applies. */
+  timeoutSet?: boolean;
   /** Gemini 3+ thinking level (MINIMAL, LOW, MEDIUM, HIGH); null keeps LOW. */
   thinking?: string | null;
   /** Calls per UTC day this deployment will make to the provider (keeps free-tier use under the vendor's cap). null = no cap. */
@@ -135,6 +137,7 @@ export function configuredProviders(env: Env): ProviderConfig[] {
     out.push({
       id, source: "native", apiKey, model, baseUrl,
       timeoutMs: num(env[`${p}_TIMEOUT_MS`] ?? env.AI_TIMEOUT_MS, 30000, 2000, 90000),
+      timeoutSet: Boolean((env[`${p}_TIMEOUT_MS`] ?? env.AI_TIMEOUT_MS ?? "").trim()),
       // Free-tier token-per-minute limits are small (Groq: 8K including the reply), so the compatible providers default lower.
       maxTokens: num(env[`${p}_MAX_TOKENS`], CHAT_COMPAT.includes(id) ? 1500 : 4096, 256, 16000),
       effort: (env[`${p}_EFFORT`] ?? "").trim().toLowerCase() || null,
@@ -157,7 +160,7 @@ export function configuredProviders(env: Env): ProviderConfig[] {
     const baseUrl = safeBase(env.AI_BASE_URL, fallback);
     if (baseUrl) out.push({
       id: lp, source: "legacy", apiKey: lk, model: lm, baseUrl,
-      timeoutMs: num(env.AI_TIMEOUT_MS, 20000, 2000, 60000), maxTokens: 1500, effort: null,
+      timeoutMs: num(env.AI_TIMEOUT_MS, 20000, 2000, 60000), timeoutSet: Boolean((env.AI_TIMEOUT_MS ?? "").trim()), maxTokens: 1500, effort: null,
       vision: (env.AI_VISION ?? "").trim().toLowerCase() === "on", price: priceFor(env, lp, lm), legacyChat: true, dailyCap: null,
     });
   }
@@ -290,7 +293,9 @@ export async function callProvider(c: ProviderConfig, m: CallMessage, o: CallOpt
     if (left < 1500) return last ?? { ok: false, provider: c.id, code: "timeout", ms: Date.now() - t0, attempts };
     attempts++;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), Math.min(c.timeoutMs, left));
+    // Under a deadline, and unless the owner set a per-call timeout, the call may use all the time that is left (slow
+    // free-tier replies often need more than the 30 s default); a timeout then ends it instead of a retry that couldn't finish.
+    const timer = setTimeout(() => ctrl.abort(), o.deadlineAt ? (c.timeoutSet ? Math.min(c.timeoutMs, left - 500) : left - 500) : c.timeoutMs);
     try {
       const r = request(c, m, o);
       const res = await fetcher(r.url, { method: "POST", signal: ctrl.signal, headers: r.headers, body: JSON.stringify(r.body) });
@@ -308,6 +313,7 @@ export async function callProvider(c: ProviderConfig, m: CallMessage, o: CallOpt
       }
     } catch (e) {
       last = { ok: false, provider: c.id, code: (e as Error)?.name === "AbortError" ? "timeout" : "provider_error", ms: Date.now() - t0, attempts };
+      if (o.deadlineAt && !c.timeoutSet && last.code === "timeout") break;
     } finally {
       clearTimeout(timer);
     }

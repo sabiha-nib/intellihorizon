@@ -60,7 +60,7 @@ function TutorHome() {
   const send = async (text: string) => {
     setBusy(true);
     setErr(null);
-    const r = await call(ask({ data: { threadId: null, question: text, subjectId: ctx.subject, textbookId: ctx.book, chapterId: ctx.chapter, scopeExplicit: true, persona, style: null, langMode: tutorLang } }), 50000);
+    const r = await call(ask({ data: { threadId: null, question: text, subjectId: ctx.subject, textbookId: ctx.book, chapterId: ctx.chapter, scopeExplicit: true, persona, style: null, langMode: tutorLang } }), 58000);
     setBusy(false);
     if (!r.ok) { setErr(r.code); return false; }
     void navigate({ to: "/tutor/$threadId", params: { threadId: r.threadId } });
