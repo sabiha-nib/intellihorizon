@@ -96,6 +96,16 @@ export function planRoute(env: Env, task: Task, reason = ""): Route | null {
   return pickRoute(task, set.map((c) => ({ id: c.id, vision: c.vision })), routingPolicy(env), reason);
 }
 
+/**
+ * The part of the time budget one call may use when `remaining` calls (this one included) could still follow: a hung
+ * model must leave the next one enough time to answer. The first gets 60% of what is left (at least 20 s), the last all of it.
+ */
+export function shareOf(deadlineAt: number | undefined, remaining: number, now = Date.now()): number | undefined {
+  if (!deadlineAt || remaining <= 1) return deadlineAt;
+  const left = deadlineAt - now;
+  return now + Math.min(left, Math.max(20000, Math.round(left * 0.6)));
+}
+
 export const providerFor = (env: Env, id: ProviderId) => configuredProviders(env).find((c) => c.id === id) ?? null;
 
 /**
@@ -110,10 +120,17 @@ export async function generate(ctx: OrchestratorCtx, task: Task, msg: CallMessag
   const failures: Failure[] = [];
   const retries = num(ctx.env.AI_RETRIES, 1, 0, 3);
   let unusable: { text: string; provider: ProviderId; model: string; i: number } | null = null;
-  for (let i = 0; i < r.order.length; i++) {
-    const cfg = providerFor(ctx.env, r.order[i])!;
+  // Every provider in route order, each followed by its same-key fallback models (e.g. a lighter Gemini model).
+  const tries: ProviderConfig[] = [];
+  for (const id of r.order) {
+    const cfg = providerFor(ctx.env, id)!;
+    tries.push(cfg, ...(cfg.fallbackModels ?? []).map((model) => ({ ...cfg, model })));
+  }
+  const deadline = opts.deadlineAt ?? ctx.deadlineAt;
+  for (let i = 0; i < tries.length; i++) {
+    const cfg = tries[i];
     if (await overDailyCap(ctx.DB, cfg)) { failures.push({ provider: cfg.id, code: "daily_cap" }); continue; }
-    const res = await callProvider(cfg, msg, { ...opts, deadlineAt: opts.deadlineAt ?? ctx.deadlineAt }, ctx.fetcher, retries);
+    const res = await callProvider(cfg, msg, { ...opts, deadlineAt: shareOf(deadline, tries.length - i) }, ctx.fetcher, retries);
     const role: CallRole = i === 0 ? "primary" : "fallback";
     if (res.ok && (!opts.accept || opts.accept(res.text))) {
       await logCall(ctx, { group, task, strategy: r.strategy, role, cfg, res, status: opts.status ? opts.status(res.text) : "ok", checks: opts.checks?.(res.text), sources: opts.sources });

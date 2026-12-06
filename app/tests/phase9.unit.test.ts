@@ -88,3 +88,37 @@ describe("Gemini speed and time limits", () => {
     expect(Date.now() - t0).toBeLessThan(3500);
   });
 });
+
+import { generate, shareOf } from "../src/lib/ai/orchestrator.server";
+
+describe("a hung model leaves time for the next one", () => {
+  test("time is shared: the first of several gets 60% (at least 20 s), the last gets what is left", () => {
+    const now = 1_000_000;
+    expect(shareOf(now + 44000, 1, now)).toBe(now + 44000);
+    expect(shareOf(now + 44000, 3, now)).toBe(now + 26400);
+    expect(shareOf(now + 30000, 2, now)).toBe(now + 20000);
+    expect(shareOf(now + 10000, 2, now)).toBe(now + 10000);
+    expect(shareOf(undefined, 3, now)).toBeUndefined();
+  });
+  test("Gemini fallback models come from GEMINI_FALLBACK_MODELS, same key, never the main model twice", () => {
+    const [g] = configuredProviders({ GEMINI_API_KEY: "k", GEMINI_MODEL: "gemini-3.8-flash", GEMINI_FALLBACK_MODELS: "gemini-3.5-flash-lite, gemini-3.8-flash ,gemini-2.5-flash" } as never);
+    expect(g.fallbackModels).toEqual(["gemini-3.5-flash-lite", "gemini-2.5-flash"]);
+    expect(configuredProviders({ GEMINI_API_KEY: "k", GEMINI_MODEL: "m" } as never)[0].fallbackModels).toEqual([]);
+  });
+  test("when the main Gemini model hangs, the fallback model answers before the deadline", async () => {
+    const DB = { prepare: () => ({ bind: () => ({ first: async () => ({ n: 0 }), run: async () => ({}), all: async () => ({ results: [] }) }) }) } as never;
+    const seen: string[] = [];
+    const fetcher = (async (url: string, init: { signal: AbortSignal }) => {
+      seen.push(String(url).includes("lite") ? "lite" : "main");
+      if (!String(url).includes("lite")) return await new Promise<Response>((_, rej) => init.signal.addEventListener("abort", () => rej(Object.assign(new Error("aborted"), { name: "AbortError" }))));
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "hello" }] }, finishReason: "STOP" }], usageMetadata: {} }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const env = { GEMINI_API_KEY: "k", GEMINI_MODEL: "gemini-3.8-flash", GEMINI_FALLBACK_MODELS: "gemini-3.5-flash-lite" } as never;
+    const t0 = Date.now();
+    const r = await generate({ DB, env, userId: "u", purpose: "test", fetcher, deadlineAt: Date.now() + 25000 }, "conceptual" as never, { system: "s", user: "u" });
+    expect(r.ok).toBe(true);
+    if (r.ok) { expect(r.model).toBe("gemini-3.5-flash-lite"); expect(r.fellBack).toBe(true); }
+    expect(seen).toEqual(["main", "lite"]);
+    expect(Date.now() - t0).toBeLessThan(24000);
+  }, 30000);
+});

@@ -55,6 +55,8 @@ export type ProviderConfig = {
   thinking?: string | null;
   /** Calls per UTC day this deployment will make to the provider (keeps free-tier use under the vendor's cap). null = no cap. */
   dailyCap: number | null;
+  /** Other models of the same vendor, same key, tried in order when the main model fails (<PROVIDER>_FALLBACK_MODELS). */
+  fallbackModels?: string[];
 };
 
 export type CallMessage = { system: string; user: string; image?: { mime: string; base64: string } | null };
@@ -148,6 +150,7 @@ export function configuredProviders(env: Env): ProviderConfig[] {
       vision: (env[`${p}_VISION`] ?? (CHAT_COMPAT.includes(id) ? "off" : "on")).trim().toLowerCase() !== "off",
       price: priceFor(env, id, model),
       dailyCap: capFor(env, id),
+      fallbackModels: (env[`${p}_FALLBACK_MODELS`] ?? "").split(",").map((x) => x.trim()).filter((x) => x && x !== model).slice(0, 3),
     });
   }
   // Legacy single-provider secrets (AI_PROVIDER/AI_API_KEY/AI_MODEL) still work, as one more provider, unless the same
@@ -299,11 +302,13 @@ export async function callProvider(c: ProviderConfig, m: CallMessage, o: CallOpt
     try {
       const r = request(c, m, o);
       const res = await fetcher(r.url, { method: "POST", signal: ctrl.signal, headers: r.headers, body: JSON.stringify(r.body) });
-      if (res.status === 401 || res.status === 403) return { ok: false, provider: c.id, code: "auth_failed", status: res.status, ms: Date.now() - t0, attempts };
+      if (res.status === 401 || res.status === 403) { const f: CallResult = { ok: false, provider: c.id, code: "auth_failed", status: res.status, ms: Date.now() - t0, attempts }; logFailure(c, f); return f; }
       if (res.status === 429 || res.status >= 500) {
         last = { ok: false, provider: c.id, code: res.status === 429 ? "rate_limited" : "provider_error", status: res.status, ms: Date.now() - t0, attempts };
       } else if (!res.ok) {
-        return { ok: false, provider: c.id, code: "provider_error", status: res.status, ms: Date.now() - t0, attempts };
+        const f: CallResult = { ok: false, provider: c.id, code: "provider_error", status: res.status, ms: Date.now() - t0, attempts };
+        logFailure(c, f);
+        return f;
       } else {
         let j: Record<string, unknown>;
         try { j = (await res.json()) as Record<string, unknown>; } catch { return { ok: false, provider: c.id, code: "bad_response", ms: Date.now() - t0, attempts }; }
@@ -319,5 +324,13 @@ export async function callProvider(c: ProviderConfig, m: CallMessage, o: CallOpt
     }
     if (attempts <= retries) await sleep(250 * attempts);
   }
-  return last ?? { ok: false, provider: c.id, code: "provider_error", ms: Date.now() - t0, attempts };
+  const out: CallResult = last ?? { ok: false, provider: c.id, code: "provider_error", ms: Date.now() - t0, attempts };
+  logFailure(c, out);
+  return out;
+}
+
+/** One line per failed call, for the runtime logs: vendor, model, code, HTTP status, time. Never the key or the prompt. */
+export function logFailure(c: ProviderConfig, r: CallResult) {
+  if (r.ok) return;
+  console.warn(`[ai] ${c.id} ${c.model} failed: ${r.code}${r.status ? ` (HTTP ${r.status})` : ""} after ${r.ms} ms, ${r.attempts} attempt(s)`);
 }
