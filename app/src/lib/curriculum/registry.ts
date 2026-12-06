@@ -1,8 +1,8 @@
 // Canonical curriculum registry: the single source of truth for which subjects IntelliHorizon supports.
 //
-// Source of the list: the nine Class 7 and nine Class 8 NCTB textbook PDFs the owner supplied (2026 academic year,
-// Bangla medium). Class 8's Bangla 1st Paper books are Sahitya Kanika (সাহিত্য-কণিকা, the counterpart of Class 7's
-// Soptoborna) and Anandapath.
+// Source of the list: the nine Class 6, nine Class 7 and nine Class 8 NCTB textbook PDFs the owner supplied (2026
+// academic year, Bangla medium). Bangla 1st Paper has two books in every class: Charupath (চারুপাঠ, Class 6),
+// Soptoborna (সপ্তবর্ণা, Class 7) or Sahitya Kanika (সাহিত্য-কণিকা, Class 8), each with that class's Anandapath.
 // Exactly eight subjects. "Soptoborna" (সপ্তবর্ণা) and "Anandapath" (আনন্দপাঠ) are two separate books that both
 // belong to the one subject Bangla 1st Paper; neither is a subject of its own.
 //
@@ -15,9 +15,10 @@
 // would study the same canonical subjects from English-version books (none supplied yet; see OFFERINGS).
 //
 // Book and chapter data below was read from the supplied PDFs (title pages and tables of contents) and is
-// mirrored into the database by the seed migrations (Class 7: 20261120070100, Class 8: 20261205120000).
+// mirrored into the database by the seed migrations (Class 7: 20261120070100, Class 8: 20261205120000, Class 6: 20261207120000).
 // tests/registry.unit.test.ts keeps them in sync.
 import type { L } from "../../content/types";
+import BOOK_DATA_6 from "./data/grade6-books.json";
 import BOOK_DATA_7 from "./data/grade7-books.json";
 import BOOK_DATA_8 from "./data/grade8-books.json";
 
@@ -49,14 +50,23 @@ export const SUBJECTS: readonly Subject[] = [
 export type OfferingStatus = "books_supplied" | "books_not_supplied";
 export type Offering = { grade: number; medium: Medium; status: OfferingStatus; note: L };
 
-/** Where the eight subjects are offered: Classes 7 and 8, Bangla Version, have their books; English Version has none yet. */
+/** Where the eight subjects are offered: Classes 6, 7 and 8, Bangla Version, have their books; English Version has none yet. */
 export const OFFERINGS: readonly Offering[] = [
   { grade: 7, medium: "bangla", status: "books_supplied", note: { en: "All nine Class 7 Bangla-medium textbooks were supplied by the owner.", bn: "৭ম শ্রেণির বাংলা মাধ্যমের নয়টি পাঠ্যবই-ই মালিক দিয়েছেন।" } },
   { grade: 7, medium: "english", status: "books_not_supplied", note: { en: "Same eight subjects. The English-version textbooks have not been supplied yet, so there is no English-version book text to learn from.", bn: "একই আটটি বিষয়। ইংলিশ ভার্সনের পাঠ্যবই এখনো দেওয়া হয়নি, তাই ইংলিশ ভার্সনের বইয়ের লেখা থেকে শেখার সুযোগ এখনো নেই।" } },
   { grade: 8, medium: "bangla", status: "books_supplied", note: { en: "All nine Class 8 Bangla-medium textbooks were supplied by the owner.", bn: "৮ম শ্রেণির বাংলা মাধ্যমের নয়টি পাঠ্যবই-ই মালিক সরবরাহ করেছেন।" } },
   { grade: 8, medium: "english", status: "books_not_supplied", note: { en: "Same eight subjects. The English-version textbooks have not been supplied yet, so there is no English-version book text to learn from.", bn: "একই আটটি বিষয়। ইংলিশ ভার্সনের পাঠ্যবই এখনো সরবরাহ করা হয়নি, তাই ইংলিশ ভার্সনের বই থেকে শেখার মতো লেখা নেই।" } },
+  { grade: 6, medium: "bangla", status: "books_supplied", note: { en: "All nine Class 6 Bangla-medium textbooks were supplied by the owner.", bn: "৬ষ্ঠ শ্রেণির বাংলা মাধ্যমের নয়টি পাঠ্যবই-ই মালিক সরবরাহ করেছেন।" } },
+  { grade: 6, medium: "english", status: "books_not_supplied", note: { en: "Same eight subjects. The English-version textbooks have not been supplied yet, so there is no English-version book text to learn from.", bn: "একই আটটি বিষয়। ইংলিশ ভার্সনের পাঠ্যবই এখনো সরবরাহ করা হয়নি, তাই ইংলিশ ভার্সনের বই থেকে শেখার মতো লেখা নেই।" } },
 ];
-export const SUPPORTED_GRADES = [...new Set(OFFERINGS.map((o) => o.grade))];
+export const SUPPORTED_GRADES = [...new Set(OFFERINGS.map((o) => o.grade))].sort((a, b) => a - b);
+/** The class shown to someone whose own class has no books yet (and to visitors): the first class that had books. */
+export const DEFAULT_GRADE = 7;
+/** "6, 7 and 8" / "৬ষ্ঠ, ৭ম ও ৮ম" for the classes that have books. */
+export const gradesText = (lang: "en" | "bn") => {
+  const g = lang === "bn" ? SUPPORTED_GRADES.map((x) => bnClass(x)) : SUPPORTED_GRADES.map(String);
+  return g.length < 2 ? g.join("") : `${g.slice(0, -1).join(", ")} ${lang === "bn" ? "ও" : "and"} ${g[g.length - 1]}`;
+};
 /** Bangla ordinal for a class, as printed on NCTB covers: 7 → "৭ম". */
 export const bnClass = (g: number) => ({ 6: "৬ষ্ঠ", 7: "৭ম", 8: "৮ম", 9: "৯ম", 10: "১০ম" } as Record<number, string>)[g] ?? String(g);
 
@@ -65,7 +75,7 @@ export type RegistryBook = {
   id: string; key: string; subjectId: SubjectId; grade: number; medium: Medium; title: string; titleLatin: string; language: "bn" | "en";
   pdfPages: number; pageOffset: number; edition: string; aliases: string[]; chapters: RegistryChapter[];
 };
-export const BOOKS: readonly RegistryBook[] = [...(BOOK_DATA_7 as RegistryBook[]), ...(BOOK_DATA_8 as RegistryBook[])];
+export const BOOKS: readonly RegistryBook[] = [...(BOOK_DATA_7 as RegistryBook[]), ...(BOOK_DATA_8 as RegistryBook[]), ...(BOOK_DATA_6 as RegistryBook[])];
 
 export const isSubjectId = (s: unknown): s is SubjectId => typeof s === "string" && (SUBJECT_IDS as readonly string[]).includes(s);
 export const subjectById = (id: string): Subject | null => SUBJECTS.find((s) => s.id === id) ?? null;

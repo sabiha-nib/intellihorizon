@@ -12,6 +12,7 @@ import type { ThreadSummary } from "../lib/tutor/types";
 import { useLearner } from "../lib/store";
 
 const SUGGEST_7 = ["ধারাবাহিক অনুপাত কাকে বলে?", "সমানুপাত কী? একটি উদাহরণ দাও।", "বহুরাশিক অনুপাত কীভাবে লিখতে হয়?", "What is a ratio? Explain with an example.", "৫০০ টাকার ২০% কত?"];
+const SUGGEST_6 = ["গ্রাফিতি কাকে বলে?", "আঞ্চলিক ভাষা কাকে বলে?", "কোষ কাকে বলে?", "What are countable nouns?", "সমাজ কাকে বলে?"];
 const SUGGEST_8 = ["মিয়োসিস কোষ বিভাজন কাকে বলে?", "বংশগতির জনক কাকে বলা হয়?", "গ্রন্থাগার কাকে বলে?", "What is an intransitive verb?", "সমাস কাকে বলে?"];
 
 export const Route = createFileRoute("/tutor/")({
@@ -84,9 +85,9 @@ function TutorHome() {
             {/* Suggested questions: only topics the student's own class's imported passages actually cover
                 (checked with scripts/content/retrieval-check.ts). */}
             <div data-testid="tutor-suggestions">
-              <p className="text-[13px] font-semibold text-ink-low">{account.grade === 8 ? tx("Try one from your Class 8 books", "তোমার ৮ম শ্রেণির বই থেকে একটি চেষ্টা করো") : tx("Try one from Class 7 Mathematics", "৭ম শ্রেণির গণিত থেকে একটি চেষ্টা করো")}</p>
+              <p className="text-[13px] font-semibold text-ink-low">{account.grade === 8 ? tx("Try one from your Class 8 books", "তোমার ৮ম শ্রেণির বই থেকে একটি চেষ্টা করো") : account.grade === 6 ? tx("Try one from your Class 6 books", "তোমার ৬ষ্ঠ শ্রেণির বই থেকে একটি চেষ্টা করো") : tx("Try one from Class 7 Mathematics", "৭ম শ্রেণির গণিত থেকে একটি চেষ্টা করো")}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
-                {(account.grade === 8 ? SUGGEST_8 : SUGGEST_7).map((q) => (
+                {(account.grade === 8 ? SUGGEST_8 : account.grade === 6 ? SUGGEST_6 : SUGGEST_7).map((q) => (
                   <li key={q}>
                     <Link to="/tutor" search={{ q }} className="inline-flex min-h-[36px] items-center rounded-full border border-line bg-sheet px-3.5 text-[14px] text-ink-mid transition-colors hover:border-[#f9a8d4] hover:text-ink" lang={/[a-z]/i.test(q) ? "en" : "bn"}>{q}</Link>
                   </li>
@@ -110,7 +111,7 @@ function TutorHome() {
             <details className="group rounded-[16px] border border-line text-sm leading-relaxed text-ink-mid">
               <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 font-semibold text-ink [&::-webkit-details-marker]:hidden">{tx("How the tutor works", "টিউটর কীভাবে কাজ করে")}<span aria-hidden className="text-ink-low transition-transform group-open:rotate-90">›</span></summary>
               <ul className="list-disc space-y-1 border-t border-line px-4 pb-4 pl-9 pt-3">
-                <li>{tx("It searches only your own class and textbook version (today: the eight subjects for Classes 7 and 8, Bangla Version), and only inside the subject or book you choose. Name a book (like Anandapath) and it searches that book.", "শুধু তোমার নিজের শ্রেণি ও পাঠ্যবইয়ের ভার্সনে খোঁজে (আজ: ৭ম ও ৮ম শ্রেণির আটটি বিষয়, বাংলা ভার্সন), আর তুমি যে বিষয় বা বই বাছবে শুধু তার ভেতরে। বইয়ের নাম লিখলে (যেমন আনন্দপাঠ) সেই বইয়েই খোঁজে।")}</li>
+                <li>{tx("It searches only your own class and textbook version (today: the eight subjects for Classes 6, 7 and 8, Bangla Version), and only inside the subject or book you choose. Name a book (like Anandapath) and it searches that book.", "শুধু তোমার নিজের শ্রেণি ও পাঠ্যবইয়ের ভার্সনে খোঁজে (আজ: ৬ষ্ঠ, ৭ম ও ৮ম শ্রেণির আটটি বিষয়, বাংলা ভার্সন), আর তুমি যে বিষয় বা বই বাছবে শুধু তার ভেতরে। বইয়ের নাম লিখলে (যেমন আনন্দপাঠ) সেই বইয়েই খোঁজে।")}</li>
                 <li>{tx("It shows short passages from your book, each with its chapter and page. When an AI model is switched on, it explains only from those passages, and every part is labelled: from your textbook, worked out from it, general knowledge, or couldn't be checked.", "তোমার বই থেকে ছোট অংশ দেখায়, প্রতিটির অধ্যায় ও পৃষ্ঠাসহ। এআই মডেল চালু থাকলে শুধু ওই অংশ থেকেই ব্যাখ্যা করে, আর প্রতিটি অংশে লেবেল থাকে: পাঠ্যবই থেকে, তা থেকে বের করা, সাধারণ জ্ঞান, বা যাচাই করা যায়নি।")}</li>
                 <li>{tx("It searches words, not meaning, so using your textbook's own words works best.", "এটি অর্থ নয়, শব্দ খোঁজে, তাই বইয়ের শব্দ ব্যবহার করলে ভালো কাজ করে।")}</li>
                 <li>{tx("Sums typed like 3/4 + 1/6 are worked out exactly by a calculator.", "৩/৪ + ১/৬ এর মতো হিসাব ক্যালকুলেটরে নির্ভুলভাবে করা হয়।")}</li>

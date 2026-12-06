@@ -4,7 +4,7 @@ import { z } from "zod";
 import { currentUser, rateLimit } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { ACTIVE_VERSION } from "../curriculum/config";
-import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, detectSubject, offeringFor, subjectById } from "../curriculum/registry";
+import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, DEFAULT_GRADE, detectSubject, offeringFor, subjectById } from "../curriculum/registry";
 import { retrieve } from "../curriculum/retrieval.server";
 import { studentContext } from "../curriculum/student.server";
 import { queryTerms } from "../curriculum/text";
@@ -25,7 +25,7 @@ export const globalSearch = createServerFn({ method: "POST" })
     const me = await currentUser();
     if (me && !(await rateLimit(`search:${me.id}`, 120, 600))) return { ok: false as const, code: "rate_limited" };
     const ctx = me ? await studentContext(DB, me.id) : null;
-    const grade = ctx?.grade && SUPPORTED_GRADES.includes(ctx.grade) ? ctx.grade : SUPPORTED_GRADES[0];
+    const grade = ctx?.grade && SUPPORTED_GRADES.includes(ctx.grade) ? ctx.grade : DEFAULT_GRADE;
     const medium = ctx?.medium ?? "bangla";
     const low = q.toLowerCase();
     const like = likeOf(q);

@@ -28,6 +28,15 @@ const CASES: { q: string; subject: string | null; expect: string; grade?: number
   { grade: 8, q: "বংশগতির জনক কাকে বলা হয়?", subject: null, expect: "বিজ্ঞান" },
   { grade: 8, q: "সমাস কাকে বলে?", subject: "bangla-2nd", expect: "বাংলা ব্যাকরণ ও নির্মিতি" },
   { grade: 8, q: "quantum chromodynamics gluon", subject: null, expect: "" },
+  // Class 6 (Charupath is the Bangla 1st Paper book with Anandapath).
+  { grade: 6, q: "গ্রাফিতি কাকে বলে?", subject: "bangla-1st", expect: "চারুপাঠ" },
+  { grade: 6, q: "আলাউদ্দিনের চেরাগ গল্পটি কে লিখেছেন?", subject: "bangla-1st", expect: "আনন্দপাঠ" },
+  { grade: 6, q: "কোষ কাকে বলে?", subject: "science", expect: "বিজ্ঞান" },
+  { grade: 6, q: "সমাজ কাকে বলে?", subject: "bgs", expect: "বাংলাদেশ ও বিশ্বপরিচয়" },
+  { grade: 6, q: "আঞ্চলিক ভাষা কাকে বলে?", subject: "bangla-2nd", expect: "বাংলা ব্যাকরণ ও নির্মিতি" },
+  { grade: 6, q: "What are countable nouns?", subject: "english-2nd", expect: "English Grammar and Composition" },
+  { grade: 6, q: "ইনফরমেশন বা তথ্য কাকে বলে?", subject: null, expect: "তথ্য ও যোগাযোগ প্রযুক্তি" },
+  { grade: 6, q: "quantum chromodynamics gluon", subject: null, expect: "" },
 ];
 let ok = 0;
 for (const c of CASES) {

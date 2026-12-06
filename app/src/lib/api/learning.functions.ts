@@ -10,7 +10,7 @@ import { ACTIVE_VERSION } from "../curriculum/config";
 import { STUDENT_VISIBLE } from "../curriculum/retrieval.server";
 import { catalog, clientToday, isoDate, studentContext, type CatalogBook } from "../curriculum/student.server";
 
-import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, offeringFor, subjectById } from "../curriculum/registry";
+import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, DEFAULT_GRADE, offeringFor, subjectById } from "../curriculum/registry";
 
 type Fail = { ok: false; code: string };
 const fail = (code: string): Fail => ({ ok: false, code });
@@ -35,7 +35,7 @@ export const getCatalog = createServerFn({ method: "POST" })
     const me = await currentUser();
     const ctx = me ? await studentContext(DB, me.id) : null;
     // Only registered offerings are browsable. Today that is Class 7 (Bangla medium, and English version without books).
-    const grade = data.grade ?? (ctx?.grade && SUPPORTED_GRADES.includes(ctx.grade) ? ctx.grade : SUPPORTED_GRADES[0]);
+    const grade = data.grade ?? (ctx?.grade && SUPPORTED_GRADES.includes(ctx.grade) ? ctx.grade : DEFAULT_GRADE);
     const medium = data.medium ?? ctx?.medium ?? "bangla";
     const offering = offeringFor(grade, medium);
     const books: CatalogBook[] = offering ? await catalog(DB, grade, medium) : [];
@@ -52,7 +52,7 @@ export const getSubject = createServerFn({ method: "POST" })
     const subject = subjectById(data.subjectId)!;
     const me = await currentUser();
     const ctx = me ? await studentContext(DB, me.id) : null;
-    const grade = ctx?.grade && SUPPORTED_GRADES.includes(ctx.grade) ? ctx.grade : SUPPORTED_GRADES[0];
+    const grade = ctx?.grade && SUPPORTED_GRADES.includes(ctx.grade) ? ctx.grade : DEFAULT_GRADE;
     const medium = data.medium ?? ctx?.medium ?? "bangla";
     const offering = offeringFor(grade, medium);
     const books = (offering ? await catalog(DB, grade, medium) : []).filter((b) => b.subject_key === subject.id);

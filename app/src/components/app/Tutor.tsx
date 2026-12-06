@@ -10,7 +10,7 @@ import { call } from "../auth/messages";
 import { SourceCard } from "./kit";
 import { AiExplanation } from "./AiExplanation";
 import { SpeakButton } from "./Speak";
-import { SUBJECTS, subjectById, type SubjectId } from "../../lib/curriculum/registry";
+import { SUBJECTS, gradesText, subjectById, type SubjectId } from "../../lib/curriculum/registry";
 import { PERSONAS, PERSONA_IDS, STYLES, STYLE_IDS, type PersonaId, type StyleId } from "../../lib/tutor/teach";
 
 const LANG_KEY = "edu_tutor_lang_v1";
@@ -184,7 +184,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
   const mentioned = p.conflict && p.status !== "subject_conflict" ? subjectById(p.conflict.named) : null;
   const noBooksWhy = p.status === "no_books"
     ? !p.offering
-      ? tx("IntelliHorizon is built for Classes 6–10, but only Classes 7 and 8 have textbooks so far. Your profile is set to a different class, so I won't answer from another class's books; you can still browse the Class 7 and Class 8 books.", "ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ৭ম ও ৮ম শ্রেণির পাঠ্যবই আছে। তোমার প্রোফাইলে অন্য শ্রেণি দেওয়া আছে, তাই অন্য শ্রেণির বই থেকে উত্তর দেব না; তবু ৭ম ও ৮ম শ্রেণির বই দেখতে পারো।")
+      ? tx(`IntelliHorizon is built for Classes 6–10, but only Classes ${gradesText("en")} have textbooks so far. Your profile is set to a different class, so I won't answer from another class's books; you can still browse the Class ${gradesText("en")} books.`, `ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ${gradesText("bn")} শ্রেণির পাঠ্যবই আছে। তোমার প্রোফাইলে অন্য শ্রেণি দেওয়া আছে, তাই অন্য শ্রেণির বই থেকে উত্তর দেব না; তবু ${gradesText("bn")} শ্রেণির বই দেখতে পারো।`)
       : p.offering.status === "books_not_supplied"
         ? tx("The English-version textbooks haven't been added yet. Nothing has been made up to fill the gap.", "ইংলিশ ভার্সনের পাঠ্যবই এখনো যোগ হয়নি। ফাঁক পূরণে কিছু বানানো হয়নি।")
         : tx("These books are registered but their text hasn't been imported and checked yet.", "বইগুলো নিবন্ধিত, কিন্তু লেখা এখনো আমদানি ও যাচাই হয়নি।")

@@ -23,8 +23,8 @@ for (const g of [6, 7, 8, 9, 10]) {
   await pv.locator(`[data-grade="${g}"]`).click();
   const media = await pv.locator("[data-medium]").evaluateAll((els) => els.map((e) => e.getAttribute("data-medium")));
   const avail = await pv.locator("[data-medium] [data-availability]").evaluateAll((els) => els.map((e) => e.getAttribute("data-availability")));
-  // Class 8 books are registered (seed migration) but their text is not imported in a fresh database: under review.
-  const expect = g === 7 ? ["partial", "coming_soon"] : g === 8 ? ["under_review", "coming_soon"] : ["coming_soon", "coming_soon"];
+  // Class 6 and Class 8 books are registered (seed migration) but their text is not imported in a fresh database: under review.
+  const expect = g === 7 ? ["partial", "coming_soon"] : g === 8 || g === 6 ? ["under_review", "coming_soon"] : ["coming_soon", "coming_soon"];
   check(`Class ${g}: Bangla Version and English Version, availability ${expect.join("/")}`, JSON.stringify(media) === '["bangla","english"]' && JSON.stringify(avail) === JSON.stringify(expect), `${media} ${avail}`);
 }
 await pv.locator('[data-grade="9"]').click();

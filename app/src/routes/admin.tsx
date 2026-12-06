@@ -97,7 +97,7 @@ function Admin() {
     setFormMsg(null);
     const r = await call(saveBook({ data: { id: sel, book: { ...form, edition: form.edition || null, officialUrl: form.officialUrl || null, licenseNote: form.licenseNote || null, pageOffset: form.pageOffset === "" ? null : Number(form.pageOffset) } } }));
     if (!r.ok) {
-      const m: Record<string, string> = { religion_excluded: "Religion subjects are out of scope in this phase.", official_url_not_nctb: "The official link must be on nctb.gov.bd.", duplicate_book: "A book for this class, version, subject and paper already exists.", subject_key_invalid: "Choose one of the eight registry subjects.", class_not_offered: "Only Classes 7 and 8 (Bangla medium or English version) are offered." };
+      const m: Record<string, string> = { religion_excluded: "Religion subjects are out of scope in this phase.", official_url_not_nctb: "The official link must be on nctb.gov.bd.", duplicate_book: "A book for this class, version, subject and paper already exists.", subject_key_invalid: "Choose one of the eight registry subjects.", class_not_offered: "Only Classes 6, 7 and 8 (Bangla medium or English version) are offered." };
       return setFormMsg(m[r.code] ?? `Not saved: ${r.code}`);
     }
     setFormMsg("Saved.");
@@ -145,7 +145,7 @@ function Admin() {
         )}
         {tab === "books" && <>
         <section className={`${card} space-y-3 p-5`} aria-labelledby="pack-h">
-          <h2 id="pack-h" className="font-display text-xl font-bold">Import an OCR text pack (Class 7 or Class 8)</h2>
+          <h2 id="pack-h" className="font-display text-xl font-bold">Import an OCR text pack (Class 6, 7 or 8)</h2>
           <PackImporter onDone={() => void load()} />
         </section>
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">

@@ -6,7 +6,7 @@ import { BookStatus, EmptyState, PageHeader, card } from "../components/app/kit"
 import { PaperPage } from "../components/edu/ui";
 import { btnClass } from "../components/universe/ui";
 import { getCatalog } from "../lib/api/learning.functions";
-import { bnClass } from "../lib/curriculum/registry";
+import { bnClass, gradesText } from "../lib/curriculum/registry";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/learn/")({
@@ -42,7 +42,7 @@ function Learn() {
           </div>
         </div>
         {data && data.profileGrade !== null && data.profileGrade !== data.grade && (
-          <p className="rounded-[14px] bg-sheet p-4 text-ink-mid">{tx(`Your profile says Class ${data.profileGrade}. IntelliHorizon is built for Classes 6–10, but so far only Classes ${data.supportedGrades.join(" and ")} have textbooks, so these are the Class ${data.grade} books.`, `তোমার প্রোফাইলে ${data.profileGrade} শ্রেণি দেওয়া আছে। ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ${data.supportedGrades.map(bnClass).join(" ও ")} শ্রেণির পাঠ্যবই আছে, তাই এগুলো ${bnClass(data.grade)} শ্রেণির বই।`)}</p>
+          <p className="rounded-[14px] bg-sheet p-4 text-ink-mid">{tx(`Your profile says Class ${data.profileGrade}. IntelliHorizon is built for Classes 6–10, but so far only Classes ${gradesText("en")} have textbooks, so these are the Class ${data.grade} books.`, `তোমার প্রোফাইলে ${data.profileGrade} শ্রেণি দেওয়া আছে। ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ${gradesText("bn")} শ্রেণির পাঠ্যবই আছে, তাই এগুলো ${bnClass(data.grade)} শ্রেণির বই।`)}</p>
         )}
         {err && <EmptyState title={tx("Couldn't load the subjects", "বিষয়গুলো লোড হয়নি")} body={tx("Check your connection and try again.", "সংযোগ দেখে আবার চেষ্টা করো।")} />}
         {!err && data === null && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <div key={i} className={`${card} h-40 animate-pulse motion-reduce:animate-none`} />)}</div>}

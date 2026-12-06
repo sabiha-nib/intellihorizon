@@ -8,6 +8,7 @@ import { resolveQuestionScope } from "../src/lib/curriculum/subject-scope.server
 import { OCR_MIN_CONFIDENCE, classifyOcrPage, indexable } from "../src/lib/curriculum/text";
 
 const migration = readFileSync(new URL("../migrations/0006_grade7_registry.sql", import.meta.url), "utf8");
+const grade6 = readFileSync(new URL("../supabase/migrations/20261207120000_seed_grade6.sql", import.meta.url), "utf8");
 const grade8 = readFileSync(new URL("../supabase/migrations/20261205120000_seed_grade8.sql", import.meta.url), "utf8");
 
 describe("canonical subject registry", () => {
@@ -40,14 +41,14 @@ describe("canonical subject registry", () => {
     expect(s.pdfPages).toBe(102);
     expect(a.pdfPages).toBe(70);
   });
-  test("every other subject has exactly one book; nine books per class, eighteen in all", () => {
-    expect(BOOKS.length).toBe(18);
-    for (const g of [7, 8]) {
+  test("every other subject has exactly one book; nine books per class, twenty-seven in all", () => {
+    expect(BOOKS.length).toBe(27);
+    for (const g of [6, 7, 8]) {
       expect(BOOKS.filter((b) => b.grade === g).length).toBe(9);
       for (const s of SUBJECTS.filter((x) => x.id !== "bangla-1st")) expect(booksFor(s.id, g, "bangla").length).toBe(1);
     }
-    expect(new Set(BOOKS.map((b) => b.id)).size).toBe(18);
-    expect(new Set(BOOKS.map((b) => b.key)).size).toBe(18);
+    expect(new Set(BOOKS.map((b) => b.id)).size).toBe(27);
+    expect(new Set(BOOKS.map((b) => b.key)).size).toBe(27);
   });
   test("Class 8 Bangla 1st Paper is Sahitya Kanika (the counterpart of Soptoborna) plus Anandapath", () => {
     const b1 = booksFor("bangla-1st", 8, "bangla");
@@ -76,17 +77,17 @@ describe("canonical subject registry", () => {
         n++;
       });
     }
-    expect(n).toBe(229);
-    expect(ids.size).toBe(229);
+    expect(n).toBe(353);
+    expect(ids.size).toBe(353);
   });
   test("offerings: Class 7 Bangla medium has books; English version is registered honestly without books", () => {
-    expect(OFFERINGS.length).toBe(4);
-    for (const g of [7, 8]) {
+    expect(OFFERINGS.length).toBe(6);
+    for (const g of [6, 7, 8]) {
       expect(offeringFor(g, "bangla")?.status).toBe("books_supplied");
       expect(offeringFor(g, "english")?.status).toBe("books_not_supplied");
     }
     expect(offeringFor(9, "bangla")).toBeNull();
-    expect(BOOKS.every((b) => b.medium === "bangla" && (b.grade === 7 || b.grade === 8))).toBe(true);
+    expect(BOOKS.every((b) => b.medium === "bangla" && [6, 7, 8].includes(b.grade))).toBe(true);
   });
   test("source language is separate from medium: English papers are printed in English in the Bangla-medium set", () => {
     expect(booksFor("english-1st", 7, "bangla")[0].language).toBe("en");
@@ -113,6 +114,33 @@ describe("migration mirrors the registry", () => {
   test("is additive and guards subjects at the database level", () => {
     expect(/DROP TABLE|DELETE FROM|DROP COLUMN/i.test(migration)).toBe(false);
     expect(migration).toContain("RAISE(ABORT, 'subject_not_in_registry')");
+  });
+});
+
+describe("Class 6: Charupath is Bangla 1st Paper with Anandapath; the seed migration mirrors the registry", () => {
+  const g6 = BOOKS.filter((b) => b.grade === 6);
+  test("Bangla 1st Paper holds Charupath and Class 6 Anandapath", () => {
+    const b1 = booksFor("bangla-1st", 6, "bangla");
+    expect(b1.map((b) => b.key).sort()).toEqual(["anandapath6", "charupath"]);
+    const c = b1.find((b) => b.key === "charupath")!;
+    expect(c.title).toBe("চারুপাঠ");
+    expect(c.chapters.length).toBe(18);
+    expect(c.pdfPages).toBe(110);
+    expect(detectBook("Charupath: who wrote Minu?", 6, "bangla")?.key).toBe("charupath");
+    expect(detectBook("চারুপাঠ বইয়ের মিনু গল্প", 6, "bangla")?.key).toBe("charupath");
+    expect(detectBook("চারুপাঠ", 7, "bangla")).toBeNull();
+    expect(detectBook("আনন্দপাঠ বইয়ের আদুভাই", 6, "bangla")?.key).toBe("anandapath6");
+  });
+  test("seeds 16 offerings, 9 books and 124 chapters, additively", () => {
+    expect((grade6.match(/INSERT INTO subject_offerings/g) ?? []).length).toBe(16);
+    expect((grade6.match(/INSERT INTO textbooks/g) ?? []).length).toBe(9);
+    expect((grade6.match(/INSERT INTO chapters/g) ?? []).length).toBe(124);
+    expect(g6.reduce((n, b) => n + b.chapters.length, 0)).toBe(124);
+    expect(/DROP TABLE|DELETE FROM|DROP COLUMN|TRUNCATE/i.test(grade6)).toBe(false);
+    for (const b of g6) {
+      expect(grade6).toContain(`'${b.id}', 'nctb-2026', 6, 'bangla', '${b.subjectId}'`);
+      for (const c of b.chapters) expect(grade6).toContain(`'${c.id}', '${b.id}', ${c.position}, `);
+    }
   });
 });
 

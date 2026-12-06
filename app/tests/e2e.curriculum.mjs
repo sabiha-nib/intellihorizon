@@ -153,7 +153,7 @@ await register(pc, { name: "Class Nine", username: "class_nine", email: "c9@exam
 await pc.goto(`${BASE}/tutor`);
 await pc.getByPlaceholder(/Ask a question/).fill("What is photosynthesis?");
 await pc.getByRole("button", { name: "Send" }).click();
-await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Classes 7 and 8 have textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
+await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Classes 6, 7 and 8 have textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
 check("class 9 student is not served another class's book", true);
 
 // 6. Practice and progress

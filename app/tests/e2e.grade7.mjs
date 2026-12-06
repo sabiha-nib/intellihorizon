@@ -57,11 +57,11 @@ const lastPayload = () => JSON.parse(sql("SELECT payload FROM tutor_messages WHE
 
 // 0. Registry seeded by migration
 const counts = sql("SELECT (SELECT COUNT(*) FROM subjects) s, (SELECT COUNT(*) FROM subject_offerings) o, (SELECT COUNT(*) FROM textbooks) b, (SELECT COUNT(*) FROM chapters) c")[0];
-check("migrations seed 8 subjects, 32 offerings, 18 books, 229 chapters (Classes 7 and 8)", counts.s === 8 && counts.o === 32 && counts.b === 18 && counts.c === 229, JSON.stringify(counts));
+check("migrations seed 8 subjects, 48 offerings, 27 books, 353 chapters (Classes 6, 7 and 8)", counts.s === 8 && counts.o === 48 && counts.b === 27 && counts.c === 353, JSON.stringify(counts));
 check("Bangla 1st Paper holds Soptoborna and Anandapath", JSON.stringify(sql("SELECT book_key FROM textbooks WHERE subject_key = 'bangla-1st' AND grade = 7 ORDER BY book_key").map((r) => r.book_key)) === '["anandapath","soptoborna"]');
 let blocked = false;
 try { sql("INSERT INTO textbooks (id, version_id, grade, medium, subject_key, subject_name, title, language, created_at, updated_at) VALUES ('x', 'nctb-2026', 7, 'bangla', 'religion', 'R', 'R', 'bn', 't', 't')"); } catch { blocked = true; }
-check("database refuses a textbook under a subject outside the registry", blocked && sql("SELECT COUNT(*) AS n FROM textbooks")[0].n === 18);
+check("database refuses a textbook under a subject outside the registry", blocked && sql("SELECT COUNT(*) AS n FROM textbooks")[0].n === 27);
 
 const browser = await chromium.launch();
 const A = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -75,7 +75,7 @@ await pa.goto(`${BASE}/admin`);
 // Signing up never grants admin; the local test secret EDU_ADMIN_TOKEN unlocks it.
 await pa.getByLabel("Owner code or admin token").fill("local-test-admin-token-0123456789abcdef");
 await pa.getByRole("button", { name: "Unlock admin for this account" }).click();
-await pa.getByRole("heading", { name: "Import an OCR text pack (Class 7 or Class 8)" }).waitFor({ timeout: 10000 });
+await pa.getByRole("heading", { name: "Import an OCR text pack (Class 6, 7 or 8)" }).waitFor({ timeout: 10000 });
 await pa.getByLabel("Text pack file").setInputFiles("/tmp/badpack.json.gz");
 await pa.getByText(/70 in the registry/).waitFor({ timeout: 10000 });
 check("pack with a wrong page count is rejected before import", (await pa.getByRole("button", { name: "Import selected books" }).count()) === 0);
@@ -242,7 +242,7 @@ await register(pc, { name: "Class Nine", username: "class_nine", email: "c9@exam
 await pc.goto(`${BASE}/tutor`);
 await pc.getByPlaceholder(/Ask a question/).fill("কাবুলিওয়ালা মিনিকে কী দিত?");
 await pc.getByRole("button", { name: "Send" }).click();
-await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Classes 7 and 8 have textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
+await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Classes 6, 7 and 8 have textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
 check("class 9 student is told honestly, with no other class's text served", lastPayload().excerpts.length === 0 && lastPayload().status === "no_books");
 const D = await browser.newContext(); const pd = await D.newPage();
 await register(pd, { name: "English Version", username: "eng_version", email: "ev@example.com", curriculum: /NCTB, English Version/ });
