@@ -108,6 +108,12 @@ check("provider timeout falls back the same way", p.ai.status === "unavailable" 
 await mode("fabricate");
 p = await ask("ধারাবাহিক অনুপাত কাকে বলে?", /didn't match your textbook closely enough/);
 check("a reply built on invented sources and quotations is rejected entirely", p.ai.status === "rejected" && p.ai.blocks.length === 0 && (await pa.getByText(/page 77/).count()) === 0);
+// Study aids: asked for in the student's words; the supported card is kept, the invented card and chart are dropped.
+await mode("ok");
+p = await ask("ধারাবাহিক অনুপাত নিয়ে ফ্ল্যাশকার্ড বানাও", /MOCK-DIRECT/);
+check("asked-for flashcards are shown, built from the cited passage", p.ai.aids?.length === 1 && p.ai.aids[0].kind === "flashcards" && p.ai.aids[0].cards.length === 1 && p.ai.aids[0].cards[0].front === "MOCK-FRONT", JSON.stringify(p.ai.aids ?? null).slice(0, 200));
+check("an unsupported flashcard and a chart of numbers not in the book are dropped", !JSON.stringify(p.ai).includes("MOCK-BAD") && !JSON.stringify(p.ai).includes("MOCK-CHART") && p.ai.checks.droppedAids >= 2);
+check("the flashcard flips on screen", (await pa.getByTestId("flashcard").count()) === 1 && (await (async () => { await pa.getByTestId("flashcard").click(); return pa.getByTestId("flashcard").getAttribute("aria-pressed"); })()) === "true");
 await mode("insufficient");
 p = await ask("ধারাবাহিক অনুপাত কাকে বলে?", /doesn't explain this fully/);
 check("when the model says the sources are insufficient, the tutor says so", p.ai.status === "insufficient");

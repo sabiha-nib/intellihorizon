@@ -5,7 +5,7 @@ import type { L } from "../../content/types";
 
 export const PERSONA_IDS = ["mentor", "socratic", "challenger", "simplifier", "exam"] as const;
 export type PersonaId = (typeof PERSONA_IDS)[number];
-export const STYLE_IDS = ["beginner", "example", "steps", "bangla", "english", "questions", "harder", "analogy", "realworld", "derivation", "testme", "direct"] as const;
+export const STYLE_IDS = ["beginner", "example", "steps", "bangla", "english", "questions", "harder", "analogy", "realworld", "derivation", "testme", "direct", "flashcards", "table", "mnemonic", "chart", "flow"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 
 export const PERSONAS: Record<PersonaId, { name: L; how: L }> = {
@@ -29,6 +29,11 @@ export const STYLES: Record<StyleId, L> = {
   derivation: { en: "Show the mathematical working", bn: "গাণিতিক ধাপ দেখাও" },
   testme: { en: "Test my understanding", bn: "আমার বোঝা যাচাই করো" },
   direct: { en: "Just explain it directly", bn: "সরাসরি বুঝিয়ে দাও" },
+  flashcards: { en: "Make flashcards", bn: "ফ্ল্যাশকার্ড বানাও" },
+  table: { en: "Put it in a table", bn: "ছকে সাজাও" },
+  mnemonic: { en: "Give me a memory trick", bn: "মনে রাখার কৌশল দাও" },
+  chart: { en: "Show it as a chart", bn: "চার্টে দেখাও" },
+  flow: { en: "Show it as a flow", bn: "ধাপের চিত্রে দেখাও" },
 };
 
 /** How each style changes what the AI is asked to do (presentation only; evidence rules never change). */
@@ -45,7 +50,15 @@ export const STYLE_PROMPT: Record<StyleId, string> = {
   derivation: "Show the mathematical working step by step; every arithmetic step must be correct.",
   testme: "Do not explain again; ask two short questions that test understanding of the sources.",
   direct: "Explain directly and completely now, even if you were asking guiding questions before.",
+  flashcards: "Keep the explanation short and add a flashcards aid (4-6 cards) covering the key terms and facts in the sources.",
+  table: "Keep the explanation short and add a table aid that organises the facts in the sources (compare, classify or list features).",
+  mnemonic: "Keep the explanation short and add a mnemonic aid for the list of things in the sources the student should remember.",
+  chart: "Add a chart aid only if the sources print numbers to plot; otherwise say plainly that the book gives no numbers to chart and use a table instead.",
+  flow: "Keep the explanation short and add a flow aid showing the process or sequence in the sources, in order.",
 };
+
+/** The study aid a style asks for, if any. */
+export const STYLE_AID: Partial<Record<StyleId, "table" | "flashcards" | "mnemonic" | "chart" | "flow">> = { flashcards: "flashcards", table: "table", mnemonic: "mnemonic", chart: "chart", flow: "flow" };
 
 /** What a persona plus an optional one-off style means for this answer. A style wins over the persona's default. */
 export function teachingMode(persona: PersonaId, style: StyleId | null) {

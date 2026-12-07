@@ -4,6 +4,7 @@ import type { Excerpt } from "../../lib/tutor/types";
 import { useLearner } from "../../lib/store";
 import { MathText } from "./MathText";
 import { SpeakButton } from "./Speak";
+import { StudyAids } from "./StudyAids";
 
 /** What each part of an AI explanation rests on. Shown on every block so generated wording is never mistaken for the book. */
 const BASIS: Record<AiBlock["basis"], { label: L; cls: string }> = {
@@ -52,6 +53,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
           </li>
         ))}
       </ol>
+      {ai.aids && ai.aids.length > 0 && <StudyAids aids={ai.aids} sourceNo={sourceNo} />}
       {ai.quotes.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-semibold">{tx("Exact words from your book", "তোমার বইয়ের হুবহু কথা")}</p>

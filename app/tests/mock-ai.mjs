@@ -78,6 +78,11 @@ function handle(req, res, raw) {
       ],
       quotes: [{ source: s.id, text: [...s.text].slice(0, 40).join("") }, { source: s.id, text: "MOCK fabricated quotation that is not there" }],
     };
+    // Study aids when the student asked for them: one supported by the source, one chart with invented numbers (must be dropped).
+    if (sys.includes("The student asked for:") && reply.blocks?.length) reply.aids = [
+      { kind: "flashcards", title: "MOCK-AID", cards: [{ front: "MOCK-FRONT", back: firstSentence, cites: [s.id] }, { front: "MOCK-BAD", back: "Saturn has eighty three moons orbiting quietly", cites: [s.id] }] },
+      { kind: "chart", chart: "bar", title: "MOCK-CHART", labels: ["a", "b"], values: [123456, 654321], cites: [s.id] },
+    ];
     send(res, 200, { model: "mock-model-1", choices: [{ message: { content: JSON.stringify(reply) } }], usage: { prompt_tokens: 100, completion_tokens: 50 } });
   }
 }

@@ -9,7 +9,7 @@ import { SUBJECT_IDS, SUBJECTS, isSubjectId, offeringFor, stripScopeNames } from
 import { resolveQuestionScope, validateSubjectContext } from "../curriculum/subject-scope.server";
 import { detectIntent, evalArithmetic, isArithmetic, keyTerms, queryTerms, stem, toAsciiDigits } from "../curriculum/text";
 import type { ThreadSummary, TutorMessage, TutorPayload } from "../tutor/types";
-import { PERSONA_IDS, STYLE_IDS, STYLE_PROMPT, guideQuestions, styleTerms, teachingMode } from "../tutor/teach";
+import { PERSONA_IDS, STYLE_AID, STYLE_IDS, STYLE_PROMPT, guideQuestions, styleTerms, teachingMode } from "../tutor/teach";
 import { LESSONS as CHAPTER_LESSONS } from "../learning/lessons";
 import { learnerContext } from "../learning/context.server";
 import { explain } from "../ai/explain.server";
@@ -310,7 +310,7 @@ export const ask = createServerFn({ method: "POST" })
         const previous = prev ? { question: prev.question, tutorSaid: pa?.blocks.find((b) => b.role === "direct")?.text ?? null, tutorAsked: pa?.blocks.find((b) => b.role === "check")?.text ?? null } : null;
         ai = await explain(g.DB, bindings() as unknown as Record<string, string | undefined>, {
           userId: g.me.id, question, persona: data.persona, lang: explainLang, excerpts: r.excerpts, learner, evidence: status === "partial" ? "partial" : "sufficient",
-          style: data.style ? STYLE_PROMPT[data.style] : null, socratic: (data.persona === "socratic" && data.style !== "direct") || data.style === "questions", previous, subjectKey: ctx.subjectId,
+          style: data.style ? STYLE_PROMPT[data.style] : null, aids: data.style && STYLE_AID[data.style] ? [STYLE_AID[data.style]!] : [], socratic: (data.persona === "socratic" && data.style !== "direct") || data.style === "questions", previous, subjectKey: ctx.subjectId,
           deadlineAt,
         });
       }

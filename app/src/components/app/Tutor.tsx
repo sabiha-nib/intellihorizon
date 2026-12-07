@@ -335,10 +335,13 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
             const btn = (id: (typeof ids)[number]) => (
               <button key={id} type="button" onClick={() => onAskDifferently(id)} className="inline-flex min-h-9 items-center rounded-full border border-ink-low/30 bg-sheet px-3 py-1 text-sm font-semibold hover:border-ink">{t(STYLES[id])}</button>
             );
-            const rest = ids.filter((id) => !first.includes(id));
+            const aidIds: readonly string[] = ["flashcards", "table", "mnemonic", "chart", "flow"];
+            const rest = ids.filter((id) => !first.includes(id) && !aidIds.includes(id));
             return (
               <>
                 <div className="flex flex-wrap gap-1.5">{ids.filter((id) => first.includes(id)).map(btn)}</div>
+                <p className="mb-2 mt-3 text-sm font-semibold text-ink-mid">{tx("Study aids", "পড়ার সহায়ক")}</p>
+                <div className="flex flex-wrap gap-1.5" data-testid="aid-buttons">{ids.filter((id) => aidIds.includes(id)).map(btn)}</div>
                 {rest.length > 0 && (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-sm font-semibold text-ink-mid hover:text-ink">{tx("More ways to explain", "আরও উপায়ে ব্যাখ্যা")}</summary>

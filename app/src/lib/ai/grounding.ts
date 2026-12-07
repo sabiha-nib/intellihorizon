@@ -7,14 +7,29 @@ export type BlockRole = "direct" | "explanation" | "step" | "example" | "connect
 export type AiBlock = { role: BlockRole; text: string; basis: Basis; cites: number[] };
 export type AiQuote = { passageId: number; text: string };
 
+/**
+ * Study aids the tutor can add to an answer: a table, flashcards, a mnemonic, a chart or a process flow. Every fact in an
+ * aid must come from the cited sources; a chart may only plot numbers printed in them. Validation drops what fails.
+ */
+export const AID_KINDS = ["table", "flashcards", "mnemonic", "chart", "flow"] as const;
+export type AidKind = (typeof AID_KINDS)[number];
+export type AiAid =
+  | { kind: "table"; title: string; columns: string[]; rows: string[][]; basis: Basis; cites: number[] }
+  | { kind: "flashcards"; title: string; cards: { front: string; back: string; basis: Basis; cites: number[] }[] }
+  | { kind: "mnemonic"; title: string; text: string; items: string[]; basis: Basis; cites: number[] }
+  | { kind: "chart"; title: string; chart: "bar" | "line" | "pie"; unit: string; labels: string[]; values: number[]; basis: Basis; cites: number[] }
+  | { kind: "flow"; title: string; steps: string[]; basis: Basis; cites: number[] };
+
 export type AiExplanation = {
   status: "ok" | "insufficient" | "not_configured" | "unavailable" | "rejected" | "limit" | "disputed";
   provider?: string;
   model?: string;
   blocks: AiBlock[];
   quotes: AiQuote[];
+  /** Study aids that passed validation (absent on older messages). */
+  aids?: AiAid[];
   /** What validation removed or relabelled, so the record shows how much the model was corrected. */
-  checks?: { droppedCites: number; droppedQuotes: number; unverifiedBlocks: number; pageMentions: number; weakSupport?: number; policy?: number };
+  checks?: { droppedCites: number; droppedQuotes: number; unverifiedBlocks: number; pageMentions: number; weakSupport?: number; policy?: number; droppedAids?: number };
   /** What the multi-model orchestrator did (which providers, which checks). Absent on older messages. */
   orchestration?: OrchestrationInfo;
 };
@@ -150,5 +165,93 @@ export function validateExplanation(raw: Record<string, unknown> | null, sources
   if (checks.droppedCites + checks.droppedQuotes + checks.pageMentions >= 4) return { ...reject, checks };
   const grounded = blocks.some((b) => (b.basis === "textbook" || b.basis === "derived") && b.cites.length > 0);
   if (!grounded) return { status: "insufficient", blocks: [], quotes: [], checks };
-  return { status: "ok", blocks, quotes, checks };
+  const aids = validateAids(raw.aids, sources);
+  return { status: "ok", blocks, quotes, ...(aids.aids.length ? { aids: aids.aids } : {}), checks: { ...checks, droppedAids: aids.dropped } };
+}
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max) : "");
+const strs = (v: unknown, n: number, max: number) => (Array.isArray(v) ? v.slice(0, n).map((x) => str(typeof x === "number" ? String(x) : x, max)) : []);
+/** Numbers printed in a text, Bangla digits included, with thousands separators removed. */
+export function numbersIn(text: string): number[] {
+  return [...ascii(text).replace(/(\d),(?=\d{3}\b)/g, "$1").matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+}
+/** Basis for an aid from how much of its wording the cited sources contain; null when unsupported (the aid is dropped). */
+function aidBasis(text: string, cited: string[]): Basis | null {
+  if (!cited.length) return null;
+  const src = cited.join(" ");
+  // Across languages (an English aid from a Bangla page) words can't be compared one by one, so the aid must at least
+  // carry one of the source's own terms (the prompt asks for the textbook term in brackets); otherwise it is dropped.
+  if (script(text) !== script(src)) {
+    const own = words(text).filter((x) => [...x].length >= 3 && script(x) === script(src));
+    const joinedSrc = norm(src).toLowerCase();
+    return own.some((x) => joinedSrc.includes(x)) ? "derived" : null;
+  }
+  // Stricter than for prose: content words of 3+ letters as whole words (inside the text for inflected Bangla, by a
+  // 5-letter stem for English), so a few shared small words can't carry an invented fact.
+  const w = words(text).filter((x) => [...x].length >= 3);
+  if (!w.length) return null;
+  const pool = new Set(words(src));
+  const joined = norm(src).toLowerCase();
+  const stems = new Set([...pool].filter((x) => /^[a-z]/.test(x)).map((x) => x.slice(0, 5)));
+  const hit = (x: string) => pool.has(x) || (/[ঀ-৿]/.test(x) ? joined.includes(x) : /^\d/.test(x) ? false : stems.has(x.slice(0, 5)));
+  const r = w.filter(hit).length / w.length;
+  if (r >= 0.75) return "textbook";
+  return r >= 0.5 ? "derived" : null;
+}
+
+/**
+ * Validates study aids. Each aid needs at least one retrieved source; its wording must be supported by the sources it
+ * cites; page numbers are not allowed; a chart is kept only if every value is a number printed in a cited source
+ * (nothing estimated or invented). Anything that fails is dropped, never shown with a softer label.
+ */
+export function validateAids(raw: unknown, sources: GroundSource[]): { aids: AiAid[]; dropped: number } {
+  const byId = new Map(sources.map((s) => [s.id, s]));
+  const out: AiAid[] = [];
+  let dropped = 0;
+  for (const a of Array.isArray(raw) ? raw.slice(0, 4) : []) {
+    const o = (a ?? {}) as Record<string, unknown>;
+    const kind = AID_KINDS.includes(o.kind as AidKind) ? (o.kind as AidKind) : null;
+    const cites = [...new Set((Array.isArray(o.cites) ? o.cites : []).map((c) => Number(c)).filter((c) => byId.has(c)))];
+    const cited = cites.map((c) => byId.get(c)!.text);
+    const title = str(o.title, 120);
+    const pageless = (t: string) => ![...t.matchAll(PAGE)].length;
+    let aid: AiAid | null = null;
+    if (kind === "table") {
+      const columns = strs(o.columns, 5, 60).filter(Boolean);
+      const rows = (Array.isArray(o.rows) ? o.rows.slice(0, 10) : []).map((r) => strs(r, columns.length, 160)).filter((r) => r.length === columns.length && r.some(Boolean));
+      const all = [title, ...columns, ...rows.flat()].join(" ");
+      const basis = columns.length >= 2 && rows.length >= 1 && pageless(all) ? aidBasis(rows.flat().join(" "), cited) : null;
+      if (basis) aid = { kind, title, columns, rows, basis, cites };
+    } else if (kind === "flashcards") {
+      const cards: { front: string; back: string; basis: Basis; cites: number[] }[] = [];
+      for (const c of Array.isArray(o.cards) ? o.cards.slice(0, 10) : []) {
+        const k = (c ?? {}) as Record<string, unknown>;
+        const front = str(k.front, 200), back = str(k.back, 300);
+        const cc = [...new Set((Array.isArray(k.cites) ? k.cites : cites).map((x) => Number(x)).filter((x) => byId.has(x)))];
+        const basis = front && back && pageless(front + back) ? aidBasis(back, cc.map((x) => byId.get(x)!.text)) : null;
+        if (basis) cards.push({ front, back, basis, cites: cc }); else dropped++;
+      }
+      if (cards.length) aid = { kind, title, cards };
+    } else if (kind === "mnemonic") {
+      const text = str(o.text, 240);
+      const items = strs(o.items, 10, 80).filter(Boolean);
+      // The trick itself is a memory aid (general); what it helps remember must be in the sources.
+      const ok = text && items.length >= 2 && pageless(text) && items.every((i) => aidBasis(i, cited) !== null);
+      if (ok) aid = { kind, title, text, items, basis: "general", cites };
+    } else if (kind === "chart") {
+      const chart = o.chart === "line" || o.chart === "pie" ? o.chart : "bar";
+      const labels = strs(o.labels, 12, 60);
+      const values = (Array.isArray(o.values) ? o.values.slice(0, 12) : []).map((v) => Number(typeof v === "string" ? ascii(v) : v));
+      const printed = new Set(cited.flatMap(numbersIn));
+      const ok = labels.length >= 2 && labels.length === values.length && values.every((v) => Number.isFinite(v) && v >= 0 && printed.has(v)) && labels.every(Boolean);
+      const basis = ok ? aidBasis(labels.join(" "), cited) : null;
+      if (basis) aid = { kind, title, chart, unit: str(o.unit, 30), labels, values, basis, cites };
+    } else if (kind === "flow") {
+      const steps = strs(o.steps, 8, 160).filter(Boolean);
+      const basis = steps.length >= 2 && pageless(steps.join(" ")) ? aidBasis(steps.join(" "), cited) : null;
+      if (basis) aid = { kind, title, steps, basis, cites };
+    }
+    if (aid) out.push(aid); else dropped++;
+  }
+  return { aids: out.slice(0, 3), dropped };
 }
