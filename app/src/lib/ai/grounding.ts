@@ -124,7 +124,8 @@ export function validateExplanation(raw: Record<string, unknown> | null, sources
     if (!b || typeof b !== "object") continue;
     const o = b as Record<string, unknown>;
     const role = ROLES.includes(o.role as BlockRole) ? (o.role as BlockRole) : null;
-    let text = typeof o.text === "string" ? o.text.normalize("NFC").trim().slice(0, 1500) : "";
+    // Internal passage ids never reach the student ("(source 3065)", "উৎস ৩০৬৫").
+    let text = typeof o.text === "string" ? o.text.normalize("NFC").replace(/\s*[([]?\s*(?:source|sources|উৎস|passage)\s*(?:id\s*)?[#:]?\s*[0-9০-৯]{3,}\s*[)\]]?/gi, "").trim().slice(0, 1500) : "";
     if (!role || !text) continue;
     const given = Array.isArray(o.cites) ? o.cites.map((c) => Number(c)).filter((n) => Number.isInteger(n)) : [];
     const cites = [...new Set(given.filter((c) => byId.has(c)))];

@@ -306,6 +306,12 @@ export const ask = createServerFn({ method: "POST" })
       let status: TutorPayload["status"] = r.booksInScope === 0 ? "no_books" : r.excerpts.length === 0 ? "not_found" : r.bestCoverage >= 0.6 || (terms.length <= 2 && r.bestCoverage === 1) ? "grounded" : "partial";
       // With no subject chosen, if the two best matches come from different subjects, ask which one is meant instead of guessing.
       let choices: TutorPayload["choices"];
+      // When most of the best matches come from one subject, that is the subject: answer from it instead of asking.
+      if ((status === "grounded" || status === "partial") && !ctx.subjectId && !ctx.textbookId && r.excerpts.length >= 2) {
+        const top = r.excerpts.slice(0, 4);
+        const lead = top[0].source.subjectKey;
+        if (top.filter((e) => e.source.subjectKey === lead).length >= Math.max(2, Math.ceil(top.length / 2))) r.excerpts = r.excerpts.filter((e) => e.source.subjectKey === lead);
+      }
       if ((status === "grounded" || status === "partial") && !ctx.subjectId && !ctx.textbookId && r.excerpts.length >= 2 && r.excerpts[0].source.subjectKey !== r.excerpts[1].source.subjectKey) {
         const seen = new Map<string, string>();
         for (const e of r.excerpts) if (!seen.has(e.source.subjectKey)) seen.set(e.source.subjectKey, e.source.subjectName);

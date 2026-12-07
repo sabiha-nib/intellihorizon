@@ -130,6 +130,8 @@ export async function generate(ctx: OrchestratorCtx, task: Task, msg: CallMessag
   for (let i = 0; i < tries.length; i++) {
     const cfg = tries[i];
     if (await overDailyCap(ctx.DB, cfg)) { failures.push({ provider: cfg.id, code: "daily_cap" }); continue; }
+    // Skip a model that keeps failing right now, unless it is the last one left to try.
+    if (i < tries.length - 1 && (await recentlyDown(ctx.DB, cfg))) { failures.push({ provider: cfg.id, code: "circuit_open" }); continue; }
     const res = await callProvider(cfg, msg, { ...opts, deadlineAt: shareOf(deadline, tries.length - i) }, ctx.fetcher, retries);
     const role: CallRole = i === 0 ? "primary" : "fallback";
     if (res.ok && (!opts.accept || opts.accept(res.text))) {
@@ -158,6 +160,7 @@ export async function consult(ctx: OrchestratorCtx, group: string, r: Route, id:
   if (!cfg) return null;
   // A second opinion is optional, so a provider at its free-tier cap is simply not consulted.
   if (await overDailyCap(ctx.DB, cfg)) return null;
+  if (await recentlyDown(ctx.DB, cfg)) return null;
   const res = await callProvider(cfg, msg, { ...opts, deadlineAt: opts.deadlineAt ?? ctx.deadlineAt }, ctx.fetcher, num(ctx.env.AI_RETRIES, 1, 0, 3));
   await logCall(ctx, { group, task: r.task, strategy: r.strategy, role, cfg, res, status: res.ok ? "ok" : res.code });
   return res;
@@ -168,6 +171,20 @@ export async function consult(ctx: OrchestratorCtx, group: string, r: Route, id:
  * configured *_DAILY_LIMIT, default per FREE_TIER) so students get the next provider or the textbook-only answer
  * instead of a run of 429s. Counts every call this app made to that provider today (UTC), all users together.
  */
+/**
+ * Circuit breaker: a model whose last three calls in the past five minutes all failed (timeout, overload, rate limit) is
+ * skipped for now, so students don't wait for it on every question. It is tried again once the window has passed.
+ */
+export async function recentlyDown(DB: D1Database, cfg: ProviderConfig): Promise<boolean> {
+  try {
+    const since = new Date(Date.now() - 5 * 60_000).toISOString();
+    const rows = (await DB.prepare("SELECT status FROM ai_requests WHERE provider = ? AND model = ? AND created_at >= ? ORDER BY id DESC LIMIT 3").bind(cfg.id, cfg.model, since).all<{ status: string }>()).results ?? [];
+    return rows.length === 3 && rows.every((x) => x.status === "timeout" || x.status === "provider_error" || x.status === "rate_limited");
+  } catch {
+    return false;
+  }
+}
+
 export async function overDailyCap(DB: D1Database, cfg: ProviderConfig): Promise<boolean> {
   if (cfg.dailyCap === null) return false;
   try {

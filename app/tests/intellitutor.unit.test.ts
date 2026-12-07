@@ -66,3 +66,19 @@ describe("general-knowledge answers (no textbook passage) can never look like th
     expect(validateGeneral(null).status).toBe("rejected");
   });
 });
+
+import { recentlyDown } from "../src/lib/ai/orchestrator.server";
+import { validateExplanation } from "../src/lib/ai/grounding";
+describe("reliability and hygiene", () => {
+  const cfg = { id: "gemini", model: "m" } as never;
+  const db = (statuses: string[]) => ({ prepare: () => ({ bind: () => ({ all: async () => ({ results: statuses.map((status) => ({ status })) }) }) }) }) as never;
+  test("a model whose last three calls failed is skipped for now; one success or too few calls keeps it", async () => {
+    expect(await recentlyDown(db(["timeout", "provider_error", "rate_limited"]), cfg)).toBe(true);
+    expect(await recentlyDown(db(["timeout", "ok", "timeout"]), cfg)).toBe(false);
+    expect(await recentlyDown(db(["timeout", "timeout"]), cfg)).toBe(false);
+  });
+  test("internal passage ids never reach the student", () => {
+    const r = validateExplanation({ blocks: [{ role: "direct", text: "Chlorophyll is the green pigment in leaves (source 3065).", basis: "textbook", cites: [1] }], quotes: [] }, [{ id: 1, printedPage: 3, text: "Chlorophyll is the green pigment in leaves." }]);
+    expect(r.blocks[0].text).toBe("Chlorophyll is the green pigment in leaves.");
+  });
+});
