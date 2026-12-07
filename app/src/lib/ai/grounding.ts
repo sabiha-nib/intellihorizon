@@ -26,6 +26,8 @@ export type AiExplanation = {
   model?: string;
   blocks: AiBlock[];
   quotes: AiQuote[];
+  /** True when no textbook passage covered the question and this is a general-knowledge explanation. */
+  general?: boolean;
   /** Study aids that passed validation (absent on older messages). */
   aids?: AiAid[];
   /** What validation removed or relabelled, so the record shows how much the model was corrected. */
@@ -254,4 +256,32 @@ export function validateAids(raw: unknown, sources: GroundSource[]): { aids: AiA
     if (aid) out.push(aid); else dropped++;
   }
   return { aids: out.slice(0, 3), dropped };
+}
+
+/**
+ * Validates a general-knowledge answer (no textbook passage covered the question). Nothing in it may look like it
+ * comes from the book: every block is "general" (check questions stay "practice"), citations and quotations are
+ * removed, a block naming a page number is dropped, and the instruction-leak check still applies.
+ */
+export function validateGeneral(raw: Record<string, unknown> | null): AiExplanation {
+  const reject: AiExplanation = { status: "rejected", blocks: [], quotes: [] };
+  if (!raw) return reject;
+  const checks = { droppedCites: 0, droppedQuotes: 0, unverifiedBlocks: 0, pageMentions: 0, weakSupport: 0, policy: 0 };
+  if (policyViolation(JSON.stringify(raw))) return { ...reject, checks: { ...checks, policy: 1 } };
+  if (raw.insufficient === true || raw.declined === true) return { status: "insufficient", blocks: [], quotes: [], checks };
+  const blocks: AiBlock[] = [];
+  for (const b of Array.isArray(raw.blocks) ? raw.blocks.slice(0, 14) : []) {
+    const o = (b ?? {}) as Record<string, unknown>;
+    const role = ROLES.includes(o.role as BlockRole) ? (o.role as BlockRole) : null;
+    const text = typeof o.text === "string" ? o.text.normalize("NFC").trim().slice(0, 1500).replace(/[“”«»]/g, '"') : "";
+    if (!role || !text) continue;
+    if (Array.isArray(o.cites) && o.cites.length) checks.droppedCites += o.cites.length;
+    if ([...text.matchAll(PAGE)].length) { checks.pageMentions++; continue; }
+    // A general answer may not claim the textbook says something.
+    if (/(textbook|পাঠ্যবই|তোমার বই|your book)[^.।]{0,40}(says|states|বলা হয়েছে|লেখা আছে|অনুযায়ী)/i.test(text)) { checks.unverifiedBlocks++; continue; }
+    blocks.push({ role, text, basis: role === "check" ? "practice" : "general", cites: [] });
+  }
+  if (Array.isArray(raw.quotes)) checks.droppedQuotes += raw.quotes.length;
+  if (!blocks.some((b) => b.role === "direct")) return { ...reject, checks };
+  return { status: "ok", blocks, quotes: [], checks, general: true };
 }

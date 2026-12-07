@@ -12,7 +12,8 @@ import type { ThreadSummary, TutorMessage, TutorPayload } from "../tutor/types";
 import { PERSONA_IDS, STYLE_AID, STYLE_IDS, STYLE_PROMPT, guideQuestions, styleTerms, teachingMode } from "../tutor/teach";
 import { LESSONS as CHAPTER_LESSONS } from "../learning/lessons";
 import { learnerContext } from "../learning/context.server";
-import { explain } from "../ai/explain.server";
+import { type Understood, explain, explainGeneral, understandQuery } from "../ai/explain.server";
+import { banglishTerms } from "../tutor/banglish";
 import { embedConfig, rrf } from "../ai/provider";
 import { semanticSearch } from "../curriculum/semantic.server";
 import { buildExcerpts, visibleById } from "../curriculum/retrieval.server";
@@ -202,7 +203,9 @@ export const ask = createServerFn({ method: "POST" })
     base.language = { question: langInfo.primary, mixed: langInfo.mixed, explanation: explainLang };
     // A follow-up with few words of its own ("why?", "explain more simply") continues the previous topic.
     let followUp = false;
-    if (prev?.payload?.terms?.length && terms.length < 2 && !isArithmetic(question)) {
+    // So does a short question that points back ("why does it need sunlight?", "eta keno hoy?", "এটা কেন হয়?").
+    const refersBack = /\b(it|this|that|they|them|its|these|those)\b|\b(eta|eti|seta|ota|oita|eita)\b|এটা|এটি|ওটা|সেটা|এর\s/i.test(question) && question.split(/\s+/).length <= 10;
+    if (prev?.payload?.terms?.length && (terms.length < 2 || refersBack) && !isArithmetic(question)) {
       terms = [...new Set([...prev.payload.terms, ...terms])].slice(0, 12);
       followUp = true;
       base.terms = terms;
@@ -229,9 +232,26 @@ export const ask = createServerFn({ method: "POST" })
       const scope: Scope = { grade: student.grade, medium: student.medium, subjectKey: ctx.subjectId, textbookId: ctx.textbookId, chapterId: ctx.chapterId };
       const mode = teachMode;
       let r = await retrieve(g.DB, scope, terms);
+      let understood: Understood | null = null;
+      let rewrite: TutorPayload["rewrite"] = null;
+      // Banglish (Bangla in Latin letters): the curriculum words, in Bangla script, are what the Bangla-medium books contain.
+      if (langInfo.banglish) {
+        const bt = banglishTerms(question);
+        const gl = rewriteToBangla(bt.unknown.join(" "));
+        const t2 = [...new Set([...bt.bangla, ...gl.terms].flatMap((x) => queryTerms(x)))];
+        if (t2.length) {
+          const r2 = await retrieve(g.DB, scope, t2);
+          if (r2.excerpts.length && (!r.excerpts.length || r2.bestCoverage >= r.bestCoverage)) { r = r2; terms = t2; rewrite = { from: "banglish", matched: [], searched: [...bt.bangla, ...gl.terms] }; }
+        }
+      }
+      // A chosen chapter is a preference, not a wall: if it has nothing on this, look in the rest of the subject.
+      let broadened = false;
+      if (!r.excerpts.length && scope.chapterId) {
+        const r2 = await retrieve(g.DB, { ...scope, chapterId: null }, terms);
+        if (r2.excerpts.length) { r = r2; broadened = true; }
+      }
       // Cross-language retrieval: an English (or mixed) question about Bangla-medium text is rewritten into the book's
       // own terms with the curriculum glossary, and the rewrite is reported to the student. No match, no rewrite.
-      let rewrite: TutorPayload["rewrite"] = null;
       if (!r.excerpts.length && r.booksInScope > 0) {
         const rw = langInfo.primary === "en" || langInfo.mixed ? rewriteToBangla(question) : rewriteToEnglish(question);
         if (rw.terms.length) {
@@ -240,6 +260,22 @@ export const ask = createServerFn({ method: "POST" })
           if (r2.excerpts.length) { r = r2; terms = t2; rewrite = { from: langInfo.primary, matched: rw.matched, searched: rw.terms }; }
         }
       }
+      // Still nothing: let the model read what the student means (Banglish, spelling, informal wording) and search again
+      // with the textbook terms it gives, in the whole subject.
+      if (!r.excerpts.length && r.booksInScope > 0) {
+        understood = await understandQuery(g.DB, bindings() as unknown as Record<string, string | undefined>, { userId: g.me.id, question, grade: student.grade ?? 7, subject: ctx.subjectId, previous: prev?.question ?? null, deadlineAt });
+        if (understood) {
+          const kw = student.medium === "english" ? [...understood.keywordsEn, ...understood.keywordsBn] : [...understood.keywordsBn, ...understood.keywordsEn];
+          const t3 = [...new Set(kw.flatMap((x) => queryTerms(x)))].slice(0, 12);
+          if (t3.length) {
+            const r3 = await retrieve(g.DB, { ...scope, chapterId: null }, t3);
+            if (r3.excerpts.length) { r = r3; terms = t3; broadened = broadened || !!scope.chapterId; rewrite = { from: "understood", matched: [], searched: kw }; }
+          }
+        }
+      }
+      base.broadened = broadened;
+      // Remember the words that actually found the passages (after Banglish or cross-language rewriting) for follow-ups.
+      if (r.excerpts.length) base.terms = terms;
       // Hybrid retrieval: when an embedding provider is configured and passages are indexed, semantic matches are fused
       // with keyword matches (reciprocal-rank fusion). Same trust rule and scope; otherwise keyword-only, said plainly.
       const ecfg = embedConfig(bindings() as unknown as Record<string, string | undefined>);
@@ -311,7 +347,22 @@ export const ask = createServerFn({ method: "POST" })
         ai = await explain(g.DB, bindings() as unknown as Record<string, string | undefined>, {
           userId: g.me.id, question, persona: data.persona, lang: explainLang, excerpts: r.excerpts, learner, evidence: status === "partial" ? "partial" : "sufficient",
           style: data.style ? STYLE_PROMPT[data.style] : null, aids: data.style && STYLE_AID[data.style] ? [STYLE_AID[data.style]!] : [], socratic: (data.persona === "socratic" && data.style !== "direct") || data.style === "questions", previous, subjectKey: ctx.subjectId,
-          deadlineAt,
+          deadlineAt, understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null,
+        });
+        // The passages found don't answer it (e.g. they only mention the topic): teach from general knowledge, labelled.
+        if (ai.status === "insufficient") ai = await explainGeneral(g.DB, bindings() as unknown as Record<string, string | undefined>, {
+          userId: g.me.id, question, persona: data.persona, lang: explainLang, learner, style: data.style ? STYLE_PROMPT[data.style] : null, previous, subjectKey: ctx.subjectId, deadlineAt,
+          understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null,
+        });
+      } else if (status === "not_found" && (!understood || understood.academic)) {
+        // Case C: nothing in the books, but an academic question: teach it from general knowledge, clearly labelled,
+        // never presented as textbook content.
+        const learner = await learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" });
+        const pa = prev?.payload?.ai;
+        const previous = prev ? { question: prev.question, tutorSaid: pa?.blocks.find((b) => b.role === "direct")?.text ?? null, tutorAsked: pa?.blocks.find((b) => b.role === "check")?.text ?? null } : null;
+        ai = await explainGeneral(g.DB, bindings() as unknown as Record<string, string | undefined>, {
+          userId: g.me.id, question, persona: data.persona, lang: explainLang, learner, style: data.style ? STYLE_PROMPT[data.style] : null, previous, subjectKey: ctx.subjectId, deadlineAt,
+          understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null,
         });
       }
       payload = {

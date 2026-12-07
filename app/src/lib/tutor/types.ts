@@ -68,7 +68,9 @@ export type TutorPayload = {
   /** How evidence was found: keyword-only or hybrid (keyword + semantic), and why semantic wasn't used. */
   retrieval?: { mode: "lexical" | "hybrid"; semantic: boolean; reason: string | null; topSim: number | null; indexed: number };
   /** Cross-language search: the glossary terms the question was rewritten into. */
-  rewrite?: { from: "bn" | "en"; matched: string[]; searched: string[] } | null;
+  rewrite?: { from: "bn" | "en" | "banglish" | "understood"; matched: string[]; searched: string[] } | null;
+  /** True when the chosen chapter had nothing on this and the rest of the subject was searched. */
+  broadened?: boolean;
   /** The question continued the previous turn's topic. */
   followUp?: boolean;
   /** Step-by-step working check results. */

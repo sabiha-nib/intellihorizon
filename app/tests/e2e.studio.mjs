@@ -82,7 +82,7 @@ check("T2 the rewrite is shown to the student", (await pa.getByTestId("rewrite")
 check("T2 auto mode explains an English question in English", p.language?.explanation === "en");
 // ── T3. English question with no glossary match still abstains
 p = await askNew("Explain the causes of the French Revolution");
-check("T3 an English question outside the books abstains, no rewrite invented", p.status !== "grounded" && !p.ai && !p.rewrite, p.status);
+check("T3 an English question outside the books: no passage, no rewrite invented; any answer is general knowledge, citing nothing", p.status !== "grounded" && p.excerpts.length === 0 && !p.rewrite && (!p.ai || p.ai.status !== "ok" || (p.ai.general === true && p.ai.blocks.every((b) => b.cites.length === 0))), p.status);
 // ── T4. Mixed Bangla-English question gets a mixed explanation
 p = await askNew("continued ratio আর proportion কাকে বলে");
 check("T4 a code-switched question is detected and gets a mixed explanation", p.language?.explanation === "mixed", JSON.stringify(p.language));
@@ -124,7 +124,7 @@ p = await askNew("ধারাবাহিক অনুপাত কাকে �
 check("T9 with an index, retrieval is hybrid (keyword + meaning) and still grounded", p.retrieval?.mode === "hybrid" && p.status === "grounded", JSON.stringify(p.retrieval));
 check("T9 hybrid results are only student-visible checked passages", p.excerpts.every((e) => ["checked", "teacher_reviewed"].includes(e.source.extraction)));
 p = await askNew("Explain the causes of the French Revolution");
-check("T10 a weak meaning-only match does not turn an out-of-book question into an answer", p.status !== "grounded" && !p.ai, JSON.stringify({ s: p.status, r: p.retrieval }));
+check("T10 a weak meaning-only match does not turn an out-of-book question into a textbook answer", p.status !== "grounded" && p.excerpts.length === 0 && (!p.ai || p.ai.status !== "ok" || p.ai.general === true), JSON.stringify({ s: p.status, r: p.retrieval }));
 await mode("fail");
 p = await askNew("ধারাবাহিক অনুপাত কাকে বলে?");
 check("T11 if the embedding provider fails, keyword retrieval still answers", p.status === "grounded" && p.retrieval?.mode === "lexical", JSON.stringify(p.retrieval));

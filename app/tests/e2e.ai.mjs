@@ -83,10 +83,11 @@ check("the provider receives the question and retrieved sources, not the student
 const log = sql("SELECT * FROM ai_requests ORDER BY id DESC LIMIT 1")[0];
 check("the request is logged as metadata only", log.status === "ok" && log.model === "mock-model-1" && log.sources >= 1 && !Object.values(log).some((v) => String(v).includes("অনুপাত")), JSON.stringify(log));
 
-// 2. Outside the knowledge base: no AI call, honest refusal
-const before = sql("SELECT COUNT(*) AS n FROM ai_requests")[0].n;
-p = await ask("Explain the causes of the French Revolution", /won't guess|I couldn't find/);
-check("an out-of-scope question is refused without calling the AI", p.status !== "grounded" && !p.ai && p.excerpts.length === 0 && sql("SELECT COUNT(*) AS n FROM ai_requests")[0].n === before, p.status);
+// 2. Not in the books: the tutor still teaches, from general knowledge, labelled, with nothing presented as the book
+p = await ask("Explain the causes of the French Revolution", /not from your book|not from your textbook/);
+check("an academic question the books don't cover gets a general explanation, not a refusal", p.status === "not_found" && p.ai?.status === "ok" && p.ai.general === true && p.excerpts.length === 0, p.status + " " + p.ai?.status);
+check("a general answer cites nothing, quotes nothing, names no page and claims nothing from the book", p.ai.blocks.every((b) => b.cites.length === 0 && (b.basis === "general" || b.basis === "practice")) && p.ai.quotes.length === 0 && !JSON.stringify(p.ai.blocks).includes("page 45") && p.ai.checks.droppedCites >= 1 && p.ai.checks.droppedQuotes >= 1);
+check("it is labelled on screen as general knowledge, not from the textbook", (await pa.getByText("AI explanation from general knowledge, not from your textbook").count()) === 1 && (await pa.getByText(/won't guess/).count()) === 0);
 
 // 3. Ambiguous curriculum context: asks which subject
 p = await ask("What is zentrofol?", /more than one subject/);

@@ -130,8 +130,11 @@ check("source shows PDF page", (await pb.getByText(/PDF page 2/).count()) > 0);
 await pb.screenshot({ path: "/tmp/s-tutor.png", fullPage: true });
 const threadUrl = pb.url();
 await ask("Tell me about black holes and quasars");
-await pb.getByText(/I couldn't find this in the NCTB textbooks/).first().waitFor({ timeout: 15000 });
-check("uncovered question refused honestly, no citation", true);
+await pb.getByText(/not from your book|not from your textbook|I couldn't find this/).first().waitFor({ timeout: 20000 });
+{
+  const last = JSON.parse(sql("SELECT payload FROM tutor_messages WHERE role = 'tutor' ORDER BY id DESC LIMIT 1")[0].payload);
+  check("uncovered question: answered as general knowledge (or honestly declined), never with a textbook citation", last.excerpts.length === 0 && (!last.ai || last.ai.blocks.every((b) => b.cites.length === 0)), last.status + " " + (last.ai?.status ?? "-"));
+}
 await ask("3/4 + 1/6");
 await pb.getByText("11/12").first().waitFor({ timeout: 15000 });
 check("arithmetic checked exactly", true);

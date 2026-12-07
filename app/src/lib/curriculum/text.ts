@@ -1,5 +1,6 @@
 // Pure text utilities for ingestion and retrieval. Shared by server, client and tests.
 import { EXCERPT_MAX } from "./config";
+import { BANGLISH_FUNCTION } from "../tutor/banglish";
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 export const toAsciiDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
@@ -153,6 +154,8 @@ const STOP = new Set([
   "কে", "কার", "কারা", "কাদের", "কোথায়", "কখন", "কবে", "কেমন", "বই", "বইয়ে", "বইয়ের", "বইটিতে", "বইটির", "অধ্যায়ে", "অধ্যায়ের", "পাঠে",
   "book", "chapter", "unit", "lesson", "paper", "subject", "textbook",
 ]);
+// Banglish function words (ki, keno, er, ta, bujhao…) are question words too, never search words.
+for (const w of BANGLISH_FUNCTION) STOP.add(w);
 
 const BN_SUFFIXES = ["গুলোর", "গুলো", "দের", "ের", "টির", "টি", "কে", "তে", "েরা", "রা", "য়ের", "য়", "র", "ে"];
 

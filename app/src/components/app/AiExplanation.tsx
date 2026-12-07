@@ -40,7 +40,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
   }
   return (
     <section className="space-y-3 rounded-[18px] border border-brand/25 bg-sheet p-4" aria-label={tx("AI explanation", "এআই ব্যাখ্যা")} data-ai-status="ok">
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-deep">{tx("AI explanation, built from the textbook text below", "এআই ব্যাখ্যা, নিচের পাঠ্যবইয়ের লেখা থেকে তৈরি")}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-deep">{ai.general ? tx("AI explanation from general knowledge, not from your textbook", "এআই ব্যাখ্যা, সাধারণ জ্ঞান থেকে, তোমার পাঠ্যবই থেকে নয়") : tx("AI explanation, built from the textbook text below", "এআই ব্যাখ্যা, নিচের পাঠ্যবইয়ের লেখা থেকে তৈরি")}</p>
       <ol className="space-y-3">
         {ai.blocks.map((b, i) => (
           <li key={i} className="space-y-1">
@@ -70,7 +70,8 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
       )}
       <SpeakButton lang={lang === "en" ? "en" : "bn"} parts={ai.blocks.map((b) => `${t(BASIS[b.basis].label)}. ${t(ROLE[b.role])}: ${b.text.replace(/\$/g, "")}`)} />
       {ai.orchestration && <HowChecked o={ai.orchestration} />}
-      <p className="text-xs text-ink-low">{tx("Written by an AI model from the sources listed below. Labels show what comes from your book and what doesn't. Check with your teacher if something seems wrong.", "নিচের উৎসগুলো থেকে একটি এআই মডেল লিখেছে। কোনটি বই থেকে আর কোনটি নয়, লেবেলে দেখানো আছে। কিছু ভুল মনে হলে শিক্ষককে জিজ্ঞেস করো।")}</p>
+      {ai.general && <p className="text-xs text-ink-low">{tx("No textbook passage was used. A second AI model checked it for mistakes where one was available; check with your teacher too.", "কোনো পাঠ্যবইয়ের অংশ ব্যবহার হয়নি। সম্ভব হলে আরেকটি এআই মডেল ভুল আছে কি না দেখেছে; শিক্ষকের কাছেও মিলিয়ে নিয়ো।")}</p>}
+      {!ai.general && <p className="text-xs text-ink-low">{tx("Written by an AI model from the sources listed below. Labels show what comes from your book and what doesn't. Check with your teacher if something seems wrong.", "নিচের উৎসগুলো থেকে একটি এআই মডেল লিখেছে। কোনটি বই থেকে আর কোনটি নয়, লেবেলে দেখানো আছে। কিছু ভুল মনে হলে শিক্ষককে জিজ্ঞেস করো।")}</p>}
     </section>
   );
 }
@@ -96,7 +97,10 @@ function HowChecked({ o }: { o: OrchestrationInfo }) {
       <summary className={`cursor-pointer font-semibold ${lv.cls}`}>{t(lv.label)}</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-mid">
         {o.calls.map((c, i) => <li key={i} data-role={c.role} data-provider={c.provider}>{t(ROLE_LINE[c.role](c.label, c.ok))}</li>)}
-        <li>{tx("Every citation and quotation was matched against the retrieved textbook text.", "প্রতিটি উৎসনির্দেশ ও উদ্ধৃতি খুঁজে পাওয়া পাঠ্যবইয়ের লেখার সঙ্গে মেলানো হয়েছে।")}</li>
+        {o.assurance.reasons.includes("no_textbook_passage")
+          ? <li>{tx("No textbook passage covered this question, so nothing here is labelled as from your book.", "কোনো পাঠ্যবইয়ের অংশ এই প্রশ্ন ধরে না, তাই এখানে কিছুই বই থেকে বলে দেখানো হয়নি।")}</li>
+          : <li>{tx("Every citation and quotation was matched against the retrieved textbook text.", "প্রতিটি উৎসনির্দেশ ও উদ্ধৃতি খুঁজে পাওয়া পাঠ্যবইয়ের লেখার সঙ্গে মেলানো হয়েছে।")}</li>}
+        {o.assurance.reasons.includes("fact_checked") && <li>{tx("A second, independent AI model checked it for factual mistakes; anything it found wrong was removed.", "আরেকটি স্বাধীন এআই মডেল তথ্যগত ভুল আছে কি না দেখেছে; ভুল পাওয়া অংশ বাদ দেওয়া হয়েছে।")}</li>}
         {o.arithmeticChecked && <li>{tx("Every calculation was recalculated exactly by the app, not by a model.", "প্রতিটি হিসাব অ্যাপ নিজে হুবহু আবার কষেছে, কোনো মডেল নয়।")}</li>}
         {o.removed > 0 && <li>{tx(`${o.removed} part(s) were removed because they failed a check.`, `যাচাইয়ে টেকেনি বলে ${o.removed}টি অংশ বাদ দেওয়া হয়েছে।`)}</li>}
         {o.downgraded > 0 && <li>{tx(`${o.downgraded} part(s) are no longer labelled as from your book.`, `${o.downgraded}টি অংশকে আর বই থেকে বলে দেখানো হচ্ছে না।`)}</li>}

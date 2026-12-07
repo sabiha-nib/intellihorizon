@@ -51,6 +51,32 @@ function handle(req, res, raw) {
       ];
       return send(res, 200, { model: "mock-model-1", choices: [{ message: { content: JSON.stringify({ questions: qs }) } }] });
     }
+    const reply1 = (o) => send(res, 200, { model: "mock-model-1", choices: [{ message: { content: JSON.stringify(o) } }], usage: { prompt_tokens: 60, completion_tokens: 40 } });
+    // Query understanding: what a (Banglish) message means, with textbook search words.
+    if (sys.includes("and say what it means")) {
+      if (mode === "outage") return send(res, 503, { error: "down" });
+      const low = text.toLowerCase();
+      if (low.includes("pluto")) return reply1({ bangla: "প্লুটোকে কেন এখন আর সৌরজগতের সদস্য ধরা হয় না?", english: "Why is Pluto no longer counted as a member of the Solar System?", keywords_bn: ["সৌরজগৎ", "গ্রহ", "প্লুটো"], keywords_en: ["solar system", "planet", "pluto"], academic: true });
+      if (low.includes("song lyrics") || low.includes("cricket score")) return reply1({ bangla: "", english: "", keywords_bn: [], keywords_en: [], academic: false });
+      return reply1({ bangla: "MOCK-UNDERSTOOD", english: "MOCK-UNDERSTOOD", keywords_bn: [], keywords_en: [], academic: true });
+    }
+    // General-knowledge teaching (no textbook passage): labelled general by the app; may try to cite or claim the book.
+    if (sys.includes("do not contain a passage about this question")) {
+      if (mode === "outage") return send(res, 503, { error: "down" });
+      if (mode === "insufficient") return reply1({ declined: true, blocks: [] });
+      const pluto = text.toLowerCase().includes("pluto") || text.includes("প্লুটো");
+      return reply1({ blocks: [
+        { role: "direct", text: pluto ? "MOCK-GENERAL: প্লুটো এখনো সৌরজগতের সদস্য; ২০০৬ সাল থেকে একে বামন গ্রহ বলা হয়, কারণ এটি নিজের কক্ষপথের আশপাশ পরিষ্কার করতে পারেনি।" : "MOCK-GENERAL: A general explanation.", cites: [12345] },
+        { role: "explanation", text: "MOCK-GENERAL-EXPLAIN: The idea, explained simply.", basis: "textbook" },
+        { role: "example", text: "MOCK-GENERAL-PAGE: As shown on page 45 of the book.", basis: "general" },
+        { role: "check", text: "MOCK-GENERAL-CHECK: Can you say it in your own words?" },
+      ], quotes: [{ source: 1, text: "invented quotation" }] });
+    }
+    // Independent accuracy check of a general answer.
+    if (sys.includes("for factual and mathematical accuracy")) {
+      const blocks = JSON.parse(text.slice(text.indexOf("Answer blocks (JSON):") + "Answer blocks (JSON):".length).trim());
+      return reply1({ verdicts: blocks.map((b) => ({ block: b.block, verdict: mode === "factwrong" && b.role === "explanation" ? "wrong" : b.role === "check" ? "not_applicable" : "correct", note: "MOCK" })) });
+    }
     if (!text.includes("Textbook sources (JSON):")) return send(res, 400, { error: "unexpected prompt" });
     const sources = JSON.parse(text.slice(text.indexOf("Textbook sources (JSON):") + "Textbook sources (JSON):".length).trim());
     const s = sources[0];

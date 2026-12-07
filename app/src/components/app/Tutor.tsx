@@ -175,7 +175,12 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
     );
   }
 
-  const lead = LEAD[p.status] ?? LEAD.needs_context;
+  const generalAi = !!p.ai && p.ai.status === "ok" && !!p.ai.general;
+  const lead = generalAi
+    ? p.status === "not_found"
+      ? { en: "Your textbooks here don't have a passage on this, so here is a general explanation. It isn't from your book.", bn: "এখানকার পাঠ্যবইয়ে এ নিয়ে কোনো অংশ নেই, তাই সাধারণ জ্ঞান থেকে বুঝিয়ে দিচ্ছি। এটি তোমার বই থেকে নয়।" }
+      : { en: "Your textbook mentions this but doesn't explain it fully, so here is a general explanation as well. It isn't from your book.", bn: "তোমার পাঠ্যবইয়ে বিষয়টির উল্লেখ আছে, কিন্তু পুরো ব্যাখ্যা নেই, তাই সাধারণ জ্ঞান থেকেও বুঝিয়ে দিচ্ছি। এটি তোমার বই থেকে নয়।" }
+    : LEAD[p.status] ?? LEAD.needs_context;
   const teach = p.teach;
   const found = p.status === "grounded" || p.status === "partial";
   const say = (l: L) => (teach?.lang ? l[teach.lang] : t(l));
@@ -223,7 +228,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
         </div>
       )}
       {p.rewrite && (
-        <p className="rounded-[12px] bg-lilac px-3 py-2 text-sm" data-testid="rewrite">{p.rewrite.from === "en" ? tx(`You asked in English and your book is in Bangla, so I searched it for: ${p.rewrite.searched.join(", ")} (from "${p.rewrite.matched.join(", ")}").`, `তুমি ইংরেজিতে জিজ্ঞেস করেছ আর তোমার বই বাংলায়, তাই বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`) : tx(`I searched the English book for: ${p.rewrite.searched.join(", ")}.`, `ইংরেজি বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`)}</p>
+        <p className="rounded-[12px] bg-lilac px-3 py-2 text-sm" data-testid="rewrite">{p.rewrite.from === "banglish" || p.rewrite.from === "understood" ? tx(`Searched your books for: ${p.rewrite.searched.join(", ")}.`, `বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`) : p.rewrite.from === "en" ? tx(`You asked in English and your book is in Bangla, so I searched it for: ${p.rewrite.searched.join(", ")} (from "${p.rewrite.matched.join(", ")}").`, `তুমি ইংরেজিতে জিজ্ঞেস করেছ আর তোমার বই বাংলায়, তাই বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`) : tx(`I searched the English book for: ${p.rewrite.searched.join(", ")}.`, `ইংরেজি বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`)}</p>
       )}
       {p.followUp && <p className="text-xs text-ink-mid">{tx("Continuing from your previous question.", "তোমার আগের প্রশ্নের ধারাবাহিকতায়।")}</p>}
       {p.working && <WorkingView w={p.working} />}
@@ -238,7 +243,8 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
           </div>
         </div>
       )}
-      {p.ai && found && !folded && <AiExplanation ai={p.ai} excerpts={p.excerpts} lang={p.language?.explanation ?? null} />}
+      {p.ai && (found || generalAi) && !folded && <AiExplanation ai={p.ai} excerpts={p.excerpts} lang={p.language?.explanation ?? null} />}
+      {p.broadened && <p className="text-xs text-ink-mid">{tx("The chapter you chose doesn't cover this, so I looked in the rest of the subject.", "তোমার বাছাই করা অধ্যায়ে এটি নেই, তাই বিষয়ের অন্য অধ্যায়েও খুঁজেছি।")}</p>}
       {found && !folded && (
         <TrustLine p={p} />
       )}
@@ -286,7 +292,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
           {teach.challenge && !readOnly && <> <Link to="/practice/$chapterId" params={{ chapterId: teach.challenge.chapterId }} className="font-semibold underline decoration-dashed underline-offset-4">{say({ en: "Take the challenge", bn: "চ্যালেঞ্জ নাও" })}</Link></>}
         </p>
       )}
-      {(p.status === "not_found" || p.status === "partial") && (
+      {(p.status === "not_found" || p.status === "partial") && !generalAi && !(p.ai?.status === "ok") && (
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink-mid">
           <li>{tx("Choose the chapter you're studying so I search the right pages.", "যে অধ্যায় পড়ছ সেটি বেছে নাও, যাতে ঠিক পৃষ্ঠাগুলোতে খুঁজি।")}</li>
           <li>{tx("Use the exact word your textbook uses (Bangla or English, matching your book).", "পাঠ্যবইয়ে যে শব্দ আছে হুবহু সেটি লেখো (তোমার বইয়ের ভাষায়)।")}</li>
