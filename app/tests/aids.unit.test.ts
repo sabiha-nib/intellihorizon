@@ -83,3 +83,11 @@ describe("aids across languages", () => {
     expect((r.aids[0] as { cards: { front: string }[] }).cards.map((c) => c.front)).toEqual(["What is a cell (কোষ)?"]);
   });
 });
+
+import { queryTerms } from "../src/lib/curriculum/text";
+describe("asking for a study aid doesn't change what is searched", () => {
+  test("format words are not search words", () => {
+    expect(queryTerms("সালোকসংশ্লেষণ নিয়ে ফ্ল্যাশকার্ড বানাও")).toEqual(queryTerms("সালোকসংশ্লেষণ"));
+    expect(queryTerms("Make a table of the parts of a cell")).toEqual(["part", "cell"]);
+  });
+});
