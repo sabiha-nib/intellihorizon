@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { banglishTerms, fold, isBanglish } from "../src/lib/tutor/banglish";
 import { detectLanguage, explanationLanguage } from "../src/lib/tutor/language";
-import { queryTerms } from "../src/lib/curriculum/text";
+import { queryTerms, wordCoverage } from "../src/lib/curriculum/text";
 import { validateGeneral } from "../src/lib/ai/grounding";
 
 describe("Banglish is recognised", () => {
@@ -80,5 +80,21 @@ describe("reliability and hygiene", () => {
   test("internal passage ids never reach the student", () => {
     const r = validateExplanation({ blocks: [{ role: "direct", text: "Chlorophyll is the green pigment in leaves (source 3065).", basis: "textbook", cites: [1] }], quotes: [] }, [{ id: 1, printedPage: 3, text: "Chlorophyll is the green pigment in leaves." }]);
     expect(r.blocks[0].text).toBe("Chlorophyll is the green pigment in leaves.");
+  });
+});
+
+describe("wordCoverage: a word, not a piece of another word", () => {
+  test("counts inflected Bangla words", () => {
+    expect(wordCoverage("বস্তুর ভর ও ওজনের মধ্যে পার্থক্য আছে।", ["ভর", "ওজন"])).toBe(1);
+    expect(wordCoverage("বস্তুর ভরের একক কিলোগ্রাম।", ["ভর"])).toBe(1);
+  });
+  test("does not count a term inside a different word", () => {
+    expect(wordCoverage("আমরা ভরপেট খেয়েছিলাম।", ["ভর"])).toBe(0);
+    expect(wordCoverage("নৌকার গতিবেগ স্রোতের অনুকূলে বাড়ে।", ["গতি", "বেগ"])).toBe(0);
+  });
+  test("handles English inflections and word boundaries", () => {
+    expect(wordCoverage("The Earth's gravity pulls the Moon.", ["earth", "moon"])).toBe(1);
+    expect(wordCoverage("He went to the hearth.", ["earth"])).toBe(0);
+    expect(wordCoverage("Planets orbit the Sun.", ["planet", "orbit"])).toBe(1);
   });
 });

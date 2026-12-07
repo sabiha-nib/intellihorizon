@@ -199,6 +199,33 @@ export function termCoverage(text: string, terms: string[]): number {
   return terms.filter((t) => low.includes(t)).length / terms.length;
 }
 
+/** Bangla inflections that keep a word the same word (ওজন → ওজনের, ভর → ভরের), and English ones (earth → earth's). */
+const BN_SUFFIX = /^(?:ের|র|ে|য়|য়ের|কে|তে|টি|টা|টির|টার|গুলো|গুলি|গুলোর|দের|রা|এর|ও|ই|েই|েও|সমূহ|সমূহের)?(?:ও|ই)?$/u;
+const EN_SUFFIX = /^(?:s|es|'s|ed|ing|er|ers)?$/;
+/**
+ * Share of terms that occur as words (or a word plus an inflection) rather than inside another word.
+ * "ভর" in "ভরপেট" or "গতি" in "গতিবেগ" does not count; "ওজন" in "ওজনের" does.
+ */
+export function wordCoverage(text: string, terms: string[]): number {
+  if (!terms.length) return 0;
+  const low = toAsciiDigits(text.toLowerCase());
+  const isL = (ch: string | undefined) => !!ch && /[\p{L}\p{M}]/u.test(ch);
+  const hit = (t: string) => {
+    let i = low.indexOf(t);
+    while (i >= 0) {
+      if (!isL(low[i - 1])) {
+        let j = i + t.length;
+        while (j < low.length && (isL(low[j]) || low[j] === "'")) j++;
+        const rest = low.slice(i + t.length, j);
+        if ((/[a-z]/.test(t) ? EN_SUFFIX : BN_SUFFIX).test(rest)) return true;
+      }
+      i = low.indexOf(t, i + 1);
+    }
+    return false;
+  };
+  return terms.filter(hit).length / terms.length;
+}
+
 /** Choose the 1 to 3 consecutive sentences that best match the terms, capped at EXCERPT_MAX characters. */
 export function excerpt(text: string, terms: string[], max = EXCERPT_MAX): string {
   const sents = sentences(text);

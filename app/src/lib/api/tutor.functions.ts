@@ -7,7 +7,7 @@ import { retrieve, type Scope } from "../curriculum/retrieval.server";
 import { catalog, studentContext } from "../curriculum/student.server";
 import { SUBJECT_IDS, SUBJECTS, isSubjectId, offeringFor, stripScopeNames } from "../curriculum/registry";
 import { resolveQuestionScope, validateSubjectContext } from "../curriculum/subject-scope.server";
-import { detectIntent, evalArithmetic, isArithmetic, keyTerms, queryTerms, stem, toAsciiDigits } from "../curriculum/text";
+import { detectIntent, evalArithmetic, isArithmetic, keyTerms, queryTerms, stem, toAsciiDigits, wordCoverage } from "../curriculum/text";
 import type { ThreadSummary, TutorMessage, TutorPayload } from "../tutor/types";
 import { PERSONA_IDS, STYLE_AID, STYLE_IDS, STYLE_PROMPT, guideQuestions, styleTerms, teachingMode } from "../tutor/teach";
 import { LESSONS as CHAPTER_LESSONS } from "../learning/lessons";
@@ -54,6 +54,13 @@ function parsePayload(s: string | null): TutorPayload | null {
 }
 
 /* ─────────── Scope for the context picker ─────────── */
+
+/** Subjects with at least one passage that contains most of the question's words as words. */
+function strongSubjects(excerpts: { text: string; source: { subjectKey: string; subjectName: string } }[], terms: string[]): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const e of excerpts) if (!m.has(e.source.subjectKey) && wordCoverage(e.text, terms) >= 0.6) m.set(e.source.subjectKey, e.source.subjectName);
+  return m;
+}
 
 export const tutorScope = createServerFn({ method: "GET" }).handler(async () => {
   const { DB } = bindings();
@@ -313,10 +320,44 @@ export const ask = createServerFn({ method: "POST" })
         if (top.filter((e) => e.source.subjectKey === lead).length >= Math.max(2, Math.ceil(top.length / 2))) r.excerpts = r.excerpts.filter((e) => e.source.subjectKey === lead);
       }
       if ((status === "grounded" || status === "partial") && !ctx.subjectId && !ctx.textbookId && r.excerpts.length >= 2 && r.excerpts[0].source.subjectKey !== r.excerpts[1].source.subjectKey) {
-        const seen = new Map<string, string>();
-        for (const e of r.excerpts) if (!seen.has(e.source.subjectKey)) seen.set(e.source.subjectKey, e.source.subjectName);
-        choices = [...seen].map(([subjectId, name]) => ({ subjectId, name }));
-        status = "ambiguous";
+        // Ask which subject only when the question is genuinely about something two subjects both teach: each has a
+        // passage that contains the question's own words as words. Scattered weak matches ("ভর" inside "ভরপেট", "earth"
+        // in a story) are not ambiguity; they mean the books may not teach this.
+        const strong = strongSubjects(r.excerpts, terms);
+        if (strong.size === 1) {
+          const key = [...strong.keys()][0];
+          r.excerpts = r.excerpts.filter((e) => e.source.subjectKey === key);
+        } else if (strong.size >= 2) {
+          const seen = new Map<string, string>();
+          for (const e of r.excerpts) if (!seen.has(e.source.subjectKey)) seen.set(e.source.subjectKey, e.source.subjectName);
+          choices = [...seen].map(([subjectId, name]) => ({ subjectId, name }));
+          status = "ambiguous";
+        } else {
+          // Weak matches only: read what the student means and search once more with the textbook terms it gives.
+          understood = understood ?? await understandQuery(g.DB, bindings() as unknown as Record<string, string | undefined>, { userId: g.me.id, question, grade: student.grade ?? 7, subject: ctx.subjectId, previous: prev?.question ?? null, deadlineAt });
+          if (!understood) {
+            // The model is unavailable: fall back to asking which subject (Case D) rather than guessing.
+            const seen = new Map<string, string>();
+            for (const e of r.excerpts) if (!seen.has(e.source.subjectKey)) seen.set(e.source.subjectKey, e.source.subjectName);
+            choices = [...seen].map(([subjectId, name]) => ({ subjectId, name }));
+            status = "ambiguous";
+          } else {
+            const kw = student.medium === "english" ? [...understood.keywordsEn, ...understood.keywordsBn] : [...understood.keywordsBn, ...understood.keywordsEn];
+            const t3 = [...new Set(kw.flatMap((x) => queryTerms(x)))].slice(0, 12);
+            const r3 = t3.length ? await retrieve(g.DB, { ...scope, chapterId: null }, t3) : null;
+            const s3 = r3 ? strongSubjects(r3.excerpts, t3) : new Map<string, string>();
+            if (r3 && s3.size === 1) {
+              const key = [...s3.keys()][0];
+              r = { ...r3, excerpts: r3.excerpts.filter((e) => e.source.subjectKey === key) };
+              terms = t3; base.terms = t3;
+              rewrite = { from: "understood", matched: [], searched: kw }; base.rewrite = rewrite;
+              status = r.bestCoverage >= 0.6 ? "grounded" : "partial";
+            } else {
+              r = { ...r, excerpts: [], topChapter: null };
+              status = "not_found";
+            }
+          }
+        }
       }
       const chapterId = scope.chapterId ?? r.topChapter?.id ?? null;
       let practice: TutorPayload["practice"] = null;
