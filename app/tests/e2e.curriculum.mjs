@@ -8,7 +8,7 @@ const results = [];
 const check = (n, ok, x = "") => { results.push(ok); console.log(ok ? "PASS" : "FAIL", n, x); };
 const sql = (q) => JSON.parse(execSync(`/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 
-async function register(page, { name, username, email, grade = 7, curriculum = /NCTB, English Version/ }) {
+async function register(page, { name, username, email, grade = 8, curriculum = /NCTB, Bangla Medium/ }) {
   await page.goto(`${BASE}/signup`);
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Username").fill(username);
@@ -51,15 +51,15 @@ check("admin token unlocks admin", sql("SELECT role FROM users WHERE email='admi
 // 2. Register textbook and import fixture
 await pa.goto(`${BASE}/admin`);
 await pa.getByRole("heading", { name: "Register a textbook" }).waitFor({ timeout: 10000 });
-await pa.locator("select").filter({ has: pa.locator("option[value='7']") }).first().selectOption("7");
-await pa.getByLabel(/^Version/).selectOption("english");
+await pa.locator("select").filter({ has: pa.locator("option[value='7']") }).first().selectOption("8");
+check("admin offers no English Version option when registering a book", (await pa.locator("option[value='english']").count()) === 0 && (await pa.getByText("Bangla medium (the only supported medium)").count()) === 1);
 await pa.getByLabel("Book language").selectOption("en");
 await pa.getByLabel("Subject (registry)").selectOption("science");
 await pa.getByLabel("Subject name as printed").fill("Science");
 await pa.getByLabel("Title as printed").fill("EDUCERRO TEST FIXTURE (not NCTB)");
 await pa.getByRole("button", { name: "Register textbook" }).click();
 await pa.waitForTimeout(1500);
-await pa.getByRole("button", { name: /Class 7 · EN · Science/ }).click();
+await pa.getByRole("button", { name: /Class 8 · BN · Science(?! \()/ }).click();
 await pa.getByLabel("PDF file").setInputFiles("/tmp/fixture.pdf");
 await pa.getByText(/^Import (completed|failed)/).waitFor({ timeout: 60000 });
 const report = await pa.locator("text=/pages indexed into/").textContent();
@@ -118,7 +118,7 @@ await register(pb, { name: "Student One", username: "student_one", email: "s1@ex
 check("second account is not admin", sql("SELECT role FROM users WHERE email='s1@example.com'")[0].role === "student");
 await pb.goto(`${BASE}/learn`);
 await pb.getByText("EDUCERRO TEST FIXTURE").first().waitFor({ timeout: 10000 });
-check("learn shows the approved book for class 7 English", true);
+check("learn shows the approved book for the student's class", true);
 await pb.screenshot({ path: "/tmp/s-learn.png", fullPage: true });
 await pb.goto(`${BASE}/tutor`);
 const box = pb.getByPlaceholder(/Ask a question/);
@@ -150,13 +150,13 @@ await pa.goto(threadUrl);
 await pa.waitForTimeout(2500);
 check("other account cannot read the conversation", (await pa.getByText(/process by which green plants/).count()) === 0, threadUrl);
 
-// 5. Class scope: a class 9 student (no textbooks yet) gets no other class's book
+// 5. Class scope: a class 9 student (books registered, no text imported in a fresh database) gets no other class's book
 const C = await browser.newContext(); const pc = await C.newPage();
 await register(pc, { name: "Class Nine", username: "class_nine", email: "c9@example.com", grade: 9 });
 await pc.goto(`${BASE}/tutor`);
 await pc.getByPlaceholder(/Ask a question/).fill("What is photosynthesis?");
 await pc.getByRole("button", { name: "Send" }).click();
-await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Classes 6, 7 and 8 have textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
+await pc.getByText(/These books are registered but their text hasn't been imported and checked yet\./).first().waitFor({ timeout: 15000 });
 check("class 9 student is not served another class's book", true);
 
 // 6. Practice and progress

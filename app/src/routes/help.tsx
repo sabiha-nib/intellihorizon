@@ -47,10 +47,10 @@ const QA: { q: L; a: L }[] = [
     },
   },
   {
-    q: { en: "Is there an English-version book?", bn: "ইংলিশ ভার্সনের বই আছে?" },
+    q: { en: "Is there an English Version?", bn: "ইংলিশ ভার্সন আছে?" },
     a: {
-      en: "Not yet. English-version students see all eight subjects, but the books will be added only after they're supplied and checked. Nothing is translated to fill the gap.",
-      bn: "এখনো নেই। ইংলিশ ভার্সনের শিক্ষার্থীরা আটটি বিষয়ই দেখে, তবে বইগুলো পাওয়া ও যাচাইয়ের পরেই যোগ হবে। ফাঁক পূরণে কিছু অনুবাদ করা হয় না।",
+      en: "No. IntelliHorizon supports NCTB Bangla Medium books only. English is still taught as a subject (English 1st and 2nd Paper), and the interface can be in English.",
+      bn: "না। ইন্টেলিহরাইজন শুধু এনসিটিবির বাংলা মাধ্যমের বই সমর্থন করে। ইংরেজি বিষয় (ইংরেজি প্রথম ও দ্বিতীয় পত্র) পড়ানো হয়, আর ইন্টারফেস ইংরেজিতেও রাখা যায়।",
     },
   },
 ];
@@ -59,7 +59,7 @@ function Help() {
   const { tx, t } = useLearner();
   return (
     <Frame>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <main className="mx-auto max-w-3xl space-y-6">
         <PageTitle icon="help" title={tx("Help and accessibility", "সাহায্য ও প্রবেশযোগ্যতা")} />
         <Panel className="p-6">
           <h2 className="font-display text-[20px] font-bold">
@@ -111,7 +111,7 @@ function Help() {
             {tx("Privacy", "গোপনীয়তা")}
           </Link>
         </p>
-      </div>
+      </main>
     </Frame>
   );
 }

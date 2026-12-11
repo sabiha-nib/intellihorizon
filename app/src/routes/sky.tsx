@@ -46,14 +46,6 @@ function Welcome() {
               </button>
             ))}
           </div>
-          <p className="mt-4 text-sm font-semibold text-cloth-mid">{tx("Your textbook version", "তোমার বইয়ের ভার্সন")}</p>
-          <div className="mt-2 flex gap-2">
-            {(["bangla", "english"] as const).map((md) => (
-              <button key={md} type="button" aria-pressed={prefs.medium === md} onClick={() => updatePrefs({ medium: md })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${prefs.medium === md ? "border-thread bg-thread text-night-0" : "border-stitch hover:border-thread"}`}>
-                {md === "bangla" ? tx("Bangla version", "বাংলা ভার্সন") : tx("English version", "ইংলিশ ভার্সন")}
-              </button>
-            ))}
-          </div>
           <div className="mt-5 flex items-center gap-4">
             <button type="button" onClick={() => setStep(2)} className="rounded-[14px] bg-thread px-5 py-2.5 font-bold text-night-0 active:scale-[0.98]">
               {tx("Next", "পরের ধাপ")}

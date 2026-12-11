@@ -59,7 +59,7 @@ let pay = JSON.parse(sql(`SELECT m.payload FROM tutor_messages m JOIN tutor_thre
 check("Bangla question: grounded AI explanation in Bangla", pay.ai?.status === "ok" && pay.language?.explanation === "bn" && (pay.excerpts ?? []).length > 0, JSON.stringify({ ai: pay.ai?.status, lang: pay.language }));
 check("the answer was produced by the orchestrator (not a canned demo)", Array.isArray(pay.ai?.orchestration?.calls) && pay.ai.orchestration.calls.some((c) => c.role === "author" && c.ok));
 const scopeText = await p.getByTestId("tutor-scope").textContent();
-check("the tutor shows the class and textbook version it is using", scopeText.startsWith("Class 7 · Bangla Version · "), scopeText);
+check("the tutor shows the class and medium it is using", scopeText.startsWith("Class 7 · Bangla Medium · "), scopeText);
 
 // 8–9. Switch to English and ask a follow-up.
 await p.getByRole("radio", { name: "English", exact: true }).click();

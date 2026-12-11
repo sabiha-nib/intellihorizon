@@ -73,8 +73,17 @@ const M: Record<string, L> = {
   unknown: { en: "Something went wrong on our side. Please try again.", bn: "আমাদের দিকে কিছু সমস্যা হয়েছে। আবার চেষ্টা করো।" },
   context_invalid: { en: "That book or chapter isn't available. Choose again from the list.", bn: "এই বই বা অধ্যায়টি পাওয়া যাচ্ছে না। তালিকা থেকে আবার বাছো।" },
   subject_mismatch: { en: "That book belongs to a different subject. Choose the subject first, then one of its books.", bn: "বইটি অন্য বিষয়ের। আগে বিষয়, তারপর সেই বিষয়ের একটি বই বাছো।" },
-  subject_invalid: { en: "IntelliHorizon covers eight subjects; that isn't one of them.", bn: "ইন্টেলিহরাইজন আটটি বিষয় কভার করে; এটি তাদের একটি নয়।" },
+  subject_invalid: { en: "That isn't one of the subjects IntelliHorizon covers for your class.", bn: "এটি তোমার শ্রেণির জন্য ইন্টেলিহরাইজনের কোনো বিষয় নয়।" },
   context_outside_profile: { en: "That book isn't for your class and version.", bn: "বইটি তোমার শ্রেণি ও ভার্সনের নয়।" },
+  bad_date: { en: "Enter the exam date as a calendar date.", bn: "পরীক্ষার তারিখ ক্যালেন্ডারের তারিখ হিসেবে দাও।" },
+  date_past: { en: "That date has already passed. Choose a future exam date.", bn: "তারিখটি পেরিয়ে গেছে। ভবিষ্যতের পরীক্ষার তারিখ বাছো।" },
+  date_far: { en: "That date is more than about a year away. Choose a closer exam date.", bn: "তারিখটি প্রায় এক বছরেরও বেশি দূরে। কাছের তারিখ বাছো।" },
+  alias_length: { en: "Use 3 to 16 characters for your leaderboard name.", bn: "লিডারবোর্ডের নাম ৩ থেকে ১৬ অক্ষরের হোক।" },
+  alias_characters: { en: "Use only English letters, digits and underscores.", bn: "শুধু ইংরেজি অক্ষর, সংখ্যা আর আন্ডারস্কোর ব্যবহার করো।" },
+  alias_identifying: { en: "Choose a name that isn't your username or part of your real name, so others can't identify you.", bn: "এমন নাম বাছো যা তোমার ইউজারনেম বা আসল নামের অংশ নয়, যাতে কেউ তোমাকে চিনতে না পারে।" },
+  alias_taken: { en: "Another student already uses that leaderboard name. Try another.", bn: "এই নাম অন্য কেউ ব্যবহার করছে। অন্য নাম দাও।" },
+  pending_offline: { en: "Some answers are only on this device. Connect to the internet so they can be sent, then submit.", bn: "কিছু উত্তর শুধু এই ডিভাইসে আছে। পাঠানোর জন্য ইন্টারনেটে যুক্ত হও, তারপর জমা দাও।" },
+  no_profile: { en: "Finish setting up your profile first.", bn: "আগে প্রোফাইল তৈরি শেষ করো।" },
 };
 
 export function msg(code: string | undefined | null): L | null {

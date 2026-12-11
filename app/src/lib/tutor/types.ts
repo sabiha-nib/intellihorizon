@@ -10,7 +10,7 @@ export type SourceRef = {
   subjectName: string;
   paper: string;
   grade: number;
-  medium: "bangla" | "english";
+  medium: "bangla";
   language: "bn" | "en";
   edition: string | null;
   chapter: { id: string; position: number; label: string | null; title: string } | null;
@@ -49,10 +49,10 @@ export type TutorPayload = {
   terms: string[];
   excerpts: Excerpt[];
   keyTerms: string[];
-  scope: { grade: number | null; medium: "bangla" | "english" | null; textbookId: string | null; chapterId: string | null; booksInScope: number; subjectKey?: string | null };
+  scope: { grade: number | null; medium: "bangla" | null; textbookId: string | null; chapterId: string | null; booksInScope: number; subjectKey?: string | null };
   subject?: SubjectResolution;
   /** Offering for the student's class and version, so "no books" can say why. */
-  offering?: { grade: number; medium: "bangla" | "english"; status: "books_supplied" | "books_not_supplied" } | null;
+  offering?: { grade: number; medium: "bangla"; status: "books_supplied" | "books_not_supplied" } | null;
   unsupported?: { en: string; bn: string };
   conflict?: { selected: string; named: string; bookId: string | null };
   calc?: { expression: string; decimal: string; fraction: string | null } | { expression: string; error: string };
@@ -63,6 +63,8 @@ export type TutorPayload = {
   choices?: { subjectId: string; name: string }[];
   /** Validated AI explanation, when configured. Absent on messages saved before it existed. */
   ai?: AiExplanation;
+  /** The agent run that checked this answer (intent and quality agents): id, agents, time. Never the model's reasoning. */
+  agentTrace?: { taskId: string; agents: string[]; ms: number; quality: "pass" | "flag" | "reject" | null };
   /** Question language, whether it code-switches, and the language the explanation was asked for. */
   language?: { question: "bn" | "en"; mixed: boolean; explanation: "bn" | "en" | "mixed" };
   /** How evidence was found: keyword-only or hybrid (keyword + semantic), and why semantic wasn't used. */

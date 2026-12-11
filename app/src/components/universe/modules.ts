@@ -25,18 +25,19 @@ export const PRIMARY: { to: string; icon: IconName; label: L; match: string[] }[
     to: "/practice",
     icon: "practice",
     label: { en: "Practice", bn: "অনুশীলন" },
-    match: ["/practice", "/revision", "/quiz"],
+    match: ["/practice", "/revision", "/quiz", "/model-test"],
   },
   { to: "/tutor", icon: "tutor", label: { en: "AI Tutor", bn: "এআই টিউটর" }, match: ["/tutor"] },
   {
     to: "/progress",
     icon: "progress",
     label: { en: "Progress", bn: "অগ্রগতি" },
-    match: ["/progress", "/mastery", "/achievements", "/missions", "/mistakes"],
+    match: ["/progress", "/mastery", "/achievements", "/missions", "/mistakes", "/leaderboard"],
   },
 ];
 
 export const MODULES: Module[] = [
+  { id: "coach", to: "/coach", icon: "spark", group: "progress", label: { en: "Learning Coach", bn: "লার্নিং কোচ" }, blurb: { en: "Next steps from your answers, Mistake Replay, a working checker and careers to explore", bn: "তোমার উত্তর থেকে পরের ধাপ, ভুলের পুনরাবৃত্তি, সমাধান যাচাই আর ক্যারিয়ার খোঁজা" } },
   { id: "twin", to: "/twin", icon: "radar", group: "progress", label: { en: "Learning Twin", bn: "লার্নিং টুইন" }, blurb: { en: "What your evidence says about each topic, and how to correct it", bn: "প্রতিটি টপিক নিয়ে তোমার প্রমাণ কী বলে, আর কীভাবে সংশোধন করবে" } },
   { id: "exam", to: "/exam-arena", icon: "shield", group: "assess", label: { en: "ExamArena", bn: "পরীক্ষা অঙ্গন" }, blurb: { en: "Chapter readiness from four visible factors, then a timed exam", bn: "চারটি দৃশ্যমান কারণে অধ্যায়ের প্রস্তুতি, তারপর সময় বাঁধা পরীক্ষা" } },
   { id: "cards", to: "/cards", icon: "revision", group: "you", label: { en: "MemoryCards", bn: "মেমরি কার্ড" }, blurb: { en: "Flashcards from your book's definitions, spaced for recall", bn: "বইয়ের সংজ্ঞা থেকে ফ্ল্যাশকার্ড, মনে রাখার মতো বিরতিতে" } },
@@ -76,7 +77,7 @@ export const MODULES: Module[] = [
     icon: "learn",
     group: "learn",
     label: { en: "Subjects and books", bn: "বিষয় ও বই" },
-    blurb: { en: "Your eight subjects, book by book", bn: "তোমার আটটি বিষয়, বই ধরে ধরে" },
+    blurb: { en: "Your subjects, book by book", bn: "তোমার বিষয়গুলো, বই ধরে ধরে" },
   },
   {
     id: "map",
@@ -96,8 +97,8 @@ export const MODULES: Module[] = [
     group: "learn",
     label: { en: "AI Tutor", bn: "এআই টিউটর" },
     blurb: {
-      en: "Answers from checked textbook pages",
-      bn: "যাচাই করা পাঠ্যবইয়ের পাতা থেকে উত্তর",
+      en: "Answers from your textbook pages, with each source shown",
+      bn: "তোমার পাঠ্যবইয়ের পাতা থেকে উত্তর, প্রতিটি উৎসসহ",
     },
   },
   {
@@ -202,6 +203,14 @@ export const MODULES: Module[] = [
     group: "progress",
     label: { en: "Achievements", bn: "অর্জন" },
     blurb: { en: "Earned for specific things you did", bn: "নির্দিষ্ট কাজের জন্য পাওয়া" },
+  },
+  {
+    id: "leaderboard",
+    to: "/leaderboard",
+    icon: "achievements",
+    group: "progress",
+    label: { en: "Weekly leaderboard", bn: "সাপ্তাহিক লিডারবোর্ড" },
+    blurb: { en: "Optional, alias only, ranked by learning XP", bn: "ইচ্ছাধীন, শুধু বানানো নাম, শেখার XP অনুযায়ী" },
   },
   {
     id: "history",

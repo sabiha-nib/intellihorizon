@@ -24,11 +24,6 @@ async function send(to: string, subject: string, text: string): Promise<Delivery
 
 type Lang = "en" | "bn";
 
-export function sendVerifyEmail(to: string, link: string, lang: Lang): Promise<Delivery> {
-  return lang === "bn"
-    ? send(to, "ইন্টেলিহরাইজন: তোমার ইমেইল নিশ্চিত করো", `তোমার ইন্টেলিহরাইজন অ্যাকাউন্টের ইমেইল নিশ্চিত করতে এই লিংকে যাও (২৪ ঘণ্টা কার্যকর):\n\n${link}\n\nতুমি এই অ্যাকাউন্ট না খুলে থাকলে এই ইমেইলটি উপেক্ষা করো।`)
-    : send(to, "IntelliHorizon: confirm your email", `Confirm the email for your IntelliHorizon account by opening this link (valid for 24 hours):\n\n${link}\n\nIf you did not create this account, you can ignore this email.`);
-}
 
 export function sendResetEmail(to: string, link: string, lang: Lang): Promise<Delivery> {
   return lang === "bn"

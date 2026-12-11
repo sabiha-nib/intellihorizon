@@ -6,6 +6,7 @@ import { aiConfig, aiStatus, complete } from "../src/lib/ai/provider";
 import { checkPassage, hasMath, mathMarkupValid } from "../src/lib/curriculum/quality";
 import { planBook, planToSql, validatePackBook } from "../src/lib/curriculum/pipeline";
 import { bookById } from "../src/lib/curriculum/registry";
+import { analyseQuiz, feedbackFor, pickQuiz, topicState } from "../src/lib/learning/quiz";
 
 const SRC = [
   { id: 11, text: "দুইটি অনুপাতের প্রথমটির উত্তর রাশি ও দ্বিতীয়টির পূর্ব রাশি সমান হলে এ ধরনের অনুপাতকে ধারাবাহিক অনুপাত বলে।", printedPage: 18 },
@@ -157,7 +158,6 @@ describe("IntelliCore claim support and response policy", () => {
 });
 
 describe("IntelliQuiz rules", () => {
-  const { pickQuiz, analyseQuiz, topicState, feedbackFor } = require("../src/lib/learning/quiz");
   const pool = [
     { id: "a", difficulty: 1, skill: "x", chapter_id: "c" }, { id: "b", difficulty: 2, skill: "x", chapter_id: "c" },
     { id: "c", difficulty: 3, skill: "y", chapter_id: "c" }, { id: "d", difficulty: 1, skill: "y", chapter_id: "c" },

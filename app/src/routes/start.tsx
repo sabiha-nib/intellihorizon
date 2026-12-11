@@ -6,12 +6,12 @@ import { SubjectDot } from "../components/universe/icons";
 import { Button } from "../components/universe/ui";
 import { curriculumMatrix, setCurriculum } from "../lib/api/learning.functions";
 import { SUBJECTS } from "../lib/curriculum/registry";
-import { AVAILABILITY, type Availability, MEDIA, type Medium, SCOPE_GRADES, SCOPE_LINE, type ScopeCell, gradeLabel } from "../lib/curriculum/scope";
+import { APP_SCOPE_LINE, AVAILABILITY, type Availability, SUPPORTED_MEDIA, type Medium, SCOPE_GRADES, type ScopeCell, gradeLabel } from "../lib/curriculum/scope";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/start")({
   loader: () => curriculumMatrix(),
-  head: () => ({ meta: [{ title: "Choose your class and version | IntelliHorizon" }, { name: "description", content: "Pick your class (6–10) and your NCTB textbook version (Bangla Version or English Version). IntelliHorizon shows honestly what each one has today." }] }),
+  head: () => ({ meta: [{ title: "Choose your class | IntelliHorizon" }, { name: "description", content: "Pick your class (6–10) for the NCTB Bangla Medium books. IntelliHorizon shows honestly what each class has today." }] }),
   component: Start,
 });
 
@@ -35,11 +35,12 @@ function Start() {
   const navigate = useNavigate();
   const initialGrade = account?.grade ?? prefs.grade ?? null;
   const [grade, setGrade] = useState<number | null>(initialGrade && initialGrade >= 6 && initialGrade <= 10 ? initialGrade : null);
-  const [medium, setMedium] = useState<Medium | null>(account ? (account.curriculum === "nctb-english" ? "english" : account.curriculum === "nctb-bangla" ? "bangla" : null) : (prefs.medium ?? null));
+  // Bangla Medium is the only supported medium (English Version is out of scope).
+  const medium: Medium = "bangla";
   const [subject, setSubject] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const step = grade === null ? 1 : medium === null ? 2 : 3;
+  const step = grade === null ? 1 : 2;
   const cell = grade !== null && medium !== null ? cells.find((c) => c.grade === grade && c.medium === medium) ?? null : null;
   const hasBooks = !!cell && cell.books > 0;
   const N = (n: number) => (lang === "bn" ? String(n).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]) : String(n));
@@ -63,12 +64,12 @@ function Start() {
   return (
     <Frame>
       <div className="mx-auto max-w-3xl pb-10">
-        <p className="text-sm font-semibold text-brand-deep">{t(SCOPE_LINE)}</p>
+        <p className="text-sm font-semibold text-brand-deep">{t(APP_SCOPE_LINE)}</p>
         <h1 className="mt-2 font-display text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold leading-tight tracking-tight">{tx("Set up your learning", "তোমার শেখা সাজিয়ে নাও")}</h1>
-        <p className="mt-2 max-w-prose text-ink-mid">{tx("Your class and your textbook version decide which books the tutor reads from. Your interface language is separate: you can study the English Version with Bangla menus, or the other way round.", "তোমার শ্রেণি আর পাঠ্যবইয়ের ভার্সন ঠিক করে টিউটর কোন বই থেকে পড়বে। ইন্টারফেসের ভাষা আলাদা: বাংলা মেনু দিয়ে ইংলিশ ভার্সন পড়া যায়, উল্টোটাও।")}</p>
+        <p className="mt-2 max-w-prose text-ink-mid">{tx("Your class decides which NCTB Bangla Medium books the tutor reads from. Your interface language is separate: you can use English menus with Bangla books, or the other way round.", "তোমার শ্রেণি ঠিক করে টিউটর এনসিটিবির কোন বাংলা মাধ্যমের বই থেকে পড়বে। ইন্টারফেসের ভাষা আলাদা: বাংলা বইয়ের সঙ্গে ইংরেজি মেনু ব্যবহার করতে পারো, আবার উল্টোটাও।")}</p>
 
         <ol className="mt-6 flex flex-wrap gap-2 text-sm" aria-label={tx("Steps", "ধাপ")}>
-          {[tx("Class", "শ্রেণি"), tx("Version", "ভার্সন"), tx("Subject", "বিষয়")].map((s, i) => (
+          {[tx("Class", "শ্রেণি"), tx("Subject", "বিষয়")].map((s, i) => (
             <li key={i} aria-current={step === i + 1 ? "step" : undefined} className={`rounded-full px-3 py-1 font-semibold ${step === i + 1 ? "bg-brand text-white" : step > i + 1 ? "bg-mint-soft text-mint" : "bg-lilac text-ink-mid"}`}>{N(i + 1)}. {s}</li>
           ))}
         </ol>
@@ -90,34 +91,12 @@ function Start() {
           </div>
         </section>
 
-        {grade !== null && (
-          <section className="mt-8" aria-labelledby="pick-medium">
-            <h2 id="pick-medium" className="font-display text-xl font-bold">{tx("2. Your textbook version", "২. তোমার পাঠ্যবইয়ের ভার্সন")}</h2>
-            <p className="mt-1 text-sm text-ink-mid">{tx("Bangla Version and English Version are separate NCTB editions. Their wording, examples and page numbers can differ, so the tutor never mixes them.", "বাংলা ভার্সন আর ইংলিশ ভার্সন এনসিটিবির আলাদা সংস্করণ। এদের লেখা, উদাহরণ ও পৃষ্ঠা নম্বর আলাদা হতে পারে, তাই টিউটর কখনো দুটি মেশায় না।")}</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={tx("Textbook version", "পাঠ্যবইয়ের ভার্সন")}>
-              {MEDIA.map((m) => {
-                const c = cells.find((x) => x.grade === grade && x.medium === m.id)!;
-                const on = medium === m.id;
-                return (
-                  <button key={m.id} type="button" role="radio" aria-checked={on} data-medium={m.id} onClick={() => { setMedium(m.id); setSubject(null); }}
-                    className={`rounded-[18px] border p-4 text-left transition-colors ${on ? "border-brand bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>
-                    <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-display text-lg font-bold">{t(m.label)}</span><AvailabilityChip a={c.availability} /></span>
-                    <span className="mt-1 block text-sm text-ink-mid">{t(m.edition)}</span>
-                    <span className="mt-2 block text-sm text-ink-mid" data-testid="cell-counts">
-                      {c.books > 0
-                        ? tx(`${c.books} books registered · ${c.publishedPassages} checked passages published · ${c.publishedQuestions} published questions`, `${N(c.books)}টি বই নিবন্ধিত · ${N(c.publishedPassages)}টি যাচাই করা অংশ প্রকাশিত · ${N(c.publishedQuestions)}টি প্রকাশিত প্রশ্ন`)
-                        : t(AVAILABILITY.coming_soon.detail)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
         {cell && (
           <section className="mt-8" aria-labelledby="pick-subject">
-            <h2 id="pick-subject" className="font-display text-xl font-bold">{tx("3. Start with a subject", "৩. একটি বিষয় দিয়ে শুরু করো")}</h2>
+            <h2 id="pick-subject" className="font-display text-xl font-bold">{tx("2. Start with a subject", "২. একটি বিষয় দিয়ে শুরু করো")}</h2>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-mid" data-testid="class-availability" data-availability={cell.availability}>
+              <span>{t(gradeLabel(grade!))} · {t(SUPPORTED_MEDIA[0].label)}</span><AvailabilityChip a={cell.availability} />
+            </p>
             {hasBooks ? (
               <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={tx("Subject", "বিষয়")}>
                 {SUBJECTS.map((s) => (
@@ -130,8 +109,8 @@ function Start() {
               </div>
             ) : (
               <p className="mt-3 rounded-[14px] bg-lilac p-4 text-ink-mid" data-testid="no-books">
-                {tx(`IntelliHorizon is built for ${t(gradeLabel(grade!))}, ${t(MEDIA.find((m) => m.id === medium)!.label)}, but its textbooks haven't been imported yet. You can still set it as your class: the tutor will tell you plainly that it has no textbook to quote instead of guessing, and the subjects will appear here as soon as the books are added.`,
-                  `ইন্টেলিহরাইজন ${t(gradeLabel(grade!))}, ${t(MEDIA.find((m) => m.id === medium)!.label)}-এর জন্য তৈরি, তবে এর পাঠ্যবই এখনো আমদানি হয়নি। তবু এটিকে তোমার শ্রেণি হিসেবে রাখতে পারো: অনুমান না করে টিউটর সরাসরি জানাবে যে উদ্ধৃত করার মতো বই নেই, আর বই যোগ হলেই বিষয়গুলো এখানে আসবে।`)}
+                {tx(`IntelliHorizon is built for ${t(gradeLabel(grade!))}, ${t(SUPPORTED_MEDIA.find((m) => m.id === medium)!.label)}, but its textbooks haven't been imported yet. You can still set it as your class: the tutor will tell you plainly that it has no textbook to quote instead of guessing, and the subjects will appear here as soon as the books are added.`,
+                  `ইন্টেলিহরাইজন ${t(gradeLabel(grade!))}, ${t(SUPPORTED_MEDIA.find((m) => m.id === medium)!.label)}-এর জন্য তৈরি, তবে এর পাঠ্যবই এখনো আমদানি হয়নি। তবু এটিকে তোমার শ্রেণি হিসেবে রাখতে পারো: অনুমান না করে টিউটর সরাসরি জানাবে যে উদ্ধৃত করার মতো বই নেই, আর বই যোগ হলেই বিষয়গুলো এখানে আসবে।`)}
               </p>
             )}
             {err && <p className="mt-3 text-sm text-again" role="alert">{tx("That didn't save. Please try again.", "সংরক্ষণ হয়নি। আবার চেষ্টা করো।")}</p>}

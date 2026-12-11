@@ -11,10 +11,10 @@ export const GRADES: { value: number; label: L }[] = [6, 7, 8, 9, 10].map((g) =>
   label: { en: `Class ${g}`, bn: `${["৬ষ্ঠ", "৭ম", "৮ম", "৯ম", "১০ম"][g - 6]} শ্রেণি` },
 }));
 
-export type CurriculumId = "nctb-bangla" | "nctb-english" | "other";
+/** Bangla Medium is the only NCTB medium offered; English Version is out of scope. */
+export type CurriculumId = "nctb-bangla" | "other";
 export const CURRICULA: { id: CurriculumId; label: L; hint: L }[] = [
   { id: "nctb-bangla", label: { en: "NCTB, Bangla Medium", bn: "এনসিটিবি, বাংলা মাধ্যম" }, hint: { en: "National curriculum taught in Bangla", bn: "বাংলায় পড়ানো জাতীয় পাঠ্যক্রম" } },
-  { id: "nctb-english", label: { en: "NCTB, English Version", bn: "এনসিটিবি, ইংলিশ ভার্সন" }, hint: { en: "National curriculum taught in English", bn: "ইংরেজিতে পড়ানো জাতীয় পাঠ্যক্রম" } },
   { id: "other", label: { en: "Another curriculum", bn: "অন্য পাঠ্যক্রম" }, hint: { en: "Madrasah, Cambridge, Edexcel and others", bn: "মাদ্রাসা, ক্যামব্রিজ, এডেক্সেল ও অন্যান্য" } },
 ];
 

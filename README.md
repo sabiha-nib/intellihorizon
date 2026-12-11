@@ -4,8 +4,8 @@
 
 **IntelliHorizon is designed to help students in NCTB Classes 6–10 understand, practise, remember, and connect what they learn—in Bangla or English.** It brings tutoring, assessment, revision, curriculum resources, and learner insight into one educational product vision.
 
-> **Project status and evidence**  
-> This README describes the established product direction and named module inventory. It does not imply that every capability is implemented or available in a production deployment. The repository and implementation could not be inspected in the project materials available for this document. Feature maturity is therefore stated conservatively, and historical data-processing figures are explicitly dated as snapshots rather than current guarantees.
+> **Project status and evidence (audited 8 December 2026)**  
+> The application source is in `app/` and was inspected and tested for this revision. The current, evidence-based status of every feature, the production data inventory and the prioritised gap register are in [`app/docs/AUDIT-2026-12-08.md`](app/docs/AUDIT-2026-12-08.md). In short: Classes 6, 7 and 8 (Bangla medium) have textbook text in production; Classes 9–10 and the English Version have no textbooks yet; production has 22 published questions (Class 7 Mathematics only). Local test suites pass; local verification is not production verification, and several features have never been exercised in production. No module below is claimed as production-ready.
 
 [Repository](https://github.com/sabiha-nib/intellihorizon) · **Audience:** NCTB Classes 6–10 · **Languages:** Bangla and English
 
@@ -93,6 +93,8 @@ The following is the **complete named IntelliHorizon feature inventory currently
 | **Mistake Replay** | Lets learners revisit errors and the reasoning around them as a learning opportunity. |
 | **Weak Spots** | Helps identify topics that may need more practice based on available learning evidence. |
 
+Supporting pages that belong to these modules rather than being separate modules: **Study Plan** (`/plan`: today's plan, missions, and the student's own study goals with a seven-day plan built from their record; part of HorizonPath) and an **opt-in weekly leaderboard** (`/leaderboard`: alias only, ranked by learning XP within the student's class; part of IntelliXP). Neither is deployed yet; see the audit.
+
 ### Product capabilities that cross modules
 
 These are product-wide capabilities and educational approaches, not additional claims about shipped components:
@@ -106,7 +108,7 @@ These are product-wide capabilities and educational approaches, not additional c
 
 ### Explicit exclusions
 
-IntelliHorizon documentation must not absorb features belonging to MillionX. The following are **not IntelliHorizon modules** and are intentionally excluded: **KnowledgeSpy, Blind Spot Mirror, Knowledge Autopsy, Study Momentum Engine, and Future You Snapshot**.
+IntelliHorizon documentation and code must not absorb features belonging to MillionX. The following are **not IntelliHorizon modules** and are intentionally excluded: **KnowledgeSpy, Blind Spot Mirror, Knowledge Autopsy, Study Momentum Engine, and Future You Snapshot**. None of them exists in the IntelliHorizon codebase (versions of the first four were built in a local, never-deployed commit and removed on 8 December 2026); `app/tests/e2e.study.mjs` checks that their pages, navigation entries and controls are absent.
 
 ## Feature maturity and evidence
 
@@ -120,7 +122,7 @@ Product inventories often mix prototypes, plans, and production capabilities. In
 | **Implemented / verified** | May be claimed only when the current repository, running application, or reproducible evidence demonstrates the capability. |
 | **Production / deployed** | May be claimed only with evidence of a live deployment and its operating configuration. No such deployment status is asserted in this README. |
 
-**Current documentation boundary:** the available project directory contained no application source files to inspect. Accordingly, this README does not mark individual modules as implemented or production-ready. Before release, maintainers should update this section with verifiable evidence such as repository paths, reproducible steps, release identifiers, and known gaps.
+**Current status:** see the feature table and completion matrix in [`app/docs/AUDIT-2026-12-08.md`](app/docs/AUDIT-2026-12-08.md). That audit distinguishes local verification (automated tests against a fresh local database and a stand-in AI provider), production verification (checked on the live site or the production database) and features blocked by missing data. Update it, with repository paths and reproducible evidence, whenever a module's state changes.
 
 ### Historical curriculum-processing snapshot
 
@@ -138,6 +140,8 @@ Earlier product reporting recorded the following processing snapshot:
 These figures are **historical, not a current dataset inventory or quality guarantee**. In particular, OCR confidence is a processing signal; it does not establish that recognized text is correct or that every curriculum concept is complete. Verify the current corpus, source editions, processing date, and quality checks before using these numbers in a release claim.
 
 An earlier application-stage report also described **16 passages and 22 published questions**, keyword search with optional semantic search, **no production embeddings**, and **no real model provider configured** at that stage. This is an earlier snapshot only. It must not be read as a statement about the current repository state.
+
+The current production inventory (checked against the production database on 8 December 2026) is in [`app/docs/AUDIT-2026-12-08.md`](app/docs/AUDIT-2026-12-08.md) (section 3).
 
 ## Curriculum and data foundation
 

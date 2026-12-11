@@ -4,7 +4,7 @@
 export type Prefs = {
   lang: "en" | "bn";
   grade: number | null;
-  medium: "bangla" | "english" | null;
+  medium: "bangla" | null;
   style: "visual" | "story" | "steps" | "analogy";
   share_teacher: boolean;
   share_family: boolean;

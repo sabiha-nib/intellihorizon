@@ -8,6 +8,7 @@ import type { L } from "../content/types";
 import { addChapterToPlan, getChapter, markChapterOpened } from "../lib/api/learning.functions";
 import { useLearner } from "../lib/store";
 import { LESSONS } from "../lib/learning/lessons";
+import { SaveOffline } from "../components/app/SaveOffline";
 
 export const Route = createFileRoute("/chapters/$chapterId")({
   loader: ({ params }) => getChapter({ data: { id: params.chapterId } }),
@@ -61,6 +62,7 @@ function Chapter() {
                 {planned === "done" ? tx("Added to today's plan", "আজকের পরিকল্পনায় যোগ হয়েছে") : planned === "error" ? tx("Couldn't add. Try again", "যোগ হয়নি। আবার চেষ্টা করো") : tx("Add to today's plan", "আজকের পরিকল্পনায় যোগ করো")}
               </button>
             )}
+            <SaveOffline chapterId={chapterId} className={btn} />
             {c.official_url && <a href={s("official_url")} target="_blank" rel="noopener noreferrer" className={`${btn} border border-ink-low/35 bg-sheet`}>{tx("Read it in the official book", "মূল বইয়ে পড়ো")}</a>}
           </div>
         </header>
@@ -86,8 +88,8 @@ function Chapter() {
           </section>
         )}
         <nav className="flex justify-between gap-3 text-sm font-semibold" aria-label={tx("Chapters", "অধ্যায়")}>
-          {prev ? <Link to="/chapters/$chapterId" params={{ chapterId: prev.id }} className="text-ink-mid hover:text-ink">← {prev.position}. {prev.title}</Link> : <span />}
-          {next ? <Link to="/chapters/$chapterId" params={{ chapterId: next.id }} className="text-right text-ink-mid hover:text-ink">{next.position}. {next.title} →</Link> : <span />}
+          {prev ? <Link to="/chapters/$chapterId" params={{ chapterId: prev.id }} className="inline-flex min-h-[44px] items-center text-ink-mid hover:text-ink">← {prev.position}. {prev.title}</Link> : <span />}
+          {next ? <Link to="/chapters/$chapterId" params={{ chapterId: next.id }} className="inline-flex min-h-[44px] items-center text-right text-ink-mid hover:text-ink">{next.position}. {next.title} →</Link> : <span />}
         </nav>
       </main>
     </PaperPage>

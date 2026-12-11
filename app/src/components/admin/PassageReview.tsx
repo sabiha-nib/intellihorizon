@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { getPassage, passageQueue, reviewPassage, type QueueRow } from "../../lib/api/review.functions";
+import { bulkRejectPassages, getPassage, passageQueue, reviewPassage, type QueueRow } from "../../lib/api/review.functions";
 import { FLAG_TEXT, type QualityFlag } from "../../lib/curriculum/quality";
 import { call } from "../auth/messages";
 
@@ -58,6 +58,12 @@ export function PassageReview({ books, initialBook }: { books: Book[]; initialBo
   const [publish, setPublish] = useState("");
   const [flag, setFlag] = useState("");
   const [offset, setOffset] = useState(0);
+  const [search, setSearch] = useState("");
+  const [maxConf, setMaxConf] = useState("");
+  const [sort, setSort] = useState<"page" | "confidence">("page");
+  const [picked, setPicked] = useState<number[]>([]);
+  const [bulkNote, setBulkNote] = useState("");
+  const [bulkMsg, setBulkMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [queue, setQueue] = useState<{ items: QueueRow[]; total: number; chapters: { id: string; position: number; title: string }[] } | null>(null);
   const [sel, setSel] = useState<number | null>(null);
   const [p, setP] = useState<P | null>(null);
@@ -75,10 +81,20 @@ export function PassageReview({ books, initialBook }: { books: Book[]; initialBo
   useEffect(() => { if (initialBook) setBookId(initialBook); }, [initialBook]);
   const loadQueue = async () => {
     if (!bookId) return setQueue(null);
-    const r = await call(passageQueue({ data: { bookId, chapterId: chapterId || null, review: (review || null) as never, publish: (publish || null) as never, flag: flag || null, offset } }));
+    const r = await call(passageQueue({ data: { bookId, chapterId: chapterId || null, review: (review || null) as never, publish: (publish || null) as never, flag: flag || null, q: search.trim() || null, maxConfidence: maxConf ? Number(maxConf) : null, sort, offset } }));
     if (r.ok) setQueue(r as never); else setMsg({ ok: false, text: ERR[r.code] ?? r.code });
   };
-  useEffect(() => { void loadQueue(); }, [bookId, chapterId, review, publish, flag, offset]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPicked([]); void loadQueue(); }, [bookId, chapterId, review, publish, flag, search, maxConf, sort, offset]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bulkReject = async () => {
+    if (!picked.length || bulkNote.trim().length < 5) return;
+    setBusy(true); setBulkMsg(null);
+    const r = await call(bulkRejectPassages({ data: { ids: picked.map(Number), note: bulkNote.trim() } }));
+    setBusy(false);
+    if (!r.ok) return setBulkMsg({ ok: false, text: ERR[r.code] ?? r.code });
+    const x = r as { rejected: number; skipped: number };
+    setBulkMsg({ ok: true, text: `${x.rejected} passage(s) rejected and hidden from students${x.skipped ? `; ${x.skipped} skipped because a person has already checked them` : ""}. Each is recorded in its history.` });
+    setPicked([]); setBulkNote(""); void loadQueue();
+  };
   const open = async (id: number) => {
     setSel(id); setMsg(null); setNote(""); setTeacher(""); setCompared(false); setMathOk(false);
     const r = await call(getPassage({ data: { id } }));
@@ -113,6 +129,9 @@ export function PassageReview({ books, initialBook }: { books: Book[]; initialBo
         <label className="text-sm font-semibold">Review <select aria-label="Review status" className={`${f} ml-1`} value={review} onChange={(e) => { setReview(e.target.value); setOffset(0); }}><option value="">Any</option>{Object.entries(REVIEW_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="text-sm font-semibold">Publishing <select aria-label="Publishing status" className={`${f} ml-1`} value={publish} onChange={(e) => { setPublish(e.target.value); setOffset(0); }}><option value="">Any</option>{Object.entries(PUBLISH_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="text-sm font-semibold">Warning <select aria-label="Warning filter" className={`${f} ml-1`} value={flag} onChange={(e) => { setFlag(e.target.value); setOffset(0); }}><option value="">Any</option>{Object.entries(FLAG_TEXT).map(([k, l]) => <option key={k} value={k}>{l.en}</option>)}</select></label>
+        <label className="text-sm font-semibold">Text <input aria-label="Search in passages" className={`${f} ml-1 w-44`} value={search} onChange={(e) => { setSearch(e.target.value); setOffset(0); }} placeholder="Search text" /></label>
+        <label className="text-sm font-semibold">OCR confidence at most <select aria-label="Maximum OCR confidence" className={`${f} ml-1`} value={maxConf} onChange={(e) => { setMaxConf(e.target.value); setOffset(0); }}><option value="">Any</option>{[50, 60, 70, 80, 90].map((n) => <option key={n} value={n}>{n}%</option>)}</select></label>
+        <label className="text-sm font-semibold">Order <select aria-label="Order" className={`${f} ml-1`} value={sort} onChange={(e) => { setSort(e.target.value as "page" | "confidence"); setOffset(0); }}><option value="page">Book order</option><option value="confidence">Least confident first</option></select></label>
       </div>
       {!bookId && <p className="text-ink-mid">Choose a book to see its passages.</p>}
       {bookId && queue && (
@@ -122,13 +141,22 @@ export function PassageReview({ books, initialBook }: { books: Book[]; initialBo
             {queue.total === 0 && <p className="mt-2 text-ink-mid">Nothing here. If this book hasn't been imported, import its text in "Books and import".</p>}
             <ul className="mt-2 max-h-[70vh] space-y-1 overflow-y-auto">
               {queue.items.map((q) => (
-                <li key={q.id}><button type="button" onClick={() => void open(q.id)} className={`w-full rounded-[10px] px-3 py-2 text-left text-sm ${sel === q.id ? "bg-brand text-sheet" : "hover:bg-paper"}`}>
+                <li key={q.id} className="flex items-start gap-2"><input type="checkbox" className="mt-3 h-4 w-4 shrink-0" aria-label={`Select passage ${q.id} for bulk reject`} disabled={q.review_status === "checked" || q.review_status === "teacher_reviewed" || q.review_status === "rejected"} checked={picked.includes(q.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, q.id].slice(0, 50) : picked.filter((x) => x !== q.id))} /><button type="button" onClick={() => void open(q.id)} className={`w-full rounded-[10px] px-3 py-2 text-left text-sm ${sel === q.id ? "bg-brand text-sheet" : "hover:bg-paper"}`}>
                   <span className="block font-semibold">PDF p. {q.page}{q.printed_page ? ` · printed p. ${q.printed_page}` : " · no printed page"} · #{q.seq}</span>
                   <span className="block truncate opacity-90" lang="bn">{q.snippet}</span>
                   <span className="block text-xs opacity-80">{REVIEW_LABEL[q.review_status ?? "none"]} · {PUBLISH_LABEL[q.publish_status ?? "draft"]}{q.blocked ? " · held back" : ""}{q.confidence != null ? ` · OCR ${Math.round(q.confidence)}%` : ""}</span>
                 </button></li>
               ))}
             </ul>
+            {picked.length > 0 && (
+              <div className="mt-3 space-y-2 rounded-[12px] border border-line p-3" data-testid="bulk-reject">
+                <p className="text-sm font-semibold">{picked.length} selected. Rejecting hides them from students; the original OCR text is kept.</p>
+                <input aria-label="Reason for rejecting" className={`${f} w-full`} value={bulkNote} onChange={(e) => setBulkNote(e.target.value)} placeholder="Reason (required), e.g. OCR noise from a picture" />
+                <button type="button" className={`${btn} bg-again text-sheet`} disabled={busy || bulkNote.trim().length < 5} onClick={() => void bulkReject()}>Reject selected</button>
+                <p className="text-xs text-ink-low">There is no bulk approve: checking text against the page is done one passage at a time.</p>
+              </div>
+            )}
+            {bulkMsg && <p role={bulkMsg.ok ? "status" : "alert"} className={`mt-2 text-sm ${bulkMsg.ok ? "text-mint" : "text-again"}`}>{bulkMsg.text}</p>}
             {queue.total > 50 && <div className="mt-2 flex gap-2"><button type="button" className={`${btn} border border-line`} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 50))}>Previous</button><button type="button" className={`${btn} border border-line`} disabled={offset + 50 >= queue.total} onClick={() => setOffset(offset + 50)}>Next</button></div>}
           </div>
           <div className="min-w-0 space-y-4">

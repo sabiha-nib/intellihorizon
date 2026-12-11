@@ -9,8 +9,11 @@ import { PageHeader, SignInPrompt, card } from "../components/app/kit";
 import { PaperPage } from "../components/edu/ui";
 import { Audit } from "../components/admin/Audit";
 import { OcrQc } from "../components/admin/OcrQc";
+import { CqAdmin } from "../components/admin/CqAdmin";
+import { Monitoring } from "../components/admin/Monitoring";
 import { Review } from "../components/admin/Review";
 import { Coverage } from "../components/admin/Coverage";
+import { AgentOps } from "../components/admin/AgentOps";
 import { PassageReview } from "../components/admin/PassageReview";
 import { TopicAdmin } from "../components/admin/TopicAdmin";
 import { StudioAdmin } from "../components/admin/StudioAdmin";
@@ -29,12 +32,12 @@ export const Route = createFileRoute("/admin")({
 });
 
 const f = "h-10 w-full rounded-[10px] border border-ink-low/35 bg-sheet px-3 text-[15px] outline-none focus:border-ink";
-type Form = { grade: number; medium: "bangla" | "english"; subjectKey: string; subjectName: string; paper: string; title: string; language: "bn" | "en"; edition: string; officialUrl: string; licenseStatus: "permission_pending" | "permitted" | "restricted"; licenseNote: string; pageOffset: string };
+type Form = { grade: number; medium: "bangla"; subjectKey: string; subjectName: string; paper: string; title: string; language: "bn" | "en"; edition: string; officialUrl: string; licenseStatus: "permission_pending" | "permitted" | "restricted"; licenseNote: string; pageOffset: string };
 const empty: Form = { grade: 7, medium: "bangla", subjectKey: "mathematics", subjectName: "", paper: "", title: "", language: "bn", edition: "", officialUrl: "", licenseStatus: "permission_pending", licenseNote: "", pageOffset: "" };
 
 function Admin() {
   const [status, setStatus] = useState<{ signedIn: boolean; admin: boolean; configured: boolean; codeAvailable: boolean } | null>(null);
-  const [tab, setTab] = useState<"coverage" | "passages" | "topics" | "studio" | "books" | "review" | "ocr" | "audit" | "ai" | "judge">("books");
+  const [tab, setTab] = useState<"coverage" | "passages" | "topics" | "studio" | "books" | "review" | "cq" | "ocr" | "audit" | "ai" | "judge">("books");
   const [reviewBook, setReviewBook] = useState<string | null>(null);
   const [ai, setAi] = useState<{ ai: { configured: boolean; provider: string | null; model: string | null; vision: boolean }; providers: { id: string; label: string; configured: boolean; model: string | null }[]; today: { status: string; n: number }[]; email: { configured: boolean } } | null>(null);
   const [token, setToken] = useState("");
@@ -97,7 +100,7 @@ function Admin() {
     setFormMsg(null);
     const r = await call(saveBook({ data: { id: sel, book: { ...form, edition: form.edition || null, officialUrl: form.officialUrl || null, licenseNote: form.licenseNote || null, pageOffset: form.pageOffset === "" ? null : Number(form.pageOffset) } } }));
     if (!r.ok) {
-      const m: Record<string, string> = { religion_excluded: "Religion subjects are out of scope in this phase.", official_url_not_nctb: "The official link must be on nctb.gov.bd.", duplicate_book: "A book for this class, version, subject and paper already exists.", subject_key_invalid: "Choose one of the eight registry subjects.", class_not_offered: "Only Classes 6, 7 and 8 (Bangla medium or English version) are offered." };
+      const m: Record<string, string> = { religion_excluded: "Religion subjects are out of scope in this phase.", official_url_not_nctb: "The official link must be on nctb.gov.bd.", duplicate_book: "A book for this class, version, subject and paper already exists.", subject_key_invalid: "Choose one of the registry subjects.", class_shares_books: "Class 10 uses the Class 9-10 book set, which is stored as Class 9. Choose Class 9.", class_not_offered: "Only Classes 6 to 10 (Bangla medium or English version) are offered." };
       return setFormMsg(m[r.code] ?? `Not saved: ${r.code}`);
     }
     setFormMsg("Saved.");
@@ -110,7 +113,7 @@ function Admin() {
       <main className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-6 md:px-6">
         <PageHeader title="Content Studio" subtitle="Import and check textbook text, review practice questions, and see every administrative action. Students only ever see text and questions that have been approved here." />
         <div role="tablist" aria-label="Content Studio" className="flex flex-wrap gap-2">
-          {([["books", "Books and import"], ["coverage", "Coverage"], ["passages", "Passage review"], ["topics", "Topics"], ["studio", "Formulas, links and AI drafts"], ["review", "Question review"], ["ocr", "OCR quality"], ["ai", "AI providers"], ["judge", "Judge demo"], ["audit", "Audit log"]] as const).map(([k, l]) => (
+          {([["books", "Books and import"], ["coverage", "Coverage"], ["passages", "Passage review"], ["topics", "Topics"], ["studio", "Formulas, links and AI drafts"], ["review", "Question review"], ["cq", "Creative questions"], ["ocr", "OCR quality"], ["ai", "AI providers"], ["judge", "Judge demo"], ["audit", "Audit log"]] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`h-11 rounded-[12px] border-2 px-4 font-semibold ${tab === k ? "border-brand bg-brand-soft text-brand-deep" : "border-line bg-sheet"}`}>{l}</button>
           ))}
         </div>
@@ -129,8 +132,9 @@ function Admin() {
         {tab === "topics" && <section className={`${card} p-5`}><TopicAdmin books={books.map((b) => ({ id: b.id, title: b.title, subject_name: b.subject_name }))} /></section>}
         {tab === "studio" && <section className={`${card} p-5`}><StudioAdmin /></section>}
         {tab === "review" && <section className={`${card} p-5`}><Review /></section>}
+        {tab === "cq" && <section className={`${card} p-5`}><CqAdmin books={books.map((b) => ({ id: b.id, title: b.title, subject_name: b.subject_name }))} /></section>}
         {tab === "audit" && <section className={`${card} p-5`}><Audit /></section>}
-        {tab === "ai" && <><section className={`${card} mb-4 p-5`}><ProviderConnections /></section><section className={`${card} p-5`}><AiUsage /></section><section className={`${card} mt-4 p-5`}><ProviderEval /></section></>}
+        {tab === "ai" && <><section className={`${card} mb-4 p-5`}><Monitoring /></section><section className={`${card} mb-4 p-5`}><ProviderConnections /></section><section className={`${card} p-5`}><AiUsage /></section><section className={`${card} mt-4 p-5`}><ProviderEval /></section><section className={`${card} mt-4 p-5`}><AgentOps /></section></>}
         {tab === "judge" && <section className={`${card} p-5`}><JudgeAdmin /></section>}
         {tab === "ocr" && (
           <section className={`${card} space-y-4 p-5`}>
@@ -145,7 +149,7 @@ function Admin() {
         )}
         {tab === "books" && <>
         <section className={`${card} space-y-3 p-5`} aria-labelledby="pack-h">
-          <h2 id="pack-h" className="font-display text-xl font-bold">Import an OCR text pack (Class 6, 7 or 8)</h2>
+          <h2 id="pack-h" className="font-display text-xl font-bold">Import an OCR text pack (Class 6 to 10)</h2>
           <PackImporter onDone={() => void load()} />
         </section>
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -166,7 +170,7 @@ function Admin() {
               <p className="text-sm text-ink-mid">Copy title, subject name, paper and edition exactly as printed on the book. Leave anything you can't confirm empty.</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 <label className="text-sm font-semibold">Class<select className={`${f} mt-1`} value={form.grade} onChange={(e) => setForm({ ...form, grade: Number(e.target.value) })}>{SUPPORTED_GRADES.map((g) => <option key={g} value={g}>{g}</option>)}</select></label>
-                <label className="text-sm font-semibold">Version<select className={`${f} mt-1`} value={form.medium} onChange={(e) => setForm({ ...form, medium: e.target.value as "bangla" })}><option value="bangla">Bangla medium</option><option value="english">English version</option></select></label>
+                <p className="text-sm font-semibold">Medium<span className="mt-1 block font-normal text-ink-mid">Bangla medium (the only supported medium)</span></p>
                 <label className="text-sm font-semibold">Book language<select className={`${f} mt-1`} value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value as "bn" })}><option value="bn">Bangla</option><option value="en">English</option></select></label>
                 <label className="text-sm font-semibold">Subject (registry)<select className={`${f} mt-1`} value={form.subjectKey} onChange={(e) => setForm({ ...form, subjectKey: e.target.value })}>{SUBJECT_KEYS.map((s) => <option key={s.key} value={s.key}>{s.label.en}</option>)}</select></label>
                 <label className="text-sm font-semibold">Subject name as printed<input className={`${f} mt-1`} value={form.subjectName} onChange={(e) => setForm({ ...form, subjectName: e.target.value })} /></label>

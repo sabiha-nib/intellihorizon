@@ -8,11 +8,23 @@ import { bnDigits } from "../components/universe/learning";
 import { Badge, Button, Loading, Panel, SectionTitle } from "../components/universe/ui";
 import type { L } from "../content/types";
 import { answerQuiz, getQuiz, startQuiz, submitQuiz } from "../lib/api/quiz.functions";
+import type { Pacing } from "../lib/learning/study";
 import { requireAccount } from "../lib/guard";
 import { CORRECTIONS, MISCONCEPTIONS, SKILLS } from "../lib/learning/lessons";
 import type { QuizAnalysis } from "../lib/learning/quiz";
 import { useLearner } from "../lib/store";
 import { MODE_INFO } from "./quiz.index";
+
+// Answers saved while offline stay on this device (per set) until the server confirms them; grading needs the server.
+type PendingSave = { questionId: string; response: string | null; flagged: boolean };
+const pendingKey = (setId: string) => `ih_quiz_pending_v1:${setId}`;
+function readPending(setId: string): PendingSave[] {
+  try { return JSON.parse(window.localStorage.getItem(pendingKey(setId)) ?? "[]") as PendingSave[]; } catch { return []; }
+}
+function writePending(setId: string, list: PendingSave[]) {
+  try { if (list.length) window.localStorage.setItem(pendingKey(setId), JSON.stringify(list)); else window.localStorage.removeItem(pendingKey(setId)); } catch { /* storage unavailable */ }
+}
+const transport = (code: string) => code === "network" || code === "timeout";
 
 export const Route = createFileRoute("/quiz/$setId")({
   beforeLoad: ({ params }) => requireAccount(`/quiz/${params.setId}`),
@@ -22,7 +34,7 @@ export const Route = createFileRoute("/quiz/$setId")({
 
 type Data = Extract<Awaited<ReturnType<typeof getQuiz>>, { ok: true }>;
 type Q = Data["questions"][number];
-type Result = QuizAnalysis & { seconds: number; xp: number; mode: string };
+type Result = QuizAnalysis & { seconds: number; xp: number; mode: string; pacing?: Pacing | null };
 
 const ORIGIN: Record<string, L> = {
   textbook_exercise: { en: "Textbook exercise", bn: "পাঠ্যবইয়ের অনুশীলনী" },
@@ -44,16 +56,43 @@ function QuizPlayer() {
   const [confirm, setConfirm] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [pending, setPending] = useState(0);
+  const [syncNote, setSyncNote] = useState<"sent" | null>(null);
+  const [lost, setLost] = useState(0);
   const inFlight = useRef(false);
 
   const load = useCallback(async () => {
     const r = await call(getQuiz({ data: { id: setId } }));
     if (!r.ok) return setErr(r.code);
-    setD(r as Data);
+    // Show answers kept on this device (not yet received by the server) on top of the server's copy.
+    const local = readPending(setId);
+    setPending(local.length);
+    const data = r as Data;
+    setD(local.length ? { ...data, questions: data.questions.map((q) => { const l = local.find((x) => x.questionId === q.id); return l && !q.result ? { ...q, response: l.response, flagged: l.flagged } : q; }) } : data);
     setLeft((r as Data).set.secondsLeft);
     if ((r as Data).result) setResult((r as Data).result as Result);
   }, [setId]);
   useEffect(() => { void load(); }, [load]);
+  const flush = useCallback(async () => {
+    const list = readPending(setId);
+    if (!list.length || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+    const left: PendingSave[] = [];
+    let refused = 0;
+    for (const p of list) {
+      const r = await call(answerQuiz({ data: { id: setId, questionId: p.questionId, response: p.response, flagged: p.flagged, check: false } }));
+      if (r.ok) continue;
+      if (transport(r.code)) left.push(p); else refused++;
+    }
+    writePending(setId, left); setPending(left.length);
+    if (refused) setLost((n) => n + refused);
+    if (left.length < list.length) { setSyncNote(left.length || refused ? null : "sent"); void load(); }
+  }, [setId, load]);
+  useEffect(() => {
+    void flush();
+    const on = () => void flush();
+    window.addEventListener("online", on);
+    return () => window.removeEventListener("online", on);
+  }, [flush]);
   useEffect(() => {
     if (left === null || d?.set.status !== "active") return;
     const id = setInterval(() => setLeft((x) => (x === null ? x : Math.max(0, x - 1))), 1000);
@@ -68,11 +107,19 @@ function QuizPlayer() {
     patch(qq.id, { response, flagged });
     const r = await call(answerQuiz({ data: { id: setId, questionId: qq.id, response, flagged, check } }));
     inFlight.current = false; setBusy(false);
+    if (!r.ok && transport(r.code)) {
+      // Keep it on this device; it is sent (unchecked) when the connection is back. Not claimed as saved until then.
+      const list = [...readPending(setId).filter((x) => x.questionId !== qq.id), { questionId: qq.id, response, flagged }];
+      writePending(setId, list); setPending(list.length); setSyncNote(null);
+      return;
+    }
     if (!r.ok) return setErr(r.code);
     if (r.result) patch(qq.id, { result: { ...r.result, correctAnswer: r.result.correctAnswer, explanation: r.result.explanation } as Q["result"] });
   };
   const submit = async () => {
     if (inFlight.current) return;
+    await flush();
+    if (readPending(setId).length) { setConfirm(false); return setErr("pending_offline"); }
     inFlight.current = true; setBusy(true);
     const r = await call(submitQuiz({ data: { id: setId } }));
     inFlight.current = false; setBusy(false); setConfirm(false);
@@ -121,6 +168,13 @@ function QuizPlayer() {
           </div>
           {left !== null && <Badge tone={left < 60 ? "again" : "neutral"} icon="history"><span role="timer" aria-live="off">{timeUp ? tx("Time's up: submit to see results", "সময় শেষ: ফল দেখতে জমা দাও") : `${tx("Time left", "বাকি সময়")} ${mmss(left)}`}</span></Badge>}
         </div>
+        {(pending > 0 || syncNote || lost > 0) && (
+          <div role="status" className="rounded-[14px] bg-lilac p-3 text-[15px]" data-testid="sync-status">
+            {pending > 0 && <p>{tx(`${pending} answer${pending === 1 ? " is" : "s are"} saved on this device only, not yet received by IntelliHorizon. They'll be sent when you're back online.`, `${N(pending)}টি উত্তর শুধু এই ডিভাইসে রাখা, ইন্টেলিহরাইজন এখনো পায়নি। সংযোগ ফিরলে পাঠানো হবে।`)}</p>}
+            {syncNote === "sent" && <p>{tx("Your saved answers were received.", "তোমার রাখা উত্তরগুলো পৌঁছেছে।")}</p>}
+            {lost > 0 && <p className="text-again">{tx(`${lost} saved answer${lost === 1 ? "" : "s"} couldn't be accepted (for example, the exam time had ended), so ${lost === 1 ? "it doesn't" : "they don't"} count.`, `${N(lost)}টি রাখা উত্তর গ্রহণ করা যায়নি (যেমন পরীক্ষার সময় শেষ হয়ে গিয়েছিল), তাই গণ্য হবে না।`)}</p>}
+          </div>
+        )}
         <nav aria-label={tx("Questions in this set", "এই সেটের প্রশ্ন")} className="flex flex-wrap gap-1.5">
           {d.questions.map((x, k) => (
             <button key={x.id} type="button" onClick={() => setI(k)} aria-current={k === i ? "step" : undefined}
@@ -228,6 +282,18 @@ function Results({ d, r, N, onRetry, err }: { d: Data; r: Result; N: (n: number)
           </div>
           {err && <p role="alert" className="text-again">{t(msg(err) ?? msg("unknown")!)}</p>}
         </Panel>
+        {r.pacing && (
+          <Panel className="space-y-2 p-5" data-testid="pacing">
+            <p className="font-semibold">{tx("How you used the time", "সময় কীভাবে ব্যবহার করেছ")}</p>
+            <ul className="space-y-1 text-[15px]">
+              <li>{r.pacing.ranOut ? tx("You used all the time allowed.", "পুরো সময় ব্যবহার করেছ।") : tx(`You finished with ${Math.round(r.pacing.secondsSpare / 60)} min to spare.`, `${N(Math.round(r.pacing.secondsSpare / 60))} মিনিট হাতে রেখে শেষ করেছ।`)}</li>
+              {r.pacing.averageSeconds !== null && <li>{tx(`About ${r.pacing.averageSeconds} s per answered question; the allowance is ${r.pacing.allowedPerQuestion} s.`, `উত্তর দেওয়া প্রতি প্রশ্নে প্রায় ${N(r.pacing.averageSeconds)} সেকেন্ড; বরাদ্দ ${N(r.pacing.allowedPerQuestion)} সেকেন্ড।`)}</li>}
+              {r.pacing.slow.length > 0 && <li>{tx(`Took longest: ${r.pacing.slow.map((x) => `question ${x.position} (about ${Math.round(x.seconds / 60)} min)`).join(", ")}. In a real exam, move on and come back.`, `সবচেয়ে বেশি সময়: ${r.pacing.slow.map((x) => `প্রশ্ন ${N(x.position)} (প্রায় ${N(Math.round(x.seconds / 60))} মিনিট)`).join(", ")}। আসল পরীক্ষায় এগিয়ে যাও, পরে ফিরে এসো।`)}</li>}
+              {r.pacing.unanswered > 0 && <li>{tx(`${r.pacing.unanswered} left unanswered${r.pacing.ranOut ? ": the time ran out before you reached them." : "."}`, `${N(r.pacing.unanswered)}টি উত্তর দেওয়া হয়নি${r.pacing.ranOut ? ": সেগুলোতে পৌঁছানোর আগেই সময় শেষ।" : "।"}`)}</li>}
+            </ul>
+            <p className="text-[13px] text-ink-low">{tx("Times are approximate: worked out from when each answer was saved, not measured per question.", "সময় আনুমানিক: প্রতিটি উত্তর কখন রাখা হয়েছে তা থেকে হিসাব, প্রতি প্রশ্নে মাপা নয়।")}</p>
+          </Panel>
+        )}
         <section aria-labelledby="by-h" className="grid gap-4 sm:grid-cols-2">
           <h2 id="by-h" className="sr-only">{tx("Breakdown", "বিশ্লেষণ")}</h2>
           <Panel className="p-5">

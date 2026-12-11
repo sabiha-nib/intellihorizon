@@ -17,7 +17,7 @@ function Verify() {
   const { tx, refresh, account } = useLearner();
   const { token } = Route.useSearch();
   const ran = useRef(false);
-  const [state, setState] = useState<"checking" | "verified" | "changed" | string>("checking");
+  const [state, setState] = useState<"checking" | "changed" | string>("checking");
 
   useEffect(() => {
     if (ran.current) return;
@@ -32,10 +32,10 @@ function Verify() {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (state === "checking") return <AuthLayout title={tx("Confirming your email…", "ইমেইল নিশ্চিত হচ্ছে…")}><div className="h-1 w-full overflow-hidden rounded-full bg-ink-low/15"><div className="h-full w-1/3 animate-pulse rounded-full bg-brand motion-reduce:animate-none" /></div></AuthLayout>;
-  const ok = state === "verified" || state === "changed";
+  if (state === "checking") return <AuthLayout title={tx("Confirming your new email…", "নতুন ইমেইল নিশ্চিত হচ্ছে…")}><div className="h-1 w-full overflow-hidden rounded-full bg-ink-low/15"><div className="h-full w-1/3 animate-pulse rounded-full bg-brand motion-reduce:animate-none" /></div></AuthLayout>;
+  const ok = state === "changed";
   return (
-    <AuthLayout title={ok ? (state === "changed" ? tx("Email updated", "ইমেইল বদলানো হয়েছে") : tx("Email confirmed", "ইমেইল নিশ্চিত হয়েছে")) : tx("We couldn't confirm your email", "ইমেইল নিশ্চিত করা যায়নি")}>
+    <AuthLayout title={ok ? tx("Email updated", "ইমেইল বদলানো হয়েছে") : tx("We couldn't confirm your email", "ইমেইল নিশ্চিত করা যায়নি")}>
       {ok ? (
         <FormAlert tone="success">{tx("Thank you. You can now recover your account with this email if you ever forget your password.", "ধন্যবাদ। পাসওয়ার্ড ভুলে গেলে এখন এই ইমেইল দিয়ে অ্যাকাউন্ট উদ্ধার করতে পারবে।")}</FormAlert>
       ) : (

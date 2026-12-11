@@ -6,11 +6,13 @@ import { currentUser, rateLimit, sameOrigin } from "../auth/session.server";
 import { awardXp, grantAchievements, recordAttempt } from "../learning/engine.server";
 import { buildPlan } from "../learning/plan.server";
 import { bindings } from "../bindings.server";
+import { sha256Hex } from "../auth/crypto.server";
 import { ACTIVE_VERSION } from "../curriculum/config";
 import { STUDENT_VISIBLE } from "../curriculum/retrieval.server";
+import { afterAnswer } from "../workflows/hooks.server";
 import { catalog, clientToday, isoDate, studentContext, type CatalogBook } from "../curriculum/student.server";
 
-import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, DEFAULT_GRADE, offeringFor, subjectById } from "../curriculum/registry";
+import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, DEFAULT_GRADE, bookGrade, offeringFor, subjectById, subjectIdsForGrade, subjectsForGrade } from "../curriculum/registry";
 
 type Fail = { ok: false; code: string };
 const fail = (code: string): Fail => ({ ok: false, code });
@@ -28,7 +30,7 @@ async function guard(mutation = true) {
 /* ─────────── Curriculum explorer (catalogue data is public; activity is the student's own) ─────────── */
 
 export const getCatalog = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ grade: z.number().int().min(1).max(12).nullable(), medium: z.enum(["bangla", "english"]).nullable() }))
+  .inputValidator(z.object({ grade: z.number().int().min(1).max(12).nullable(), medium: z.enum(["bangla"]).nullable() }))
   .handler(async ({ data }) => {
     const { DB } = bindings();
     if (!DB) return fail("unavailable_now");
@@ -39,13 +41,13 @@ export const getCatalog = createServerFn({ method: "POST" })
     const medium = data.medium ?? ctx?.medium ?? "bangla";
     const offering = offeringFor(grade, medium);
     const books: CatalogBook[] = offering ? await catalog(DB, grade, medium) : [];
-    const subjects = SUBJECTS.map((s) => ({ id: s.id, label: s.label, short: s.short, hue: s.hue, books: books.filter((b) => b.subject_key === s.id) }));
+    const subjects = subjectsForGrade(grade).map((s) => ({ id: s.id, label: s.label, short: s.short, hue: s.hue, books: books.filter((b) => b.subject_key === s.id) }));
     return { ok: true as const, grade, medium, offering, supportedGrades: SUPPORTED_GRADES, profileGrade: ctx?.grade ?? null, profileCurriculum: ctx?.curriculum ?? null, subjects, books };
   });
 
 /** One subject: its books (Bangla 1st Paper has two), chapters, and the signed-in student's own activity in it. */
 export const getSubject = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ subjectId: z.enum(SUBJECT_IDS), medium: z.enum(["bangla", "english"]).nullable().default(null) }))
+  .inputValidator(z.object({ subjectId: z.enum(SUBJECT_IDS), medium: z.enum(["bangla"]).nullable().default(null) }))
   .handler(async ({ data }) => {
     const { DB } = bindings();
     if (!DB) return fail("unavailable_now");
@@ -55,7 +57,9 @@ export const getSubject = createServerFn({ method: "POST" })
     const grade = ctx?.grade && SUPPORTED_GRADES.includes(ctx.grade) ? ctx.grade : DEFAULT_GRADE;
     const medium = data.medium ?? ctx?.medium ?? "bangla";
     const offering = offeringFor(grade, medium);
-    const books = (offering ? await catalog(DB, grade, medium) : []).filter((b) => b.subject_key === subject.id);
+    // A subject outside this class (Physics for Class 7, Science for Class 9) shows no books from any class.
+    const inClass = subjectIdsForGrade(grade).includes(subject.id);
+    const books = (offering && inClass ? await catalog(DB, grade, medium) : []).filter((b) => b.subject_key === subject.id);
     const ids = books.map((b) => b.id);
     const chapters = ids.length
       ? (await DB.prepare(
@@ -79,7 +83,7 @@ export const getSubject = createServerFn({ method: "POST" })
         opened: (opened.results ?? []).map((r) => r.chapter_id), stats: Object.fromEntries(stats),
       };
     }
-    return { ok: true as const, subject, grade, medium, offering, books, chapters, mine };
+    return { ok: true as const, subject, grade, medium, offering, inClass, books, chapters, mine };
   });
 
 type ChapterRow = { id: string; textbook_id: string; position: number; label: string | null; title: string; start_page: number | null; end_page: number | null; objectives: number; questions: number };
@@ -186,7 +190,9 @@ export const submitAnswer = createServerFn({ method: "POST" })
     const g = await guard();
     if (g.error) return g.error;
     if (!(await rateLimit(`answer:${g.me.id}`, 240, 3600))) return fail("rate_limited");
-    return recordAttempt(g.DB, g.me.id, { ...data, sessionId: null });
+    const r = await recordAttempt(g.DB, g.me.id, { ...data, sessionId: null });
+    await afterAnswer(g.DB, g.me.id, data.questionId, data.clientEventId ?? null, r);
+    return r;
   });
 
 /* ─────────── Learning plan ─────────── */
@@ -268,7 +274,7 @@ export const getHome = createServerFn({ method: "POST" })
     ]);
     const offering = offeringFor(ctx.grade, ctx.medium);
     const act = new Map((activity.results ?? []).map((r) => [r.subject_key, r]));
-    const subjects = SUBJECTS.map((s) => {
+    const subjects = subjectsForGrade(ctx.grade).map((s) => {
       const bs = books.filter((b) => b.subject_key === s.id);
       const a = act.get(s.id);
       return { id: s.id, label: s.label, short: s.short, hue: s.hue, books: bs.map((b) => ({ id: b.id, title: b.title, status: b.status })), ready: bs.filter((b) => b.status === "indexed").length, attempts: a?.attempts ?? 0, correct: a?.correct ?? 0, last: a?.last ?? null };
@@ -304,10 +310,11 @@ export const getInsights = createServerFn({ method: "GET" }).handler(async () =>
       .all<{ chapter_id: string; title: string; book_title: string; subject_key: string; attempts: number; correct: number; last: string; retained: number; questions: number }>(),
   ]);
   const got = new Map((bySubject.results ?? []).map((r) => [r.subject_key, r]));
+  const mine = subjectIdsForGrade((await studentContext(g.DB, g.me.id)).grade);
   return {
     ok: true as const,
-    // Always all eight subjects, in registry order, so a subject with no activity shows as zero rather than disappearing.
-    bySubject: SUBJECTS.map((s) => ({ subject_key: s.id, subject_name: s.label.en, label: s.label, hue: s.hue, attempts: got.get(s.id)?.attempts ?? 0, correct: got.get(s.id)?.correct ?? 0 })),
+    // Always every subject of the student's class, in registry order, so a subject with no activity shows as zero rather than disappearing.
+    bySubject: SUBJECTS.filter((s) => mine.includes(s.id) || got.has(s.id)).map((s) => ({ subject_key: s.id, subject_name: s.label.en, label: s.label, hue: s.hue, attempts: got.get(s.id)?.attempts ?? 0, correct: got.get(s.id)?.correct ?? 0 })),
     radar: radar.results ?? [],
     evidence: evidence.results ?? [],
     weekly: weekly.results ?? [],
@@ -334,7 +341,7 @@ export const getPracticeOverview = createServerFn({ method: "GET" }).handler(asy
       WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired'
         AND EXISTS (SELECT 1 FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published')
       ORDER BY t.subject_key, t.paper, c.position`,
-  ).bind(g.me.id, g.me.id, ACTIVE_VERSION, ctx.grade, ctx.medium).all<{ id: string; position: number; title: string; book_id: string; book_title: string; subject_key: string; subject_name: string; paper: string; language: string; questions: number; attempts: number; correct: number }>();
+  ).bind(g.me.id, g.me.id, ACTIVE_VERSION, bookGrade(ctx.grade), ctx.medium).all<{ id: string; position: number; title: string; book_id: string; book_title: string; subject_key: string; subject_name: string; paper: string; language: string; questions: number; attempts: number; correct: number }>();
   return { ok: true as const, ctx, due: due?.n ?? 0, nextDue: upcoming?.next ?? null, chapters: r.results ?? [] };
 });
 
@@ -352,7 +359,7 @@ export const publicCoverage = createServerFn({ method: "GET" }).handler(async ()
 });
 
 /**
- * Product scope matrix (Classes 6–10 × Bangla Version / English Version) with availability computed from real counts:
+ * Product scope matrix (Classes 6–10, Bangla Medium) with availability computed from real counts:
  * registered books, chapters, books with published student-visible text, published passages, questions and topics.
  */
 export const curriculumMatrix = createServerFn({ method: "GET" }).handler(async () => {
@@ -380,7 +387,7 @@ export const curriculumMatrix = createServerFn({ method: "GET" }).handler(async 
 
 /** Sets the student's class and textbook medium (onboarding and Settings). Interface language is not touched. */
 export const setCurriculum = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ grade: z.number().int().min(6).max(10), medium: z.enum(["bangla", "english"]) }))
+  .inputValidator(z.object({ grade: z.number().int().min(6).max(10), medium: z.enum(["bangla"]) }))
   .handler(async ({ data }) => {
     const { DB } = bindings();
     if (!DB) return { ok: false as const, code: "unavailable_now" };
@@ -390,7 +397,7 @@ export const setCurriculum = createServerFn({ method: "POST" })
     if (!me) return { ok: false as const, code: "signed_out" };
     const ts = new Date().toISOString();
     await DB.batch([
-      DB.prepare("UPDATE profiles SET grade = ?, curriculum = ?, curriculum_other = NULL, curriculum_other_text = NULL, updated_at = ? WHERE user_id = ?").bind(data.grade, data.medium === "bangla" ? "nctb-bangla" : "nctb-english", ts, me.id),
+      DB.prepare("UPDATE profiles SET grade = ?, curriculum = ?, curriculum_other = NULL, curriculum_other_text = NULL, updated_at = ? WHERE user_id = ?").bind(data.grade, "nctb-bangla", ts, me.id),
       DB.prepare("UPDATE learners SET grade = ?, medium = ? WHERE user_id = ?").bind(data.grade, data.medium, me.id),
     ]);
     return { ok: true as const };
@@ -401,3 +408,42 @@ export const homeStatus = createServerFn({ method: "GET" }).handler(async () => 
   const { aiAvailable } = await import("../ai/orchestrator.server");
   return { aiOn: aiAvailable(bindings() as unknown as Record<string, string | undefined>) };
 });
+
+/* ─────────── Offline chapter packs (curriculum content only; nothing about the student) ─────────── */
+
+/**
+ * Everything needed to read a chapter offline. The textbook's own text is included only when the book's licence is
+ * recorded as "permitted"; otherwise the pack carries the outline, learning outcomes and checked topics and formulas,
+ * and says why the text isn't included. "version" changes whenever any included content changes.
+ */
+export const offlineChapter = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ chapterId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const { DB } = bindings();
+    if (!DB) return fail("unavailable_now");
+    const c = await DB.prepare(
+      `SELECT c.id, c.position, c.title, c.start_page, c.end_page, t.id AS textbook_id, t.title AS book_title, t.subject_key, t.grade, t.medium, t.language, t.version_id, t.page_offset, t.license_status
+         FROM chapters c JOIN textbooks t ON t.id = c.textbook_id WHERE c.id = ? AND t.status != 'retired'`,
+    ).bind(data.chapterId).first<{ id: string; position: number; title: string; start_page: number | null; end_page: number | null; textbook_id: string; book_title: string; subject_key: string; grade: number; medium: string; language: string; version_id: string; page_offset: number | null; license_status: string }>();
+    if (!c) return fail("not_found");
+    const permitted = c.license_status === "permitted";
+    const [obj, topics, formulas, passages] = await Promise.all([
+      DB.prepare("SELECT position, text, bloom FROM objectives WHERE chapter_id = ? AND review_status IN ('checked', 'teacher_reviewed') ORDER BY position").bind(c.id).all<{ position: number; text: string; bloom: string | null }>(),
+      DB.prepare("SELECT title, title_en FROM topics WHERE chapter_id = ? AND review_status IN ('checked', 'teacher_reviewed') ORDER BY position").bind(c.id).all<{ title: string; title_en: string | null }>(),
+      DB.prepare("SELECT name, expression, printed_page FROM formulas WHERE chapter_id = ? AND review_status IN ('checked', 'teacher_reviewed') ORDER BY name").bind(c.id).all<{ name: string; expression: string; printed_page: number | null }>(),
+      permitted && c.start_page && c.end_page
+        ? DB.prepare(`SELECT p.page, p.seq, p.text, p.review_status, p.content_hash FROM passages p JOIN textbooks t ON t.id = p.textbook_id WHERE p.textbook_id = ? AND p.page BETWEEN ? AND ? AND ${STUDENT_VISIBLE} ORDER BY p.page, p.seq LIMIT 400`)
+          .bind(c.textbook_id, c.start_page, c.end_page).all<{ page: number; seq: number; text: string; review_status: string | null; content_hash: string }>()
+        : Promise.resolve({ results: [] as { page: number; seq: number; text: string; review_status: string | null; content_hash: string }[] }),
+    ]);
+    const text = (passages.results ?? []).map((p) => ({ page: p.page, printedPage: c.page_offset !== null && p.page - c.page_offset >= 1 ? p.page - c.page_offset : null, text: p.text, reviewed: p.review_status === "checked" || p.review_status === "teacher_reviewed", hash: p.content_hash }));
+    const version = await sha256Hex(JSON.stringify([c.title, obj.results, topics.results, formulas.results, text.map((x) => x.hash), permitted]));
+    return {
+      ok: true as const,
+      pack: {
+        chapterId: c.id, title: c.title, position: Number(c.position), book: c.book_title, subject: c.subject_key, grade: Number(c.grade), medium: c.medium, language: c.language, curriculumVersion: c.version_id,
+        objectives: obj.results ?? [], topics: topics.results ?? [], formulas: formulas.results ?? [],
+        text: text.map(({ hash: _h, ...rest }) => rest), textIncluded: permitted, version,
+      },
+    };
+  });

@@ -9,7 +9,7 @@ import { BOOKS, bnClass, isSubjectId, subjectById } from "../lib/curriculum/regi
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/subjects/$subjectId")({
-  validateSearch: (s: Record<string, unknown>): { medium?: "bangla" | "english" } => ({ medium: s.medium === "english" ? "english" : s.medium === "bangla" ? "bangla" : undefined }),
+  validateSearch: (s: Record<string, unknown>): { medium?: "bangla" } => ({ medium: s.medium === "bangla" ? "bangla" : undefined }),
   head: ({ params }) => ({ meta: [{ title: `${subjectById(params.subjectId)?.label.en ?? "Subject"} | IntelliHorizon` }] }),
   component: SubjectPage,
 });
@@ -32,7 +32,7 @@ function SubjectPage() {
     return (
       <PaperPage>
         <main className="mx-auto max-w-3xl px-4 pt-6">
-          <EmptyState title={tx("Not one of the eight subjects", "আটটি বিষয়ের একটি নয়")} body={tx("IntelliHorizon covers eight subjects. This link doesn't match any of them.", "ইন্টেলিহরাইজন আটটি বিষয় কভার করে। এই লিংক তাদের কোনোটির সাথে মেলে না।")} action={<Link to="/learn" className="font-semibold underline decoration-dashed underline-offset-4">{tx("See the eight subjects", "আটটি বিষয় দেখো")}</Link>} />
+          <EmptyState title={tx("Not one of our subjects", "আমাদের কোনো বিষয় নয়")} body={tx("This link doesn't match any subject IntelliHorizon covers.", "এই লিংক ইন্টেলিহরাইজনের কোনো বিষয়ের সাথে মেলে না।")} action={<Link to="/learn" className="font-semibold underline decoration-dashed underline-offset-4">{tx("See your subjects", "তোমার বিষয়গুলো দেখো")}</Link>} />
         </main>
       </PaperPage>
     );
@@ -42,11 +42,13 @@ function SubjectPage() {
   return (
     <PaperPage>
       <main className="mx-auto w-full max-w-5xl space-y-6 px-4 pt-6 md:px-6">
-        <Link to="/learn" className="text-sm text-ink-mid hover:text-ink">{tx("All eight subjects", "আটটি বিষয়")}</Link>
+        <Link to="/learn" className="text-sm text-ink-mid hover:text-ink">{tx("All your subjects", "তোমার সব বিষয়")}</Link>
         <header>
           <span aria-hidden="true" className="block h-1.5 w-14 rounded-full" style={{ background: s.hue }} />
           <h1 className="font-display mt-3 text-3xl font-bold tracking-tight md:text-4xl">{t(s.label)}</h1>
-          <p className="mt-1 text-ink-mid">{t({ en: s.label.bn, bn: s.label.en })} · {data ? tx(`Class ${data.grade}`, `${bnClass(data.grade)} শ্রেণি`) : ""} · {data ? (data.medium === "bangla" ? tx("Bangla medium", "বাংলা মাধ্যম") : tx("English version", "ইংলিশ ভার্সন")) : ""}</p>
+          <p className="mt-1 text-ink-mid">{t({ en: s.label.bn, bn: s.label.en })} · {data ? tx(`Class ${data.grade}`, `${bnClass(data.grade)} শ্রেণি`) : ""} · {data ? tx("Bangla medium", "বাংলা মাধ্যম") : ""}</p>
+          {data && !data.inClass && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid" data-testid="not-in-class">{data.grade >= 9 ? tx(`${s.label.en} is not one of the Class ${data.grade} subjects here: the Class 9-10 books supplied are Physics, Chemistry and Biology (no general Science book).`, `${s.label.bn} এখানে ${bnClass(data.grade)} শ্রেণির বিষয় নয়: ৯ম-১০ম শ্রেণির জন্য পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞান বই দেওয়া হয়েছে (সাধারণ বিজ্ঞান বই নেই)।`) : tx(`${s.label.en} starts in Class 9. In Class ${data.grade}, these topics are part of your subjects (physics, chemistry and biology are in Science).`, `${s.label.bn} শুরু হয় ৯ম শ্রেণিতে। ${bnClass(data.grade)} শ্রেণিতে এসব বিষয় তোমার বইয়েই আছে (পদার্থ, রসায়ন ও জীববিজ্ঞান বিজ্ঞান বইয়ে)।`)}</p>}
+          {s.id === "bangla-1st" && (data?.grade === 9 || data?.grade === 10) && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Bangla Sahitya (prose and poems) and Bangla Sahapath (the novel 1971 and the play Bohipir). Classes 9 and 10 use the same books.", "একটি বিষয়, দুটি বই: বাংলা সাহিত্য (গদ্য ও কবিতা) এবং বাংলা সহপাঠ (উপন্যাস ১৯৭১ ও নাটক বহিপীর)। ৯ম ও ১০ম শ্রেণি একই বই পড়ে।")}</p>}
           {s.id === "bangla-1st" && data?.grade === 6 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Charupath (prose and poems) and Anandapath (stories, a short play and a travel piece for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: চারুপাঠ (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প, নাটিকা ও ভ্রমণকাহিনি)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
           {s.id === "bangla-1st" && data?.grade === 8 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Sahitya Kanika (prose and poems) and Anandapath (stories and a play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সাহিত্য-কণিকা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটক)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
           {s.id === "bangla-1st" && data?.grade === 7 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Soptoborna (prose and poems) and Anandapath (stories and a short play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সপ্তবর্ণা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটিকা)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}

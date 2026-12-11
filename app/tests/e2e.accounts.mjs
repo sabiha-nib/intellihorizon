@@ -65,7 +65,7 @@ await pa.screenshot({ path: "/tmp/shot-step3.png", fullPage: true });
 await pa.getByRole("button", { name: "Create account" }).click();
 await pa.getByText("Welcome, নুসরাত.").waitFor({ timeout: 15000 });
 check("registration success shown after server confirms", true);
-check("email-not-configured notice shown", (await pa.getByText(/Email sending is still being set up/).count()) === 1);
+check("sign-up asks for no email confirmation (product decision: email verification is not required)", (await pa.getByText(/confirmation link|isn't confirmed|Email sending is still being set up/).count()) === 0);
 
 const u = sql("SELECT u.id, u.email, u.password_hash, u.email_verified_at, p.* FROM users u JOIN profiles p ON p.user_id = u.id WHERE p.username = 'nusrat_09'")[0];
 check("profile persisted with normalised username and email", u && u.email === "nusrat@example.com" && u.username === "nusrat_09");
@@ -228,16 +228,27 @@ await pr.getByText("This link was already used").waitFor({ timeout: 8000 });
 check("reset link is single use", true);
 check("email marked verified after proving control via reset", sql(`SELECT email_verified_at FROM users WHERE id='${u.id}'`)[0].email_verified_at !== null);
 
-// 12. Email verification token: valid and expired
+// 12. Email verification is not part of IntelliHorizon: a "verify" link is refused and nothing asks for confirmation.
+//     The same page still confirms an email change (valid and expired links).
 const vt = "V".repeat(10) + "verifytokenforlocaltesting0000000000000";
-const vexp = "E".repeat(10) + "expiredtokenforlocaltesting000000000000";
-sql(`INSERT INTO email_tokens (token_hash, user_id, purpose, expires_at, created_at) VALUES ('${sha(vt)}', (SELECT user_id FROM profiles WHERE username='rafi_10'), 'verify', ${now + 3600}, ${now}), ('${sha(vexp)}', (SELECT user_id FROM profiles WHERE username='rafi_10'), 'verify', ${now - 10}, ${now - 100})`);
-await pb.goto(`${BASE}/verify-email?token=${vexp}`);
-await pb.getByText("This link has expired").first().waitFor({ timeout: 8000 });
-check("expired verification link handled", true);
+const ct = "C".repeat(10) + "changetokenforlocaltesting0000000000000";
+const cexp = "E".repeat(10) + "expiredtokenforlocaltesting000000000000";
+const rafiId = sql("SELECT user_id FROM profiles WHERE username='rafi_10'")[0].user_id;
+sql(`INSERT INTO email_tokens (token_hash, user_id, purpose, new_email, expires_at, created_at) VALUES ('${sha(vt)}', '${rafiId}', 'verify', NULL, ${now + 3600}, ${now}), ('${sha(ct)}', '${rafiId}', 'email_change', 'rafi@example.com', ${now + 3600}, ${now}), ('${sha(cexp)}', '${rafiId}', 'email_change', 'rafi@example.com', ${now - 10}, ${now})`);
+const before = sql(`SELECT email_verified_at FROM users WHERE id='${rafiId}'`)[0].email_verified_at;
 await pb.goto(`${BASE}/verify-email?token=${vt}`);
-await pb.getByText("Email confirmed").waitFor({ timeout: 8000 });
-check("verification link confirms email", sql("SELECT u.email_verified_at FROM users u JOIN profiles p ON p.user_id=u.id WHERE p.username='rafi_10'")[0].email_verified_at !== null);
+await pb.getByText("This link isn't valid").first().waitFor({ timeout: 8000 });
+check("an email-verification link is no longer accepted", sql(`SELECT email_verified_at FROM users WHERE id='${rafiId}'`)[0].email_verified_at === before);
+await pb.goto(`${BASE}/verify-email?token=${cexp}`);
+await pb.getByText("This link has expired").first().waitFor({ timeout: 8000 });
+check("expired email-change link handled", true);
+await pb.goto(`${BASE}/verify-email?token=${ct}`);
+await pb.getByText("Email updated").waitFor({ timeout: 8000 });
+check("an email-change link still works", true);
+await pb.goto(`${BASE}/account`);
+await pb.getByText("rafi@example.com").first().waitFor({ timeout: 10000 });
+check("the account page asks for no email confirmation", (await pb.getByText(/Not confirmed yet|Send confirmation link/).count()) === 0);
+check("signing up sent no verification token", sql("SELECT COUNT(*) AS n FROM email_tokens WHERE purpose = 'verify'")[0].n === 1);
 
 // 13. Delete account removes everything for that student only
 await pb.goto(`${BASE}/account`);

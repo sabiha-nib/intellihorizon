@@ -12,9 +12,9 @@ export const EXCLUDED_SUBJECT_PATTERN = /(religio|islam|hindu|buddh|christ|ржзрж
 
 export const subjectLabel = (key: string): L => SUBJECT_KEYS.find((s) => s.key === key)?.label ?? { en: key, bn: key };
 
-/** Student profile curriculum -> NCTB textbook medium. "other" curricula have no NCTB books. */
-export function mediumForCurriculum(curriculum: string | null | undefined): "bangla" | "english" | null {
-  return curriculum === "nctb-bangla" ? "bangla" : curriculum === "nctb-english" ? "english" : null;
+/** Student profile curriculum -> NCTB textbook medium. Only Bangla Medium is offered; anything else has no NCTB books. */
+export function mediumForCurriculum(curriculum: string | null | undefined): "bangla" | null {
+  return curriculum === "nctb-bangla" ? "bangla" : null;
 }
 
 export const EXCERPT_MAX = 420;

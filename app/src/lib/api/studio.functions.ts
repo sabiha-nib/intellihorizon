@@ -11,7 +11,7 @@ import { sha256Hex } from "../auth/crypto.server";
 import { clientKey, currentUser, rateLimit, sameOrigin } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { requireAdmin } from "../curriculum/admin.server";
-import { STUDENT_VISIBLE } from "../curriculum/retrieval.server";
+import { REVIEWED_VISIBLE, STUDENT_VISIBLE } from "../curriculum/retrieval.server";
 import { buildEmbeddings } from "../curriculum/semantic.server";
 import { audit } from "../learning/engine.server";
 import { masteryStatus } from "../learning/rules";
@@ -44,7 +44,7 @@ async function adminGuard() {
 type PRow = { id: number; page: number; seq: number; text: string; textbook_id: string; language: string };
 async function chapterPassages(DB: D1, chapterId: string) {
   return (await DB.prepare(`SELECT p.id, p.page, p.seq, p.text, p.textbook_id, t.language FROM passages p JOIN textbooks t ON t.id = p.textbook_id
-      JOIN chapters c ON c.textbook_id = t.id AND p.page BETWEEN c.start_page AND c.end_page WHERE c.id = ? AND ${STUDENT_VISIBLE} ORDER BY p.page, p.seq LIMIT 200`).bind(chapterId).all<PRow>()).results ?? [];
+      JOIN chapters c ON c.textbook_id = t.id AND p.page BETWEEN c.start_page AND c.end_page WHERE c.id = ? AND ${REVIEWED_VISIBLE} ORDER BY p.page, p.seq LIMIT 200`).bind(chapterId).all<PRow>()).results ?? [];
 }
 /** Printed page from PDF page via the book's offset (falls back to the PDF page when unknown). */
 async function printedPages(DB: D1, bookId: string) {
@@ -282,7 +282,7 @@ export const summaryChapters = createServerFn({ method: "GET" }).handler(async (
   const { DB } = bindings();
   if (!DB) return fail("unavailable_now");
   const rows = (await DB.prepare(`SELECT c.id, c.title, c.position, t.title AS book_title, t.subject_key, COUNT(p.id) AS n FROM chapters c JOIN textbooks t ON t.id = c.textbook_id
-      JOIN passages p ON p.textbook_id = t.id AND p.page BETWEEN c.start_page AND c.end_page WHERE ${STUDENT_VISIBLE} GROUP BY c.id, t.subject_key, t.title ORDER BY t.subject_key, c.position`).all()).results ?? [];
+      JOIN passages p ON p.textbook_id = t.id AND p.page BETWEEN c.start_page AND c.end_page WHERE ${REVIEWED_VISIBLE} GROUP BY c.id, t.subject_key, t.title ORDER BY t.subject_key, c.position`).all()).results ?? [];
   return { ok: true as const, chapters: rows as { id: string; title: string; position: number; book_title: string; subject_key: string; n: number }[] };
 });
 

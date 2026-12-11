@@ -4,7 +4,7 @@ import { z } from "zod";
 import { accountSummary, mediumFor } from "../auth/account.server";
 import { isJudgeUsername, judgeLogin } from "../auth/judge.server";
 import { dummyVerify, hashPassword, isBreachedPassword, randomToken, sha256Hex, verifyPassword } from "../auth/crypto.server";
-import { emailConfigured, sendEmailChange, sendResetEmail, sendVerifyEmail, type Delivery } from "../auth/email.server";
+import { emailConfigured, sendEmailChange, sendResetEmail } from "../auth/email.server";
 import { appOrigin, clientKey, currentUser, endOtherSessions, endSession, rateCheck, rateHit, rateLimit, sameOrigin, startSession } from "../auth/session.server";
 import {
   type FieldErrors, isAvatarPreset, normalizeEmail, normalizeName, normalizeUsername, validateEmail, validateName, validatePassword, validateProfile, validateUsername,
@@ -58,7 +58,7 @@ async function passwordProblem(password: string, ctx: { email?: string; username
   return null;
 }
 
-async function issueToken(userId: string, purpose: "verify" | "reset" | "email_change", ttlSec: number, newEmail: string | null = null): Promise<string> {
+async function issueToken(userId: string, purpose: "reset" | "email_change", ttlSec: number, newEmail: string | null = null): Promise<string> {
   const { DB } = bindings();
   const token = randomToken(32);
   await DB!.prepare("INSERT INTO email_tokens (token_hash, user_id, purpose, new_email, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)")
@@ -67,11 +67,6 @@ async function issueToken(userId: string, purpose: "verify" | "reset" | "email_c
   return token;
 }
 
-async function sendVerification(userId: string, email: string, l: "en" | "bn"): Promise<Delivery> {
-  if (!emailConfigured()) return "not_configured";
-  const token = await issueToken(userId, "verify", 24 * 3600);
-  return sendVerifyEmail(email, `${appOrigin()}/verify-email?token=${token}`, l);
-}
 
 /* ─────────── Username availability ─────────── */
 
@@ -125,7 +120,7 @@ export const register = createServerFn({ method: "POST" })
       if (prior.email === email && (await verifyPassword(data.password, prior.password_hash))) {
         await startSession(prior.id);
         await linkLearnerToUser(prior.id);
-        return { ok: true as const, delivery: "not_configured" as Delivery, account: await accountSummary(prior.id), resumed: true };
+        return { ok: true as const, account: await accountSummary(prior.id), resumed: true };
       }
       return fail("retry_conflict");
     }
@@ -179,13 +174,8 @@ export const register = createServerFn({ method: "POST" })
     } catch {
       return fail("created_signin_failed");
     }
-    let delivery: Delivery = "not_configured";
-    try {
-      delivery = await sendVerification(id, email, data.lang);
-    } catch {
-      delivery = "failed";
-    }
-    return { ok: true as const, delivery, account: await accountSummary(id), resumed: false };
+    // IntelliHorizon does not require email verification (product decision, 8 Dec 2026): no confirmation email is sent.
+    return { ok: true as const, account: await accountSummary(id), resumed: false };
   });
 
 /* ─────────── Sign in / out ─────────── */
@@ -311,21 +301,10 @@ export const verifyEmail = createServerFn({ method: "POST" })
     const { DB } = bindings();
     if (!DB) return fail("unavailable_now");
     if (!sameOrigin()) return fail("bad_origin");
-    let t = await readToken(data.token, "verify");
-    let purpose: "verify" | "email_change" = "verify";
-    if (t.state === "invalid") {
-      t = await readToken(data.token, "email_change");
-      purpose = "email_change";
-    }
+    // Only email-change links exist: email verification is not part of IntelliHorizon, so "verify" tokens are not accepted.
+    const t = await readToken(data.token, "email_change");
     if (t.state !== "valid") return fail(`token_${t.state}`);
     const ts = nowIso();
-    if (purpose === "verify") {
-      await DB.batch([
-        DB.prepare("UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?), updated_at = ? WHERE id = ?").bind(ts, ts, t.row.user_id),
-        DB.prepare("UPDATE email_tokens SET used_at = ? WHERE token_hash = ?").bind(nowSec(), t.row.token_hash),
-      ]);
-      return { ok: true as const, kind: "verified" as const };
-    }
     try {
       await DB.batch([
         DB.prepare("UPDATE users SET email = ?, pending_email = NULL, email_verified_at = ?, updated_at = ? WHERE id = ?").bind(t.row.new_email, ts, ts, t.row.user_id),
@@ -338,17 +317,6 @@ export const verifyEmail = createServerFn({ method: "POST" })
     return { ok: true as const, kind: "changed" as const };
   });
 
-export const resendVerification = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ lang }))
-  .handler(async ({ data }) => {
-    if (!sameOrigin()) return fail("bad_origin");
-    const me = await currentUser();
-    if (!me) return fail("signed_out");
-    if (me.emailVerified) return { ok: true as const, delivery: "already" as const };
-    if (!emailConfigured()) return { ok: true as const, delivery: "not_configured" as const };
-    if (!(await rateLimit(`verify:${me.id}`, 3, 3600))) return fail("rate_limited");
-    return { ok: true as const, delivery: await sendVerification(me.id, me.email, data.lang) };
-  });
 
 /* ─────────── Profile management (owner only: the user id always comes from the session) ─────────── */
 

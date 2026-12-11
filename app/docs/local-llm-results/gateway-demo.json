@@ -1,0 +1,57 @@
+{
+ "health": {
+  "ok": true,
+  "models": [
+   "/home/user/llm/models/google_gemma-3-4b-it-Q4_K_M.gguf"
+  ],
+  "ms": 2
+ },
+ "results": [
+  {
+   "question": "salokshongshleshon ki?",
+   "valid": true,
+   "ms": 5981,
+   "bangla": "সালোকসংশ্লেষ কিসের জন্য? এটা গাছের খাদ্য তৈরির প্রক্রিয়া।",
+   "keywordsBn": [
+    "সালোকসংশ্লেষ (Salokshongshlesh)",
+    "খাদ্য (Khaddo)",
+    "ক্লোরোফিল (Chlorofil)",
+    "কার্বন ডাই অক্সাইড (Carbon Dioxide)",
+    "পানি (Pani)"
+   ]
+  },
+  {
+   "question": "pluto keno ar groho na?",
+   "valid": true,
+   "ms": 5008,
+   "bangla": "প্লুটো কেনে আর গ্রহের আলো?",
+   "keywordsBn": [
+    "প্লুটো (Pluto)",
+    "গ্রহ (groho/planet)",
+    "আলো (alo/light)",
+    "মহাকাশ (mohakash/space)",
+    "নক্ষত্র (nostokha/star)"
+   ]
+  },
+  {
+   "question": "newton er prothom sutro ki?",
+   "valid": true,
+   "ms": 5729,
+   "bangla": "নিউটনের প্রথম সূত্রগুলো কী? (Newtonner prothom sutro gula ki?)",
+   "keywordsBn": [
+    "নিউটনের সূত্র (Newtoner sutro)",
+    "প্রথম সূত্র (Prothom sutro)",
+    "জড়তা (Jordota)",
+    "ভর (Bhor)",
+    "বলের প্রয়োগ (Bol-er proyoj)"
+   ]
+  },
+  {
+   "question": "What is the unit of force?",
+   "valid": false,
+   "ms": 9945,
+   "bangla": null,
+   "keywordsBn": null
+  }
+ ]
+}

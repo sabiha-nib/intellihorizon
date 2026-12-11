@@ -252,9 +252,9 @@ describe("spending and judge limits", () => {
 });
 
 describe("curriculum scope", () => {
-  test("ten cells: Classes 6–10 × two versions", () => {
+  test("five cells: Classes 6–10, Bangla Medium only", () => {
     const m = buildMatrix([]);
-    expect(m.length).toBe(10);
+    expect(m.length).toBe(5);
     expect(new Set(m.map((c) => c.grade))).toEqual(new Set(SCOPE_GRADES));
     expect(m.every((c) => c.availability === "coming_soon")).toBe(true);
   });
@@ -264,10 +264,10 @@ describe("curriculum scope", () => {
     expect(availabilityOf({ books: 9, chapters: 110, booksWithText: 1, publishedPassages: 16, publishedQuestions: 22, topics: 4 })).toBe("partial");
     expect(availabilityOf({ books: 2, chapters: 4, booksWithText: 2, publishedPassages: 9, publishedQuestions: 0, topics: 0 })).toBe("available");
   });
-  test("Bangla and English Version are separate cells", () => {
-    const m = buildMatrix([{ grade: 7, medium: "bangla", books: 9, booksWithText: 1, publishedPassages: 16 }]);
+  test("English Version rows never become a cell", () => {
+    const m = buildMatrix([{ grade: 7, medium: "bangla", books: 9, booksWithText: 1, publishedPassages: 16 }, { grade: 7, medium: "english", books: 3, booksWithText: 3, publishedPassages: 9 }]);
     expect(m.find((c) => c.grade === 7 && c.medium === "bangla")!.availability).toBe("partial");
-    expect(m.find((c) => c.grade === 7 && c.medium === "english")!.availability).toBe("coming_soon");
+    expect(m.some((c) => (c.medium as string) === "english")).toBe(false);
   });
 });
 

@@ -45,11 +45,11 @@ function SignUp() {
   const { t, tx, lang, prefs, account, refresh } = useLearner();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
-  const [done, setDone] = useState<null | { delivery: string; avatar: "none" | "ok" | "failed"; code?: string }>(null);
+  const [done, setDone] = useState<null | { avatar: "none" | "ok" | "failed"; code?: string }>(null);
   const [form, setForm] = useState<Form>({
     fullName: "", username: "", email: "", password: "", confirm: "", avatar: { kind: "none" },
     school: "", country: "BD", district: "", region: "", grade: prefs.grade,
-    curriculum: prefs.medium === "english" ? "nctb-english" : prefs.medium === "bangla" ? "nctb-bangla" : "", curriculumOther: "", curriculumOtherText: "", acceptPrivacy: false,
+    curriculum: "nctb-bangla", curriculumOther: "", curriculumOtherText: "", acceptPrivacy: false,
   });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [attempted, setAttempted] = useState<boolean[]>([false, false, false]);
@@ -155,7 +155,7 @@ function SignUp() {
     }
     try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
     setForm((f) => ({ ...f, password: "", confirm: "" }));
-    setDone({ delivery: r.resumed ? "resumed" : r.delivery, avatar, code });
+    setDone({ avatar, code });
     setSubmitting(false);
     await refresh();
     setTimeout(() => headingRef.current?.focus(), 30);
@@ -353,17 +353,14 @@ function ReviewBlock({ title, rows, onEdit }: { title: string; rows: [string, st
   );
 }
 
-function Done({ done, headingRef, form, onRetryAvatar }: { done: { delivery: string; avatar: "none" | "ok" | "failed"; code?: string }; headingRef: RefObject<HTMLHeadingElement | null>; form: Form; onRetryAvatar: () => Promise<void> }) {
-  const { tx, account } = useLearner();
+function Done({ done, headingRef, form, onRetryAvatar }: { done: { avatar: "none" | "ok" | "failed"; code?: string }; headingRef: RefObject<HTMLHeadingElement | null>; form: Form; onRetryAvatar: () => Promise<void> }) {
+  const { tx } = useLearner();
   const [retrying, setRetrying] = useState(false);
   const first = form.fullName.trim().split(/\s+/)[0] ?? "";
   return (
     <AuthLayout title={tx(`Welcome, ${first}.`, `স্বাগতম, ${first}।`)} subtitle={tx("Your account is ready. Your sky will now follow you on any device you sign in to.", "তোমার অ্যাকাউন্ট তৈরি। যেকোনো ডিভাইসে সাইন ইন করলে তোমার আকাশ সাথে থাকবে।")}>
       <h2 ref={headingRef} tabIndex={-1} className="sr-only">{tx("Account created", "অ্যাকাউন্ট তৈরি হয়েছে")}</h2>
       <div className="space-y-4">
-        {done.delivery === "sent" && <FormAlert tone="success">{tx(`We sent a confirmation link to ${account?.email ?? "your email"}. Open it within 24 hours so you can always recover your account.`, `${account?.email ?? "তোমার ইমেইলে"} একটি নিশ্চিতকরণ লিংক পাঠানো হয়েছে। ২৪ ঘণ্টার মধ্যে খোলো, যাতে অ্যাকাউন্ট সবসময় উদ্ধার করা যায়।`)}</FormAlert>}
-        {done.delivery === "not_configured" && <FormAlert tone="info">{tx("Your email isn't confirmed yet. Email sending is still being set up on IntelliHorizon, so we couldn't send a link. You can do this later from your account page.", "তোমার ইমেইল এখনো নিশ্চিত হয়নি। ইন্টেলিহরাইজনে ইমেইল পাঠানোর ব্যবস্থা এখনো চালু হচ্ছে, তাই লিংক পাঠানো যায়নি। পরে অ্যাকাউন্ট পেজ থেকে করতে পারবে।")}</FormAlert>}
-        {done.delivery === "failed" && <FormAlert tone="info">{tx("We couldn't send the confirmation email just now. You can resend it from your account page.", "এখন নিশ্চিতকরণ ইমেইল পাঠানো যায়নি। অ্যাকাউন্ট পেজ থেকে আবার পাঠাতে পারো।")}</FormAlert>}
         {done.avatar === "failed" && (
           <FormAlert tone="error">
             <span className="block">{tx("Your account is ready, but your photo didn't upload.", "অ্যাকাউন্ট তৈরি, কিন্তু ছবি আপলোড হয়নি।")}</span>

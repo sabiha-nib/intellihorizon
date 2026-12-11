@@ -12,6 +12,8 @@ const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const PRECACHE = ["/offline.html", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png"];
 const PUBLIC_PAGES = ["/", "/help", "/privacy"];
+// The offline library is kept with the app shell, not with pages, so signing out (which clears pages) keeps it working.
+const OFFLINE_LIBRARY = "/offline";
 
 self.addEventListener("install", (e) => {
   // Take over as soon as this build's caches are ready: pages are network-first and assets are content-hashed, so
@@ -32,6 +34,7 @@ self.addEventListener("install", (e) => {
       const res = await fetch(u, { credentials: "omit" });
       if (res.ok && !/no-store/.test(res.headers.get("cache-control") || "")) await p.put(u, res);
     }));
+    try { const lib = await fetch(OFFLINE_LIBRARY, { credentials: "omit" }); if (lib.ok) await s.put(OFFLINE_LIBRARY, lib); } catch { /* fetched again on the next install */ }
   })());
 });
 
@@ -68,7 +71,9 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       } catch {
-        const hit = (await caches.match(url.pathname, { cacheName: PAGES })) || (await caches.match("/offline.html"));
+        const hit = (await caches.match(url.pathname, { cacheName: PAGES }))
+          || (url.pathname === OFFLINE_LIBRARY ? await caches.match(OFFLINE_LIBRARY, { cacheName: STATIC }) : undefined)
+          || (await caches.match("/offline.html"));
         if (!hit) return Response.error();
         // Rebuild the response so a cached redirect can never be replayed for a navigation.
         return new Response(await hit.blob(), { status: 200, headers: { "content-type": hit.headers.get("content-type") || "text/html; charset=utf-8" } });

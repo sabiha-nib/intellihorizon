@@ -7,7 +7,7 @@ import { MISCONCEPTIONS } from "./lessons";
 
 export type LearnerContext = {
   grade: number | null;
-  medium: "bangla" | "english" | null;
+  medium: "bangla" | null;
   lang: "en" | "bn";
   chapter: { id: string; title: string } | null;
   /** Practice on this chapter in the last 30 days. */
@@ -18,7 +18,7 @@ export type LearnerContext = {
   dueRevision: number;
 };
 
-export async function learnerContext(DB: D1Database, userId: string, opts: { chapterId: string | null; grade: number | null; medium: "bangla" | "english" | null; lang: "en" | "bn" }): Promise<LearnerContext> {
+export async function learnerContext(DB: D1Database, userId: string, opts: { chapterId: string | null; grade: number | null; medium: "bangla" | null; lang: "en" | "bn" }): Promise<LearnerContext> {
   const base: LearnerContext = { grade: opts.grade, medium: opts.medium, lang: opts.lang, chapter: null, recent: null, misconceptions: [], dueRevision: 0 };
   if (!opts.chapterId) return base;
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();

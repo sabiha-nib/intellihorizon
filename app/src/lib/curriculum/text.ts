@@ -34,6 +34,7 @@ export function letterCounts(text: string) {
 const PRE_BASE = "\u09BF\u09C7\u09C8";
 const CONS = "[\u0995-\u09B9\u09CE\u09DC-\u09DF]\u09BC?";
 const CLUSTER = new RegExp(`([${PRE_BASE}])(${CONS}(?:\u09CD${CONS})*)`, "gu");
+// eslint-disable-next-line no-misleading-character-class -- the class lists Bangla vowel signs and virama on purpose.
 const ORPHAN = new RegExp(`(?:^|[^\u0995-\u09B9\u09CE\u09DC-\u09DF\u09BC\u09CD])[${PRE_BASE}]`, "gmu");
 
 /**

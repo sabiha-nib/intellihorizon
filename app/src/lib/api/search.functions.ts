@@ -4,7 +4,7 @@ import { z } from "zod";
 import { currentUser, rateLimit } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { ACTIVE_VERSION } from "../curriculum/config";
-import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, DEFAULT_GRADE, detectSubject, offeringFor, subjectById } from "../curriculum/registry";
+import { SUBJECTS, SUBJECT_IDS, SUPPORTED_GRADES, DEFAULT_GRADE, bookGrade, detectSubject, offeringFor, subjectById, subjectIdsForGrade } from "../curriculum/registry";
 import { retrieve } from "../curriculum/retrieval.server";
 import { studentContext } from "../curriculum/student.server";
 import { queryTerms } from "../curriculum/text";
@@ -31,17 +31,18 @@ export const globalSearch = createServerFn({ method: "POST" })
     const like = likeOf(q);
 
     const named = detectSubject(q);
-    const subjects = SUBJECTS.filter((s) => s.id === named || s.label.en.toLowerCase().includes(low) || s.label.bn.includes(q) || s.short.en.toLowerCase().includes(low) || s.short.bn.includes(q))
+    const inClass = subjectIdsForGrade(grade);
+    const subjects = SUBJECTS.filter((s) => inClass.includes(s.id)).filter((s) => s.id === named || s.label.en.toLowerCase().includes(low) || s.label.bn.includes(q) || s.short.en.toLowerCase().includes(low) || s.short.bn.includes(q))
       .filter((s) => !data.subjectId || s.id === data.subjectId)
       .map((s) => ({ id: s.id, label: s.label, hue: s.hue }));
 
     const subjectFilter = data.subjectId ? "AND t.subject_key = ?" : "";
     const subjectArg = data.subjectId ? [data.subjectId] : [];
     const books = (await DB.prepare(`SELECT t.id, t.title, t.subject_key, t.status FROM textbooks t WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' AND (t.title LIKE ? ESCAPE '\\' OR t.book_key LIKE ? ESCAPE '\\') ${subjectFilter} LIMIT 10`)
-      .bind(ACTIVE_VERSION, grade, medium, like, like, ...subjectArg).all<{ id: string; title: string; subject_key: string; status: string }>()).results ?? [];
+      .bind(ACTIVE_VERSION, bookGrade(grade), medium, like, like, ...subjectArg).all<{ id: string; title: string; subject_key: string; status: string }>()).results ?? [];
     const chapters = (await DB.prepare(`SELECT c.id, c.label, c.title, c.position, t.id AS book_id, t.title AS book_title, t.subject_key FROM chapters c JOIN textbooks t ON t.id = c.textbook_id
          WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' AND (c.title LIKE ? ESCAPE '\\' OR c.label LIKE ? ESCAPE '\\') ${subjectFilter} ORDER BY t.subject_key, c.position LIMIT 20`)
-      .bind(ACTIVE_VERSION, grade, medium, like, like, ...subjectArg).all<{ id: string; label: string | null; title: string; position: number; book_id: string; book_title: string; subject_key: string }>()).results ?? [];
+      .bind(ACTIVE_VERSION, bookGrade(grade), medium, like, like, ...subjectArg).all<{ id: string; label: string | null; title: string; position: number; book_id: string; book_title: string; subject_key: string }>()).results ?? [];
 
     let passages: { text: string; title: string; subjectKey: string; chapterId: string | null; chapterTitle: string | null; printedPage: number | null; pdfPage: number; ocr: boolean }[] = [];
     let threads: { id: string; title: string; updated_at: string; subject_key: string | null }[] = [];

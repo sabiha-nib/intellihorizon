@@ -98,3 +98,37 @@ describe("wordCoverage: a word, not a piece of another word", () => {
     expect(wordCoverage("Planets orbit the Sun.", ["planet", "orbit"])).toBe(1);
   });
 });
+
+import { explainGeneral } from "../src/lib/ai/explain.server";
+
+describe("general answer judged wrong by the checker: one correction round", () => {
+  const DB = { prepare: () => ({ bind: () => ({ first: async () => ({ n: 0 }), run: async () => ({}), all: async () => ({ results: [] }) }) }) } as never;
+  const env = { GEMINI_API_KEY: "k", GEMINI_MODEL: "gemini-x", GROQ_API_KEY: "k2", GROQ_MODEL: "groq-x", AI_CACHE_SECONDS: "0", AI_RETRIES: "0" } as never;
+  const make = (alwaysWrong: boolean) => (async (url: string, init: { body: string }) => {
+    const body = String(init.body);
+    let out: unknown;
+    if (body.includes("for factual and mathematical accuracy")) {
+      const after = body.slice(body.indexOf("Answer blocks (JSON):"));
+      out = { verdicts: [{ block: 0, verdict: after.includes("WRONG") ? "wrong" : "correct", note: "speed has no direction; velocity does" }] };
+    } else {
+      const corrected = body.includes("checker notes");
+      out = { blocks: [{ role: "direct", text: corrected && !alwaysWrong ? "CORRECTED: speed is how fast; velocity is speed in a given direction." : "WRONG: speed and velocity are the same." }, { role: "explanation", text: "More detail." }] };
+    }
+    const text = JSON.stringify(out);
+    const res = String(url).includes("groq") ? { model: "groq-x", choices: [{ message: { content: text }, finish_reason: "stop" }], usage: {} } : { candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: {} };
+    return new Response(JSON.stringify(res), { status: 200 });
+  }) as unknown as typeof fetch;
+  const input = { userId: "u", question: "Goti ar beg er moddhe difference ki?", persona: "mentor", lang: "bn" as const, learner: { grade: 7, medium: "bangla" } as never, deadlineAt: Date.now() + 25000 };
+  test("the checker's rewrite is shown when the first author does not find it wrong", async () => {
+    const r = await explainGeneral(DB, env, input, make(false));
+    expect(r.status).toBe("ok");
+    expect(r.blocks[0].text).toContain("CORRECTED");
+    expect(r.blocks.some((b) => b.text.includes("WRONG"))).toBe(false);
+    expect(r.orchestration?.assurance.reasons).toContain("corrected");
+  });
+  test("if the rewrite is also judged wrong, nothing is shown", async () => {
+    const r = await explainGeneral(DB, env, input, make(true));
+    expect(r.status).toBe("disputed");
+    expect(r.blocks.length).toBe(0);
+  });
+});

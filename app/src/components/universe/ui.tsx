@@ -114,6 +114,7 @@ export function Panel({
   as?: "section" | "div" | "article" | "aside";
   tone?: "plain" | "lilac" | "lift";
   "aria-labelledby"?: string;
+  "data-testid"?: string;
   id?: string;
 }) {
   const t =

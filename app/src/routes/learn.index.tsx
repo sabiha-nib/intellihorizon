@@ -18,7 +18,7 @@ type Cat = Extract<Awaited<ReturnType<typeof getCatalog>>, { ok: true }>;
 
 function Learn() {
   const { tx, t, account, prefs } = useLearner();
-  const [medium, setMedium] = useState<"bangla" | "english">(account ? (account.curriculum === "nctb-english" ? "english" : "bangla") : prefs.medium ?? "bangla");
+  const medium = "bangla" as const; // Bangla Medium is the only supported medium.
   const [data, setData] = useState<Cat | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
@@ -33,13 +33,6 @@ function Learn() {
       <main className="mx-auto w-full max-w-[1240px] space-y-7 px-4 pt-4 md:px-8 md:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <PageHeader title={tx("Your subjects", "তোমার বিষয়")} subtitle={data ? tx(`Class ${data.grade} · NCTB textbooks, 2026`, `${bnClass(data.grade)} শ্রেণি · এনসিটিবি পাঠ্যবই, ২০২৬`) : tx("NCTB textbooks, 2026", "এনসিটিবি পাঠ্যবই, ২০২৬")} />
-          <div role="radiogroup" aria-label={tx("Which official books", "কোন সরকারি বই")} className="flex gap-1 rounded-full border border-line bg-sheet p-1">
-            {(["bangla", "english"] as const).map((x) => (
-              <button key={x} type="button" role="radio" aria-checked={medium === x} onClick={() => setMedium(x)} className={`h-9 rounded-full px-4 text-[14px] font-semibold transition-colors ${medium === x ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-mid hover:text-ink"}`}>
-                {x === "bangla" ? tx("Bangla Version", "বাংলা ভার্সন") : tx("English Version", "ইংলিশ ভার্সন")}
-              </button>
-            ))}
-          </div>
         </div>
         {data && data.profileGrade !== null && data.profileGrade !== data.grade && (
           <p className="rounded-[14px] bg-sheet p-4 text-ink-mid">{tx(`Your profile says Class ${data.profileGrade}. IntelliHorizon is built for Classes 6–10, but so far only Classes ${gradesText("en")} have textbooks, so these are the Class ${data.grade} books.`, `তোমার প্রোফাইলে ${data.profileGrade} শ্রেণি দেওয়া আছে। ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ${gradesText("bn")} শ্রেণির পাঠ্যবই আছে, তাই এগুলো ${bnClass(data.grade)} শ্রেণির বই।`)}</p>
@@ -64,7 +57,7 @@ function Learn() {
                     <span className="block text-sm text-ink-low">{t({ en: s.label.bn, bn: s.label.en })}</span>
                   </Link>
                   <ul className="mt-3 space-y-2">
-                    {s.books.length === 0 && <li className="text-sm text-ink-mid">{tx("English-version book not added yet.", "ইংলিশ ভার্সনের বই এখনো যোগ হয়নি।")}</li>}
+                    {s.books.length === 0 && <li className="text-sm text-ink-mid">{tx("Book not added yet.", "বই এখনো যোগ হয়নি।")}</li>}
                     {s.books.map((b) => (
                       <li key={b.id}>
                         <Link to="/books/$bookId" params={{ bookId: b.id }} className="flex flex-col gap-1 rounded-[10px] bg-lilac/60 p-2.5 transition-colors hover:bg-lilac">
@@ -74,9 +67,6 @@ function Learn() {
                       </li>
                     ))}
                   </ul>
-                  {s.books.length === 0 && medium === "english" && (
-                    <button type="button" onClick={() => setMedium("bangla")} className="mt-auto pt-3 text-left text-sm font-semibold underline decoration-dashed underline-offset-4">{tx("See the Bangla-medium book", "বাংলা মাধ্যমের বই দেখো")}</button>
-                  )}
                 </li>
               ))}
             </ul>

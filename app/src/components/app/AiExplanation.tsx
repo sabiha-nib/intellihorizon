@@ -5,6 +5,7 @@ import { useLearner } from "../../lib/store";
 import { MathText } from "./MathText";
 import { SpeakButton } from "./Speak";
 import { StudyAids } from "./StudyAids";
+import { isReviewed, sourceQuality } from "../../lib/tutor/evidence";
 
 /** What each part of an AI explanation rests on. Shown on every block so generated wording is never mistaken for the book. */
 const BASIS: Record<AiBlock["basis"], { label: L; cls: string }> = {
@@ -26,7 +27,7 @@ const STATUS: Partial<Record<Ai["status"], L>> = {
   not_configured: { en: "AI explanations aren't switched on for IntelliHorizon yet, so you're seeing the textbook text on its own.", bn: "ইন্টেলিহরাইজনে এআই ব্যাখ্যা এখনো চালু হয়নি, তাই শুধু পাঠ্যবইয়ের লেখা দেখছ।" },
   unavailable: { en: "The AI explanation couldn't be made just now. Here is the textbook text; nothing has been made up.", bn: "এই মুহূর্তে এআই ব্যাখ্যা তৈরি করা যায়নি। এখানে পাঠ্যবইয়ের লেখা আছে; কিছু বানানো হয়নি।" },
   rejected: { en: "The AI's explanation didn't match your textbook closely enough, so I'm not showing it. Read the textbook text below.", bn: "এআই-এর ব্যাখ্যা তোমার বইয়ের সঙ্গে যথেষ্ট মেলেনি, তাই দেখাচ্ছি না। নিচের লেখাটি পড়ো।" },
-  insufficient: { en: "The checked text I found doesn't explain this fully, so there's no AI explanation. Read the passage below, or ask a narrower question.", bn: "যাচাই করা যে লেখা পেয়েছি তা এটি পুরোপুরি ব্যাখ্যা করে না, তাই এআই ব্যাখ্যা নেই। নিচের অংশটি পড়ো, বা আরও নির্দিষ্ট প্রশ্ন করো।" },
+  insufficient: { en: "The textbook text I found doesn't explain this fully, so there's no AI explanation. Read the passage below, or ask a narrower question.", bn: "পাঠ্যবইয়ের যে লেখা পেয়েছি তা এটি পুরোপুরি ব্যাখ্যা করে না, তাই এআই ব্যাখ্যা নেই। নিচের অংশটি পড়ো, বা আরও নির্দিষ্ট প্রশ্ন করো।" },
   disputed: { en: "Independent checks disagreed about this explanation and your textbook text couldn't settle it, so I'm not showing it. A teacher will look at it. Read the textbook text below.", bn: "এই ব্যাখ্যা নিয়ে স্বাধীন যাচাইগুলো একমত হয়নি, আর তোমার বইয়ের লেখা দিয়েও মীমাংসা হয়নি, তাই দেখাচ্ছি না। একজন শিক্ষক এটি দেখবেন। নিচের পাঠ্যবইয়ের লেখাটি পড়ো।" },
   limit: { en: "You've used today's AI explanations. The textbook text still works, and more explanations are available tomorrow.", bn: "আজকের এআই ব্যাখ্যা শেষ। পাঠ্যবইয়ের লেখা দেখা যাবে, কাল আবার ব্যাখ্যা পাবে।" },
 };
@@ -46,7 +47,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
           <li key={i} className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold">{t(ROLE[b.role])}</span>
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BASIS[b.basis].cls}`}>{t(BASIS[b.basis].label)}</span>
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BASIS[b.basis].cls}`}>{t(BASIS[b.basis].label)}{(b.basis === "textbook" || b.basis === "derived") && b.cites.some((c) => { const e = excerpts.find((x) => x.source.passageId === c); return e && !isReviewed(e.source.extraction); }) ? tx(" · unreviewed scanned text", " · যাচাই-না-করা স্ক্যান করা লেখা") : ""}</span>
               {b.cites.filter((c) => sourceNo(c) > 0).map((c) => <span key={c} className="text-[11px] font-semibold text-ink-mid">{tx(`Source ${sourceNo(c)}`, `উৎস ${sourceNo(c)}`)}</span>)}
             </div>
             <p className="text-[15px] leading-relaxed"><MathText commands text={b.text} /></p>
@@ -69,6 +70,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
         </div>
       )}
       <SpeakButton lang={lang === "en" ? "en" : "bn"} parts={ai.blocks.map((b) => `${t(BASIS[b.basis].label)}. ${t(ROLE[b.role])}: ${b.text.replace(/\$/g, "")}`)} />
+      {!ai.general && <SourceQualityNote excerpts={excerpts} />}
       {ai.orchestration && <HowChecked o={ai.orchestration} />}
       {ai.general && <p className="text-xs text-ink-low">{tx("No textbook passage was used. A second AI model checked it for mistakes where one was available; check with your teacher too.", "কোনো পাঠ্যবইয়ের অংশ ব্যবহার হয়নি। সম্ভব হলে আরেকটি এআই মডেল ভুল আছে কি না দেখেছে; শিক্ষকের কাছেও মিলিয়ে নিয়ো।")}</p>}
       {!ai.general && <p className="text-xs text-ink-low">{tx("Written by an AI model from the sources listed below. Labels show what comes from your book and what doesn't. Check with your teacher if something seems wrong.", "নিচের উৎসগুলো থেকে একটি এআই মডেল লিখেছে। কোনটি বই থেকে আর কোনটি নয়, লেবেলে দেখানো আছে। কিছু ভুল মনে হলে শিক্ষককে জিজ্ঞেস করো।")}</p>}
@@ -77,9 +79,9 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
 }
 
 const LEVEL: Record<OrchestrationInfo["assurance"]["level"], { label: L; cls: string }> = {
-  checked_twice: { label: { en: "Checked against your textbook and by a second, independent AI model", bn: "তোমার পাঠ্যবইয়ের সঙ্গে এবং আরেকটি স্বাধীন এআই মডেল দিয়ে যাচাই করা" }, cls: "text-mint" },
-  checked: { label: { en: "Checked against your textbook", bn: "তোমার পাঠ্যবইয়ের সঙ্গে যাচাই করা" }, cls: "text-brand-deep" },
-  limited: { label: { en: "Checked against your textbook, with limits (see below)", bn: "পাঠ্যবইয়ের সঙ্গে যাচাই করা, কিছু সীমাবদ্ধতাসহ (নিচে দেখো)" }, cls: "text-amber" },
+  checked_twice: { label: { en: "Checked against the textbook text shown below and by a second, independent AI model", bn: "নিচে দেখানো পাঠ্যবইয়ের লেখার সঙ্গে এবং আরেকটি স্বাধীন এআই মডেল দিয়ে যাচাই করা" }, cls: "text-mint" },
+  checked: { label: { en: "Checked against the textbook text shown below", bn: "নিচে দেখানো পাঠ্যবইয়ের লেখার সঙ্গে যাচাই করা" }, cls: "text-brand-deep" },
+  limited: { label: { en: "Checked against the textbook text shown below, with limits (see below)", bn: "নিচে দেখানো পাঠ্যবইয়ের লেখার সঙ্গে যাচাই করা, কিছু সীমাবদ্ধতাসহ (নিচে দেখো)" }, cls: "text-amber" },
 };
 const ROLE_LINE: Record<OrchestrationInfo["calls"][number]["role"], (n: string, ok: boolean) => L> = {
   author: (n) => ({ en: `Written by ${n}`, bn: `লিখেছে ${n}` }),
@@ -100,6 +102,7 @@ function HowChecked({ o }: { o: OrchestrationInfo }) {
         {o.assurance.reasons.includes("no_textbook_passage")
           ? <li>{tx("No textbook passage covered this question, so nothing here is labelled as from your book.", "কোনো পাঠ্যবইয়ের অংশ এই প্রশ্ন ধরে না, তাই এখানে কিছুই বই থেকে বলে দেখানো হয়নি।")}</li>
           : <li>{tx("Every citation and quotation was matched against the retrieved textbook text.", "প্রতিটি উৎসনির্দেশ ও উদ্ধৃতি খুঁজে পাওয়া পাঠ্যবইয়ের লেখার সঙ্গে মেলানো হয়েছে।")}</li>}
+        {o.assurance.reasons.includes("corrected") && <li>{tx("The first draft was found to contain a factual mistake, so it was rewritten by the checking model and checked again.", "প্রথম খসড়ায় তথ্যগত ভুল পাওয়া গিয়েছিল, তাই যাচাইকারী মডেল এটি আবার লিখেছে এবং আবার যাচাই করা হয়েছে।")}</li>}
         {o.assurance.reasons.includes("fact_checked") && <li>{tx("A second, independent AI model checked it for factual mistakes; anything it found wrong was removed.", "আরেকটি স্বাধীন এআই মডেল তথ্যগত ভুল আছে কি না দেখেছে; ভুল পাওয়া অংশ বাদ দেওয়া হয়েছে।")}</li>}
         {o.arithmeticChecked && <li>{tx("Every calculation was recalculated exactly by the app, not by a model.", "প্রতিটি হিসাব অ্যাপ নিজে হুবহু আবার কষেছে, কোনো মডেল নয়।")}</li>}
         {o.removed > 0 && <li>{tx(`${o.removed} part(s) were removed because they failed a check.`, `যাচাইয়ে টেকেনি বলে ${o.removed}টি অংশ বাদ দেওয়া হয়েছে।`)}</li>}
@@ -110,4 +113,17 @@ function HowChecked({ o }: { o: OrchestrationInfo }) {
       </ul>
     </details>
   );
+}
+
+/** What the textbook text behind this answer is: reviewed against the printed page, or machine-read and unreviewed. */
+function SourceQualityNote({ excerpts }: { excerpts: Excerpt[] }) {
+  const { tx } = useLearner();
+  const q = sourceQuality(excerpts.map((e) => ({ extraction: e.source.extraction })));
+  if (q.kind === "none") return null;
+  const text = q.kind === "all_reviewed"
+    ? tx(`Textbook text: all ${q.total} passage(s) were checked against the printed page by a person.`, `পাঠ্যবইয়ের লেখা: ${q.total}টি অংশই একজন মানুষ ছাপা পৃষ্ঠার সঙ্গে মিলিয়েছেন।`)
+    : q.kind === "all_unreviewed"
+      ? tx(`Textbook text: ${q.total === 1 ? "this passage was" : `all ${q.total} passages were`} read from scanned pages by OCR and haven't been reviewed by a person yet. A letter or word may be misread; check your printed book.`, `পাঠ্যবইয়ের লেখা: ${q.total === 1 ? "অংশটি" : `${q.total}টি অংশই`} স্ক্যান করা পৃষ্ঠা থেকে ওসিআর দিয়ে পড়া, এখনো কোনো মানুষ যাচাই করেননি। কোনো অক্ষর বা শব্দ ভুল পড়া হতে পারে; ছাপা বই দেখে নাও।`)
+      : tx(`Textbook text: ${q.reviewed} of ${q.total} passages were checked against the printed page; ${q.unreviewed} ${q.unreviewed === 1 ? "is" : "are"} unreviewed OCR text. Check your printed book.`, `পাঠ্যবইয়ের লেখা: ${q.total}টির মধ্যে ${q.reviewed}টি ছাপা পৃষ্ঠার সঙ্গে মেলানো; ${q.unreviewed}টি যাচাই-না-করা ওসিআর লেখা। ছাপা বই দেখে নাও।`);
+  return <p className={`rounded-[12px] px-3 py-2 text-xs ${q.kind === "all_reviewed" ? "bg-mint-soft" : "bg-amber-soft"}`} data-testid="source-quality" data-quality={q.kind}>{text}</p>;
 }

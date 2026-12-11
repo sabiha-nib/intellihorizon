@@ -1,20 +1,34 @@
-// Product scope versus implemented coverage. IntelliHorizon is built for NCTB Classes 6–10 in both the Bangla Version
-// and the English Version (separate textbook editions). What a student can actually learn from is decided by the
+// Product scope versus implemented coverage. IntelliHorizon supports NCTB Classes 6–10, Bangla Medium only
+// (English Version is out of scope; the English subject is still taught). What a student can actually learn from is decided by the
 // database: only imported, checked and published text counts. Nothing here claims content that isn't there.
 import type { L } from "../../content/types";
+import { bookGrade } from "./registry";
 
 export const SCOPE_GRADES = [6, 7, 8, 9, 10] as const;
 export type ScopeGrade = (typeof SCOPE_GRADES)[number];
-export type Medium = "bangla" | "english";
-export const MEDIA: { id: Medium; label: L; edition: L }[] = [
+export type Medium = "bangla";
+/** The media the app offers: Bangla Medium only. */
+export const SUPPORTED_MEDIA: { id: Medium; label: L; edition: L }[] = [
+  { id: "bangla", label: { en: "Bangla Medium", bn: "বাংলা মাধ্যম" }, edition: { en: "Textbooks written in Bangla", bn: "বাংলায় লেখা পাঠ্যবই" } },
+];
+/** LANDING PAGE ONLY. The landing page must stay unchanged until the owner approves an edit, so it keeps its
+ *  original two-version list and wording below. Nothing else may use MEDIA, SCOPE_LINE or SCOPE_SENTENCE. */
+export const MEDIA: { id: "bangla" | "english"; label: L; edition: L }[] = [
   { id: "bangla", label: { en: "Bangla Version", bn: "বাংলা ভার্সন" }, edition: { en: "Textbooks written in Bangla", bn: "বাংলায় লেখা পাঠ্যবই" } },
   { id: "english", label: { en: "English Version", bn: "ইংলিশ ভার্সন" }, edition: { en: "The separate English-medium edition", bn: "আলাদা ইংরেজি মাধ্যমের সংস্করণ" } },
 ];
 
+/** The app's scope line. */
+export const APP_SCOPE_LINE: L = {
+  en: "Classes 6–10 · NCTB Bangladesh · Bangla Medium",
+  bn: "৬ষ্ঠ–১০ম শ্রেণি · এনসিটিবি বাংলাদেশ · বাংলা মাধ্যম",
+};
+/** LANDING PAGE ONLY (see MEDIA). */
 export const SCOPE_LINE: L = {
   en: "Classes 6–10 · NCTB Bangladesh · Bangla Version and English Version",
   bn: "৬ষ্ঠ–১০ম শ্রেণি · এনসিটিবি বাংলাদেশ · বাংলা ভার্সন ও ইংলিশ ভার্সন",
 };
+/** LANDING PAGE ONLY (see MEDIA). */
 export const SCOPE_SENTENCE: L = {
   en: "An AI-powered personalised learning ecosystem for Classes 6–10, aligned with Bangladesh's NCTB curriculum, for both Bangla Version and English Version students.",
   bn: "৬ষ্ঠ থেকে ১০ম শ্রেণির জন্য এআই-চালিত ব্যক্তিগত শিক্ষার ইকোসিস্টেম, বাংলাদেশের এনসিটিবি পাঠ্যক্রম অনুযায়ী, বাংলা ভার্সন ও ইংলিশ ভার্সন দুই ধরনের শিক্ষার্থীর জন্য।",
@@ -41,8 +55,8 @@ export function availabilityOf(s: CellStats): Availability {
 export const emptyStats = (): CellStats => ({ books: 0, chapters: 0, booksWithText: 0, publishedPassages: 0, publishedQuestions: 0, topics: 0 });
 
 export function buildMatrix(rows: (Partial<CellStats> & { grade: number; medium: string })[]): ScopeCell[] {
-  return SCOPE_GRADES.flatMap((grade) => MEDIA.map(({ id: medium }) => {
-    const r = rows.find((x) => x.grade === grade && x.medium === medium);
+  return SCOPE_GRADES.flatMap((grade) => SUPPORTED_MEDIA.map(({ id: medium }) => {
+    const r = rows.find((x) => x.grade === bookGrade(grade) && x.medium === medium);
     const s: CellStats = { ...emptyStats(), ...(r ? Object.fromEntries(Object.entries(r).filter(([k]) => k in emptyStats()).map(([k, v]) => [k, Number(v) || 0])) : {}) } as CellStats;
     return { grade, medium, ...s, availability: availabilityOf(s) };
   }));

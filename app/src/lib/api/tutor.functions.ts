@@ -5,7 +5,7 @@ import { currentUser, rateLimit, sameOrigin } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { retrieve, type Scope } from "../curriculum/retrieval.server";
 import { catalog, studentContext } from "../curriculum/student.server";
-import { SUBJECT_IDS, SUBJECTS, isSubjectId, offeringFor, stripScopeNames } from "../curriculum/registry";
+import { SUBJECT_IDS, SUBJECTS, isSubjectId, offeringFor, stripScopeNames, subjectsForGrade } from "../curriculum/registry";
 import { resolveQuestionScope, validateSubjectContext } from "../curriculum/subject-scope.server";
 import { detectIntent, evalArithmetic, isArithmetic, keyTerms, queryTerms, stem, toAsciiDigits, wordCoverage } from "../curriculum/text";
 import type { ThreadSummary, TutorMessage, TutorPayload } from "../tutor/types";
@@ -21,6 +21,9 @@ import { rewriteToBangla, rewriteToEnglish } from "../curriculum/glossary";
 import { MAX_EXCERPTS } from "../curriculum/config";
 import { LANG_MODES, detectLanguage, explanationLanguage } from "../tutor/language";
 import { checkWorking, looksLikeWorking } from "../tutor/working";
+import { buildRegistry } from "../agents/agents";
+import { runAndStore } from "../agents/store.server";
+import type { D1Database } from "@cloudflare/workers-types";
 
 type Fail = { ok: false; code: string };
 const fail = (code: string): Fail => ({ ok: false, code });
@@ -73,8 +76,8 @@ export const tutorScope = createServerFn({ method: "GET" }).handler(async () => 
   const chapters = ready.length
     ? (await DB.prepare(`SELECT id, textbook_id, position, label, title FROM chapters WHERE textbook_id IN (${ready.map(() => "?").join(",")}) ORDER BY position`).bind(...ready.map((b) => b.id)).all<{ id: string; textbook_id: string; position: number; label: string | null; title: string }>()).results ?? []
     : [];
-  // All eight subjects are always listed; each says which of its books the tutor can search right now.
-  const subjects = SUBJECTS.map((s) => ({ id: s.id, label: s.label, short: s.short, hue: s.hue, books: books.filter((b) => b.subject_key === s.id).map((b) => ({ id: b.id, title: b.title, language: b.language, status: b.status })) }));
+  // Every subject of the student's class is always listed; each says which of its books the tutor can search right now.
+  const subjects = subjectsForGrade(ctx.grade).map((s) => ({ id: s.id, label: s.label, short: s.short, hue: s.hue, books: books.filter((b) => b.subject_key === s.id).map((b) => ({ id: b.id, title: b.title, language: b.language, status: b.status })) }));
   return { ok: true as const, ctx, offering, subjects, books: ready, chapters };
 });
 
@@ -251,6 +254,18 @@ export const ask = createServerFn({ method: "POST" })
           if (r2.excerpts.length && (!r.excerpts.length || r2.bestCoverage >= r.bestCoverage)) { r = r2; terms = t2; rewrite = { from: "banglish", matched: [], searched: [...bt.bangla, ...gl.terms] }; }
         }
       }
+      // An English question from a Bangla-medium student about a curriculum concept ("Explain photosynthesis"): the
+      // English-language books may use the word in passing, but the subject book teaches it in Bangla. When the glossary
+      // knows the concept and the Bangla search finds a content subject that uses those words, prefer it.
+      if (!langInfo.banglish && langInfo.primary === "en" && !ctx.subjectId && !ctx.textbookId && r.excerpts.length && r.excerpts[0].source.subjectKey.startsWith("english")) {
+        const rw = rewriteToBangla(question);
+        if (rw.terms.length) {
+          const t2 = [...new Set(rw.terms.flatMap((x) => queryTerms(x)))];
+          const r2 = await retrieve(g.DB, scope, t2);
+          const strong2 = [...strongSubjects(r2.excerpts, t2).keys()].filter((k) => !k.startsWith("english"));
+          if (strong2.length) { r = { ...r2, excerpts: r2.excerpts.filter((e) => e.source.subjectKey === strong2[0]) }; terms = t2; rewrite = { from: "en", matched: rw.matched, searched: rw.terms }; }
+        }
+      }
       // A chosen chapter is a preference, not a wall: if it has nothing on this, look in the rest of the subject.
       let broadened = false;
       if (!r.excerpts.length && scope.chapterId) {
@@ -272,7 +287,7 @@ export const ask = createServerFn({ method: "POST" })
       if (!r.excerpts.length && r.booksInScope > 0) {
         understood = await understandQuery(g.DB, bindings() as unknown as Record<string, string | undefined>, { userId: g.me.id, question, grade: student.grade ?? 7, subject: ctx.subjectId, previous: prev?.question ?? null, deadlineAt });
         if (understood) {
-          const kw = student.medium === "english" ? [...understood.keywordsEn, ...understood.keywordsBn] : [...understood.keywordsBn, ...understood.keywordsEn];
+          const kw = [...understood.keywordsBn, ...understood.keywordsEn];
           const t3 = [...new Set(kw.flatMap((x) => queryTerms(x)))].slice(0, 12);
           if (t3.length) {
             const r3 = await retrieve(g.DB, { ...scope, chapterId: null }, t3);
@@ -342,7 +357,7 @@ export const ask = createServerFn({ method: "POST" })
             choices = [...seen].map(([subjectId, name]) => ({ subjectId, name }));
             status = "ambiguous";
           } else {
-            const kw = student.medium === "english" ? [...understood.keywordsEn, ...understood.keywordsBn] : [...understood.keywordsBn, ...understood.keywordsEn];
+            const kw = [...understood.keywordsBn, ...understood.keywordsEn];
             const t3 = [...new Set(kw.flatMap((x) => queryTerms(x)))].slice(0, 12);
             const r3 = t3.length ? await retrieve(g.DB, { ...scope, chapterId: null }, t3) : null;
             const s3 = r3 ? strongSubjects(r3.excerpts, t3) : new Map<string, string>();
@@ -401,9 +416,9 @@ export const ask = createServerFn({ method: "POST" })
           userId: g.me.id, question, persona: data.persona, lang: explainLang, learner, style: data.style ? STYLE_PROMPT[data.style] : null, previous, subjectKey: ctx.subjectId, deadlineAt,
           understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null,
         });
-      } else if (status === "not_found" && (!understood || understood.academic)) {
-        // Case C: nothing in the books, but an academic question: teach it from general knowledge, clearly labelled,
-        // never presented as textbook content.
+      } else if ((status === "not_found" || status === "no_books") && (!understood || understood.academic)) {
+        // Case C: nothing in the books (or no books for this class/version yet), but an academic question: teach it from
+        // general knowledge, clearly labelled, never presented as textbook content. Retrieval is evidence, not a gate.
         const learner = await learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" });
         const pa = prev?.payload?.ai;
         const previous = prev ? { question: prev.question, tutorSaid: pa?.blocks.find((b) => b.role === "direct")?.text ?? null, tutorAsked: pa?.blocks.find((b) => b.role === "check")?.text ?? null } : null;
@@ -421,6 +436,10 @@ export const ask = createServerFn({ method: "POST" })
       };
     }
 
+    // Agent check on the live answer: the intent agent classifies the question independently, and the quality agent
+    // checks every citation against the passages actually shown and every arithmetic claim. A rejected explanation
+    // is withheld (the student still gets the passages). The trace is stored; failures here never block the answer.
+    payload = await checkWithAgents(g.DB, g.me.id, question, student, prev?.question ?? null, payload);
     // DoubtDetector: repeated "I don't understand" / "simpler" requests in this conversation. The tutor offers help; it
     // never guesses how the student feels.
     if (confusion >= 2 && payload.status !== "working_check") payload.doubt = { signals: confusion };
@@ -527,3 +546,23 @@ export const deleteSaved = createServerFn({ method: "POST" })
     const r = await g.DB.prepare("DELETE FROM saved_items WHERE id = ? AND user_id = ?").bind(data.id, g.me.id).run();
     return (r.meta?.changes ?? 0) > 0 ? { ok: true as const } : fail("not_found");
   });
+
+/** Runs the intent and quality agents (in parallel, both deterministic) on a finished tutor answer. */
+async function checkWithAgents(DB: D1Database, userId: string, question: string, student: { grade: number | null; medium: "bangla" | null }, previous: string | null, payload: TutorPayload): Promise<TutorPayload> {
+  try {
+    const ai = payload.ai;
+    const excerpts = payload.excerpts.map((e) => ({ passageId: e.source.passageId, text: e.text, subjectKey: e.source.subjectKey, page: e.source.printedPage ?? null, chapterId: e.source.chapter?.id ?? null }));
+    const teach = ai && ai.blocks.length ? { status: ai.status, general: !!ai.general, provider: ai.provider ?? null, blocks: ai.blocks.map((b) => ({ role: b.role, text: b.text, citations: b.cites.map(String) })) } : null;
+    const r = await runAndStore(DB, buildRegistry(), { taskType: "tutor_answer_check", steps: [
+      { id: "intent", agent: "intent", input: () => ({ question, grade: student.grade, medium: student.medium, selectedSubject: null, previousQuestion: previous }) },
+      { id: "quality", agent: "quality", when: () => !!teach, input: () => ({ teach, excerpts }) },
+    ] }, {}, { userId, budgets: { maxDurationMs: 4000 } });
+    const q = r.state.out.quality as { decision: "pass" | "flag" | "reject"; issues: string[] } | undefined;
+    const out: TutorPayload = { ...payload, agentTrace: { taskId: r.trace.taskId, agents: r.trace.steps.filter((s) => s.status === "ok").map((s) => s.agent), ms: r.trace.ms, quality: q?.decision ?? null } };
+    if (q?.decision === "reject" && out.ai) out.ai = { ...out.ai, status: "rejected", blocks: [], quotes: [], aids: [] };
+    return out;
+  } catch (e) {
+    console.error("[agents] answer check failed", (e as Error).message);
+    return payload;
+  }
+}

@@ -22,7 +22,7 @@ function Book() {
       <main className="mx-auto w-full max-w-4xl space-y-6 px-4 pt-6 md:px-6">
         <Link to="/learn" className="text-sm text-ink-mid hover:text-ink">{tx("All textbooks", "সব পাঠ্যবই")}</Link>
         <header className={`${card} space-y-3 p-6`}>
-          <p className="text-sm font-semibold text-ink-mid">{bookLabel(book, t, lang)} · {tx(`Class ${book.grade}`, `${book.grade} শ্রেণি`)} · {book.medium === "bangla" ? tx("Bangla medium", "বাংলা মাধ্যম") : tx("English version", "ইংলিশ ভার্সন")}</p>
+          <p className="text-sm font-semibold text-ink-mid">{bookLabel(book, t, lang)} · {tx(`Class ${book.grade}`, `${book.grade} শ্রেণি`)} · {tx("Bangla medium", "বাংলা মাধ্যম")}</p>
           <h1 className="font-display text-3xl font-bold leading-tight tracking-tight" lang={book.language}>{book.title}</h1>
           <div className="flex flex-wrap items-center gap-3 text-sm text-ink-mid">
             <BookStatus status={book.status} />

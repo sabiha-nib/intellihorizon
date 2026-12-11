@@ -31,6 +31,7 @@ function param(v: unknown): unknown {
   if (typeof v === "boolean") return v ? 1 : 0;
   // SQLite keeps NUL characters in text; Postgres rejects them. They carry no meaning in this app's text (e.g. PDF
   // extraction artefacts), so they are dropped.
+  // eslint-disable-next-line no-control-regex -- Postgres text can't hold NUL, so it is removed.
   if (typeof v === "string" && v.includes("\u0000")) return v.replace(/\u0000/g, "");
   if (v instanceof ArrayBuffer) return Buffer.from(v);
   if (ArrayBuffer.isView(v)) return Buffer.from(v.buffer, v.byteOffset, v.byteLength);

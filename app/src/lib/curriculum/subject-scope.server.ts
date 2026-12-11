@@ -3,7 +3,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 
 import { ACTIVE_VERSION } from "./config";
-import { detectBook, detectSubject, detectUnsupportedSubject, isSubjectId, offeringFor, type SubjectId } from "./registry";
+import { bookGrade, detectBook, detectSubject, detectUnsupportedSubject, isSubjectId, offeringFor, subjectById, subjectIdsForGrade, type SubjectId } from "./registry";
 import type { StudentContext } from "./student.server";
 import type { L } from "../../content/types";
 
@@ -14,6 +14,7 @@ export type ContextCheck = { ok: true; ctx: SubjectContext } | { ok: false; code
 export async function validateSubjectContext(DB: D1Database, student: Pick<StudentContext, "grade" | "medium">, input: { subjectId: string | null; textbookId: string | null; chapterId: string | null }): Promise<ContextCheck> {
   if (input.subjectId !== null && !isSubjectId(input.subjectId)) return { ok: false, code: "subject_invalid" };
   let subjectId = input.subjectId as SubjectId | null;
+  if (subjectId && student.grade !== null && !subjectIdsForGrade(student.grade).includes(subjectId)) return { ok: false, code: "context_outside_profile" };
   let textbookId = input.textbookId;
   let chapterId: string | null = null;
   if (input.chapterId) {
@@ -24,9 +25,9 @@ export async function validateSubjectContext(DB: D1Database, student: Pick<Stude
   }
   if (textbookId) {
     const b = await DB.prepare("SELECT id, subject_key, grade, medium FROM textbooks WHERE id = ? AND version_id = ? AND status != 'retired'").bind(textbookId, ACTIVE_VERSION)
-      .first<{ id: string; subject_key: string; grade: number; medium: "bangla" | "english" }>();
+      .first<{ id: string; subject_key: string; grade: number; medium: "bangla" }>();
     if (!b || !isSubjectId(b.subject_key)) return { ok: false, code: "context_invalid" };
-    if ((student.grade !== null && b.grade !== student.grade) || (student.medium !== null && b.medium !== student.medium)) return { ok: false, code: "context_outside_profile" };
+    if ((student.grade !== null && b.grade !== bookGrade(student.grade)) || (student.medium !== null && b.medium !== student.medium)) return { ok: false, code: "context_outside_profile" };
     if (subjectId && b.subject_key !== subjectId) return { ok: false, code: "subject_mismatch" };
     subjectId = b.subject_key;
   }
@@ -56,7 +57,19 @@ export function resolveQuestionScope(question: string, student: Pick<StudentCont
     bookRef = { id: book.id, title: book.title, key: book.key };
     return { kind: "scope", ctx, from, book: bookRef, mentioned: null };
   }
-  const named = detectSubject(question);
+  const detected = detectSubject(question);
+  const fit = subjectForClass(detected, grade);
+  if (fit.kind === "unsupported") return fit;
+  const named = fit.subjectId;
   if (named && !ctx.subjectId) return { kind: "scope", ctx: { ...ctx, subjectId: named }, from: "question", book: null, mentioned: null };
   return { kind: "scope", ctx, from, book: null, mentioned: named && named !== ctx.subjectId ? named : null };
+}
+
+/** A subject named in a question, made to fit the student's class. Classes 6-8 learn physics, chemistry and biology inside
+ *  Science; Classes 9-10 have no general Science book, so "science" searches all their books; Higher Mathematics starts in Class 9. */
+export function subjectForClass(named: SubjectId | null, grade: number): { kind: "fit"; subjectId: SubjectId | null } | { kind: "unsupported"; label: L } {
+  if (!named || subjectIdsForGrade(grade).includes(named)) return { kind: "fit", subjectId: named };
+  if (grade >= 9) return { kind: "fit", subjectId: null };
+  if (named === "physics" || named === "chemistry" || named === "biology") return { kind: "fit", subjectId: "science" };
+  return { kind: "unsupported", label: subjectById(named)!.label };
 }

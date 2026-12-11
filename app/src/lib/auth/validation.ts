@@ -4,6 +4,7 @@ import { AVATAR_PRESETS, CURRICULA, GRADES, OTHER_CURRICULA } from "./config";
 
 export type FieldErrors = Partial<Record<string, string>>;
 
+// eslint-disable-next-line no-control-regex -- matching control characters is the point: they are refused in names.
 const CONTROL = /[\u0000-\u001F\u007F-\u009F\u2028\u2029]/;
 
 export function normalizeName(raw: string): string {
@@ -15,7 +16,8 @@ export function validateName(raw: string): string | null {
   if ([...v].length > 80) return "name_too_long";
   if (CONTROL.test(v)) return "name_invalid";
   // Letters and marks from any script (Bangla included), joiners, spaces and common name punctuation.
-  if (!/^[\p{L}\p{M}][\p{L}\p{M}\u200C\u200D .'\u2019\-]*$/u.test(v)) return "name_invalid";
+  // eslint-disable-next-line no-misleading-character-class -- ZWNJ/ZWJ are listed on purpose: Bangla names use them.
+  if (!/^[\p{L}\p{M}][\p{L}\p{M}\u200C\u200D .'\u2019-]*$/u.test(v)) return "name_invalid";
   return null;
 }
 

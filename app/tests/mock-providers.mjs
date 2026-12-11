@@ -4,7 +4,7 @@
 // GET /__calls lists {provider, kind} for every request since POST /__reset.
 import http from "node:http";
 
-const modes = { anthropic: "ok", gemini: "ok", openai: "ok" };
+const modes = { anthropic: "ok", gemini: "ok", openai: "ok", groq: "ok" };
 let calls = [];
 const send = (res, code, body) => { res.writeHead(code, { "content-type": "application/json", connection: "close" }); res.end(JSON.stringify(body)); };
 
@@ -85,7 +85,7 @@ function reply(kind, mode, system, user) {
 function handle(req, res, raw) {
   if (req.url === "/__pmode") { Object.assign(modes, JSON.parse(raw)); return send(res, 200, modes); }
   if (req.url === "/__calls") return send(res, 200, calls);
-  if (req.url === "/__reset") { calls = []; Object.assign(modes, { anthropic: "ok", gemini: "ok", openai: "ok" }); return send(res, 200, {}); }
+  if (req.url === "/__reset") { calls = []; Object.assign(modes, { anthropic: "ok", gemini: "ok", openai: "ok", groq: "ok" }); return send(res, 200, {}); }
   const body = raw ? JSON.parse(raw) : {};
   let provider, system = "", user = "", hasImage = false, keyOk = false;
   if (req.url.startsWith("/anthropic/v1/messages")) {
@@ -106,6 +106,11 @@ function handle(req, res, raw) {
     const parts = body.input?.[0]?.content ?? [];
     user = parts.filter((p) => p.type === "input_text").map((p) => p.text).join("");
     hasImage = parts.some((p) => p.type === "input_image");
+  } else if (req.url.startsWith("/groq/v1/chat/completions")) {
+    // Groq: OpenAI-compatible Chat Completions (the production fallback provider).
+    provider = "groq"; keyOk = req.headers.authorization === "Bearer test-groq-key";
+    system = (body.messages ?? []).filter((m) => m.role === "system").map((m) => m.content).join("");
+    user = (body.messages ?? []).filter((m) => m.role === "user").map((m) => (typeof m.content === "string" ? m.content : (m.content ?? []).filter((x) => x.type === "text").map((x) => x.text).join(""))).join("");
   } else return send(res, 404, {});
   const kind = kindOf(system, user);
   const mode = modes[provider];
@@ -117,6 +122,7 @@ function handle(req, res, raw) {
   if (effective === "fail") return send(res, 503, { error: "unavailable" });
   if (effective === "slow") return setTimeout(() => { if (!res.destroyed) send(res, 200, {}); }, 15000);
   const text = reply(kind, effective, system, user);
+  if (provider === "groq") return send(res, 200, { id: "chatcmpl_mock", object: "chat.completion", model: body.model, choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: "stop" }], usage: { prompt_tokens: 1000, completion_tokens: 250 } });
   if (provider === "anthropic") return send(res, 200, { id: "msg_mock", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text }], stop_reason: "end_turn", usage: { input_tokens: 1200, output_tokens: 300 } });
   if (provider === "gemini") return send(res, 200, { candidates: [{ content: { role: "model", parts: [{ text: "MOCK THOUGHT", thought: true }, { text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 1100, candidatesTokenCount: 250, thoughtsTokenCount: 100 }, modelVersion: "gemini-3.8-flash" });
   return send(res, 200, { id: "resp_mock", object: "response", status: "completed", model: body.model, output: [{ type: "reasoning", summary: [] }, { type: "message", role: "assistant", content: [{ type: "output_text", text, annotations: [] }] }], usage: { input_tokens: 1000, output_tokens: 280, total_tokens: 1280 } });

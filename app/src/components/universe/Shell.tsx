@@ -83,7 +83,7 @@ function useHere(): { label: L; section: L | null } {
 function ScopeChip() {
   const { account, tx, t } = useLearner();
   if (!account) return null;
-  const version = account.curriculum === "nctb-bangla" ? tx("Bangla Version", "বাংলা ভার্সন") : account.curriculum === "nctb-english" ? tx("English Version", "ইংলিশ ভার্সন") : null;
+  const version = account.curriculum === "nctb-bangla" ? tx("Bangla Medium", "বাংলা মাধ্যম") : null;
   const label = [account.grade ? t(gradeLabel(account.grade)) : null, "NCTB", version].filter(Boolean).join(" · ");
   return (
     <Link to="/start" className="block rounded-[10px] px-3 py-2 text-[13px] font-semibold text-ink-mid transition-colors hover:bg-[#1d2128] hover:text-white" data-testid="scope-chip"
@@ -340,14 +340,17 @@ export function PublicHeader() {
               >
                 {tx("Sign in", "সাইন ইন")}
               </Link>
-              <Link to="/signup" className={btnClass("primary", "sm", "hidden sm:inline-flex")}>
-                {tx("Start learning", "শেখা শুরু করো")}
-              </Link>
+              {/* Wrapped: btnClass sets inline-flex, which overrode "hidden" and pushed the menu off a 320px screen. */}
+              <span className="hidden sm:inline-flex">
+                <Link to="/signup" className={btnClass("primary", "sm")}>
+                  {tx("Start learning", "শেখা শুরু করো")}
+                </Link>
+              </span>
             </>
           )}
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-[12px] text-ink hover:bg-lilac lg:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-ink hover:bg-lilac lg:hidden"
             aria-expanded={open}
             aria-controls="public-menu"
             aria-label={open ? tx("Close menu", "মেনু বন্ধ করো") : tx("Open menu", "মেনু খোলো")}
@@ -410,8 +413,8 @@ export function PublicFooter() {
           </div>
           <p className="mt-3 text-[14px] leading-relaxed text-ink-mid">
             {tx(
-              "A personalised learning ecosystem for Classes 6–10 of Bangladesh's NCTB curriculum, Bangla Version and English Version. Textbook content is available today for Classes 6, 7 and 8, Bangla Version; the other classes and versions are being added. IntelliHorizon is independent and is not affiliated with or endorsed by NCTB. Textbook excerpts are short and cited; NCTB's written permission is still pending.",
-              "বাংলাদেশের এনসিটিবি পাঠ্যক্রমের ৬ষ্ঠ–১০ম শ্রেণির জন্য ব্যক্তিগত শিক্ষার ইকোসিস্টেম, বাংলা ভার্সন ও ইংলিশ ভার্সন। পাঠ্যবইয়ের বিষয়বস্তু আজ পাওয়া যাচ্ছে ৬ষ্ঠ, ৭ম ও ৮ম শ্রেণি, বাংলা ভার্সনের জন্য; অন্য শ্রেণি ও ভার্সন যোগ হচ্ছে। ইন্টেলিহরাইজন স্বাধীন, এনসিটিবির সঙ্গে যুক্ত বা অনুমোদিত নয়। পাঠ্যবইয়ের অংশ ছোট ও উৎসসহ; এনসিটিবির লিখিত অনুমতি এখনো প্রক্রিয়াধীন।",
+              "A personalised learning ecosystem for Bangla Medium students in Classes 6–10 of Bangladesh's NCTB curriculum. Textbook text is available for Classes 6–10 once it has been imported and checked. IntelliHorizon is independent and is not affiliated with or endorsed by NCTB. Textbook excerpts are short and cited; NCTB's written permission is still pending.",
+              "বাংলাদেশের এনসিটিবি পাঠ্যক্রমের ৬ষ্ঠ–১০ম শ্রেণির বাংলা মাধ্যমের শিক্ষার্থীদের জন্য ব্যক্তিগত শিক্ষার ইকোসিস্টেম। পাঠ্যবইয়ের লেখা আমদানি ও যাচাইয়ের পরে ৬ষ্ঠ–১০ম শ্রেণির জন্য পাওয়া যায়। পাঠ্যবইয়ের অংশ ছোট ও উৎসসহ; এনসিটিবির লিখিত অনুমতি এখনো প্রক্রিয়াধীন।",
             )}
           </p>
         </div>

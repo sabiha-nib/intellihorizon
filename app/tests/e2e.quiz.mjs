@@ -279,7 +279,8 @@ const draftId = sql("SELECT id FROM topics WHERE title = 'সময় ও ক�
 await pa.goto(`${BASE}/topics`);
 await pa.getByText("ধারাবাহিক অনুপাত").first().waitFor({ timeout: 15000 });
 check("a draft topic is invisible to students", (await pa.locator(`a[href='/topics/${draftId}']`).count()) === 0);
-const li = pc.locator("li", { hasText: "সময় ও কাজ" });
+// The topic's own row (other rows now list it as a possible prerequisite in a select).
+const li = pc.locator("li", { has: pc.locator("b", { hasText: /^সময় ও কাজ$/ }) }).first();
 await li.getByRole("button", { name: "Mark checked" }).click();
 await pc.getByText(/Confirm the topic title appears in the book/).waitFor({ timeout: 10000 });
 check("marking a topic checked requires confirming it's in the book", sql(`SELECT review_status FROM topics WHERE id = '${draftId}'`)[0].review_status === "draft");

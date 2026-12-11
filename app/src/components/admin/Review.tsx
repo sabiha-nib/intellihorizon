@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import {
   listReviewQuestions,
+  questionHistory,
   reviewQuestion,
   type ReviewQuestion,
 } from "../../lib/api/admin.functions";
@@ -22,27 +23,44 @@ const CHECK: Record<string, string> = {
   mcq_answer_not_an_option: "The correct answer isn't one of the options.",
   options_unreadable: "The options can't be read.",
   answer_fails_own_check: "Typing the stored answer would be marked wrong.",
+  duplicate: "The same question (same text and answer) already exists in this chapter.",
 };
+
+type Filters = { grade: number | null; subjectKey: string | null; type: "mcq" | "numeric" | "short" | null; origin: "textbook" | "admin" | "ai" | null; q: string };
+const NO_FILTERS: Filters = { grade: null, subjectKey: null, type: null, origin: null, q: "" };
 
 export function Review() {
   const [status, setStatus] = useState<"draft" | "reviewed" | "published">("draft");
   const [rows, setRows] = useState<ReviewQuestion[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [msg, setMsg] = useState<string | null>(null);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [history, setHistory] = useState<Record<string, { version: number; action: string; created_at: string; username: string | null }[]>>({});
   const load = async (s = status) => {
-    const r = await call(listReviewQuestions({ data: { status: s } }));
+    setRows(null);
+    const r = await call(listReviewQuestions({ data: { status: s, ...filters, q: filters.q.trim() || null, chapterId: null, offset } }));
     if (r.ok) {
       const x = r as {
         questions: ReviewQuestion[];
+        total: number;
         counts: { review_status: string; n: number }[];
       };
       setRows(x.questions);
+      setTotal(x.total);
       setCounts(Object.fromEntries(x.counts.map((c) => [c.review_status, c.n])));
-    }
+    } else setMsg(`Couldn't load questions: ${r.code}`);
   };
   useEffect(() => {
     void load();
-  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [status, filters, offset]); // eslint-disable-line react-hooks/exhaustive-deps
+  const showHistory = async (id: string) => {
+    if (history[id]) return setHistory((h) => { const n = { ...h }; delete n[id]; return n; });
+    const r = await call(questionHistory({ data: { id } }));
+    if (r.ok) setHistory((h) => ({ ...h, [id]: (r as { versions: { version: number; action: string; created_at: string; username: string | null }[] }).versions }));
+  };
+  const setF = (p: Partial<Filters>) => { setOffset(0); setFilters((f) => ({ ...f, ...p })); };
   const act = async (
     id: string,
     action: "mark_reviewed" | "publish" | "unpublish" | "return_to_draft",
@@ -81,6 +99,28 @@ export function Review() {
           </button>
         ))}
       </div>
+      <form className="flex flex-wrap items-end gap-2 text-[14px]" onSubmit={(e) => e.preventDefault()} aria-label="Filter questions">
+        <label className="font-semibold">Class
+          <select aria-label="Filter by class" className="ml-1 h-9 rounded-[10px] border border-line bg-sheet px-2" value={filters.grade ?? ""} onChange={(e) => setF({ grade: e.target.value ? Number(e.target.value) : null })}>
+            <option value="">All</option>{[6, 7, 8, 9, 10].map((g) => <option key={g} value={g}>{g}</option>)}
+          </select></label>
+        <label className="font-semibold">Subject
+          <select aria-label="Filter by subject" className="ml-1 h-9 rounded-[10px] border border-line bg-sheet px-2" value={filters.subjectKey ?? ""} onChange={(e) => setF({ subjectKey: e.target.value || null })}>
+            <option value="">All</option>{SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.label.en}</option>)}
+          </select></label>
+        <label className="font-semibold">Type
+          <select aria-label="Filter by type" className="ml-1 h-9 rounded-[10px] border border-line bg-sheet px-2" value={filters.type ?? ""} onChange={(e) => setF({ type: (e.target.value || null) as Filters["type"] })}>
+            <option value="">All</option><option value="mcq">MCQ</option><option value="numeric">Numeric</option><option value="short">Short answer</option>
+          </select></label>
+        <label className="font-semibold">Origin
+          <select aria-label="Filter by origin" className="ml-1 h-9 rounded-[10px] border border-line bg-sheet px-2" value={filters.origin ?? ""} onChange={(e) => setF({ origin: (e.target.value || null) as Filters["origin"] })}>
+            <option value="">All</option><option value="textbook">Textbook exercise</option><option value="admin">Entered by staff</option><option value="ai">AI draft</option>
+          </select></label>
+        <label className="font-semibold">Text
+          <input aria-label="Search question text" className="ml-1 h-9 w-48 rounded-[10px] border border-line bg-sheet px-2" value={filters.q} onChange={(e) => setF({ q: e.target.value })} placeholder="Search question text" /></label>
+        {JSON.stringify(filters) !== JSON.stringify(NO_FILTERS) && <Button size="sm" variant="secondary" onClick={() => setF(NO_FILTERS)}>Clear filters</Button>}
+      </form>
+      <p className="text-[14px] text-ink-mid" data-testid="review-total">{total} matching question{total === 1 ? "" : "s"}{total > 50 ? `, showing ${offset + 1}–${Math.min(offset + 50, total)}` : ""}.</p>
       <p className="text-[14px] text-ink-mid">
         Students only ever see published questions. Mark a draft reviewed after checking it against
         the book page, then publish it as a separate step. Editing a question sends it back to
@@ -186,7 +226,18 @@ export function Review() {
                     ))}
                   </ul>
                 )}
+                {q.duplicates.similar.length > 0 && (
+                  <p className="mt-2 text-[14px] text-amber" data-testid="similar">
+                    Similar question{q.duplicates.similar.length > 1 ? "s" : ""} in this chapter: {q.duplicates.similar.map((d) => `${d.id.slice(0, 8)} (${Math.round(d.score * 100)}% alike)`).join(", ")}. Check it isn't the same question.
+                  </p>
+                )}
+                {history[q.id] && (
+                  <ol className="mt-2 space-y-0.5 rounded-[12px] bg-paper p-3 text-[13px]" data-testid="history">
+                    {history[q.id].map((v) => <li key={v.version}>v{v.version} · {v.action.replace(/_/g, " ")} · {v.created_at.slice(0, 16).replace("T", " ")}{v.username ? ` · ${v.username}` : ""}</li>)}
+                  </ol>
+                )}
                 <div className="mt-3 flex flex-wrap gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => void showHistory(q.id)}>{history[q.id] ? "Hide history" : `History (${q.versions})`}</Button>
                   {q.review_status === "draft" && (
                     <Button
                       size="sm"
@@ -228,6 +279,12 @@ export function Review() {
             );
           })}
         </ul>
+      )}
+      {total > 50 && (
+        <div className="flex gap-2">
+          <Button size="sm" variant="secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 50))}>Previous 50</Button>
+          <Button size="sm" variant="secondary" disabled={offset + 50 >= total} onClick={() => setOffset(offset + 50)}>Next 50</Button>
+        </div>
       )}
     </div>
   );

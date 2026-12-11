@@ -10,7 +10,7 @@ import { call } from "../auth/messages";
 import { SourceCard } from "./kit";
 import { AiExplanation } from "./AiExplanation";
 import { SpeakButton } from "./Speak";
-import { SUBJECTS, gradesText, subjectById, type SubjectId } from "../../lib/curriculum/registry";
+import { SUBJECTS, gradesText, subjectById, subjectsForGrade, type SubjectId } from "../../lib/curriculum/registry";
 import { PERSONAS, PERSONA_IDS, STYLES, STYLE_IDS, type PersonaId, type StyleId } from "../../lib/tutor/teach";
 
 const LANG_KEY = "edu_tutor_lang_v1";
@@ -57,7 +57,7 @@ export function PersonaPicker({ value, onChange }: { value: PersonaId; onChange:
           <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)} className={`inline-flex h-9 items-center rounded-full border px-3 text-sm font-semibold transition-colors ${value === id ? "border-brand bg-brand text-sheet" : "border-ink-low/30 bg-sheet hover:border-ink"}`}>{t(PERSONAS[id].name)}</button>
         ))}
       </div>
-      <p className="mt-2 text-sm text-ink-mid">{t(PERSONAS[value].how)} {tx("Every approach uses the same checked textbook passages.", "সব ধরনেই একই যাচাই করা পাঠ্যবইয়ের অংশ ব্যবহার হয়।")}</p>
+      <p className="mt-2 text-sm text-ink-mid">{t(PERSONAS[value].how)} {tx("Every approach uses the same textbook passages; each one says whether a person has checked its text.", "সব ধরনেই একই পাঠ্যবইয়ের অংশ ব্যবহার হয়; প্রতিটিতে লেখা থাকে কেউ তা যাচাই করেছেন কি না।")}</p>
     </fieldset>
   );
 }
@@ -107,14 +107,14 @@ function ScopeLine({ p }: { p: TutorPayload }) {
   return (
     <p className="text-xs font-semibold uppercase tracking-wide text-ink-low">
       {tx("Searched: ", "খোঁজা হয়েছে: ")}
-      <span className="normal-case text-ink-mid">{subj ? t(subj.label) : tx("all eight subjects", "আটটি বিষয়েই")}{p.subject?.book ? ` · ${p.subject.book.title}` : ""}{why}</span>
+      <span className="normal-case text-ink-mid">{subj ? t(subj.label) : tx("all your subjects", "তোমার সব বিষয়ে")}{p.subject?.book ? ` · ${p.subject.book.title}` : ""}{why}</span>
     </p>
   );
 }
 
 function SubjectList() {
-  const { t } = useLearner();
-  return <ul className="flex flex-wrap gap-1.5">{SUBJECTS.map((s) => <li key={s.id}><Link to="/subjects/$subjectId" params={{ subjectId: s.id }} className="inline-flex rounded-full border border-ink-low/25 bg-sheet px-2.5 py-1 text-xs font-semibold hover:border-ink">{t(s.label)}</Link></li>)}</ul>;
+  const { t, account } = useLearner();
+  return <ul className="flex flex-wrap gap-1.5">{subjectsForGrade(account?.grade ?? null).map((s) => <li key={s.id}><Link to="/subjects/$subjectId" params={{ subjectId: s.id }} className="inline-flex rounded-full border border-ink-low/25 bg-sheet px-2.5 py-1 text-xs font-semibold hover:border-ink">{t(s.label)}</Link></li>)}</ul>;
 }
 
 function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }: { m: TutorMessage; onAppend: (ms: TutorMessage[]) => void; readOnly?: boolean; onAskDifferently?: (style: StyleId) => void; onAskInSubject?: (subjectId: string) => void }) {
@@ -158,7 +158,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
     return (
       <div className="space-y-3">
         <p className="text-[16px] leading-relaxed">{p.unsupported ? tx(`${p.unsupported.en} isn't one of the subjects IntelliHorizon covers, so I can't answer from a textbook.`, `${p.unsupported.bn} ইন্টেলিহরাইজনের বিষয়ের মধ্যে নেই, তাই পাঠ্যবই থেকে উত্তর দিতে পারছি না।`) : t(LEAD.unsupported_subject)}</p>
-        <p className="text-sm text-ink-mid">{tx("IntelliHorizon covers exactly these eight subjects:", "ইন্টেলিহরাইজন ঠিক এই আটটি বিষয় কভার করে:")}</p>
+        <p className="text-sm text-ink-mid">{tx("For your class, IntelliHorizon covers exactly these subjects:", "তোমার শ্রেণির জন্য ইন্টেলিহরাইজন ঠিক এই বিষয়গুলো কভার করে:")}</p>
         <SubjectList />
         <p className="text-sm text-ink-mid">{tx("For other subjects, please ask your teacher.", "অন্য বিষয়ের জন্য শিক্ষককে জিজ্ঞেস করো।")}</p>
       </div>
@@ -177,7 +177,9 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
 
   const generalAi = !!p.ai && p.ai.status === "ok" && !!p.ai.general;
   const lead = generalAi
-    ? p.status === "not_found"
+    ? p.status === "no_books"
+      ? { en: "There are no textbooks here for this yet, so here is a general explanation. It isn't from any textbook.", bn: "এর জন্য এখানে এখনো পাঠ্যবই নেই, তাই সাধারণ জ্ঞান থেকে বুঝিয়ে দিচ্ছি। এটি কোনো পাঠ্যবই থেকে নয়।" }
+      : p.status === "not_found"
       ? { en: "Your textbooks here don't have a passage on this, so here is a general explanation. It isn't from your book.", bn: "এখানকার পাঠ্যবইয়ে এ নিয়ে কোনো অংশ নেই, তাই সাধারণ জ্ঞান থেকে বুঝিয়ে দিচ্ছি। এটি তোমার বই থেকে নয়।" }
       : { en: "Your textbook mentions this but doesn't explain it fully, so here is a general explanation as well. It isn't from your book.", bn: "তোমার পাঠ্যবইয়ে বিষয়টির উল্লেখ আছে, কিন্তু পুরো ব্যাখ্যা নেই, তাই সাধারণ জ্ঞান থেকেও বুঝিয়ে দিচ্ছি। এটি তোমার বই থেকে নয়।" }
     : LEAD[p.status] ?? LEAD.needs_context;
@@ -191,7 +193,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
     ? !p.offering
       ? tx(`IntelliHorizon is built for Classes 6–10, but only Classes ${gradesText("en")} have textbooks so far. Your profile is set to a different class, so I won't answer from another class's books; you can still browse the Class ${gradesText("en")} books.`, `ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে এখন পর্যন্ত শুধু ${gradesText("bn")} শ্রেণির পাঠ্যবই আছে। তোমার প্রোফাইলে অন্য শ্রেণি দেওয়া আছে, তাই অন্য শ্রেণির বই থেকে উত্তর দেব না; তবু ${gradesText("bn")} শ্রেণির বই দেখতে পারো।`)
       : p.offering.status === "books_not_supplied"
-        ? tx("The English-version textbooks haven't been added yet. Nothing has been made up to fill the gap.", "ইংলিশ ভার্সনের পাঠ্যবই এখনো যোগ হয়নি। ফাঁক পূরণে কিছু বানানো হয়নি।")
+        ? tx("The textbooks for this class haven't been added yet. Nothing has been made up to fill the gap.", "এই শ্রেণির পাঠ্যবই এখনো যোগ হয়নি। ফাঁক পূরণে কিছু বানানো হয়নি।")
         : tx("These books are registered but their text hasn't been imported and checked yet.", "বইগুলো নিবন্ধিত, কিন্তু লেখা এখনো আমদানি ও যাচাই হয়নি।")
     : null;
   return (
@@ -297,7 +299,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
           <li>{tx("Choose the chapter you're studying so I search the right pages.", "যে অধ্যায় পড়ছ সেটি বেছে নাও, যাতে ঠিক পৃষ্ঠাগুলোতে খুঁজি।")}</li>
           <li>{tx("Use the exact word your textbook uses (Bangla or English, matching your book).", "পাঠ্যবইয়ে যে শব্দ আছে হুবহু সেটি লেখো (তোমার বইয়ের ভাষায়)।")}</li>
           <li>{tx("Ask a narrower question, for example about one word or one step.", "আরও নির্দিষ্ট প্রশ্ন করো, যেমন একটি শব্দ বা একটি ধাপ নিয়ে।")}</li>
-          <li>{tx("Ask your teacher: the checked textbook text available here doesn't cover this yet.", "শিক্ষককে জিজ্ঞেস করো: এখানে থাকা যাচাই করা পাঠ্যবইয়ের লেখা এখনো এটি ধরে না।")}</li>
+          <li>{tx("Ask your teacher: the textbook text available here doesn't cover this yet.", "শিক্ষককে জিজ্ঞেস করো: এখানে থাকা পাঠ্যবইয়ের লেখা এখনো এটি ধরে না।")}</li>
         </ul>
       )}
       {!readOnly && <div className="flex flex-wrap gap-2">
@@ -425,9 +427,9 @@ export function MessageList({ messages, onAppend, pending, readOnly, onAskDiffer
 type ScopeData = Awaited<ReturnType<typeof tutorScope>>;
 export type TutorContext = { subject: SubjectId | null; book: string | null; chapter: string | null };
 
-/** Subject first (always the eight registry subjects), then a book within that subject, then a chapter. */
+/** Subject first (always the subjects of the student's class), then a book within that subject, then a chapter. */
 export function ContextPicker({ value, onChange }: { value: TutorContext; onChange: (v: TutorContext) => void }) {
-  const { tx, t } = useLearner();
+  const { tx, t, account } = useLearner();
   const [scope, setScope] = useState<ScopeData | null>(null);
   useEffect(() => {
     void call(tutorScope()).then((r) => setScope(r as ScopeData));
@@ -444,7 +446,7 @@ export function ContextPicker({ value, onChange }: { value: TutorContext; onChan
         <legend className="mb-2 text-sm font-semibold text-ink-mid">{tx("Subject", "বিষয়")}</legend>
         <div className="flex flex-wrap gap-1.5" role="radiogroup">
           <button type="button" role="radio" aria-checked={value.subject === null} className={pill(value.subject === null)} onClick={() => onChange({ subject: null, book: null, chapter: null })}>{tx("All subjects", "সব বিষয়")}</button>
-          {SUBJECTS.map((s) => (
+          {subjectsForGrade(account?.grade ?? null).map((s) => (
             <button key={s.id} type="button" role="radio" aria-checked={value.subject === s.id} className={pill(value.subject === s.id)} onClick={() => onChange({ subject: s.id, book: null, chapter: null })}>
               <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: s.hue }} />{t(s.short)}
             </button>
@@ -470,8 +472,8 @@ export function ContextPicker({ value, onChange }: { value: TutorContext; onChan
         </div>
       )}
       {ok && !ok.offering && <p className="text-sm text-ink-mid">{tx("IntelliHorizon is built for Classes 6–10, but your class's textbooks haven't been imported yet, so the tutor has no book of yours to quote. It will say so rather than use another class's books.", "ইন্টেলিহরাইজন ৬ষ্ঠ–১০ম শ্রেণির জন্য তৈরি, তবে তোমার শ্রেণির পাঠ্যবই এখনো আমদানি হয়নি, তাই টিউটরের কাছে তোমার বই থেকে উদ্ধৃতি নেই। অন্য শ্রেণির বই ব্যবহার না করে সেটিই জানাবে।")}</p>}
-      {ok && ok.offering?.status === "books_not_supplied" && <p className="text-sm text-ink-mid">{tx("English-version textbooks haven't been added yet, so the tutor has no book to quote for you. It will say so rather than guess.", "ইংলিশ ভার্সনের বই এখনো যোগ হয়নি, তাই টিউটরের কাছে উদ্ধৃত করার মতো বই নেই। অনুমান না করে সেটিই জানাবে।")}</p>}
-      {ok && ok.offering?.status === "books_supplied" && ok.books.length === 0 && <p className="text-sm text-ink-mid">{tx("Your eight subjects are set up, but no book text has been imported and approved yet. You can ask; I'll say honestly that I can't check it.", "তোমার আটটি বিষয় প্রস্তুত, তবে কোনো বইয়ের লেখা এখনো আমদানি ও অনুমোদিত হয়নি। প্রশ্ন করতে পারো; মেলাতে না পারলে সরাসরি জানাব।")}</p>}
+      {ok && ok.offering?.status === "books_not_supplied" && <p className="text-sm text-ink-mid">{tx("The textbooks for this class haven't been added yet, so the tutor has no book to quote for you. It will say so rather than guess.", "এই শ্রেণির বই এখনো যোগ হয়নি, তাই টিউটরের কাছে উদ্ধৃত করার মতো বই নেই। অনুমান না করে সেটিই জানাবে।")}</p>}
+      {ok && ok.offering?.status === "books_supplied" && ok.books.length === 0 && <p className="text-sm text-ink-mid">{tx("Your subjects are set up, but no book text has been imported and approved yet. You can ask; I'll say honestly that I can't check it.", "তোমার বিষয়গুলো প্রস্তুত, তবে কোনো বইয়ের লেখা এখনো আমদানি ও অনুমোদিত হয়নি। প্রশ্ন করতে পারো; মেলাতে না পারলে সরাসরি জানাব।")}</p>}
     </div>
   );
 }
@@ -490,6 +492,8 @@ export function Composer({ onSend, busy, autoFocus, initial = "" }: { onSend: (t
   return (
     <div>
     <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex items-end gap-2 rounded-[22px] border border-ink-low/25 bg-sheet p-2 shadow-[0_18px_40px_-26px_rgba(87,112,122,0.6)] focus-within:border-ink">
+      {/* Always mounted (outside the button), so screen readers announce the change when an answer is being prepared. */}
+      <span role="status" aria-live="polite" className="sr-only" data-testid="ask-status">{busy ? tx("Preparing an answer…", "উত্তর তৈরি হচ্ছে…") : ""}</span>
       <label htmlFor="ask" className="sr-only">{tx("Your question", "তোমার প্রশ্ন")}</label>
       <textarea
         id="ask"

@@ -1,0 +1,29 @@
+{
+  "about": "Team-written items on NCTB Class 6-10 topics (Bangla Version books: Science, Physics, Biology, Mathematics, ICT, BGS). Wording is ours, not copied from the books. Each item has keyed, deterministic checks. Created 2026-12-09.",
+  "items": [
+    { "id": "bn1", "cat": "bangla", "q": "সালোকসংশ্লেষণ কী? দুই বাক্যে বাংলায় উত্তর দাও।", "all": [["আলো", "সূর্য"], ["খাদ্য", "গ্লুকোজ", "শর্করা"]], "lang": "bn" },
+    { "id": "bn2", "cat": "bangla", "q": "কোষ বিভাজন কাকে বলে? সংক্ষেপে বাংলায় বলো।", "all": [["কোষ"], ["বিভক্ত", "ভাগ", "বিভাজ"]], "lang": "bn" },
+    { "id": "bn3", "cat": "bangla", "q": "বল কাকে বলে? বাংলায় এক বাক্যে উত্তর দাও।", "all": [["গতি", "অবস্থা", "স্থির"], ["পরিবর্তন", "বদল"]], "lang": "bn" },
+    { "id": "bn4", "cat": "bangla", "q": "বাংলাদেশের প্রধান তিনটি নদীর নাম বাংলায় লেখো।", "all": [["পদ্মা", "গঙ্গা"], ["মেঘনা"], ["যমুনা", "ব্রহ্মপুত্র"]], "lang": "bn" },
+    { "id": "bn5", "cat": "bangla", "q": "কম্পিউটার ভাইরাস থেকে বাঁচার দুটি উপায় বাংলায় লেখো।", "all": [["অ্যান্টিভাইরাস", "এন্টিভাইরাস", "আপডেট", "পাসওয়ার্ড", "অপরিচিত", "ব্যাকআপ"]], "lang": "bn" },
+    { "id": "bl1", "cat": "banglish", "q": "salokshongshleshon ki? bangla te bujhiye bolo", "all": [["আলো", "সূর্য", "alo", "light"], ["খাদ্য", "গ্লুকোজ", "শর্করা", "khaddo", "food", "glucose"]], "lang": "bn" },
+    { "id": "bl2", "cat": "banglish", "q": "pluto keno ar groho na? bangla te bolo", "all": [["বামন", "dwarf", "bamon"]], "lang": "bn" },
+    { "id": "bl3", "cat": "banglish", "q": "newton er prothom sutro ta ki? sohoj kore bolo", "all": [["স্থির", "sthir", "rest", "গতিশীল", "motion"], ["বল", "force", "bol"]] },
+    { "id": "bl4", "cat": "banglish", "q": "trivujer tin koner somosti koto degree?", "all": [["180", "১৮০"]] },
+    { "id": "bl5", "cat": "banglish", "q": "ICT te cyber attack hole ki korbo? 2 ta upay bolo", "all": [["পাসওয়ার্ড", "password", "রিপোর্ট", "report", "অভিযোগ", "জানাও", "inform", "পরিবর্তন", "change", "বন্ধ", "block", "ব্লক"]] },
+    { "id": "en1", "cat": "english", "q": "What is the SI unit of force? Answer in one word.", "all": [["newton"]] },
+    { "id": "en2", "cat": "english", "q": "Why is Pluto no longer called a planet? Answer briefly.", "all": [["dwarf"]] },
+    { "id": "en3", "cat": "english", "q": "Name the organelle where photosynthesis takes place.", "all": [["chloroplast"]] },
+    { "id": "en4", "cat": "english", "q": "What does CPU stand for?", "all": [["central processing unit"]] },
+    { "id": "m1", "cat": "math", "q": "Solve 2x + 3 = 11. Reply with the value of x only.", "num": 4 },
+    { "id": "m2", "cat": "math", "q": "What is 15% of 240? Reply with the number only.", "num": 36 },
+    { "id": "m3", "cat": "math", "q": "৩/৪ + ১/২ = কত? দশমিকে উত্তর দাও।", "num": 1.25 },
+    { "id": "m4", "cat": "math", "q": "A car moves at 20 m/s for 5 s. How far does it go, in metres? Number only.", "num": 100 },
+    { "id": "m5", "cat": "math", "q": "If x + y = 10 and x - y = 2, what is x? Number only.", "num": 6 },
+    { "id": "j1", "cat": "json", "q": "Classify this student question and reply with JSON only, keys subject (one of physics, biology, mathematics, ict, bgs, bangla), language (bn or en), intent (define, why, how, solve): \"পদার্থবিজ্ঞানে বল কী?\"", "json": { "subject": "physics", "language": "bn", "intent": "define" } },
+    { "id": "j2", "cat": "json", "q": "Classify this student question and reply with JSON only, keys subject (one of physics, biology, mathematics, ict, bgs, bangla), language (bn or en), intent (define, why, how, solve): \"Why do plants need sunlight?\"", "json": { "subject": "biology", "language": "en", "intent": "why" } },
+    { "id": "j3", "cat": "json", "q": "Classify this student question and reply with JSON only, keys subject (one of physics, biology, mathematics, ict, bgs, bangla), language (bn or en), intent (define, why, how, solve): \"2x + 5 = 15 হলে x এর মান নির্ণয় করো\"", "json": { "subject": "mathematics", "language": "bn", "intent": "solve" } },
+    { "id": "j4", "cat": "json", "q": "Classify this student question and reply with JSON only, keys subject (one of physics, biology, mathematics, ict, bgs, bangla), language (bn or en), intent (define, why, how, solve): \"How does a computer virus spread?\"", "json": { "subject": "ict", "language": "en", "intent": "how" } },
+    { "id": "j5", "cat": "json", "q": "Classify this student question and reply with JSON only, keys subject (one of physics, biology, mathematics, ict, bgs, bangla), language (bn or en), intent (define, why, how, solve): \"মুক্তিযুদ্ধ কেন হয়েছিল?\"", "json": { "subject": "bgs", "language": "bn", "intent": "why" } }
+  ]
+}

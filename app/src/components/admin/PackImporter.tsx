@@ -96,7 +96,7 @@ export function PackImporter({ onDone }: { onDone: () => void }) {
         <input ref={fileRef} type="file" accept=".gz,.json,application/gzip,application/json" className="sr-only" aria-label="Text pack file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void open(f); }} />
         {pack && <button type="button" disabled={busy || !Object.values(chosen).some(Boolean)} onClick={() => void run()} className="h-11 rounded-[12px] border border-ink px-5 font-semibold disabled:opacity-50">{busy ? "Importing…" : "Import selected books"}</button>}
       </div>
-      <p className="text-sm text-ink-mid">The Class 6, 7 and 8 PDFs have no usable text layer (their letters are drawn as shapes), so their text was read by OCR offline. Each book's pack entry is checked against the registry (book id, page count) before anything is sent. Imported books go to "needs review"; nothing reaches students until you approve each one.</p>
+      <p className="text-sm text-ink-mid">The Class 6 to 10 PDFs have no usable text layer (their letters are drawn as shapes), so their text was read by OCR offline. Each book's pack entry is checked against the registry (book id, page count) before anything is sent. Imported books go to "needs review"; nothing reaches students until you approve each one.</p>
       {problems.length > 0 && <ul className="list-disc space-y-1 rounded-[12px] bg-again/10 p-3 pl-7 text-sm text-again" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
       {pack && (
         <div className="rounded-[14px] border border-ink-low/25 p-3 text-sm">

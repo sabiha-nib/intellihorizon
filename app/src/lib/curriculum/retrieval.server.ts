@@ -1,15 +1,16 @@
 import type { D1Database } from "@cloudflare/workers-types";
 
 import { ACTIVE_VERSION, MAX_EXCERPTS } from "./config";
+import { bookGrade } from "./registry";
 import { excerpt, termCoverage } from "./text";
 import type { Excerpt, SourceRef } from "../tutor/types";
 
 /** Retrieval scope. Every field narrows; subjectKey is always one of the eight registry subjects (validated by callers). */
-export type Scope = { grade: number | null; medium: "bangla" | "english" | null; subjectKey: string | null; textbookId: string | null; chapterId: string | null };
+export type Scope = { grade: number | null; medium: "bangla" | null; subjectKey: string | null; textbookId: string | null; chapterId: string | null };
 
 type HitRow = {
   id: number; page: number; text: string; book_id: string; title: string; publisher: string; subject_key: string; subject_name: string; paper: string;
-  grade: number; medium: "bangla" | "english"; language: "bn" | "en"; edition: string | null; official_url: string | null; license_status: SourceRef["license"];
+  grade: number; medium: "bangla"; language: "bn" | "en"; edition: string | null; official_url: string | null; license_status: SourceRef["license"];
   page_offset: number | null; extraction_method: string | null; review_status: string | null; confidence: number | null; score: number;
 };
 type ChapterRow = { id: string; textbook_id: string; position: number; label: string | null; title: string; start_page: number | null; end_page: number | null };
@@ -22,6 +23,9 @@ type ChapterRow = { id: string; textbook_id: string; position: number; label: st
  * and never a rejected or withdrawn passage.
  */
 export const STUDENT_VISIBLE = `(p.publish_status = 'published' OR (t.status = 'indexed' AND COALESCE(p.publish_status, 'draft') = 'draft' AND p.blocked = 0)) AND COALESCE(p.review_status, '') != 'rejected'`;
+/** Visible AND compared with the printed page by a person. Anything that shows text as the book's exact words without
+ * an OCR warning (IntelliSummary, MemoryCards) must use this, not STUDENT_VISIBLE. */
+export const REVIEWED_VISIBLE = `(${STUDENT_VISIBLE}) AND p.review_status IN ('checked', 'teacher_reviewed')`;
 
 export type Retrieval = { excerpts: Excerpt[]; bestCoverage: number; booksInScope: number; topChapter: SourceRef["chapter"] };
 
@@ -33,7 +37,7 @@ export function scopeSql(scope: Scope): { sql: string; args: (string | number)[]
     args.push(scope.textbookId);
   }
   // Grade, medium and subject always apply, even with a textbook, so a book id from another scope finds nothing.
-  if (scope.grade !== null) { parts.push("t.grade = ?"); args.push(scope.grade); }
+  if (scope.grade !== null) { parts.push("t.grade = ?"); args.push(bookGrade(scope.grade)); }
   if (scope.medium !== null) { parts.push("t.medium = ?"); args.push(scope.medium); }
   if (scope.subjectKey !== null) { parts.push("t.subject_key = ?"); args.push(scope.subjectKey); }
   parts.push("t.subject_key IN (SELECT subject_id FROM subject_offerings)");
@@ -52,7 +56,7 @@ export async function countBooksInScope(DB: D1Database, scope: Scope): Promise<n
   const parts = ["(status = 'indexed' OR EXISTS (SELECT 1 FROM passages cp WHERE cp.textbook_id = textbooks.id AND cp.publish_status = 'published'))", "version_id = ?", "subject_key IN (SELECT subject_id FROM subject_offerings)"];
   const args: (string | number)[] = [ACTIVE_VERSION];
   if (scope.textbookId) { parts.push("id = ?"); args.push(scope.textbookId); }
-  if (scope.grade !== null) { parts.push("grade = ?"); args.push(scope.grade); }
+  if (scope.grade !== null) { parts.push("grade = ?"); args.push(bookGrade(scope.grade)); }
   if (scope.medium !== null) { parts.push("medium = ?"); args.push(scope.medium); }
   if (scope.subjectKey !== null) { parts.push("subject_key = ?"); args.push(scope.subjectKey); }
   const r = await DB.prepare(`SELECT COUNT(*) AS n FROM textbooks WHERE ${parts.join(" AND ")}`).bind(...args).first<{ n: number }>();

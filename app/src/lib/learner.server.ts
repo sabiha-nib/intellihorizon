@@ -91,7 +91,7 @@ export function rowToPrefs(r: LearnerRow | null): Prefs {
   return {
     lang: r.lang === "bn" ? "bn" : "en",
     grade: r.grade ?? null,
-    medium: r.medium === "bangla" || r.medium === "english" ? r.medium : null,
+    medium: r.medium === "bangla" ? "bangla" : null,
     style: (["visual", "story", "steps", "analogy"].includes(r.style) ? r.style : "visual") as Prefs["style"],
     share_teacher: !!r.share_teacher,
     share_family: !!r.share_family,

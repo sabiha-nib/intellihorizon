@@ -1,0 +1,2115 @@
+[
+  {
+    "id": "7841b06a-dea3-53cc-ab3e-99369eeaab9b",
+    "key": "sahitto-910",
+    "subjectId": "bangla-1st",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "বাংলা সাহিত্য",
+    "titleLatin": "Bangla Sahitya",
+    "language": "bn",
+    "pdfPages": 262,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "বাংলা সাহিত্য",
+      "bangla sahitya",
+      "bangla sahitto",
+      "sahitto"
+    ],
+    "chapters": [
+      {
+        "id": "71a80460-2710-5553-9462-48cfe7032404",
+        "position": 1,
+        "label": "গদ্য ১",
+        "title": "প্রত্যুপকার (ঈশ্বরচন্দ্র বিদ্যাসাগর)",
+        "printedStart": 1,
+        "printedEnd": 5
+      },
+      {
+        "id": "21578d5e-ecd1-5e5a-8f85-315841d9e430",
+        "position": 2,
+        "label": "গদ্য ২",
+        "title": "ফুলের বিবাহ (বঙ্কিমচন্দ্র চট্টোপাধ্যায়)",
+        "printedStart": 6,
+        "printedEnd": 10
+      },
+      {
+        "id": "3782f8c0-f307-578c-9633-c430a0503f53",
+        "position": 3,
+        "label": "গদ্য ৩",
+        "title": "সুভা (রবীন্দ্রনাথ ঠাকুর)",
+        "printedStart": 11,
+        "printedEnd": 17
+      },
+      {
+        "id": "66d8c51d-1035-5c4a-9680-2e6a337cd6d2",
+        "position": 4,
+        "label": "গদ্য ৪",
+        "title": "লাইব্রেরি (রবীন্দ্রনাথ ঠাকুর)",
+        "printedStart": 18,
+        "printedEnd": 20
+      },
+      {
+        "id": "a42366f5-1a1a-572e-b6d5-0ce6e287fa74",
+        "position": 5,
+        "label": "গদ্য ৫",
+        "title": "বই পড়া (প্রমথ চৌধুরী)",
+        "printedStart": 21,
+        "printedEnd": 26
+      },
+      {
+        "id": "5028bd1f-75b4-56da-8507-cdbd68b32aea",
+        "position": 6,
+        "label": "গদ্য ৬",
+        "title": "অভাগীর স্বর্গ (শরৎচন্দ্র চট্টোপাধ্যায়)",
+        "printedStart": 27,
+        "printedEnd": 36
+      },
+      {
+        "id": "54410e96-052c-5863-8640-d64449090ba3",
+        "position": 7,
+        "label": "গদ্য ৭",
+        "title": "নিরীহ বাঙালি (রোকেয়া সাখাওয়াত হোসেন)",
+        "printedStart": 37,
+        "printedEnd": 41
+      },
+      {
+        "id": "cc338ffa-27e2-5559-a197-6b2e53144f29",
+        "position": 8,
+        "label": "গদ্য ৮",
+        "title": "পল্লিসাহিত্য (মুহম্মদ শহীদুল্লাহ)",
+        "printedStart": 42,
+        "printedEnd": 48
+      },
+      {
+        "id": "08a13d6f-259d-57e8-b798-b79717757da3",
+        "position": 9,
+        "label": "গদ্য ৯",
+        "title": "উদ্যম ও পরিশ্রম (মোহাম্মদ লুৎফর রহমান)",
+        "printedStart": 49,
+        "printedEnd": 54
+      },
+      {
+        "id": "4887a205-1b36-5228-8013-2833f851687b",
+        "position": 10,
+        "label": "গদ্য ১০",
+        "title": "জীবনে শিল্পের স্থান (এস ওয়াজেদ আলি)",
+        "printedStart": 55,
+        "printedEnd": 58
+      },
+      {
+        "id": "94ba4c87-abb7-576d-8045-acc75b947ea3",
+        "position": 11,
+        "label": "গদ্য ১১",
+        "title": "আম-আঁটির ভেঁপু (বিভূতিভূষণ বন্দ্যোপাধ্যায়)",
+        "printedStart": 59,
+        "printedEnd": 65
+      },
+      {
+        "id": "1f8e0151-9cb5-57f0-aea9-2cf7263f45f3",
+        "position": 12,
+        "label": "গদ্য ১২",
+        "title": "মানুষ মুহম্মদ (স.) (মোহাম্মদ ওয়াজেদ আলী)",
+        "printedStart": 66,
+        "printedEnd": 72
+      },
+      {
+        "id": "aa4f3b16-d704-5240-a380-9f890fee7732",
+        "position": 13,
+        "label": "গদ্য ১৩",
+        "title": "উপেক্ষিত শক্তির উদ্বোধন (কাজী নজরুল ইসলাম)",
+        "printedStart": 73,
+        "printedEnd": 76
+      },
+      {
+        "id": "e575f669-294c-5c5e-a525-f02e5adaffb5",
+        "position": 14,
+        "label": "গদ্য ১৪",
+        "title": "নিমগাছ (বনফুল)",
+        "printedStart": 77,
+        "printedEnd": 79
+      },
+      {
+        "id": "debb09e0-40a0-571f-b856-1e6c5bb59b53",
+        "position": 15,
+        "label": "গদ্য ১৫",
+        "title": "শিক্ষা ও মনুষ্যত্ব (মোতাহের হোসেন চৌধুরী)",
+        "printedStart": 80,
+        "printedEnd": 83
+      },
+      {
+        "id": "10a4c3d5-e99b-5d7b-a778-86dfcf97a160",
+        "position": 16,
+        "label": "গদ্য ১৬",
+        "title": "প্রবাস বন্ধু (সৈয়দ মুজতবা আলী)",
+        "printedStart": 84,
+        "printedEnd": 91
+      },
+      {
+        "id": "1d48421c-5456-50f1-b457-9f6446e66019",
+        "position": 17,
+        "label": "গদ্য ১৭",
+        "title": "মমতাদি (মানিক বন্দ্যোপাধ্যায়)",
+        "printedStart": 92,
+        "printedEnd": 99
+      },
+      {
+        "id": "34b9f75a-b95b-5ea3-a41b-09ec3a674b2a",
+        "position": 18,
+        "label": "গদ্য ১৮",
+        "title": "বনমানুষ (আবু ইসহাক)",
+        "printedStart": 100,
+        "printedEnd": 106
+      },
+      {
+        "id": "007fe473-83f9-5cd6-9a16-47c53fb37937",
+        "position": 19,
+        "label": "গদ্য ১৯",
+        "title": "একাত্তরের দিনগুলি (জাহানারা ইমাম)",
+        "printedStart": 107,
+        "printedEnd": 113
+      },
+      {
+        "id": "22691cc3-64b2-50d2-8486-67fb48c8045e",
+        "position": 20,
+        "label": "গদ্য ২০",
+        "title": "স্বাধীনতা আমার স্বাধীনতা (মমতাজউদদীন আহমদ)",
+        "printedStart": 114,
+        "printedEnd": 123
+      },
+      {
+        "id": "0356581d-e5d0-54f2-a108-e03d77d27e90",
+        "position": 21,
+        "label": "গদ্য ২১",
+        "title": "একুশের গল্প (জহির রায়হান)",
+        "printedStart": 124,
+        "printedEnd": 130
+      },
+      {
+        "id": "16363585-a1f1-50bd-968a-945c0122982b",
+        "position": 22,
+        "label": "গদ্য ২২",
+        "title": "আমাদের সংস্কৃতি (আনিসুজ্জামান)",
+        "printedStart": 131,
+        "printedEnd": 135
+      },
+      {
+        "id": "f9d6d253-591c-5233-b088-a59d845ce618",
+        "position": 23,
+        "label": "গদ্য ২৩",
+        "title": "সাহিত্যের রূপ ও রীতি (হায়াৎ মামুদ)",
+        "printedStart": 136,
+        "printedEnd": 143
+      },
+      {
+        "id": "25df8ecc-74fb-5268-bf27-33bcbe36cf60",
+        "position": 24,
+        "label": "গদ্য ২৪",
+        "title": "বাঙলা শব্দ (হুমায়ুন আজাদ)",
+        "printedStart": 144,
+        "printedEnd": 147
+      },
+      {
+        "id": "9fd1a77a-6498-534e-be3a-fac98a0e7a3a",
+        "position": 25,
+        "label": "গদ্য ২৫",
+        "title": "আমাদের নতুন গৌরবগাথা (সংকলিত)",
+        "printedStart": 148,
+        "printedEnd": 154
+      },
+      {
+        "id": "a90e478a-b543-58f3-8196-732ffb8f5731",
+        "position": 26,
+        "label": "কবিতা ১",
+        "title": "বন্দনা (শাহ মুহম্মদ সগীর)",
+        "printedStart": 155,
+        "printedEnd": 157
+      },
+      {
+        "id": "f0f3f0af-df63-5a95-b20f-7bd88732ccfa",
+        "position": 27,
+        "label": "কবিতা ২",
+        "title": "হাম্‌দ (আলাওল)",
+        "printedStart": 158,
+        "printedEnd": 160
+      },
+      {
+        "id": "2b9bf32d-2c16-51d2-b8d1-29eefacb311f",
+        "position": 28,
+        "label": "কবিতা ৩",
+        "title": "বঙ্গবাণী (আবদুল হাকিম)",
+        "printedStart": 161,
+        "printedEnd": 163
+      },
+      {
+        "id": "7210b814-e658-5069-b8bd-2dc18c2726d5",
+        "position": 29,
+        "label": "কবিতা ৪",
+        "title": "কপোতাক্ষ নদ (মাইকেল মধুসূদন দত্ত)",
+        "printedStart": 164,
+        "printedEnd": 166
+      },
+      {
+        "id": "5dd57eb8-fb72-5472-93cf-0c28c415f7ce",
+        "position": 30,
+        "label": "কবিতা ৫",
+        "title": "জীবন-সঙ্গীত (হেমচন্দ্র বন্দ্যোপাধ্যায়)",
+        "printedStart": 167,
+        "printedEnd": 170
+      },
+      {
+        "id": "45264731-140d-5c58-b600-3b9980b4b750",
+        "position": 31,
+        "label": "কবিতা ৬",
+        "title": "প্রাণ (রবীন্দ্রনাথ ঠাকুর)",
+        "printedStart": 171,
+        "printedEnd": 173
+      },
+      {
+        "id": "60dc2a15-00d8-5697-a5b5-fe35d826bea0",
+        "position": 32,
+        "label": "কবিতা ৭",
+        "title": "জুতা-আবিষ্কার (রবীন্দ্রনাথ ঠাকুর)",
+        "printedStart": 174,
+        "printedEnd": 178
+      },
+      {
+        "id": "a15b888c-6792-5568-92d9-1cafe712a4c1",
+        "position": 33,
+        "label": "কবিতা ৮",
+        "title": "অন্ধবধূ (যতীন্দ্রমোহন বাগচী)",
+        "printedStart": 179,
+        "printedEnd": 181
+      },
+      {
+        "id": "bf9242f8-f643-5949-ad21-f31841d089a1",
+        "position": 34,
+        "label": "কবিতা ৯",
+        "title": "ঝরনার গান (সত্যেন্দ্রনাথ দত্ত)",
+        "printedStart": 182,
+        "printedEnd": 185
+      },
+      {
+        "id": "27ea5435-2131-5019-9fed-d927090ea2b2",
+        "position": 35,
+        "label": "কবিতা ১০",
+        "title": "ছায়াবাজি (সুকুমার রায়)",
+        "printedStart": 186,
+        "printedEnd": 188
+      },
+      {
+        "id": "04181174-30bc-5826-bff0-f49bb71a1efa",
+        "position": 36,
+        "label": "কবিতা ১১",
+        "title": "জীবন বিনিময় (গোলাম মোস্তফা)",
+        "printedStart": 189,
+        "printedEnd": 192
+      },
+      {
+        "id": "79851fa1-d54b-5cfb-a7e6-4342358bfe8f",
+        "position": 37,
+        "label": "কবিতা ১২",
+        "title": "মানুষ (কাজী নজরুল ইসলাম)",
+        "printedStart": 193,
+        "printedEnd": 195
+      },
+      {
+        "id": "fdd20abd-41e0-588a-a204-6e3183bc1456",
+        "position": 38,
+        "label": "কবিতা ১৩",
+        "title": "উমর ফারুক (কাজী নজরুল ইসলাম)",
+        "printedStart": 196,
+        "printedEnd": 201
+      },
+      {
+        "id": "4b6b853f-dd08-57a0-9ecb-b821fabb4287",
+        "position": 39,
+        "label": "কবিতা ১৪",
+        "title": "সেইদিন এই মাঠ (জীবনানন্দ দাশ)",
+        "printedStart": 202,
+        "printedEnd": 204
+      },
+      {
+        "id": "96761cce-8a42-56f1-832e-43d5cacc57d9",
+        "position": 40,
+        "label": "কবিতা ১৫",
+        "title": "যাব আমি তোমার দেশে (জসীমউদ্‌দীন)",
+        "printedStart": 205,
+        "printedEnd": 209
+      },
+      {
+        "id": "d27b8af0-7612-506e-87cf-8dfbb42900d9",
+        "position": 41,
+        "label": "কবিতা ১৬",
+        "title": "একটি কাফি (বিষ্ণু দে)",
+        "printedStart": 210,
+        "printedEnd": 212
+      },
+      {
+        "id": "83b22b6a-b83d-550d-9eea-35f59859d929",
+        "position": 42,
+        "label": "কবিতা ১৭",
+        "title": "আমার দেশ (সুফিয়া কামাল)",
+        "printedStart": 213,
+        "printedEnd": 216
+      },
+      {
+        "id": "28eb0ca4-a244-5cae-a29f-ae959e146e7e",
+        "position": 43,
+        "label": "কবিতা ১৮",
+        "title": "আমি কোনো আগন্তুক নই (আহসান হাবীব)",
+        "printedStart": 217,
+        "printedEnd": 220
+      },
+      {
+        "id": "cbf561c0-340b-54c5-9c08-cf6fb0e5706e",
+        "position": 44,
+        "label": "কবিতা ১৯",
+        "title": "বৃষ্টি (ফররুখ আহমদ)",
+        "printedStart": 221,
+        "printedEnd": 223
+      },
+      {
+        "id": "0e82113d-c07d-5231-91b9-c11639576fd7",
+        "position": 45,
+        "label": "কবিতা ২০",
+        "title": "মে-দিনের কবিতা (সুভাষ মুখোপাধ্যায়)",
+        "printedStart": 224,
+        "printedEnd": 227
+      },
+      {
+        "id": "03e833fd-0aba-50b5-89fd-036ac4ab3f26",
+        "position": 46,
+        "label": "কবিতা ২১",
+        "title": "আশা (সিকান্দার আবু জাফর)",
+        "printedStart": 228,
+        "printedEnd": 230
+      },
+      {
+        "id": "f55b7dda-3d0a-510c-af30-3cee9f9123cd",
+        "position": 47,
+        "label": "কবিতা ২২",
+        "title": "পোস্টার (আবুল হোসেন)",
+        "printedStart": 231,
+        "printedEnd": 232
+      },
+      {
+        "id": "12d8750e-df32-54fc-b107-aab3474d60ff",
+        "position": 48,
+        "label": "কবিতা ২৩",
+        "title": "রানার (সুকান্ত ভট্টাচার্য)",
+        "printedStart": 233,
+        "printedEnd": 236
+      },
+      {
+        "id": "ead00456-118f-58d4-b456-53c56d31aa9f",
+        "position": 49,
+        "label": "কবিতা ২৪",
+        "title": "তোমাকে পাওয়ার জন্যে, হে স্বাধীনতা (শামসুর রাহমান)",
+        "printedStart": 237,
+        "printedEnd": 240
+      },
+      {
+        "id": "2f4e0e0a-bbdf-5bca-a3fe-fa124b29e57b",
+        "position": 50,
+        "label": "কবিতা ২৫",
+        "title": "অবাক সূর্যোদয় (হাসান হাফিজুর রহমান)",
+        "printedStart": 241,
+        "printedEnd": 244
+      },
+      {
+        "id": "d939986a-3af2-55d2-b6bb-c272a7005582",
+        "position": 51,
+        "label": "কবিতা ২৬",
+        "title": "বোশেখ (আল মাহমুদ)",
+        "printedStart": 245,
+        "printedEnd": 248
+      },
+      {
+        "id": "c11b82e3-b766-571e-8ce3-810204c3f86e",
+        "position": 52,
+        "label": "কবিতা ২৭",
+        "title": "চুনিয়া আমার আর্কেডিয়া (রফিক আজাদ)",
+        "printedStart": 249,
+        "printedEnd": 252
+      },
+      {
+        "id": "745930ae-aebb-5b0c-a86b-8a3845059c13",
+        "position": 53,
+        "label": "কবিতা ২৮",
+        "title": "মিছিল (রুদ্র মুহম্মদ শহিদুল্লাহ)",
+        "printedStart": 253,
+        "printedEnd": 256
+      }
+    ]
+  },
+  {
+    "id": "512a479c-8891-55d4-a2f0-b3796f56e434",
+    "key": "sohopath-910",
+    "subjectId": "bangla-1st",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "বাংলা সহপাঠ",
+    "titleLatin": "Bangla Sahapath",
+    "language": "bn",
+    "pdfPages": 102,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "বাংলা সহপাঠ",
+      "sohopath",
+      "sahapath",
+      "বহিপীর"
+    ],
+    "chapters": [
+      {
+        "id": "a7f09b71-8669-5161-b519-b7b2a97dc0ff",
+        "position": 1,
+        "label": "উপন্যাস",
+        "title": "১৯৭১",
+        "printedStart": 1,
+        "printedEnd": 61
+      },
+      {
+        "id": "344be4bc-b5f2-5495-bb1c-43b74146734c",
+        "position": 2,
+        "label": "নাটক",
+        "title": "বহিপীর",
+        "printedStart": 62,
+        "printedEnd": 96
+      }
+    ]
+  },
+  {
+    "id": "df973e0a-af3c-5022-ab45-12bcc0b16a0c",
+    "key": "bangla2-910",
+    "subjectId": "bangla-2nd",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "বাংলা ভাষার ব্যাকরণ ও নির্মিতি",
+    "titleLatin": "Bangla Bhashar Byakaran o Nirmiti",
+    "language": "bn",
+    "pdfPages": 218,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "বাংলা ভাষার ব্যাকরণ ও নির্মিতি",
+      "বাংলা ব্যাকরণ",
+      "ব্যাকরণ ও নির্মিতি",
+      "byakaran"
+    ],
+    "chapters": [
+      {
+        "id": "ab197e19-3840-55d7-8ed6-564471df26c3",
+        "position": 1,
+        "label": "পরিচ্ছেদ ১",
+        "title": "ভাষা ও বাংলা ভাষা",
+        "printedStart": 1,
+        "printedEnd": 2
+      },
+      {
+        "id": "bfce168d-27e8-5358-9f6b-22a98b051f44",
+        "position": 2,
+        "label": "পরিচ্ছেদ ২",
+        "title": "বাংলা ব্যাকরণ",
+        "printedStart": 3,
+        "printedEnd": 4
+      },
+      {
+        "id": "82b8dffa-4569-51e0-9dd1-6cde7256f4b0",
+        "position": 3,
+        "label": "পরিচ্ছেদ ৩",
+        "title": "বাংলা ভাষার রীতি ও বিভাজন",
+        "printedStart": 5,
+        "printedEnd": 8
+      },
+      {
+        "id": "8b10b647-8175-555b-98d2-75476bf63849",
+        "position": 4,
+        "label": "পরিচ্ছেদ ৪",
+        "title": "বাগ্‌যন্ত্র",
+        "printedStart": 9,
+        "printedEnd": 11
+      },
+      {
+        "id": "908f2b60-a055-5f69-8022-2e7e055183c1",
+        "position": 5,
+        "label": "পরিচ্ছেদ ৫",
+        "title": "ধ্বনি ও বর্ণ",
+        "printedStart": 12,
+        "printedEnd": 14
+      },
+      {
+        "id": "153ad8da-d3b7-5045-a1bc-2ef975cdf851",
+        "position": 6,
+        "label": "পরিচ্ছেদ ৬",
+        "title": "স্বরধ্বনি",
+        "printedStart": 15,
+        "printedEnd": 17
+      },
+      {
+        "id": "6ab12fb7-89de-5d4d-b9a8-6bf270606b56",
+        "position": 7,
+        "label": "পরিচ্ছেদ ৭",
+        "title": "ব্যঞ্জনধ্বনি",
+        "printedStart": 18,
+        "printedEnd": 22
+      },
+      {
+        "id": "cdfbc5e4-cc04-5b4d-9231-916fcdcc1be4",
+        "position": 8,
+        "label": "পরিচ্ছেদ ৮",
+        "title": "বর্ণের উচ্চারণ",
+        "printedStart": 23,
+        "printedEnd": 25
+      },
+      {
+        "id": "2a203050-a7ee-5ea8-b1e6-26fd3e353c7f",
+        "position": 9,
+        "label": "পরিচ্ছেদ ৯",
+        "title": "শব্দ ও পদের গঠন",
+        "printedStart": 26,
+        "printedEnd": 28
+      },
+      {
+        "id": "43d45afd-a27e-55c5-ae08-73247d2e3050",
+        "position": 10,
+        "label": "পরিচ্ছেদ ১০",
+        "title": "উপসর্গ দিয়ে শব্দ গঠন",
+        "printedStart": 29,
+        "printedEnd": 31
+      },
+      {
+        "id": "8eb34670-b4c8-5f16-b927-f67fd4b9893d",
+        "position": 11,
+        "label": "পরিচ্ছেদ ১১",
+        "title": "প্রত্যয় দিয়ে শব্দ গঠন",
+        "printedStart": 32,
+        "printedEnd": 36
+      },
+      {
+        "id": "f4e7e195-c5b0-5331-9842-a8a0a4551a23",
+        "position": 12,
+        "label": "পরিচ্ছেদ ১২",
+        "title": "সমাস প্রক্রিয়ায় শব্দ গঠন",
+        "printedStart": 37,
+        "printedEnd": 40
+      },
+      {
+        "id": "8894d0b2-41b1-5148-8c54-e9e97de568a5",
+        "position": 13,
+        "label": "পরিচ্ছেদ ১৩",
+        "title": "সন্ধি",
+        "printedStart": 41,
+        "printedEnd": 43
+      },
+      {
+        "id": "0f83a9b4-f7f9-51a5-bea4-13915dfee7c6",
+        "position": 14,
+        "label": "পরিচ্ছেদ ১৪",
+        "title": "শব্দদ্বিত্ব",
+        "printedStart": 44,
+        "printedEnd": 45
+      },
+      {
+        "id": "99bb9a10-effc-5376-93ca-c108e214ac8f",
+        "position": 15,
+        "label": "পরিচ্ছেদ ১৫",
+        "title": "নরবাচক ও নারীবাচক শব্দ",
+        "printedStart": 46,
+        "printedEnd": 47
+      },
+      {
+        "id": "8d746044-3e53-5b0d-aa90-5c83f8b1f45d",
+        "position": 16,
+        "label": "পরিচ্ছেদ ১৬",
+        "title": "সংখ্যাবাচক শব্দ",
+        "printedStart": 48,
+        "printedEnd": 50
+      },
+      {
+        "id": "0e018dbd-57db-5d4c-a469-520013b3a123",
+        "position": 17,
+        "label": "পরিচ্ছেদ ১৭",
+        "title": "শব্দের শ্রেণিবিভাগ",
+        "printedStart": 51,
+        "printedEnd": 52
+      },
+      {
+        "id": "89c7ee38-3dc9-5118-afc5-5f696378ee66",
+        "position": 18,
+        "label": "পরিচ্ছেদ ১৮",
+        "title": "বিশেষ্য",
+        "printedStart": 53,
+        "printedEnd": 54
+      },
+      {
+        "id": "84e37d9e-b0e6-53ee-bddc-fe3650d04eac",
+        "position": 19,
+        "label": "পরিচ্ছেদ ১৯",
+        "title": "সর্বনাম",
+        "printedStart": 55,
+        "printedEnd": 56
+      },
+      {
+        "id": "259a3573-33d5-5450-82f1-61bfb3ca482e",
+        "position": 20,
+        "label": "পরিচ্ছেদ ২০",
+        "title": "বিশেষণ",
+        "printedStart": 57,
+        "printedEnd": 58
+      },
+      {
+        "id": "9d4c4b5a-2a95-5937-a81c-fea9d12c3c06",
+        "position": 21,
+        "label": "পরিচ্ছেদ ২১",
+        "title": "ক্রিয়া",
+        "printedStart": 59,
+        "printedEnd": 61
+      },
+      {
+        "id": "e5b655e9-759f-59e9-821c-1bf1ced39f56",
+        "position": 22,
+        "label": "পরিচ্ছেদ ২২",
+        "title": "ক্রিয়াবিশেষণ",
+        "printedStart": 62,
+        "printedEnd": 63
+      },
+      {
+        "id": "92f983cb-cd48-5a9d-9dbd-bd0aaa875366",
+        "position": 23,
+        "label": "পরিচ্ছেদ ২৩",
+        "title": "অনুসর্গ",
+        "printedStart": 64,
+        "printedEnd": 65
+      },
+      {
+        "id": "310193e4-f239-503e-9631-2843183d7412",
+        "position": 24,
+        "label": "পরিচ্ছেদ ২৪",
+        "title": "যোজক",
+        "printedStart": 66,
+        "printedEnd": 67
+      },
+      {
+        "id": "50c94082-7738-5c6f-bc8b-361bd7dbcf22",
+        "position": 25,
+        "label": "পরিচ্ছেদ ২৫",
+        "title": "আবেগ",
+        "printedStart": 68,
+        "printedEnd": 69
+      },
+      {
+        "id": "101c0382-ef19-5580-8160-556cfb5be619",
+        "position": 26,
+        "label": "পরিচ্ছেদ ২৬",
+        "title": "নির্দেশক",
+        "printedStart": 70,
+        "printedEnd": 71
+      },
+      {
+        "id": "53425644-6d2f-50a2-8a12-16975faada4e",
+        "position": 27,
+        "label": "পরিচ্ছেদ ২৭",
+        "title": "বচন",
+        "printedStart": 72,
+        "printedEnd": 73
+      },
+      {
+        "id": "aba17c8f-fd4e-58f9-a9f0-20091bf19872",
+        "position": 28,
+        "label": "পরিচ্ছেদ ২৮",
+        "title": "বিভক্তি",
+        "printedStart": 74,
+        "printedEnd": 75
+      },
+      {
+        "id": "eba9ec4c-e3d8-5c8f-b3a2-2059c40543fe",
+        "position": 29,
+        "label": "পরিচ্ছেদ ২৯",
+        "title": "ক্রিয়াবিভক্তি",
+        "printedStart": 76,
+        "printedEnd": 78
+      },
+      {
+        "id": "7a89614e-fcf9-50fd-b5a2-a9ab016957f9",
+        "position": 30,
+        "label": "পরিচ্ছেদ ৩০",
+        "title": "ক্রিয়ার কাল",
+        "printedStart": 79,
+        "printedEnd": 82
+      },
+      {
+        "id": "9b9e0b5a-e488-568b-98ca-e8193dd8c3e6",
+        "position": 31,
+        "label": "পরিচ্ছেদ ৩১",
+        "title": "বাক্যের অংশ ও শ্রেণিবিভাগ",
+        "printedStart": 83,
+        "printedEnd": 85
+      },
+      {
+        "id": "2e5ee24c-8a9c-5d13-a82a-17fedc190efc",
+        "position": 32,
+        "label": "পরিচ্ছেদ ৩২",
+        "title": "বাক্যের বর্গ",
+        "printedStart": 86,
+        "printedEnd": 87
+      },
+      {
+        "id": "d75e753c-9584-523b-a353-cf7e6b7540bb",
+        "position": 33,
+        "label": "পরিচ্ছেদ ৩৩",
+        "title": "উদ্দেশ্য ও বিধেয়",
+        "printedStart": 88,
+        "printedEnd": 89
+      },
+      {
+        "id": "a471dca1-19d5-56c6-9041-948d5986f549",
+        "position": 34,
+        "label": "পরিচ্ছেদ ৩৪",
+        "title": "সরল, জটিল ও যৌগিক বাক্য",
+        "printedStart": 90,
+        "printedEnd": 94
+      },
+      {
+        "id": "d9604191-6aea-56c4-a149-8d5a2679dcc6",
+        "position": 35,
+        "label": "পরিচ্ছেদ ৩৫",
+        "title": "কারক",
+        "printedStart": 95,
+        "printedEnd": 97
+      },
+      {
+        "id": "859d94a8-f8bf-5bb7-82f4-e796fec6099f",
+        "position": 36,
+        "label": "পরিচ্ছেদ ৩৬",
+        "title": "বাচ্য",
+        "printedStart": 98,
+        "printedEnd": 100
+      },
+      {
+        "id": "3b56284e-c152-5747-b292-07c363e55362",
+        "position": 37,
+        "label": "পরিচ্ছেদ ৩৭",
+        "title": "উক্তি",
+        "printedStart": 101,
+        "printedEnd": 102
+      },
+      {
+        "id": "7412fe5d-36f2-5095-8119-e596329c04f3",
+        "position": 38,
+        "label": "পরিচ্ছেদ ৩৮",
+        "title": "যতিচিহ্ন",
+        "printedStart": 103,
+        "printedEnd": 105
+      },
+      {
+        "id": "062436b7-8eea-5133-a2e4-8023bc91799b",
+        "position": 39,
+        "label": "পরিচ্ছেদ ৩৯",
+        "title": "বাগর্থ",
+        "printedStart": 106,
+        "printedEnd": 108
+      },
+      {
+        "id": "70d34f84-9a3e-5cd7-8003-2357f0a43071",
+        "position": 40,
+        "label": "পরিচ্ছেদ ৪০",
+        "title": "বাগ্‌ধারা",
+        "printedStart": 109,
+        "printedEnd": 113
+      },
+      {
+        "id": "f273c92b-948b-5048-940e-743bfff010a5",
+        "position": 41,
+        "label": "পরিচ্ছেদ ৪১",
+        "title": "প্রতিশব্দ",
+        "printedStart": 114,
+        "printedEnd": 117
+      },
+      {
+        "id": "b33d570d-7405-5346-ae71-e3a112edba70",
+        "position": 42,
+        "label": "পরিচ্ছেদ ৪২",
+        "title": "বিপরীত শব্দ",
+        "printedStart": 118,
+        "printedEnd": 120
+      },
+      {
+        "id": "088c5088-1685-56b9-9bd6-f7e86fe996d2",
+        "position": 43,
+        "label": "পরিচ্ছেদ ৪৩",
+        "title": "শব্দজোড়",
+        "printedStart": 121,
+        "printedEnd": 125
+      },
+      {
+        "id": "e829ad67-817c-53ce-9d41-4e5c0a3271eb",
+        "position": 44,
+        "label": "পরিচ্ছেদ ৪৪",
+        "title": "অনুচ্ছেদ",
+        "printedStart": 126,
+        "printedEnd": 132
+      },
+      {
+        "id": "1ba55e8b-aa93-5276-8fa2-50b6fb65a761",
+        "position": 45,
+        "label": "পরিচ্ছেদ ৪৫",
+        "title": "সারাংশ ও সারমর্ম",
+        "printedStart": 133,
+        "printedEnd": 141
+      },
+      {
+        "id": "234e4ce2-9946-5ce8-83f6-d168d663325a",
+        "position": 46,
+        "label": "পরিচ্ছেদ ৪৬",
+        "title": "ভাব-সম্প্রসারণ",
+        "printedStart": 142,
+        "printedEnd": 151
+      },
+      {
+        "id": "827a6cc8-622b-55c2-8bc9-b2a8a5c44cee",
+        "position": 47,
+        "label": "পরিচ্ছেদ ৪৭",
+        "title": "চিঠিপত্র",
+        "printedStart": 152,
+        "printedEnd": 169
+      },
+      {
+        "id": "6d993db8-2a71-58f2-9aa7-883f48558a85",
+        "position": 48,
+        "label": "পরিচ্ছেদ ৪৮",
+        "title": "সংবাদ প্রতিবেদন",
+        "printedStart": 170,
+        "printedEnd": 173
+      },
+      {
+        "id": "4f803365-eb02-5657-843b-e18b8fb6396a",
+        "position": 49,
+        "label": "পরিচ্ছেদ ৪৯",
+        "title": "প্রবন্ধ",
+        "printedStart": 174,
+        "printedEnd": 212
+      }
+    ]
+  },
+  {
+    "id": "935b164e-acda-5b68-a167-ed5845e3dce4",
+    "key": "english1-910",
+    "subjectId": "english-1st",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "English For Today",
+    "titleLatin": "English For Today",
+    "language": "en",
+    "pdfPages": 214,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "english for today"
+    ],
+    "chapters": [
+      {
+        "id": "5c0e5ad6-acd0-55b9-a963-3e7f7c897923",
+        "position": 1,
+        "label": "Unit 1",
+        "title": "Sense of Self",
+        "printedStart": 1,
+        "printedEnd": 7
+      },
+      {
+        "id": "74bf63a1-7127-56a2-b1c6-6ff111afab68",
+        "position": 2,
+        "label": "Unit 2",
+        "title": "Climate Change",
+        "printedStart": 8,
+        "printedEnd": 22
+      },
+      {
+        "id": "ae8ad64c-55dd-5306-8158-174f3bab668c",
+        "position": 3,
+        "label": "Unit 3",
+        "title": "Pastimes",
+        "printedStart": 23,
+        "printedEnd": 37
+      },
+      {
+        "id": "c3e09c2e-4ba5-5f70-b85c-56a29060ee4c",
+        "position": 4,
+        "label": "Unit 4",
+        "title": "Events and Festivals",
+        "printedStart": 38,
+        "printedEnd": 49
+      },
+      {
+        "id": "c8328836-03e4-5634-af71-f3e7ee4b6ada",
+        "position": 5,
+        "label": "Unit 5",
+        "title": "Problems Around Us",
+        "printedStart": 50,
+        "printedEnd": 63
+      },
+      {
+        "id": "be75cb39-08ae-5b32-bbd8-3439af289769",
+        "position": 6,
+        "label": "Unit 6",
+        "title": "Our Neighbours",
+        "printedStart": 64,
+        "printedEnd": 83
+      },
+      {
+        "id": "ed95f306-96dd-52d8-b872-673d6a55873a",
+        "position": 7,
+        "label": "Unit 7",
+        "title": "People Who Stand Out",
+        "printedStart": 84,
+        "printedEnd": 101
+      },
+      {
+        "id": "131cd5cf-0c55-555b-a6fe-95dd7438f7f2",
+        "position": 8,
+        "label": "Unit 8",
+        "title": "World Heritage",
+        "printedStart": 102,
+        "printedEnd": 112
+      },
+      {
+        "id": "75189875-7255-5746-8659-0caafb856b2b",
+        "position": 9,
+        "label": "Unit 9",
+        "title": "Unconventional Jobs",
+        "printedStart": 113,
+        "printedEnd": 121
+      },
+      {
+        "id": "1f8d5cd0-5ae1-5067-a416-eff172854aae",
+        "position": 10,
+        "label": "Unit 10",
+        "title": "Dreams",
+        "printedStart": 122,
+        "printedEnd": 131
+      },
+      {
+        "id": "f254b84a-fb42-5168-aec1-9fc865167dc8",
+        "position": 11,
+        "label": "Unit 11",
+        "title": "Reading from English Literature",
+        "printedStart": 132,
+        "printedEnd": 150
+      },
+      {
+        "id": "dc439f1b-769b-5206-9b06-281a3cf270af",
+        "position": 12,
+        "label": "Unit 12",
+        "title": "Roots",
+        "printedStart": 151,
+        "printedEnd": 163
+      },
+      {
+        "id": "2a0a7cad-fc44-517e-92f1-09fe8bd68dad",
+        "position": 13,
+        "label": "Unit 13",
+        "title": "Loneliness",
+        "printedStart": 164,
+        "printedEnd": 174
+      },
+      {
+        "id": "7013165e-37ac-5423-9788-3554cd899121",
+        "position": 14,
+        "label": "Unit 14",
+        "title": "Renewable Energy",
+        "printedStart": 175,
+        "printedEnd": 184
+      },
+      {
+        "id": "3639a553-232d-576a-9ef3-228e8ffcf332",
+        "position": 15,
+        "label": "Unit 15",
+        "title": "Media and Modes of E-communication",
+        "printedStart": 185,
+        "printedEnd": 195
+      },
+      {
+        "id": "005765f3-d642-5b4a-adce-662d0c3fffa5",
+        "position": 16,
+        "label": "Unit 16",
+        "title": "Graffiti",
+        "printedStart": 196,
+        "printedEnd": 200
+      },
+      {
+        "id": "50ffbb4c-de50-52f0-8cf5-aec82bc19d3d",
+        "position": 17,
+        "label": null,
+        "title": "Sample Question",
+        "printedStart": 201,
+        "printedEnd": 208
+      }
+    ]
+  },
+  {
+    "id": "35361c93-7665-5e88-a992-27bf40c941e0",
+    "key": "english2-910",
+    "subjectId": "english-2nd",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "English Grammar and Composition",
+    "titleLatin": "English Grammar and Composition",
+    "language": "en",
+    "pdfPages": 338,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "english grammar and composition",
+      "grammar and composition"
+    ],
+    "chapters": [
+      {
+        "id": "0dba436a-b8f7-5445-b1f2-232bc513eb30",
+        "position": 1,
+        "label": "Unit 1",
+        "title": "The Noun",
+        "printedStart": 1,
+        "printedEnd": 13
+      },
+      {
+        "id": "8e44fdd7-0379-5b02-86c5-c880fecfab3d",
+        "position": 2,
+        "label": "Unit 2",
+        "title": "Pronouns and Possessives",
+        "printedStart": 14,
+        "printedEnd": 21
+      },
+      {
+        "id": "827c85f3-2d0f-5203-8611-322826e5ac2a",
+        "position": 3,
+        "label": "Unit 3",
+        "title": "Adjectives",
+        "printedStart": 22,
+        "printedEnd": 32
+      },
+      {
+        "id": "86910621-c7f3-5413-a3c5-697c463a7456",
+        "position": 4,
+        "label": "Unit 4",
+        "title": "Verbs and Tenses",
+        "printedStart": 33,
+        "printedEnd": 73
+      },
+      {
+        "id": "7ec875d9-c380-5ce5-8df4-530236eefa9d",
+        "position": 5,
+        "label": "Unit 5",
+        "title": "Verbs: Modals",
+        "printedStart": 74,
+        "printedEnd": 96
+      },
+      {
+        "id": "0508240c-ef9f-5486-b3f3-43d9da1d4a34",
+        "position": 6,
+        "label": "Unit 6",
+        "title": "Kinds of Verbs",
+        "printedStart": 97,
+        "printedEnd": 110
+      },
+      {
+        "id": "e1c9da4f-18cf-5827-9e3c-4508bf4aa94d",
+        "position": 7,
+        "label": "Unit 7",
+        "title": "The Adverb",
+        "printedStart": 111,
+        "printedEnd": 117
+      },
+      {
+        "id": "d95a199d-f5e2-5c1d-a1a0-7c443011ac22",
+        "position": 8,
+        "label": "Unit 8",
+        "title": "The Preposition",
+        "printedStart": 118,
+        "printedEnd": 125
+      },
+      {
+        "id": "5bfead12-8648-5e49-92e0-3cfe518327d6",
+        "position": 9,
+        "label": "Unit 9",
+        "title": "Sentences",
+        "printedStart": 126,
+        "printedEnd": 166
+      },
+      {
+        "id": "bcaf334a-685d-52d5-9867-d9a796d0a212",
+        "position": 10,
+        "label": "Unit 10",
+        "title": "Introductory 'it' & 'there'",
+        "printedStart": 167,
+        "printedEnd": 171
+      },
+      {
+        "id": "43a2c5a3-721f-57d3-ad9c-b51e051b53db",
+        "position": 11,
+        "label": "Unit 11",
+        "title": "Conditionals",
+        "printedStart": 172,
+        "printedEnd": 179
+      },
+      {
+        "id": "f2890f6f-f6cf-500a-9104-4cae3b8eb8ab",
+        "position": 12,
+        "label": "Unit 12",
+        "title": "The Passive",
+        "printedStart": 180,
+        "printedEnd": 190
+      },
+      {
+        "id": "0fa4a50a-ef44-50cc-b797-99cae1197dd5",
+        "position": 13,
+        "label": "Unit 13",
+        "title": "Speech",
+        "printedStart": 191,
+        "printedEnd": 208
+      },
+      {
+        "id": "da4228f3-fe79-5349-b447-14d9c5525747",
+        "position": 14,
+        "label": "Unit 14",
+        "title": "Letters",
+        "printedStart": 209,
+        "printedEnd": 222
+      },
+      {
+        "id": "4d630ed6-1d00-5dd4-922a-9c3dc22437ed",
+        "position": 15,
+        "label": "Unit 15",
+        "title": "CV & Cover Letter",
+        "printedStart": 223,
+        "printedEnd": 231
+      },
+      {
+        "id": "b2735f9e-9796-5abb-8bc9-8a9331fefb01",
+        "position": 16,
+        "label": "Unit 16",
+        "title": "E-mails",
+        "printedStart": 232,
+        "printedEnd": 236
+      },
+      {
+        "id": "5505af7d-6498-53a2-beb2-bba0fb464d4c",
+        "position": 17,
+        "label": "Unit 17",
+        "title": "Short Composition: Paragraphs",
+        "printedStart": 237,
+        "printedEnd": 262
+      },
+      {
+        "id": "12168301-66c0-52ff-9219-26a887683bb5",
+        "position": 18,
+        "label": "Unit 18",
+        "title": "Short Composition",
+        "printedStart": 263,
+        "printedEnd": 272
+      },
+      {
+        "id": "ef8dc995-4404-597f-83ea-5e9797336086",
+        "position": 19,
+        "label": "Unit 19",
+        "title": "Completing Stories",
+        "printedStart": 273,
+        "printedEnd": 276
+      },
+      {
+        "id": "12f9e0b0-5b71-5ced-a67e-a9aa9c9b7195",
+        "position": 20,
+        "label": "Unit 20",
+        "title": "Writing Summaries",
+        "printedStart": 277,
+        "printedEnd": 286
+      },
+      {
+        "id": "3c3d037f-05cd-5f9b-9142-10ffef0d78f4",
+        "position": 21,
+        "label": "Unit 21",
+        "title": "Describing Graphs and Charts",
+        "printedStart": 287,
+        "printedEnd": 299
+      },
+      {
+        "id": "c52d3788-3c54-5f13-a4c4-437e6bb07e26",
+        "position": 22,
+        "label": null,
+        "title": "Answer key",
+        "printedStart": 300,
+        "printedEnd": 301
+      },
+      {
+        "id": "fa63fb1e-0774-5b46-aa42-5544f9b273d5",
+        "position": 23,
+        "label": null,
+        "title": "Sample Question",
+        "printedStart": 302,
+        "printedEnd": 316
+      }
+    ]
+  },
+  {
+    "id": "595b7016-cf9f-51b0-b334-86206b6a6102",
+    "key": "math-910",
+    "subjectId": "mathematics",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "গণিত",
+    "titleLatin": "Ganit",
+    "language": "bn",
+    "pdfPages": 362,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [],
+    "chapters": [
+      {
+        "id": "3bcfc152-b99a-5c28-804e-a0c92bc277bf",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "বাস্তব সংখ্যা",
+        "printedStart": 1,
+        "printedEnd": 20
+      },
+      {
+        "id": "d65fd1e7-0dd2-527b-9645-db11fb9bef21",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "সেট ও ফাংশন",
+        "printedStart": 21,
+        "printedEnd": 42
+      },
+      {
+        "id": "6df3b4a8-1fb5-5d2c-808a-15599a30c05d",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "বীজগাণিতিক রাশি",
+        "printedStart": 43,
+        "printedEnd": 74
+      },
+      {
+        "id": "1409b77e-c2e9-5e9a-806b-a58ae474b97c",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "সূচক ও লগারিদম",
+        "printedStart": 75,
+        "printedEnd": 92
+      },
+      {
+        "id": "f0293f79-2f38-535e-ac69-e98b7c619c6b",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "এক চলকবিশিষ্ট সমীকরণ",
+        "printedStart": 93,
+        "printedEnd": 110
+      },
+      {
+        "id": "debe2d46-c76c-58ee-a233-30e27a85bf7a",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "রেখা, কোণ ও ত্রিভুজ",
+        "printedStart": 111,
+        "printedEnd": 135
+      },
+      {
+        "id": "c00a538b-8838-5e09-bb44-18c5722306d4",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "ব্যাবহারিক জ্যামিতি",
+        "printedStart": 136,
+        "printedEnd": 151
+      },
+      {
+        "id": "e8fe16d4-78f8-5f3a-8163-5ebcc5cee34f",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "বৃত্ত",
+        "printedStart": 152,
+        "printedEnd": 173
+      },
+      {
+        "id": "a63e1584-fd50-5145-af37-ee36fd90e0fd",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "ত্রিকোণমিতিক অনুপাত",
+        "printedStart": 174,
+        "printedEnd": 196
+      },
+      {
+        "id": "507ae367-36fd-54f9-b305-2db49d6b8b64",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "দূরত্ব ও উচ্চতা",
+        "printedStart": 197,
+        "printedEnd": 204
+      },
+      {
+        "id": "098160a0-41ad-58fd-871c-a66ceb955ffb",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "বীজগাণিতিক অনুপাত ও সমানুপাত",
+        "printedStart": 205,
+        "printedEnd": 223
+      },
+      {
+        "id": "b42b077a-26cd-50c9-b368-401df07d30ea",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "দুই চলকবিশিষ্ট সরল সহসমীকরণ",
+        "printedStart": 224,
+        "printedEnd": 248
+      },
+      {
+        "id": "cb4d168e-ef59-5edf-a655-24b9505e2b1f",
+        "position": 13,
+        "label": "ত্রয়োদশ অধ্যায়",
+        "title": "সসীম ধারা",
+        "printedStart": 249,
+        "printedEnd": 265
+      },
+      {
+        "id": "a7e8379d-45a0-5d31-b4a0-0da0389c4bf5",
+        "position": 14,
+        "label": "চতুর্দশ অধ্যায়",
+        "title": "অনুপাত, সদৃশতা ও প্রতিসমতা",
+        "printedStart": 266,
+        "printedEnd": 284
+      },
+      {
+        "id": "a4579593-f9d7-52eb-9485-2edf5b53d43c",
+        "position": 15,
+        "label": "পঞ্চদশ অধ্যায়",
+        "title": "ক্ষেত্রফল সম্পর্কিত উপপাদ্য ও সম্পাদ্য",
+        "printedStart": 285,
+        "printedEnd": 293
+      },
+      {
+        "id": "ca49128c-d501-5358-a041-189f6ce0e36e",
+        "position": 16,
+        "label": "ষোড়শ অধ্যায়",
+        "title": "পরিমিতি",
+        "printedStart": 294,
+        "printedEnd": 325
+      },
+      {
+        "id": "77fd8ce6-bf4f-5249-950b-2a2a1b5f8246",
+        "position": 17,
+        "label": "সপ্তদশ অধ্যায়",
+        "title": "পরিসংখ্যান",
+        "printedStart": 326,
+        "printedEnd": 344
+      },
+      {
+        "id": "4f6161e5-b42f-5cf0-b50e-68b2b88420b3",
+        "position": 18,
+        "label": null,
+        "title": "অনুশীলনীর উত্তর",
+        "printedStart": 345,
+        "printedEnd": 354
+      }
+    ]
+  },
+  {
+    "id": "511c38cf-7c87-5df2-985f-ebdb5e497843",
+    "key": "highermath-910",
+    "subjectId": "higher-math",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "উচ্চতর গণিত",
+    "titleLatin": "Uchchatar Ganit",
+    "language": "bn",
+    "pdfPages": 342,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "উচ্চতর গণিত",
+      "higher math",
+      "higher mathematics"
+    ],
+    "chapters": [
+      {
+        "id": "fcc29f7c-bea9-5ae6-b934-4604e0afbaba",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "সেট ও ফাংশন",
+        "printedStart": 1,
+        "printedEnd": 37
+      },
+      {
+        "id": "fd004aa8-eeb1-5d17-8437-3ab8c6141ed4",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "বীজগাণিতিক রাশি",
+        "printedStart": 38,
+        "printedEnd": 62
+      },
+      {
+        "id": "c46afac0-8f38-524d-a033-b614d4542289",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "জ্যামিতি",
+        "printedStart": 63,
+        "printedEnd": 81
+      },
+      {
+        "id": "6b2b0e41-cd76-5105-b95b-52360d250319",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "জ্যামিতিক অঙ্কন",
+        "printedStart": 82,
+        "printedEnd": 95
+      },
+      {
+        "id": "76da58ec-eb28-5d66-a2c6-42386afe63c4",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "সমীকরণ",
+        "printedStart": 96,
+        "printedEnd": 122
+      },
+      {
+        "id": "71ce4c7b-4791-5956-a60a-f86b7b572460",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "অসমতা",
+        "printedStart": 123,
+        "printedEnd": 135
+      },
+      {
+        "id": "79e6ea7c-c147-5221-aa63-e4eb3a3f2dd8",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "অসীম ধারা",
+        "printedStart": 136,
+        "printedEnd": 145
+      },
+      {
+        "id": "e9cb3051-0a90-5a81-a70b-c7ad3363d991",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "ত্রিকোণমিতি",
+        "printedStart": 146,
+        "printedEnd": 192
+      },
+      {
+        "id": "16091406-bbf6-5b60-b8c1-455db200da78",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "সূচকীয় ও লগারিদমীয় ফাংশন",
+        "printedStart": 193,
+        "printedEnd": 222
+      },
+      {
+        "id": "d5c93474-7e61-51aa-a2a0-9680524235d3",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "দ্বিপদী বিস্তৃতি",
+        "printedStart": 223,
+        "printedEnd": 238
+      },
+      {
+        "id": "24cfdf52-d9dc-5919-ac41-f1098a4b7c1c",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "স্থানাঙ্ক জ্যামিতি",
+        "printedStart": 239,
+        "printedEnd": 270
+      },
+      {
+        "id": "85092ff0-fdb1-5f26-9249-cb0e004afc4b",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "সমতলীয় ভেক্টর",
+        "printedStart": 271,
+        "printedEnd": 286
+      },
+      {
+        "id": "6b053d7f-458b-573e-add9-e07cf6a5c9a8",
+        "position": 13,
+        "label": "ত্রয়োদশ অধ্যায়",
+        "title": "ঘন জ্যামিতি",
+        "printedStart": 287,
+        "printedEnd": 305
+      },
+      {
+        "id": "74eb319e-18c2-5c95-912e-8adc73c6c1ad",
+        "position": 14,
+        "label": "চতুর্দশ অধ্যায়",
+        "title": "সম্ভাবনা",
+        "printedStart": 306,
+        "printedEnd": 327
+      }
+    ]
+  },
+  {
+    "id": "d6367e1c-fd8a-5189-b8f0-563bd1244d92",
+    "key": "physics-910",
+    "subjectId": "physics",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "পদার্থবিজ্ঞান",
+    "titleLatin": "Padarthabigyan",
+    "language": "bn",
+    "pdfPages": 366,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "পদার্থবিজ্ঞান",
+      "physics"
+    ],
+    "chapters": [
+      {
+        "id": "0615e320-ab9f-54fc-8f1c-bb6fdabd80a0",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "ভৌত রাশি এবং তাদের পরিমাপ",
+        "printedStart": 1,
+        "printedEnd": 31
+      },
+      {
+        "id": "bbabe8a9-00a9-57a2-889c-3da051ccb263",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "গতি",
+        "printedStart": 32,
+        "printedEnd": 61
+      },
+      {
+        "id": "514f0151-3e44-54f8-95b9-36bd61cb72d1",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "বল",
+        "printedStart": 62,
+        "printedEnd": 97
+      },
+      {
+        "id": "ccfdd911-6454-5004-92c6-6faff732f33c",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "কাজ, ক্ষমতা ও শক্তি",
+        "printedStart": 98,
+        "printedEnd": 126
+      },
+      {
+        "id": "8c545c22-62c5-5033-a423-10d74463b231",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "পদার্থের অবস্থা ও চাপ",
+        "printedStart": 127,
+        "printedEnd": 158
+      },
+      {
+        "id": "b533e694-2584-5aca-9aac-bee1ff9a29b1",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "বস্তুর ওপর তাপের প্রভাব",
+        "printedStart": 159,
+        "printedEnd": 185
+      },
+      {
+        "id": "acd86aa9-6a5d-573f-832f-afeba4d5c256",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "তরঙ্গ ও শব্দ",
+        "printedStart": 186,
+        "printedEnd": 209
+      },
+      {
+        "id": "00a3d118-a773-5e5e-80b7-1b1efc1e7486",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "আলোর প্রতিফলন",
+        "printedStart": 210,
+        "printedEnd": 240
+      },
+      {
+        "id": "a2fd7f18-1e80-53d8-989b-f5ce54c9c1f7",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "আলোর প্রতিসরণ",
+        "printedStart": 241,
+        "printedEnd": 269
+      },
+      {
+        "id": "1b0b6688-8e7f-5284-b227-b8e87a27768b",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "স্থির বিদ্যুৎ",
+        "printedStart": 270,
+        "printedEnd": 297
+      },
+      {
+        "id": "30462bd2-1b40-5417-a0d1-e596846d0e4f",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "চল বিদ্যুৎ",
+        "printedStart": 298,
+        "printedEnd": 328
+      },
+      {
+        "id": "197a529f-0289-5001-911b-04c61a41211c",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "বিদ্যুতের চৌম্বক ক্রিয়া",
+        "printedStart": 329,
+        "printedEnd": 345
+      },
+      {
+        "id": "98cc10f6-29b2-55a6-82b1-fc5a99155f00",
+        "position": 13,
+        "label": "ত্রয়োদশ অধ্যায়",
+        "title": "তেজস্ক্রিয়তা ও ইলেকট্রনিকস",
+        "printedStart": 346,
+        "printedEnd": 360
+      }
+    ]
+  },
+  {
+    "id": "8f999e84-2828-53d2-97e1-8b81ea75f0ea",
+    "key": "chemistry-910",
+    "subjectId": "chemistry",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "রসায়ন",
+    "titleLatin": "Rasayan",
+    "language": "bn",
+    "pdfPages": 310,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "রসায়ন",
+      "chemistry"
+    ],
+    "chapters": [
+      {
+        "id": "d467955f-7720-5e70-a79e-37b6f5630e02",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "রসায়নের ধারণা",
+        "printedStart": 1,
+        "printedEnd": 16
+      },
+      {
+        "id": "b0dcb50e-3cba-5206-9ca8-0f127750a581",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "পদার্থের অবস্থা",
+        "printedStart": 17,
+        "printedEnd": 34
+      },
+      {
+        "id": "edcfc1b6-6111-5c57-ad5e-643088a67fab",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "পদার্থের গঠন",
+        "printedStart": 35,
+        "printedEnd": 58
+      },
+      {
+        "id": "0350646c-120c-5674-a1ec-d1d68947e767",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "পর্যায় সারণি",
+        "printedStart": 59,
+        "printedEnd": 81
+      },
+      {
+        "id": "66b7ec98-87f3-5bde-9484-d03cc27cad65",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "রাসায়নিক বন্ধন",
+        "printedStart": 82,
+        "printedEnd": 108
+      },
+      {
+        "id": "f39781f6-8b6a-5a79-b3ea-12bab25776ce",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "মোলের ধারণা ও রাসায়নিক গণনা",
+        "printedStart": 109,
+        "printedEnd": 141
+      },
+      {
+        "id": "7d6980e7-3426-5dbc-b09b-51525270b102",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "রাসায়নিক বিক্রিয়া",
+        "printedStart": 142,
+        "printedEnd": 167
+      },
+      {
+        "id": "88885f9c-a48d-5413-ba0e-bb07c5b93221",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "রসায়ন ও শক্তি",
+        "printedStart": 168,
+        "printedEnd": 205
+      },
+      {
+        "id": "6489ddaf-5aab-5725-8916-31c2d910995e",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "এসিড-ক্ষারক সমতা",
+        "printedStart": 206,
+        "printedEnd": 232
+      },
+      {
+        "id": "163562a4-0a62-57d4-8f47-907cc684e4a0",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "খনিজ সম্পদ: ধাতু-অধাতু",
+        "printedStart": 233,
+        "printedEnd": 260
+      },
+      {
+        "id": "de7dfa8b-f88b-53ce-ad09-8fd0ecee9389",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "খনিজ সম্পদ: জীবাশ্ম",
+        "printedStart": 261,
+        "printedEnd": 286
+      },
+      {
+        "id": "d7545047-ef03-51b7-9aa0-377c51cd1736",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "আমাদের জীবনে রসায়ন",
+        "printedStart": 287,
+        "printedEnd": 304
+      }
+    ]
+  },
+  {
+    "id": "6aa13cba-6107-5d9d-b676-1e6103f4f21a",
+    "key": "biology-910",
+    "subjectId": "biology",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "জীববিজ্ঞান",
+    "titleLatin": "Jibabigyan",
+    "language": "bn",
+    "pdfPages": 326,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [
+      "জীববিজ্ঞান",
+      "biology"
+    ],
+    "chapters": [
+      {
+        "id": "43c5c317-0207-58fb-b8c0-e524d4202458",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "জীবনপাঠ",
+        "printedStart": 1,
+        "printedEnd": 16
+      },
+      {
+        "id": "74d1b23f-7726-5ec1-9e6b-ca4bfb8d5278",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "জীবকোষ ও টিস্যু",
+        "printedStart": 17,
+        "printedEnd": 49
+      },
+      {
+        "id": "46c57905-4809-5f61-8830-3dac8e1621c0",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "কোষ বিভাজন",
+        "printedStart": 50,
+        "printedEnd": 63
+      },
+      {
+        "id": "490df9d3-4158-5290-a557-4b6e65db5293",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "জীবনীশক্তি",
+        "printedStart": 64,
+        "printedEnd": 83
+      },
+      {
+        "id": "ec5b7fd8-4855-5cb1-a9d9-ff58d569c326",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "খাদ্য, পুষ্টি এবং পরিপাক",
+        "printedStart": 84,
+        "printedEnd": 124
+      },
+      {
+        "id": "a4da506b-8330-58a3-b0a7-a52bfc4b9474",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "জীবে পরিবহণ",
+        "printedStart": 125,
+        "printedEnd": 159
+      },
+      {
+        "id": "4ec96d5d-53e6-510e-92e2-4e0433fcb9c3",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "গ্যাসীয় বিনিময়",
+        "printedStart": 160,
+        "printedEnd": 177
+      },
+      {
+        "id": "11a0ff6f-2178-5a5a-87d1-72f42f696a19",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "রেচন প্রক্রিয়া",
+        "printedStart": 178,
+        "printedEnd": 189
+      },
+      {
+        "id": "85c44056-111a-5d9f-9926-6ade124386ae",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "দৃঢ়তা প্রদান ও চলন",
+        "printedStart": 190,
+        "printedEnd": 203
+      },
+      {
+        "id": "5667cf3c-31b1-5282-8938-6789256f4c85",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "সমন্বয়",
+        "printedStart": 204,
+        "printedEnd": 230
+      },
+      {
+        "id": "4748a41d-fdb3-591e-b0ea-d660c7903436",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "জীবের প্রজনন",
+        "printedStart": 231,
+        "printedEnd": 253
+      },
+      {
+        "id": "3cd8d7f1-58a2-58c4-be6b-1d680ef04eac",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "জীবের বংশগতি ও জৈব অভিব্যক্তি",
+        "printedStart": 254,
+        "printedEnd": 281
+      },
+      {
+        "id": "3e612e73-e079-5f4f-9924-9aeeb31e797a",
+        "position": 13,
+        "label": "ত্রয়োদশ অধ্যায়",
+        "title": "জীবের পরিবেশ",
+        "printedStart": 282,
+        "printedEnd": 304
+      },
+      {
+        "id": "9206a27c-cdd0-50d1-bdc3-2035b50ed928",
+        "position": 14,
+        "label": "চতুর্দশ অধ্যায়",
+        "title": "জীবপ্রযুক্তি",
+        "printedStart": 305,
+        "printedEnd": 320
+      }
+    ]
+  },
+  {
+    "id": "bbea661d-efeb-5ef6-98a2-d2092747f6cd",
+    "key": "bgs-910",
+    "subjectId": "bgs",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "বাংলাদেশ ও বিশ্বপরিচয়",
+    "titleLatin": "Bangladesh o Bishwaparichay",
+    "language": "bn",
+    "pdfPages": 206,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [],
+    "chapters": [
+      {
+        "id": "9c50ac9e-bf9e-51d9-a983-ff6f4117ea77",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "পূর্ব বাংলার আন্দোলন ও জাতীয়তাবাদের উত্থান (১৯৪৭–১৯৭০)",
+        "printedStart": 1,
+        "printedEnd": 13
+      },
+      {
+        "id": "b9166e63-e9cb-5466-b75d-3c9774d474a8",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "বাংলাদেশের স্বাধীনতা",
+        "printedStart": 14,
+        "printedEnd": 25
+      },
+      {
+        "id": "19bd128e-4666-55d8-82af-ef6b2d669085",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "সৌরজগৎ ও ভূমণ্ডল",
+        "printedStart": 26,
+        "printedEnd": 44
+      },
+      {
+        "id": "806c735a-31bb-50a4-9dd8-761ef24f299b",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "বাংলাদেশের ভূপ্রকৃতি ও জলবায়ু",
+        "printedStart": 45,
+        "printedEnd": 60
+      },
+      {
+        "id": "3b8ed838-96fc-51e5-82a3-6df712b78076",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "বাংলাদেশের নদ-নদী ও প্রাকৃতিক সম্পদ",
+        "printedStart": 61,
+        "printedEnd": 73
+      },
+      {
+        "id": "c2b118bb-b0f5-5fdc-90ec-db88f3b8ac54",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "রাষ্ট্র, নাগরিকতা ও আইন",
+        "printedStart": 74,
+        "printedEnd": 84
+      },
+      {
+        "id": "99e950fb-a897-5465-ab23-9985abb613eb",
+        "position": 7,
+        "label": "সপ্তম অধ্যায়",
+        "title": "বাংলাদেশ সরকারের বিভিন্ন অঙ্গ ও প্রশাসন ব্যবস্থা",
+        "printedStart": 85,
+        "printedEnd": 97
+      },
+      {
+        "id": "5982f38d-085c-5a59-b845-4586d0f5e65a",
+        "position": 8,
+        "label": "অষ্টম অধ্যায়",
+        "title": "বাংলাদেশের গণতন্ত্র ও নির্বাচন ব্যবস্থা",
+        "printedStart": 98,
+        "printedEnd": 106
+      },
+      {
+        "id": "50b857d4-afee-5b49-814e-581c65795209",
+        "position": 9,
+        "label": "নবম অধ্যায়",
+        "title": "জাতিসংঘ ও বাংলাদেশ",
+        "printedStart": 107,
+        "printedEnd": 116
+      },
+      {
+        "id": "241255dc-7a77-596c-9e4c-0ad259765d8b",
+        "position": 10,
+        "label": "দশম অধ্যায়",
+        "title": "জাতীয় সম্পদ ও অর্থনৈতিক ব্যবস্থা",
+        "printedStart": 117,
+        "printedEnd": 128
+      },
+      {
+        "id": "ffa36bcf-15e3-5645-a6b7-af6ba1b5f1ed",
+        "position": 11,
+        "label": "একাদশ অধ্যায়",
+        "title": "অর্থনৈতিক নির্দেশকসমূহ ও বাংলাদেশের অর্থনীতির প্রকৃতি",
+        "printedStart": 129,
+        "printedEnd": 152
+      },
+      {
+        "id": "935a3cbf-74d5-5ed4-a416-c3e0c3b0726e",
+        "position": 12,
+        "label": "দ্বাদশ অধ্যায়",
+        "title": "বাংলাদেশ সরকারের অর্থ ও ব্যাংক ব্যবস্থা",
+        "printedStart": 153,
+        "printedEnd": 163
+      },
+      {
+        "id": "0d0ce032-24d2-5ed4-ae2c-8d920e1aaa81",
+        "position": 13,
+        "label": "ত্রয়োদশ অধ্যায়",
+        "title": "বাংলাদেশের পরিবার কাঠামো ও সামাজিকীকরণ",
+        "printedStart": 164,
+        "printedEnd": 177
+      },
+      {
+        "id": "c487baf3-730e-57bd-a269-3bf8a02bc322",
+        "position": 14,
+        "label": "চতুর্দশ অধ্যায়",
+        "title": "বাংলাদেশের সামাজিক পরিবর্তন",
+        "printedStart": 178,
+        "printedEnd": 184
+      },
+      {
+        "id": "36363577-60f3-50e7-801c-27652056bc52",
+        "position": 15,
+        "label": "পঞ্চদশ অধ্যায়",
+        "title": "বাংলাদেশের সামাজিক সমস্যা ও প্রতিকার",
+        "printedStart": 185,
+        "printedEnd": 200
+      }
+    ]
+  },
+  {
+    "id": "6290a4b5-2a8f-5b90-bc3f-72a9b5be49d0",
+    "key": "ict-910",
+    "subjectId": "ict",
+    "grade": 9,
+    "medium": "bangla",
+    "title": "তথ্য ও যোগাযোগ প্রযুক্তি",
+    "titleLatin": "Tathya o Jogajog Projukti",
+    "language": "bn",
+    "pdfPages": 140,
+    "pageOffset": 5,
+    "edition": "২০২৬ শিক্ষাবর্ষ",
+    "aliases": [],
+    "chapters": [
+      {
+        "id": "2d7ecc09-f2bf-5ab6-a492-2745a7caada6",
+        "position": 1,
+        "label": "প্রথম অধ্যায়",
+        "title": "তথ্য ও যোগাযোগ প্রযুক্তি ও আমাদের বাংলাদেশ",
+        "printedStart": 1,
+        "printedEnd": 14
+      },
+      {
+        "id": "77585c10-a296-5fb2-8b47-77da1353786c",
+        "position": 2,
+        "label": "দ্বিতীয় অধ্যায়",
+        "title": "কম্পিউটার রক্ষণাবেক্ষণ ও সাইবার নিরাপত্তা",
+        "printedStart": 15,
+        "printedEnd": 41
+      },
+      {
+        "id": "a9ba331f-354b-5390-8f50-981b0d91a864",
+        "position": 3,
+        "label": "তৃতীয় অধ্যায়",
+        "title": "ইন্টারনেট ও ওয়েব পরিচিতি",
+        "printedStart": 42,
+        "printedEnd": 51
+      },
+      {
+        "id": "605f6e4d-d774-50b7-b12d-df2d2c14830f",
+        "position": 4,
+        "label": "চতুর্থ অধ্যায়",
+        "title": "আমার লেখালেখি ও হিসাব",
+        "printedStart": 52,
+        "printedEnd": 63
+      },
+      {
+        "id": "2fe70452-239e-5a84-83aa-8243eb503b05",
+        "position": 5,
+        "label": "পঞ্চম অধ্যায়",
+        "title": "মাল্টিমিডিয়া ও গ্রাফিক্স",
+        "printedStart": 64,
+        "printedEnd": 109
+      },
+      {
+        "id": "77fef912-adff-5d9f-a653-e42df16949c1",
+        "position": 6,
+        "label": "ষষ্ঠ অধ্যায়",
+        "title": "প্রোগ্রামিংয়ের মাধ্যমে সমস্যার সমাধান",
+        "printedStart": 110,
+        "printedEnd": 134
+      }
+    ]
+  }
+]

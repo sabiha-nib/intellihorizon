@@ -57,11 +57,11 @@ const lastPayload = () => JSON.parse(sql("SELECT payload FROM tutor_messages WHE
 
 // 0. Registry seeded by migration
 const counts = sql("SELECT (SELECT COUNT(*) FROM subjects) s, (SELECT COUNT(*) FROM subject_offerings) o, (SELECT COUNT(*) FROM textbooks) b, (SELECT COUNT(*) FROM chapters) c")[0];
-check("migrations seed 8 subjects, 48 offerings, 27 books, 353 chapters (Classes 6, 7 and 8)", counts.s === 8 && counts.o === 48 && counts.b === 27 && counts.c === 353, JSON.stringify(counts));
+check("migrations seed 12 subjects, 46 offerings (Bangla Medium only), 39 books, 589 chapters (Classes 6, 7, 8 and the shared Class 9-10 set)", counts.s === 12 && counts.o === 46 && counts.b === 39 && counts.c === 589, JSON.stringify(counts));
 check("Bangla 1st Paper holds Soptoborna and Anandapath", JSON.stringify(sql("SELECT book_key FROM textbooks WHERE subject_key = 'bangla-1st' AND grade = 7 ORDER BY book_key").map((r) => r.book_key)) === '["anandapath","soptoborna"]');
 let blocked = false;
 try { sql("INSERT INTO textbooks (id, version_id, grade, medium, subject_key, subject_name, title, language, created_at, updated_at) VALUES ('x', 'nctb-2026', 7, 'bangla', 'religion', 'R', 'R', 'bn', 't', 't')"); } catch { blocked = true; }
-check("database refuses a textbook under a subject outside the registry", blocked && sql("SELECT COUNT(*) AS n FROM textbooks")[0].n === 27);
+check("database refuses a textbook under a subject outside the registry", blocked && sql("SELECT COUNT(*) AS n FROM textbooks")[0].n === 39);
 
 const browser = await chromium.launch();
 const A = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -75,7 +75,7 @@ await pa.goto(`${BASE}/admin`);
 // Signing up never grants admin; the local test secret EDU_ADMIN_TOKEN unlocks it.
 await pa.getByLabel("Owner code or admin token").fill("local-test-admin-token-0123456789abcdef");
 await pa.getByRole("button", { name: "Unlock admin for this account" }).click();
-await pa.getByRole("heading", { name: "Import an OCR text pack (Class 6, 7 or 8)" }).waitFor({ timeout: 10000 });
+await pa.getByRole("heading", { name: "Import an OCR text pack (Class 6 to 10)" }).waitFor({ timeout: 10000 });
 await pa.getByLabel("Text pack file").setInputFiles("/tmp/badpack.json.gz");
 await pa.getByText(/70 in the registry/).waitFor({ timeout: 10000 });
 check("pack with a wrong page count is rejected before import", (await pa.getByRole("button", { name: "Import selected books" }).count()) === 0);
@@ -109,15 +109,13 @@ const b1card = pb.locator("li", { has: pb.locator("a[href^='/subjects/bangla-1st
 check("Bangla 1st Paper card lists Soptoborna and Anandapath", (await b1card.getByText("সপ্তবর্ণা").count()) === 1 && (await b1card.getByText("আনন্দপাঠ").count()) === 1);
 check("no separate Soptoborna or Anandapath subject", cards.every((h) => !/sopto|ananda/.test(h)));
 await pb.screenshot({ path: "/tmp/g7-learn.png", fullPage: true });
-await pb.getByRole("radio", { name: "English version" }).click();
-await pb.getByText("English-version book not added yet.").first().waitFor({ timeout: 10000 });
-check("English version shows the same eight subjects with no invented books", (await pb.getByText("English-version book not added yet.").count()) === 8);
+check("the Learning Library offers no English Version switch", (await pb.getByRole("radio", { name: /English version/i }).count()) === 0);
 await pb.goto(`${BASE}/subjects/bangla-1st`);
 await pb.getByRole("heading", { name: "আনন্দপাঠ" }).waitFor({ timeout: 10000 });
 check("subject page shows both books with their own chapters", (await pb.getByRole("heading", { name: "সপ্তবর্ণা" }).count()) === 1 && (await pb.locator("a[href^='/chapters/']").count()) === 27);
 await pb.screenshot({ path: "/tmp/g7-subject.png", fullPage: true });
 await pb.goto(`${BASE}/subjects/religion`);
-await pb.getByText("Not one of the eight subjects").waitFor({ timeout: 10000 });
+await pb.getByText("Not one of our subjects").waitFor({ timeout: 10000 });
 check("unknown subject id is refused", true);
 
 // 3. Tutor: subject enforcement
@@ -178,7 +176,7 @@ p = lastPayload();
 check("science question answered from the science book only", p.status === "grounded" && p.excerpts.every((e) => e.source.subjectKey === "science"));
 await ask("ইসলাম ও নৈতিক শিক্ষা বইয়ের প্রথম অধ্যায় কী?");
 check("unsupported subject answered politely without textbook text", lastPayload().status === "unsupported_subject" && lastPayload().excerpts.length === 0);
-await pb.getByText("IntelliHorizon covers exactly these eight subjects:").first().waitFor({ timeout: 5000 });
+await pb.getByText("For your class, IntelliHorizon covers exactly these subjects:").first().waitFor({ timeout: 5000 });
 
 // 4. Request manipulation is rejected on the server
 const before = sql("SELECT COUNT(*) AS n FROM tutor_messages")[0].n;
@@ -237,20 +235,14 @@ await pc.goto(`${BASE}/search?q=${encodeURIComponent("কাবুলিওয�
 await pc.getByText(/Sign in to search inside the textbooks/).waitFor({ timeout: 10000 });
 check("signed-out search shows the catalogue only, no textbook text", (await pc.getByRole("heading", { name: "In your textbooks" }).count()) === 0 && (await pc.getByRole("heading", { name: "Chapters" }).count()) === 1);
 
-// 7. Students outside the supported offering
+// 7. Students of another class: a Class 9 student (books registered, no text imported in this test) gets no Class 7 text
 await register(pc, { name: "Class Nine", username: "class_nine", email: "c9@example.com", grade: 9 });
 await pc.goto(`${BASE}/tutor`);
 await pc.getByPlaceholder(/Ask a question/).fill("কাবুলিওয়ালা মিনিকে কী দিত?");
 await pc.getByRole("button", { name: "Send" }).click();
-await pc.getByText(/IntelliHorizon is built for Classes 6–10, but only Classes 6, 7 and 8 have textbooks so far\. Your profile/).first().waitFor({ timeout: 15000 });
+await pc.getByText(/These books are registered but their text hasn't been imported and checked yet\./).first().waitFor({ timeout: 15000 });
 check("class 9 student is told honestly, with no other class's text served", lastPayload().excerpts.length === 0 && lastPayload().status === "no_books");
-const D = await browser.newContext(); const pd = await D.newPage();
-await register(pd, { name: "English Version", username: "eng_version", email: "ev@example.com", curriculum: /NCTB, English Version/ });
-await pd.goto(`${BASE}/tutor`);
-await pd.getByPlaceholder(/Ask a question/).fill("What is a cell?");
-await pd.getByRole("button", { name: "Send" }).click();
-await pd.getByText(/English-version textbooks haven't been added yet\. Nothing has been made up/).first().waitFor({ timeout: 15000 });
-check("English-version student gets an honest gap, not Bangla-medium text", lastPayload().excerpts.length === 0);
+// English Version signup is covered by tests/curriculum-scope.unit.test.ts (the option list and server validation).
 
 console.log(`SUMMARY ${results.filter(Boolean).length}/${results.length}`);
 await browser.close();

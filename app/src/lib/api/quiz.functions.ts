@@ -4,12 +4,14 @@
 // server-decided and can't be paid twice.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { afterAnswer } from "../workflows/hooks.server";
 
 import { currentUser, rateLimit, sameOrigin } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { localDay, recordAttempt, rebrand } from "../learning/engine.server";
 import { EXAM_SECONDS_PER_QUESTION, QUIZ_MODES, analyseQuiz, feedbackFor, pickQuiz, type History, type QuizMode } from "../learning/quiz";
 import { displayAnswer } from "../learning/rules";
+import { pacing } from "../learning/study";
 
 type Fail = { ok: false; code: string };
 const fail = (code: string): Fail => ({ ok: false, code });
@@ -190,6 +192,7 @@ export const answerQuiz = createServerFn({ method: "POST" })
     if (s.feedback === "immediate" && data.check && response && !locked) {
       const r = await recordAttempt(g.DB, g.me.id, { questionId: data.questionId, response, confidence: null, mode: "practice", clientEventId: `quiz:${s.id}:${data.questionId}`, sessionId: null });
       if (!r.ok) return r;
+      await afterAnswer(g.DB, g.me.id, data.questionId, `quiz:${s.id}:${data.questionId}`, r);
       await g.DB.prepare("UPDATE quiz_responses SET graded = 1 WHERE set_id = ? AND question_id = ?").bind(s.id, data.questionId).run();
       return { ok: true as const, saved: true, result: { correct: r.correct, misconception: r.misconception, correctAnswer: r.correctAnswer, explanation: r.explanation ?? null }, xp: r.xp.gained };
     }
@@ -216,6 +219,7 @@ export const submitQuiz = createServerFn({ method: "POST" })
       if (!r?.response || r.graded) continue;
       const a = await recordAttempt(g.DB, g.me.id, { questionId: qid, response: r.response, confidence: null, mode: "practice", clientEventId: `quiz:${s.id}:${qid}`, sessionId: null });
       if (a.ok) xp += a.xp.gained;
+      await afterAnswer(g.DB, g.me.id, qid, `quiz:${s.id}:${qid}`, a);
     }
     await g.DB.prepare("UPDATE quiz_responses SET graded = 1 WHERE set_id = ? AND response IS NOT NULL").bind(s.id).run();
     const att = new Map(((await g.DB.prepare("SELECT question_id, correct, misconception FROM attempts WHERE user_id = ? AND client_event_id LIKE ?").bind(g.me.id, `quiz:${s.id}:%`).all<{ question_id: string; correct: number; misconception: string | null }>()).results ?? []).map((r) => [r.question_id, r]));
@@ -226,7 +230,11 @@ export const submitQuiz = createServerFn({ method: "POST" })
     }));
     const ts = now();
     // Time is measured by the server from start to submission, so it is reported; per-question time is not measured.
-    const result = { ...analysis, seconds: Math.round((Date.parse(ts) - Date.parse(s.started_at)) / 1000), xp, mode: s.mode };
+    // Timed exams also get a pacing analysis, approximated from when each answer was saved.
+    const saves = ((await g.DB.prepare("SELECT question_id, response, updated_at FROM quiz_responses WHERE set_id = ?").bind(s.id).all<{ question_id: string; response: string | null; updated_at: string }>()).results ?? [])
+      .map((r) => ({ questionId: r.question_id, savedAt: r.updated_at, answered: !!r.response }));
+    const pace = s.time_limit_sec ? pacing({ startedAt: s.started_at, submittedAt: ts, limitSeconds: Number(s.time_limit_sec), order: ids, saves }) : null;
+    const result = { ...analysis, seconds: Math.round((Date.parse(ts) - Date.parse(s.started_at)) / 1000), xp, mode: s.mode, pacing: pace };
     await g.DB.prepare("UPDATE quiz_sets SET status = 'submitted', submitted_at = ?, result = ? WHERE id = ? AND user_id = ? AND status = 'active'").bind(ts, JSON.stringify(result), s.id, g.me.id).run();
     const stored = await loadSet(g.DB, g.me.id, s.id);
     return { ok: true as const, result: stored?.result ? JSON.parse(stored.result) : result, already: false };

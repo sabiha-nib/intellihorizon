@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import appMetaJson from "../app-meta.json";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
+import { installClientErrorReporting, reportError } from "../lib/client-errors";
 import { getLearnerState } from "../lib/api/learner.functions";
 import { LearnerProvider } from "../lib/store";
 import { applyUi, readUi } from "../lib/ui-prefs";
@@ -36,7 +37,7 @@ function toOwnAssetUrl(value: string | null | undefined): string | null {
 
 function buildHead(meta: AppMeta) {
   const title = meta.og_title ?? "IntelliHorizon";
-  const description = meta.og_description ?? "IntelliHorizon: an AI-powered personalised learning ecosystem for NCTB Classes 6–10, Bangla Version and English Version, with a curriculum-grounded bilingual tutor.";
+  const description = meta.og_description ?? "IntelliHorizon: an AI-powered personalised learning ecosystem for NCTB Classes 6–10 (Bangla Medium), with a curriculum-grounded bilingual tutor.";
   const ogImage = toOwnAssetUrl(meta.og_image_url);
   const favicon = toOwnAssetUrl(meta.favicon_url) ?? "/favicon.svg";
   const ogVideo = toOwnAssetUrl(meta.og_video_url);
@@ -88,6 +89,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   const router = useRouter();
   useEffect(() => {
     reportHiggsfieldError(error, { boundary: "tanstack_root_error_component" });
+    reportError("boundary", error);
   }, [error]);
   return (
     <main className="theme-night flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
@@ -134,6 +136,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const initial = Route.useLoaderData();
 
+  useEffect(() => { installClientErrorReporting(); }, []);
   useEffect(() => {
     applyUi(readUi());
   }, []);

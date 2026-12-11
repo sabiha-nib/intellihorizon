@@ -49,7 +49,7 @@ export const recordEvidence = createServerFn({ method: "POST" })
 const prefsInput = z.object({
   lang: z.enum(["en", "bn"]).optional(),
   grade: z.number().int().min(6).max(10).nullable().optional(),
-  medium: z.enum(["bangla", "english"]).nullable().optional(),
+  medium: z.enum(["bangla"]).nullable().optional(),
   style: z.enum(["visual", "story", "steps", "analogy"]).optional(),
   share_teacher: z.boolean().optional(),
   share_family: z.boolean().optional(),

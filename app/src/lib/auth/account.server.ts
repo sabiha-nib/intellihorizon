@@ -45,6 +45,6 @@ export async function accountSummary(userId: string): Promise<AccountSummary | n
   };
 }
 
-export function mediumFor(curriculum: string): "bangla" | "english" | null {
-  return curriculum === "nctb-bangla" ? "bangla" : curriculum === "nctb-english" ? "english" : null;
+export function mediumFor(curriculum: string): "bangla" | null {
+  return curriculum === "nctb-bangla" ? "bangla" : null;
 }

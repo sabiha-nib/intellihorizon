@@ -23,7 +23,7 @@ export const BLOCKING: QualityFlag[] = ["low_confidence", "math_unverified", "ma
 
 export const FLAG_TEXT: Record<QualityFlag, { en: string; bn: string }> = {
   low_confidence: { en: `OCR confidence below ${OCR_REVIEW_CONFIDENCE}%`, bn: `OCR আস্থা ${OCR_REVIEW_CONFIDENCE}%-এর নিচে` },
-  math_unverified: { en: "Mathematics not yet checked against the page", bn: "গণিত এখনো পৃষ্ঠার সঙ্গে মেলানো হয়নি" },
+  math_unverified: { en: "Formulas not yet checked against the page", bn: "সূত্র/গণিত এখনো পৃষ্ঠার সঙ্গে মেলানো হয়নি" },
   math_markup_invalid: { en: "Maths markup is unbalanced", bn: "গণিতের চিহ্নরূপ অসম্পূর্ণ" },
   duplicate: { en: "Same text appears elsewhere in this book", bn: "একই লেখা বইয়ের অন্য জায়গায় আছে" },
   short: { en: "Very short extraction", bn: "খুব ছোট লেখা" },
@@ -52,6 +52,10 @@ export function mathMarkupValid(text: string): boolean {
   return true;
 }
 
+/** Subjects whose OCR text carries formulas that OCR often breaks (Classes 9-10 add Higher Mathematics, Physics and
+ *  Chemistry). Their passages with expressions stay hidden from students until a reviewer confirms them. */
+export const FORMULA_SUBJECTS = ["mathematics", "higher-math", "physics", "chemistry"];
+
 export type PassageCheck = { flags: QualityFlag[]; blocked: boolean };
 
 export function checkPassage(p: {
@@ -67,7 +71,7 @@ export function checkPassage(p: {
   const flags: QualityFlag[] = [];
   const t = p.text.trim();
   if (p.confidence !== null && p.confidence < OCR_REVIEW_CONFIDENCE) flags.push("low_confidence");
-  if (p.subjectKey === "mathematics" && !p.mathConfirmed && (hasMath(t) || mathOcrTier(t, p.confidence).tier !== "clean")) flags.push("math_unverified");
+  if (FORMULA_SUBJECTS.includes(p.subjectKey) && !p.mathConfirmed && (hasMath(t) || mathOcrTier(t, p.confidence).tier !== "clean")) flags.push("math_unverified");
   if (!mathMarkupValid(t)) flags.push("math_markup_invalid");
   if (p.duplicate) flags.push("duplicate");
   if ([...t].length < 60) flags.push("short");

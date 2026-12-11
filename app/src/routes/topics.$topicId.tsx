@@ -68,6 +68,23 @@ function TopicPage() {
             <p className="text-[13px] text-ink-low">{d.passage.book} · {d.passage.printedPage ? tx(`printed page ${d.passage.printedPage}`, `ছাপা পৃষ্ঠা ${N(d.passage.printedPage)}`) : tx(`PDF page ${d.passage.pdfPage}`, `পিডিএফ পৃষ্ঠা ${N(d.passage.pdfPage)}`)} · {d.passage.reviewStatus === "teacher_reviewed" ? tx("checked and reviewed by a teacher", "যাচাই ও শিক্ষক-পর্যালোচিত") : tx("checked against the page, not yet reviewed by a teacher", "পৃষ্ঠার সঙ্গে যাচাই, এখনো শিক্ষক পর্যালোচনা করেননি")} · {d.passage.license === "permitted" ? tx("used with NCTB permission", "এনসিটিবির অনুমতিতে") : tx("NCTB permission pending", "এনসিটিবির অনুমতি প্রক্রিয়াধীন")}</p>
           </Panel>
         )}
+        {(d.prereqs.length > 0 || d.subtopics.length > 0) && (
+          <Panel className="space-y-3 p-5" data-testid="topic-graph">
+            {d.prereqs.length > 0 && (
+              <div>
+                <p className="font-semibold">{tx("Learn these first", "আগে এগুলো শেখো")}</p>
+                <ul className="mt-1 space-y-1 text-[15px]">{d.prereqs.map((p) => <li key={p.id}><Link to="/topics/$topicId" params={{ topicId: p.id }} className="font-semibold underline" lang="bn">{p.title}</Link> <span className="text-ink-mid">· {p.justification}</span></li>)}</ul>
+                <p className="mt-1 text-[13px] text-ink-low">{tx("Each link was checked by a person against the book.", "প্রতিটি সংযোগ বইয়ের সঙ্গে একজন যাচাই করেছেন।")}</p>
+              </div>
+            )}
+            {d.subtopics.length > 0 && (
+              <div>
+                <p className="font-semibold">{tx("Subtopics", "উপ-টপিক")}</p>
+                <ul className="mt-1 list-disc pl-5 text-[15px]">{d.subtopics.map((x) => <li key={x.id}><Link to="/topics/$topicId" params={{ topicId: x.id }} className="underline" lang="bn">{x.title}</Link></li>)}</ul>
+              </div>
+            )}
+          </Panel>
+        )}
         {d.objectives.length > 0 && (
           <Panel className="p-5">
             <p className="font-semibold">{tx("This chapter's learning outcomes, as printed", "এই অধ্যায়ের ছাপা শিখনফল")}</p>

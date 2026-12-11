@@ -84,6 +84,12 @@ export const passageQueue = createServerFn({ method: "POST" })
     review: z.enum(REVIEW).nullable().default(null),
     publish: z.enum(PUBLISH).nullable().default(null),
     flag: z.string().max(40).nullable().default(null),
+    /** Text search inside the passage. */
+    q: z.string().max(120).nullable().default(null),
+    /** Only passages whose OCR confidence is at most this (0-100). */
+    maxConfidence: z.number().min(0).max(100).nullable().default(null),
+    /** "page" (book order) or "confidence" (least confident first). */
+    sort: z.enum(["page", "confidence"]).default("page"),
     offset: z.number().int().min(0).max(100000).default(0),
   }))
   .handler(async ({ data }) => {
@@ -99,10 +105,13 @@ export const passageQueue = createServerFn({ method: "POST" })
     if (data.publish === "draft") where.push("COALESCE(p.publish_status, 'draft') = 'draft'");
     else if (data.publish) { where.push("p.publish_status = ?"); args.push(data.publish); }
     if (data.flag) { where.push("p.flags LIKE ?"); args.push(`%"${data.flag.replace(/[^a-z_]/g, "")}"%`); }
+    if (data.q?.trim()) { where.push("p.text LIKE ?"); args.push(`%${data.q.trim().replace(/[%_]/g, "")}%`); }
+    const conf = "COALESCE(p.confidence, (SELECT s.confidence FROM source_pages s WHERE s.textbook_id = p.textbook_id AND s.page = p.page))";
+    if (data.maxConfidence !== null) { where.push(`${conf} <= ?`); args.push(data.maxConfidence); }
     const [rows, count, chapters] = await Promise.all([
       g.DB.prepare(`SELECT p.id, p.page, p.seq, substr(p.text, 1, 160) AS snippet, p.review_status, p.publish_status, p.flags, p.blocked, COALESCE(p.confidence, (SELECT s.confidence FROM source_pages s WHERE s.textbook_id = p.textbook_id AND s.page = p.page)) AS confidence,
           (SELECT c.title FROM chapters c WHERE c.textbook_id = p.textbook_id AND p.page BETWEEN c.start_page AND c.end_page LIMIT 1) AS chapter, p.reviewed_at AS updated
-          FROM passages p WHERE ${where.join(" AND ")} ORDER BY p.page, p.seq LIMIT 50 OFFSET ?`).bind(...args, data.offset).all<Omit<QueueRow, "printed_page">>(),
+          FROM passages p WHERE ${where.join(" AND ")} ORDER BY ${data.sort === "confidence" ? `${conf} ASC NULLS LAST, p.page, p.seq` : "p.page, p.seq"} LIMIT 50 OFFSET ?`).bind(...args, data.offset).all<Omit<QueueRow, "printed_page">>(),
       g.DB.prepare(`SELECT COUNT(*) AS n FROM passages p WHERE ${where.join(" AND ")}`).bind(...args).first<{ n: number }>(),
       g.DB.prepare("SELECT id, position, title, start_page, end_page FROM chapters WHERE textbook_id = ? ORDER BY position").bind(data.bookId).all<{ id: string; position: number; title: string; start_page: number | null; end_page: number | null }>(),
     ]);
@@ -256,6 +265,39 @@ export const reviewPassage = createServerFn({ method: "POST" })
     const after = await g.DB.prepare("SELECT reviewed_at, reviewed_by, content_hash FROM passages WHERE id = ?").bind(p.id).first<{ reviewed_at: string | null; reviewed_by: string | null; content_hash: string }>();
     if (!after || after.reviewed_at !== ts || after.reviewed_by !== g.admin.id || after.content_hash !== hash) return fail("changed_meanwhile");
     return { ok: true as const, review, publish, flags: newFlags, blocked: !!blocked, hash };
+  });
+
+/* ─────────── Bulk reject: hide unreadable OCR from students in one step ─────────── */
+
+/**
+ * Rejects up to 50 unreviewed passages at once (for example a page of OCR noise). Rejected text is never shown to
+ * students; its original OCR text is kept and each passage gets its own history row. There is deliberately no bulk
+ * approve: marking text as checked requires a person to compare it with the page, one passage at a time.
+ */
+export const bulkRejectPassages = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ ids: z.array(z.coerce.number().int().positive()).min(1).max(50), note: z.string().min(5).max(500) }))
+  .handler(async ({ data }) => {
+    const g = await guard();
+    if (g.error) return g.error;
+    const ids = [...new Set(data.ids)];
+    const rows = (await g.DB.prepare(`SELECT id, review_status, publish_status, content_hash FROM passages WHERE id IN (${ids.map(() => "?").join(",")})`).bind(...ids)
+      .all<{ id: number; review_status: string | null; publish_status: string | null; content_hash: string }>()).results ?? [];
+    // Only unreviewed or OCR-corrected passages: anything a person has checked must be rejected individually, with care.
+    const eligible = rows.filter((r) => r.review_status === null || r.review_status === "ocr_corrected");
+    const ts = now();
+    const note = data.note.trim();
+    for (const r of eligible) {
+      const publish = r.publish_status === "approved" || r.publish_status === "published" ? "withdrawn" : r.publish_status ?? "draft";
+      await g.DB.batch([
+        g.DB.prepare("UPDATE passages SET review_status = 'rejected', publish_status = ?, reviewed_by = ?, reviewed_at = ?, review_note = ? WHERE id = ? AND content_hash = ?")
+          .bind(publish, g.admin.id, ts, note, r.id, r.content_hash),
+        g.DB.prepare("INSERT INTO passage_reviews (passage_id, actor_id, action, from_review, to_review, from_publish, to_publish, old_hash, new_hash, note, created_at) VALUES (?, ?, 'bulk_reject', ?, 'rejected', ?, ?, ?, ?, ?, ?)")
+          .bind(r.id, g.admin.id, r.review_status, r.publish_status, publish, r.content_hash, r.content_hash, note, ts),
+      ]);
+    }
+    await g.DB.prepare("INSERT INTO audit_log (actor_id, action, target, detail, created_at) VALUES (?, 'passage_bulk_reject', ?, ?, ?)")
+      .bind(g.admin.id, `passages:${eligible.length}`, JSON.stringify({ ids: eligible.map((r) => r.id), skipped: rows.length - eligible.length, note }), ts).run();
+    return { ok: true as const, rejected: eligible.length, skipped: ids.length - eligible.length };
   });
 
 /* ─────────── AI configuration status (no secrets) ─────────── */

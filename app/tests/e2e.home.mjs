@@ -59,8 +59,11 @@ check("working check points to the first wrong step", /first wrong step is line 
 
 // Curriculum selector
 check("five grade tabs", (await p.locator("#curriculum [role=tab]").count()) === 5);
-await p.locator('#curriculum [data-grade="9"]').click();
-check("Class 9: both versions honestly 'Coming soon'", (await p.locator('#grade-panel [data-availability="coming_soon"]').count()) === 2);
+for (const g of [9, 10]) {
+  // Classes 9 and 10 share one registered book set (seeded, no text imported in a fresh database): under review; English Version: coming soon.
+  await p.locator(`#curriculum [data-grade="${g}"]`).click();
+  check(`Class ${g}: Bangla Version under review, English Version 'Coming soon'`, (await p.locator('#grade-panel [data-medium="bangla"]').getAttribute("data-availability")) === "under_review" && (await p.locator('#grade-panel [data-medium="english"]').getAttribute("data-availability")) === "coming_soon");
+}
 await p.locator('#curriculum [data-grade="7"]').click();
 const bn7 = p.locator('#grade-panel [data-medium="bangla"]');
 check("Class 7 Bangla Version: partially available with real counts", (await bn7.getAttribute("data-availability")) === "partial" && /16\s*\n?\s*checked passages|checked passages\s*\n?\s*16/.test(await bn7.innerText()), await bn7.innerText());

@@ -10,7 +10,7 @@ import { currentUser, rateLimit, sameOrigin } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { ACTIVE_VERSION } from "../curriculum/config";
 import { catalog, studentContext, type CatalogBook } from "../curriculum/student.server";
-import { SUBJECTS, offeringFor } from "../curriculum/registry";
+import { SUBJECTS, bookGrade, offeringFor, subjectsForGrade } from "../curriculum/registry";
 import {
   DAY_SHIFT,
   awardXp,
@@ -22,6 +22,7 @@ import {
   totalXp,
 } from "../learning/engine.server";
 import { LESSONS } from "../learning/lessons";
+import { afterAnswer } from "../workflows/hooks.server";
 import { buildPlan } from "../learning/plan.server";
 import {
   PRACTICE_LEVEL,
@@ -128,14 +129,14 @@ async function dailyGoal(DB: D1Database, userId: string): Promise<number> {
 async function starterChapter(
   DB: D1Database,
   grade: number | null,
-  medium: "bangla" | "english" | null,
+  medium: "bangla" | null,
 ) {
   if (grade === null || medium === null) return null;
   return DB.prepare(
     `SELECT c.id, c.title, t.subject_key, t.title AS book_title, COUNT(q.id) AS questions FROM chapters c JOIN textbooks t ON t.id = c.textbook_id JOIN questions q ON q.chapter_id = c.id AND q.status = 'published'
       WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' GROUP BY c.id, t.subject_key, t.title ORDER BY questions DESC, c.position LIMIT 1`,
   )
-    .bind(ACTIVE_VERSION, grade, medium)
+    .bind(ACTIVE_VERSION, bookGrade(grade), medium)
     .first<{
       id: string;
       title: string;
@@ -244,7 +245,7 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
   const xp = levelInfo(stats.xp);
   const streak = streakInfo(days, today.day);
   const act = new Map((perSubject.results ?? []).map((r) => [r.subject_key, r]));
-  const subjects = SUBJECTS.map((s) => {
+  const subjects = subjectsForGrade(ctx.grade).map((s) => {
     const bs = books.filter((b) => b.subject_key === s.id);
     const a = act.get(s.id);
     return {
@@ -833,7 +834,9 @@ export const answerQuestion = createServerFn({ method: "POST" })
     const g = await guard(true);
     if (g.error) return g.error;
     if (!(await rateLimit(`answer:${g.me.id}`, 240, 3600))) return fail("rate_limited");
-    return recordAttempt(g.DB, g.me.id, data);
+    const r = await recordAttempt(g.DB, g.me.id, data);
+    await afterAnswer(g.DB, g.me.id, data.questionId, data.clientEventId ?? null, r);
+    return r;
   });
 
 export const completeLearningSession = createServerFn({ method: "POST" })
@@ -1189,7 +1192,7 @@ export const getKnowledgeMap = createServerFn({ method: "GET" }).handler(async (
   );
   return {
     ok: true as const,
-    subjects: SUBJECTS.map((s) => ({
+    subjects: subjectsForGrade(ctx.grade).map((s) => ({
       id: s.id,
       label: s.label,
       short: s.short,

@@ -9,8 +9,9 @@ import { requireAdmin } from "../curriculum/admin.server";
 import { audit, rebrand } from "../learning/engine.server";
 import { mathOcrTier } from "../learning/ocr";
 import { grade, kindOf } from "../learning/rules";
+import { findDuplicates, snapshot, type DupCandidate } from "../learning/questionbank";
 import { ACTIVE_VERSION, EXCLUDED_SUBJECT_PATTERN, SUBJECT_KEYS } from "../curriculum/config";
-import { bookById, isSubjectId, offeringFor } from "../curriculum/registry";
+import { bookById, bookGrade, isSubjectId, offeringFor } from "../curriculum/registry";
 import { PROTECTED_SQL, checkPassage } from "../curriculum/quality";
 import { OCR_REVIEW_CONFIDENCE, chunkPage, classifyOcrPage, classifyPage, indexable, normalizeText, repairBanglaOrder } from "../curriculum/text";
 
@@ -93,7 +94,7 @@ export const listBooks = createServerFn({ method: "GET" }).handler(async () => {
 
 const bookShape = z.object({
   grade: z.number().int().min(1).max(12),
-  medium: z.enum(["bangla", "english"]),
+  medium: z.enum(["bangla"]),
   subjectKey: z.string().max(60),
   subjectName: z.string().min(1).max(160),
   paper: z.string().max(60).default(""),
@@ -109,6 +110,7 @@ const bookShape = z.object({
 function checkBook(b: z.infer<typeof bookShape>): string | null {
   if (!isSubjectId(b.subjectKey) || !SUBJECT_KEYS.some((s) => s.key === b.subjectKey)) return "subject_key_invalid";
   if (!offeringFor(b.grade, b.medium)) return "class_not_offered";
+  if (bookGrade(b.grade) !== b.grade) return "class_shares_books"; // Class 10 books are the Class 9-10 set, stored at grade 9
   if (EXCLUDED_SUBJECT_PATTERN.test(`${b.subjectName} ${b.title}`)) return "religion_excluded";
   if (b.officialUrl && !/^https:\/\/([a-z0-9-]+\.)*(nctb\.gov\.bd|nctb\.portal\.gov\.bd)(\/|$)/i.test(b.officialUrl)) return "official_url_not_nctb";
   return null;
@@ -357,6 +359,28 @@ export const saveObjectives = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+/** Appends a version row: the question as it is now, and what was done. Called after every save and review action. */
+async function recordVersion(DB: NonNullable<ReturnType<typeof bindings>["DB"]>, questionId: string, action: string, actorId: string) {
+  const row = await DB.prepare("SELECT * FROM questions WHERE id = ?").bind(questionId).first<Record<string, unknown>>();
+  if (!row) return;
+  const last = await DB.prepare("SELECT COALESCE(MAX(version), 0) AS v FROM question_versions WHERE question_id = ?").bind(questionId).first<{ v: number }>();
+  await DB.prepare("INSERT INTO question_versions (question_id, version, action, snapshot, actor_id, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(questionId, Number(last?.v ?? 0) + 1, action, snapshot(row), actorId, now()).run();
+}
+
+/** Maps a question to a checked topic of its own chapter (or clears it). A topic from another chapter is ignored. */
+async function setTopic(DB: NonNullable<ReturnType<typeof bindings>["DB"]>, questionId: string, chapterId: string, topicId: string | null) {
+  const ok = topicId ? await DB.prepare("SELECT id FROM topics WHERE id = ? AND chapter_id = ?").bind(topicId, chapterId).first() : null;
+  await DB.prepare("UPDATE questions SET topic_id = ? WHERE id = ?").bind(ok ? topicId : null, questionId).run();
+}
+
+/** Same-chapter duplicates of one question (exact duplicates block publishing). */
+async function duplicatesOf(DB: NonNullable<ReturnType<typeof bindings>["DB"]>, q: { id: string; chapter_id: string; prompt: string; answer: string; options: string | null }) {
+  const others = (await DB.prepare("SELECT id, chapter_id, prompt, answer, options FROM questions WHERE chapter_id = ? AND id <> ?").bind(q.chapter_id, q.id).all<{ id: string; chapter_id: string; prompt: string; answer: string; options: string | null }>()).results ?? [];
+  const cand = (x: { id: string; chapter_id: string; prompt: string; answer: string; options: string | null }): DupCandidate => ({ id: x.id, chapterId: x.chapter_id, prompt: x.prompt, answer: x.answer, options: x.options });
+  return findDuplicates(cand(q), others.map(cand));
+}
+
 const questionShape = z.object({
   id: z.string().uuid().nullable(),
   chapterId: z.string().uuid(),
@@ -371,6 +395,7 @@ const questionShape = z.object({
   bloom: z.enum(["remember", "understand", "apply", "analyze", "evaluate", "create"]).nullable(),
   difficulty: z.number().int().min(1).max(3).nullable(),
   language: z.enum(["bn", "en"]),
+  topicId: z.string().uuid().nullable().default(null),
 });
 
 export const saveQuestion = createServerFn({ method: "POST" })
@@ -387,13 +412,19 @@ export const saveQuestion = createServerFn({ method: "POST" })
     const vals = [q.chapterId, q.type, q.prompt.trim(), q.options ? JSON.stringify(q.options) : null, q.answer.trim(), q.tolerance, q.explanation, q.source, q.sourcePage, q.bloom, q.difficulty, q.language] as const;
     // Any new or edited question goes back to draft. It reaches students only after review and publishing.
     if (q.id) {
+      const versioned = await g.DB.prepare("SELECT COUNT(*) AS n FROM question_versions WHERE question_id = ?").bind(q.id).first<{ n: number }>();
+      if (!Number(versioned?.n ?? 0)) await recordVersion(g.DB, q.id, "original", g.admin.id);
       await g.DB.prepare("UPDATE questions SET chapter_id=?, type=?, prompt=?, options=?, answer=?, tolerance=?, explanation=?, source=?, source_page=?, bloom=?, difficulty=?, language=?, status='draft', review_status='draft', reviewed_by=NULL, reviewed_at=NULL, updated_at=? WHERE id=?").bind(...vals, now(), q.id).run();
+      await setTopic(g.DB, q.id, q.chapterId, q.topicId);
+      await recordVersion(g.DB, q.id, "edited", g.admin.id);
       await audit(g.DB, g.admin.id, "question_edited", q.id, { returnedTo: "draft" });
       return { ok: true as const, id: q.id };
     }
     const id = crypto.randomUUID();
     const prov = JSON.stringify({ origin: q.source === "textbook_exercise" ? "textbook-entered" : "admin-authored", answerFrom: "Entered by an admin", enteredBy: g.admin.id });
     await g.DB.prepare("INSERT INTO questions (chapter_id, type, prompt, options, answer, tolerance, explanation, source, source_page, bloom, difficulty, language, id, created_by, created_at, status, review_status, provenance, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', 'draft', ?, ?)").bind(...vals, id, g.admin.id, now(), prov, now()).run();
+    await setTopic(g.DB, id, q.chapterId, q.topicId);
+    await recordVersion(g.DB, id, "created", g.admin.id);
     await audit(g.DB, g.admin.id, "question_created", id, { chapterId: q.chapterId });
     return { ok: true as const, id };
   });
@@ -429,6 +460,7 @@ export type ReviewQuestion = {
   id: string; chapter_id: string; chapter_title: string; book_title: string; subject_key: string; type: string; answer_kind: string | null; prompt: string; options: string | null; answer: string;
   explanation: string | null; hint: string | null; source: string; source_page: number | null; language: string; status: string; review_status: string; provenance: string | null;
   reviewed_by: string | null; reviewed_at: string | null; published_by: string | null; published_at: string | null; attempts: number; checks: string[];
+  grade: number; topic_id: string | null; versions: number; duplicates: { exact: string[]; similar: { id: string; score: number }[] };
 };
 
 /** Problems that block publishing. Each one is a concrete, checkable rule. */
@@ -452,17 +484,58 @@ function questionChecks(q: Pick<ReviewQuestion, "type" | "answer_kind" | "answer
 }
 
 export const listReviewQuestions = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ status: z.enum(["draft", "reviewed", "published"]) }))
+  .inputValidator(z.object({
+    status: z.enum(["draft", "reviewed", "published"]),
+    grade: z.number().int().min(1).max(12).nullable().default(null),
+    subjectKey: z.string().max(40).nullable().default(null),
+    chapterId: z.string().uuid().nullable().default(null),
+    type: z.enum(["mcq", "numeric", "short"]).nullable().default(null),
+    origin: z.enum(["textbook", "admin", "ai"]).nullable().default(null),
+    q: z.string().max(120).nullable().default(null),
+    offset: z.number().int().min(0).max(100000).default(0),
+  }))
   .handler(async ({ data }) => {
     const g = await guard();
     if (g.error) return g.error;
-    const r = await g.DB.prepare(
-      `SELECT q.id, q.chapter_id, c.title AS chapter_title, t.title AS book_title, t.subject_key, q.type, q.answer_kind, q.prompt, q.options, q.answer, q.explanation, q.hint, q.source, q.source_page,
-              q.language, q.status, q.review_status, q.provenance, q.reviewed_by, q.reviewed_at, q.published_by, q.published_at, (SELECT COUNT(*) FROM attempts a WHERE a.question_id = q.id) AS attempts
-         FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.review_status = ? ORDER BY t.subject_key, c.position, q.created_at LIMIT 300`,
-    ).bind(data.status).all<Omit<ReviewQuestion, "checks">>();
-    const counts = await g.DB.prepare("SELECT review_status, COUNT(*) AS n FROM questions GROUP BY review_status").all<{ review_status: string; n: number }>();
-    return { ok: true as const, questions: (r.results ?? []).map((q) => ({ ...q, provenance: q.provenance ? rebrand(q.provenance) : null, checks: questionChecks(q) })), counts: counts.results ?? [] };
+    const where = ["q.review_status = ?"];
+    const args: (string | number)[] = [data.status];
+    if (data.grade) { where.push("t.grade = ?"); args.push(data.grade); }
+    if (data.subjectKey) { where.push("t.subject_key = ?"); args.push(data.subjectKey); }
+    if (data.chapterId) { where.push("q.chapter_id = ?"); args.push(data.chapterId); }
+    if (data.type) { where.push("q.type = ?"); args.push(data.type); }
+    if (data.origin === "textbook") where.push("q.source = 'textbook_exercise'");
+    else if (data.origin === "ai") where.push("q.provenance LIKE '%\"origin\":\"ai-draft\"%'");
+    else if (data.origin === "admin") where.push("q.source <> 'textbook_exercise' AND COALESCE(q.provenance, '') NOT LIKE '%\"origin\":\"ai-draft\"%'");
+    if (data.q?.trim()) { where.push("LOWER(q.prompt) LIKE ?"); args.push(`%${data.q.trim().toLowerCase().replace(/[%_]/g, "")}%`); }
+    const base = `FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE ${where.join(" AND ")}`;
+    const [r, total, counts] = await Promise.all([
+      g.DB.prepare(
+        `SELECT q.id, q.chapter_id, c.title AS chapter_title, t.title AS book_title, t.subject_key, t.grade, q.type, q.answer_kind, q.prompt, q.options, q.answer, q.explanation, q.hint, q.source, q.source_page,
+                q.language, q.status, q.review_status, q.provenance, q.reviewed_by, q.reviewed_at, q.published_by, q.published_at, q.topic_id,
+                (SELECT COUNT(*) FROM attempts a WHERE a.question_id = q.id) AS attempts,
+                (SELECT COUNT(*) FROM question_versions v WHERE v.question_id = q.id) AS versions
+           ${base} ORDER BY t.grade, t.subject_key, c.position, q.created_at LIMIT 50 OFFSET ?`,
+      ).bind(...args, data.offset).all<Omit<ReviewQuestion, "checks" | "duplicates">>(),
+      g.DB.prepare(`SELECT COUNT(*) AS n ${base}`).bind(...args).first<{ n: number }>(),
+      g.DB.prepare("SELECT review_status, COUNT(*) AS n FROM questions GROUP BY review_status").all<{ review_status: string; n: number }>(),
+    ]);
+    const rows = r.results ?? [];
+    const questions = await Promise.all(rows.map(async (q) => {
+      const duplicates = await duplicatesOf(g.DB, q);
+      const checks = questionChecks(q);
+      return { ...q, provenance: q.provenance ? rebrand(q.provenance) : null, duplicates, checks: duplicates.exact.length ? [...checks, "duplicate"] : checks };
+    }));
+    return { ok: true as const, questions, total: Number(total?.n ?? 0), counts: counts.results ?? [] };
+  });
+
+/** Every saved version and review action of one question, oldest first. */
+export const questionHistory = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const g = await guard();
+    if (g.error) return g.error;
+    const rows = (await g.DB.prepare("SELECT v.version, v.action, v.snapshot, v.created_at, p.username FROM question_versions v LEFT JOIN profiles p ON p.user_id = v.actor_id WHERE v.question_id = ? ORDER BY v.version").bind(data.id).all<{ version: number; action: string; snapshot: string; created_at: string; username: string | null }>()).results ?? [];
+    return { ok: true as const, versions: rows.map((v) => ({ version: Number(v.version), action: v.action, created_at: v.created_at, username: v.username, snapshot: v.snapshot })) };
   });
 
 export const reviewQuestion = createServerFn({ method: "POST" })
@@ -474,6 +547,11 @@ export const reviewQuestion = createServerFn({ method: "POST" })
       .first<{ id: string; type: string; answer_kind: string | null; answer: string; options: string | null; explanation: string | null; source: string; source_page: number | null; provenance: string | null; prompt: string; review_status: string; status: string }>();
     if (!q) return fail("not_found");
     const ts = now();
+    if (data.action === "mark_reviewed" || data.action === "publish") {
+      const full = await g.DB.prepare("SELECT id, chapter_id, prompt, answer, options FROM questions WHERE id = ?").bind(q.id).first<{ id: string; chapter_id: string; prompt: string; answer: string; options: string | null }>();
+      const d = full ? await duplicatesOf(g.DB, full) : { exact: [] as string[], similar: [] };
+      if (d.exact.length) return fail("checks_failed", "duplicate");
+    }
     if (data.action === "mark_reviewed") {
       if (q.review_status !== "draft") return fail("not_a_draft");
       const checks = questionChecks(q);
@@ -490,6 +568,7 @@ export const reviewQuestion = createServerFn({ method: "POST" })
     } else {
       await g.DB.prepare("UPDATE questions SET status = 'draft', review_status = 'draft', reviewed_by = NULL, reviewed_at = NULL, updated_at = ? WHERE id = ?").bind(ts, q.id).run();
     }
+    await recordVersion(g.DB, q.id, data.action, g.admin.id);
     await audit(g.DB, g.admin.id, `question_${data.action}`, q.id, data.note ? { note: data.note } : null);
     return { ok: true as const };
   });

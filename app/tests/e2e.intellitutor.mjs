@@ -68,6 +68,7 @@ const taught = (p) => p.ai?.status === "ok" && p.ai.blocks.some((b) => b.role ==
 group = "A original Pluto failure";
 await fresh(`?subject=science&chapter=${CH12.id}`);
 let p = await send("Pluto ke keno ekhon ar sourojogoter sodossho dhora hoy na?");
+check("G11: the answer says its textbook text is unreviewed OCR, not checked text", (await page.locator("[data-testid=source-quality]").count()) >= 1 && (await page.locator("[data-testid=source-quality]").first().getAttribute("data-quality")) === "all_unreviewed" && (await page.getByText(/haven't been reviewed by a person/).count()) >= 1);
 check("Banglish is recognised and the answer is in Bangla", p.language?.explanation === "bn", JSON.stringify(p.language));
 check("it searched the book in Bangla script for the Solar System", p.rewrite?.searched?.includes("সৌরজগৎ"), JSON.stringify(p.rewrite));
 check("it found the Solar System chapter of Class 7 Science", p.excerpts.length > 0 && p.excerpts.every((e) => e.source.subjectKey === "science") && p.excerpts.some((e) => e.source.chapter?.position === 12), p.status + " " + p.excerpts.map((e) => e.source.chapter?.title).join("|"));
@@ -133,6 +134,36 @@ await fresh();
 p = await send("সৌরজগৎ কী?");
 check("provider outage with textbook evidence: the passages are still shown", p.excerpts.length > 0 && p.ai?.status === "unavailable");
 await mode("ok");
+
+// S. Permanent launch regression (the seven cases in the 9 Dec launch brief), through the real app workflow.
+group = "S launch regression";
+await fresh(`?subject=science&chapter=${CH12.id}`);
+p = await send("Pluto ke keno ekhon ar sourojogoter sodossho dhora hoy na?");
+const plutoReq = JSON.stringify(await lastReq());
+check("1 Pluto: answered in Bangla from Chapter 12 evidence, not refused", taught(p) && p.language?.explanation === "bn" && p.excerpts.some((e) => e.source.chapter?.position === 12) && !(await refused()), `${p.status} ${p.ai?.status}`);
+check("1 Pluto: the model is told the student's class, to correct the wrong idea first and to give the real criterion (orbital neighbourhood)", plutoReq.includes("Class 7") && plutoReq.includes("rests on a wrong idea") && plutoReq.includes("orbital neighbourhood"));
+check("1 Pluto: no invented textbook source (every cite is a retrieved passage)", (p.ai?.blocks ?? []).every((b) => b.cites.every((c) => p.excerpts.some((e) => e.source.passageId === c))));
+await fresh();
+p = await send("Newton er third law ta easy kore bujhao.");
+check("2 Banglish 'Newton er third law ta easy kore bujhao.' is taught, never refused", taught(p) && !(await refused()) && p.language?.explanation === "bn", `${p.status} ${p.ai?.status} ${p.language?.explanation}`);
+await fresh();
+p = await send("সালোকসংশ্লেষণ কীভাবে ঘটে?");
+check("3 Bangla 'সালোকসংশ্লেষণ কীভাবে ঘটে?' is grounded in Science and taught", taught(p) && p.excerpts.length > 0 && p.excerpts[0].source.subjectKey === "science", p.status);
+const firstTerms = p.terms ?? [];
+p = await send("Accha, tahole eta keno hoy?");
+const fuReq = JSON.stringify(await lastReq());
+check("5 follow-up 'Accha, tahole eta keno hoy?' continues the photosynthesis topic", taught(p) && p.followUp === true && firstTerms.some((t) => (p.terms ?? []).includes(t)), `${p.status} ${p.followUp} ${JSON.stringify(p.terms)}`);
+check("5 follow-up: the model is given the previous question", fuReq.includes("সালোকসংশ্লেষণ কীভাবে ঘটে?"));
+await fresh();
+p = await send("Why does the Moon not fall onto Earth?");
+check("4 English 'Why does the Moon not fall onto Earth?' is taught in English, never refused", taught(p) && p.language?.explanation === "en" && !(await refused()), `${p.status} ${p.ai?.status}`);
+// 6. Textbook evidence unavailable: the Science book is taken out of the student's catalogue for this check.
+sql("UPDATE textbooks SET status = 'discovered' WHERE book_key = 'science' AND grade = 7");
+await fresh();
+p = await send("Pluto ke keno ekhon ar sourojogoter sodossho dhora hoy na?");
+check("6 no textbook evidence: still taught, from general knowledge", taught(p) && p.ai.general === true && !(await refused()), `${p.status} ${p.ai?.status}`);
+check("6 no textbook evidence: no source, page, chapter or textbook basis is claimed", p.excerpts.length === 0 && p.ai.blocks.every((b) => b.cites.length === 0 && b.basis !== "textbook") && (await page.getByText(/isn't from (your book|any textbook)/).count()) >= 1);
+sql("UPDATE textbooks SET status = 'indexed' WHERE book_key = 'science' AND grade = 7");
 
 // H. Workflow
 group = "H workflow";

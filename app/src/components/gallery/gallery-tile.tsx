@@ -100,7 +100,7 @@ function HoverVideo({
       try {
         v.currentTime = 0
       }
-      catch {}
+      catch { /* the browser may refuse to seek a video that hasn't loaded */ }
     }
   }, [active])
 

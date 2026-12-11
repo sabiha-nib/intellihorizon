@@ -1,0 +1,405 @@
+{
+  "corpus": "Class 7 Science (Bangla medium), real OCR, unreviewed; local DB",
+  "method": "tutor lexical steps, no model, no embeddings",
+  "overall": {
+    "n": 33,
+    "hit1": 0.94,
+    "hit3": 0.94,
+    "noResult": 1
+  },
+  "bangla": {
+    "n": 8,
+    "hit1": 1,
+    "hit3": 1,
+    "noResult": 0
+  },
+  "english": {
+    "n": 8,
+    "hit1": 1,
+    "hit3": 1,
+    "noResult": 0
+  },
+  "banglish": {
+    "n": 8,
+    "hit1": 1,
+    "hit3": 1,
+    "noResult": 0
+  },
+  "misspelt": {
+    "n": 6,
+    "hit1": 1,
+    "hit3": 1,
+    "noResult": 0
+  },
+  "paraphrase": {
+    "n": 3,
+    "hit1": 0.33,
+    "hit3": 0.33,
+    "noResult": 1
+  },
+  "misses": [
+    "paraphrase: Gach kivabe nijer khabar toiri kore? -> gold 11, got nothing",
+    "paraphrase: Khaddo theke shokti kivabe pay? -> gold 4, got 7,7,7"
+  ],
+  "rows": [
+    {
+      "form": "bangla",
+      "q": "সৌরজগৎ কী?",
+      "gold": 12,
+      "got": [
+        12,
+        12,
+        null
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "What is the solar system?",
+      "gold": 12,
+      "got": [
+        12,
+        12,
+        null
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Pluto ke keno ekhon ar sourojogoter sodossho dhora hoy na?",
+      "gold": 12,
+      "got": [
+        12,
+        12,
+        12
+      ],
+      "rank": 0
+    },
+    {
+      "form": "misspelt",
+      "q": "sorjogot ki jinish",
+      "gold": 12,
+      "got": [
+        12,
+        12,
+        null
+      ],
+      "rank": 0
+    },
+    {
+      "form": "paraphrase",
+      "q": "Surjo ke ghire ja ja ghore segulo ki?",
+      "gold": 12,
+      "got": [
+        12,
+        12,
+        12
+      ],
+      "rank": 0
+    },
+    {
+      "form": "bangla",
+      "q": "সালোকসংশ্লেষণ কীভাবে ঘটে?",
+      "gold": 11,
+      "got": [
+        11,
+        4,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "How does photosynthesis happen?",
+      "gold": 11,
+      "got": [
+        11,
+        11,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Photosynthesis ki?",
+      "gold": 11,
+      "got": [
+        11,
+        11,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "misspelt",
+      "q": "salok songsleshon ki",
+      "gold": 11,
+      "got": [
+        11,
+        11,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "paraphrase",
+      "q": "Gach kivabe nijer khabar toiri kore?",
+      "gold": 11,
+      "got": [],
+      "rank": -1
+    },
+    {
+      "form": "bangla",
+      "q": "শ্বসন কী?",
+      "gold": 4,
+      "got": [
+        4,
+        4,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "What is respiration?",
+      "gold": 4,
+      "got": [
+        4,
+        4,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Shoshon ki?",
+      "gold": 4,
+      "got": [
+        4,
+        4,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "misspelt",
+      "q": "swason process bujhao",
+      "gold": 4,
+      "got": [
+        4,
+        4,
+        4
+      ],
+      "rank": 0
+    },
+    {
+      "form": "paraphrase",
+      "q": "Khaddo theke shokti kivabe pay?",
+      "gold": 4,
+      "got": [
+        7,
+        7,
+        7
+      ],
+      "rank": -1
+    },
+    {
+      "form": "bangla",
+      "q": "তাপ ও তাপমাত্রার পার্থক্য কী?",
+      "gold": 9,
+      "got": [
+        9,
+        9,
+        9
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "Difference between heat and temperature",
+      "gold": 9,
+      "got": [
+        9,
+        9,
+        9
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Tap ar tapmatra er difference ki?",
+      "gold": 9,
+      "got": [
+        9,
+        9,
+        9
+      ],
+      "rank": 0
+    },
+    {
+      "form": "misspelt",
+      "q": "tapmatra mapar jontro",
+      "gold": 9,
+      "got": [
+        9,
+        9,
+        9
+      ],
+      "rank": 0
+    },
+    {
+      "form": "bangla",
+      "q": "চুম্বকের ধর্ম কী?",
+      "gold": 10,
+      "got": [
+        10,
+        10,
+        10
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "Properties of a magnet",
+      "gold": 10,
+      "got": [
+        10,
+        10,
+        10
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Chumbok er dhormo ki?",
+      "gold": 10,
+      "got": [
+        10,
+        10,
+        10
+      ],
+      "rank": 0
+    },
+    {
+      "form": "misspelt",
+      "q": "chumbak kivabe kaj kore",
+      "gold": 10,
+      "got": [
+        10,
+        10,
+        10
+      ],
+      "rank": 0
+    },
+    {
+      "form": "bangla",
+      "q": "পানি দূষণের কারণ কী?",
+      "gold": 13,
+      "got": [
+        13,
+        13,
+        8
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "What causes water pollution?",
+      "gold": 13,
+      "got": [
+        13,
+        13,
+        13
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Pani dushon keno hoy?",
+      "gold": 13,
+      "got": [
+        13,
+        13,
+        13
+      ],
+      "rank": 0
+    },
+    {
+      "form": "misspelt",
+      "q": "dusan er karon",
+      "gold": 13,
+      "got": [
+        13,
+        13,
+        13
+      ],
+      "rank": 0
+    },
+    {
+      "form": "bangla",
+      "q": "জলবায়ু পরিবর্তন কেন হয়?",
+      "gold": 14,
+      "got": [
+        14,
+        14,
+        14
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "Why does climate change happen?",
+      "gold": 14,
+      "got": [
+        14,
+        14,
+        14
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Jolobayu poriborton keno hoy?",
+      "gold": 14,
+      "got": [
+        14,
+        14,
+        14
+      ],
+      "rank": 0
+    },
+    {
+      "form": "bangla",
+      "q": "শব্দ কীভাবে সৃষ্টি হয়?",
+      "gold": 8,
+      "got": [
+        8,
+        8,
+        8
+      ],
+      "rank": 0
+    },
+    {
+      "form": "english",
+      "q": "How is sound produced?",
+      "gold": 8,
+      "got": [
+        8,
+        8,
+        8
+      ],
+      "rank": 0
+    },
+    {
+      "form": "banglish",
+      "q": "Shobdo kivabe toiri hoy?",
+      "gold": 8,
+      "got": [
+        8,
+        8,
+        8
+      ],
+      "rank": 0
+    }
+  ]
+}

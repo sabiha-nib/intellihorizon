@@ -13,7 +13,7 @@ export const EXPLORER: Group[] = [
   {
     id: "learn", title: { en: "Learn", bn: "শেখো" },
     items: [
-      { id: "library", to: "/learn", icon: "book", name: "Learning Library", blurb: { en: "Your eight subjects, book by book, chapter by chapter", bn: "তোমার আটটি বিষয়, বই ও অধ্যায় ধরে" } },
+      { id: "library", to: "/learn", icon: "book", name: "Learning Library", blurb: { en: "Your subjects, book by book, chapter by chapter", bn: "তোমার বিষয়গুলো, বই ও অধ্যায় ধরে" } },
       { id: "tutor", to: "/tutor", icon: "tutor", name: "IntelliTutor", blurb: { en: "Ask anything; answers come from your book, with page references", bn: "যেকোনো প্রশ্ন করো; উত্তর আসে তোমার বই থেকে, পৃষ্ঠাসহ" } },
       { id: "topics", to: "/topics", icon: "layers", name: "TopicWise", blurb: { en: "One topic at a time: material, practice and evidence", bn: "এক একটি টপিক: পাঠ, অনুশীলন ও প্রমাণ" } },
       { id: "map", to: "/knowledge-map", icon: "map", name: "KnowledgeMap", blurb: { en: "See how chapters and topics fit together", bn: "অধ্যায় ও টপিক কীভাবে জুড়ে আছে দেখো" } },
@@ -27,6 +27,7 @@ export const EXPLORER: Group[] = [
       { id: "quiz", to: "/quiz", icon: "practice", name: "IntelliQuiz", blurb: { en: "Quick quizzes, chapter and topic practice", bn: "দ্রুত কুইজ, অধ্যায় ও টপিক অনুশীলন" } },
       { id: "daily", to: "/quiz", search: { mode: "daily" }, icon: "sun", name: "DailyHorizon", blurb: { en: "Today's Daily Five, picked for you", bn: "আজকের ডেইলি ফাইভ, তোমার জন্য বাছাই" } },
       { id: "exam", to: "/exam-arena", icon: "shield", name: "ExamArena", blurb: { en: "Chapter readiness, then a timed exam", bn: "অধ্যায়ের প্রস্তুতি, তারপর সময় ধরে পরীক্ষা" } },
+      { id: "cq", to: "/model-test", icon: "pen", name: "Creative-question model test", blurb: { en: "Board-format সৃজনশীল papers, self-marked against reviewed marking schemes", bn: "বোর্ডের ধাঁচে সৃজনশীল প্রশ্নপত্র, যাচাই করা নম্বর-নির্দেশনায় নিজে নম্বর" } },
       { id: "explain", to: "/practice", icon: "spark", name: "Explain It Back", blurb: { en: "Explain a chapter in your words inside a Learning Session", bn: "লার্নিং সেশনে নিজের ভাষায় অধ্যায় বোঝাও" } },
       { id: "reflect", to: "/reflect", icon: "sun", name: "Reflection", blurb: { en: "What you learned and what to revisit", bn: "কী শিখলে, কী আবার দেখবে" } },
     ],
@@ -42,6 +43,8 @@ export const EXPLORER: Group[] = [
       { id: "xp", to: "/achievements", icon: "achievements", name: "IntelliXP", blurb: { en: "XP, levels and achievements you've earned", bn: "অর্জিত এক্সপি, লেভেল ও অর্জন" } },
       { id: "mastery", to: "/mastery", icon: "evidence", name: "MasteryEngine", blurb: { en: "What your answers actually show, topic by topic", bn: "তোমার উত্তর আসলে কী দেখায়, টপিক ধরে" } },
       { id: "radar", to: "/mistakes", icon: "radar", name: "Misconception Radar", blurb: { en: "Patterns in your mistakes, and how to fix them", bn: "ভুলের ধরন, আর কীভাবে ঠিক করবে" } },
+      { id: "plan", to: "/plan", icon: "plan", name: "Study Plan", blurb: { en: "Your goals and a seven-day plan from your own record", bn: "তোমার লক্ষ্য ও নিজের রেকর্ড থেকে সাত দিনের পরিকল্পনা" } },
+      { id: "leaderboard", to: "/leaderboard", icon: "achievements", name: "Weekly Leaderboard", blurb: { en: "Optional and private: an alias and learning XP only", bn: "ইচ্ছাধীন ও গোপন: শুধু বানানো নাম ও শেখার XP" } },
     ],
   },
   {

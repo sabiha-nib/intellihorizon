@@ -1,0 +1,7 @@
+-- Classes 9-10 (NCTB 2026, Bangla Version): one book set serves both classes, so the twelve owner-supplied textbooks
+-- and their chapters are stored once at grade 9 and the app maps Class 10 to them (registry bookGrade). Offerings are
+-- written for both Class 9 and Class 10. Adds the Class 9-10 subjects Higher Mathematics, Physics, Chemistry and
+-- Biology. Science is not offered for Classes 9-10: the general Science book for non-science groups was not supplied.
+-- Chapters were read from each book's printed contents page (all twelve: printed page 1 = PDF page 6). Mirrors
+-- src/lib/curriculum/data/grade9-books.json. Additive and idempotent; book text arrives later through the text-pack
+-- import. English Version books not supplied.

@@ -5,7 +5,7 @@ import { AccountAvatar, AvatarEditor, uploadAvatar, type AvatarDraft } from "../
 import { AuthButton, CurriculumPicker, DistrictCombobox, FormAlert, GradePicker, PasswordField, TextField } from "../components/auth/fields";
 import { call } from "../components/auth/messages";
 import { PaperPage } from "../components/edu/ui";
-import { changePassword, checkUsername, deleteAccount, getAccount, requestEmailChange, resendVerification, setAvatarPreset, signOut, signOutEverywhere, updateProfile } from "../lib/api/auth.functions";
+import { changePassword, checkUsername, deleteAccount, getAccount, requestEmailChange, setAvatarPreset, signOut, signOutEverywhere, updateProfile } from "../lib/api/auth.functions";
 import { COUNTRIES, GOALS } from "../lib/auth/config";
 import type { AccountSummary } from "../lib/auth/types";
 import { normalizeUsername, validateEmail, validateName, validatePassword, validateProfile, validateUsername, type FieldErrors } from "../lib/auth/validation";
@@ -166,7 +166,6 @@ function Profile({ a }: { a: AccountSummary }) {
 function Email({ a }: { a: AccountSummary }) {
   const { tx, lang, refresh } = useLearner();
   const expired = useExpired();
-  const [resend, setResend] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -174,12 +173,6 @@ function Email({ a }: { a: AccountSummary }) {
   const [code, setCode] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const doResend = async () => {
-    setResend("busy");
-    const r = await call(resendVerification({ data: { lang } }));
-    if (!r.ok) { if (!expired(r.code)) setResend(r.code); return; }
-    setResend(r.delivery);
-  };
   const change = async (e: FormEvent) => {
     e.preventDefault();
     const local: FieldErrors = {};
@@ -202,25 +195,10 @@ function Email({ a }: { a: AccountSummary }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="break-all text-[17px] font-semibold">{a.email}</p>
-          <p className={`mt-1 inline-flex items-center gap-1.5 text-sm font-semibold ${a.emailVerified ? "text-right" : "text-amber"}`}>
-            <span aria-hidden="true">{a.emailVerified ? "✓" : "!"}</span>
-            {a.emailVerified ? tx("Confirmed", "নিশ্চিত") : tx("Not confirmed yet", "এখনো নিশ্চিত হয়নি")}
-          </p>
         </div>
-        {!a.emailVerified && (
-          <div className="w-full sm:w-auto"><AuthButton type="button" tone="quiet" loading={resend === "busy"} onClick={() => void doResend()}>{tx("Send confirmation link", "নিশ্চিতকরণ লিংক পাঠাও")}</AuthButton></div>
-        )}
       </div>
       {a.pendingEmail && <p className="mt-3 text-sm text-ink-mid">{tx(`Waiting for you to confirm ${a.pendingEmail}. Your sign-in email changes only after you open that link.`, `${a.pendingEmail} নিশ্চিত করার অপেক্ষায়। লিংক খোলার পরেই সাইন-ইন ইমেইল বদলাবে।`)}</p>}
       {sent && <div className="mt-4"><FormAlert tone="success">{tx(`We sent a link to ${sent}. Open it to finish the change.`, `${sent}-এ লিংক পাঠানো হয়েছে। পরিবর্তন শেষ করতে লিংকটি খোলো।`)}</FormAlert></div>}
-      {resend && resend !== "busy" && (
-        <div className="mt-4">
-          {resend === "sent" ? <FormAlert tone="success">{tx("Link sent. It works for 24 hours.", "লিংক পাঠানো হয়েছে। ২৪ ঘণ্টা কার্যকর।")}</FormAlert>
-          : resend === "not_configured" ? <FormAlert code="email_not_configured" />
-          : resend === "already" ? <FormAlert tone="success">{tx("Your email is already confirmed.", "তোমার ইমেইল আগেই নিশ্চিত।")}</FormAlert>
-          : <FormAlert code={resend === "failed" ? "unknown" : resend} />}
-        </div>
-      )}
       <div className="mt-5 border-t border-ink-low/15 pt-5">
         {!a.emailDelivery ? (
           <p className="text-sm text-ink-mid">{tx("Changing your email needs email confirmation, which isn't switched on yet.", "ইমেইল বদলাতে ইমেইল নিশ্চিতকরণ লাগে, যা এখনো চালু হয়নি।")}</p>
@@ -272,6 +250,8 @@ function Security() {
     setBusy(all ? "all" : "out");
     const r = await call(all ? signOutEverywhere() : signOut());
     try { await caches.delete("edu-pages-v2"); } catch { /* no cache api */ }
+    // Saved chapters are curriculum text only, but on a shared phone the list itself shouldn't outlive the session.
+    try { await (await import("../lib/offline-library")).clearPacks(); } catch { /* no IndexedDB */ }
     setBusy(null);
     if (!r.ok && r.code !== "signed_out") { setCode(r.code); return; }
     await refresh();

@@ -48,7 +48,7 @@ function Thread() {
   const changed = ctx.subject !== initial.subject || ctx.book !== initial.book || ctx.chapter !== initial.chapter;
   const subj = ctx.subject ? subjectById(ctx.subject) : null;
   // The learner's own class and textbook edition, so it is always visible which books the tutor may use.
-  const learnerScope = [account.grade ? t(gradeLabel(account.grade)) : null, account.curriculum === "nctb-bangla" ? tx("Bangla Version", "বাংলা ভার্সন") : account.curriculum === "nctb-english" ? tx("English Version", "ইংলিশ ভার্সন") : null].filter(Boolean).join(" · ");
+  const learnerScope = [account.grade ? t(gradeLabel(account.grade)) : null, account.curriculum === "nctb-bangla" ? tx("Bangla Medium", "বাংলা মাধ্যম") : null].filter(Boolean).join(" · ");
   const ctxLabel = changed ? (subj ? t(subj.label) : tx("All subjects", "সব বিষয়")) : [subj ? t(subj.label) : tx("All subjects", "সব বিষয়"), th.book_title, th.chapter_title ? `${tx("Chapter", "অধ্যায়")} ${th.chapter_position}: ${th.chapter_title}` : null].filter(Boolean).join(" · ");
 
   const send = async (text: string, style: StyleId | null = null, subjectOverride: SubjectId | null = null) => {

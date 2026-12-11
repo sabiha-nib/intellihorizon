@@ -190,11 +190,7 @@ export function SourceCard({ source }: { source: SourceRef }) {
           <Row k={tx("Subject", "বিষয়")} v={bookLabel(source, t, lang)} />
           <Row
             k={tx("Version", "ভার্সন")}
-            v={
-              source.medium === "bangla"
-                ? tx("Bangla medium", "বাংলা মাধ্যম")
-                : tx("English version", "ইংলিশ ভার্সন")
-            }
+            v={tx("Bangla medium", "বাংলা মাধ্যম")}
           />
           <Row k={tx("Chapter", "অধ্যায়")} v={chap} />
           <Row k={tx("Location", "অবস্থান")} v={pageLabel(source, tx)} />

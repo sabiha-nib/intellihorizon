@@ -7,6 +7,7 @@
 // Cost and abuse controls live here: per-student and judge-demo daily limits, optional daily/monthly spending caps,
 // a short-lived cache of validated answers, retries within limits, and per-call metadata logging (never the prompt,
 // the answer text or a key).
+import { RATE_LIMIT_COOLDOWN_MS, WINDOW_MS, rankByHealth, type CallRow } from "./health";
 import type { D1Database } from "@cloudflare/workers-types";
 
 import { type Route, type Task, classifyTask, route as pickRoute, routingPolicy } from "./crosscheck";
@@ -121,11 +122,13 @@ export async function generate(ctx: OrchestratorCtx, task: Task, msg: CallMessag
   const retries = num(ctx.env.AI_RETRIES, 1, 0, 3);
   let unusable: { text: string; provider: ProviderId; model: string; i: number } | null = null;
   // Every provider in route order, each followed by its same-key fallback models (e.g. a lighter Gemini model).
-  const tries: ProviderConfig[] = [];
+  const configured: ProviderConfig[] = [];
   for (const id of r.order) {
     const cfg = providerFor(ctx.env, id)!;
-    tries.push(cfg, ...(cfg.fallbackModels ?? []).map((model) => ({ ...cfg, model })));
+    configured.push(cfg, ...(cfg.fallbackModels ?? []).map((model) => ({ ...cfg, model })));
   }
+  // Models failing right now (by this app's own recent calls) are tried last instead of first.
+  const tries = rankByHealth(configured, await recentCalls(ctx.DB));
   const deadline = opts.deadlineAt ?? ctx.deadlineAt;
   for (let i = 0; i < tries.length; i++) {
     const cfg = tries[i];
@@ -161,6 +164,9 @@ export async function consult(ctx: OrchestratorCtx, group: string, r: Route, id:
   // A second opinion is optional, so a provider at its free-tier cap is simply not consulted.
   if (await overDailyCap(ctx.DB, cfg)) return null;
   if (await recentlyDown(ctx.DB, cfg)) return null;
+  // If this provider already failed earlier in this same request (e.g. the author call timed out on every Gemini model),
+  // don't make the student wait for it again just for a second opinion.
+  if (await failedInGroup(ctx.DB, group, id)) return null;
   const res = await callProvider(cfg, msg, { ...opts, deadlineAt: opts.deadlineAt ?? ctx.deadlineAt }, ctx.fetcher, num(ctx.env.AI_RETRIES, 1, 0, 3));
   await logCall(ctx, { group, task: r.task, strategy: r.strategy, role, cfg, res, status: res.ok ? "ok" : res.code });
   return res;
@@ -175,10 +181,30 @@ export async function consult(ctx: OrchestratorCtx, group: string, r: Route, id:
  * Circuit breaker: a model whose last three calls in the past five minutes all failed (timeout, overload, rate limit) is
  * skipped for now, so students don't wait for it on every question. It is tried again once the window has passed.
  */
+/** This app's AI calls in the last 30 minutes (all users): the evidence for provider health. */
+export async function recentCalls(DB: D1Database): Promise<CallRow[]> {
+  try {
+    return (await DB.prepare("SELECT provider, model, status, latency_ms, created_at FROM ai_requests WHERE created_at >= ? ORDER BY id DESC LIMIT 300").bind(new Date(Date.now() - WINDOW_MS).toISOString()).all<CallRow>()).results ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function failedInGroup(DB: D1Database, group: string, provider: ProviderId): Promise<boolean> {
+  try {
+    const r = await DB.prepare("SELECT COUNT(*) AS n FROM ai_requests WHERE request_group = ? AND provider = ? AND status IN ('timeout', 'provider_error', 'rate_limited')").bind(group, provider).first<{ n: number }>();
+    return Number(r?.n ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
 export async function recentlyDown(DB: D1Database, cfg: ProviderConfig): Promise<boolean> {
   try {
     const since = new Date(Date.now() - 5 * 60_000).toISOString();
-    const rows = (await DB.prepare("SELECT status FROM ai_requests WHERE provider = ? AND model = ? AND created_at >= ? ORDER BY id DESC LIMIT 3").bind(cfg.id, cfg.model, since).all<{ status: string }>()).results ?? [];
+    const rows = (await DB.prepare("SELECT status, created_at FROM ai_requests WHERE provider = ? AND model = ? AND created_at >= ? ORDER BY id DESC LIMIT 3").bind(cfg.id, cfg.model, since).all<{ status: string; created_at: string }>()).results ?? [];
+    // Back off after a rate limit: don't call the same model again for a minute.
+    if (rows[0]?.status === "rate_limited" && Date.now() - Date.parse(rows[0].created_at) < RATE_LIMIT_COOLDOWN_MS) return true;
     return rows.length === 3 && rows.every((x) => x.status === "timeout" || x.status === "provider_error" || x.status === "rate_limited");
   } catch {
     return false;

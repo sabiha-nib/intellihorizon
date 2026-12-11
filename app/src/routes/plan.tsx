@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { call } from "../components/auth/messages";
+import { WeekPlan } from "../components/app/WeekPlan";
 import { JourneyList, MissionList } from "../components/universe/dash";
 import { Frame } from "../components/universe/Shell";
 import { Loading, PageTitle, Panel, SectionTitle } from "../components/universe/ui";
@@ -55,6 +56,7 @@ function Plan() {
               <SectionTitle title={tx("Today's missions", "আজকের মিশন")} />
               <MissionList missions={d.missions} />
             </Panel>
+            <WeekPlan />
           </>
         )}
       </div>
