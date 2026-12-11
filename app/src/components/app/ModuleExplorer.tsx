@@ -15,10 +15,8 @@ export const EXPLORER: Group[] = [
     items: [
       { id: "library", to: "/learn", icon: "book", name: "Learning Library", blurb: { en: "Your subjects, book by book, chapter by chapter", bn: "তোমার বিষয়গুলো, বই ও অধ্যায় ধরে" } },
       { id: "tutor", to: "/tutor", icon: "tutor", name: "IntelliTutor", blurb: { en: "Ask anything; answers come from your book, with page references", bn: "যেকোনো প্রশ্ন করো; উত্তর আসে তোমার বই থেকে, পৃষ্ঠাসহ" } },
-      { id: "topics", to: "/topics", icon: "layers", name: "TopicWise", blurb: { en: "One topic at a time: material, practice and evidence", bn: "এক একটি টপিক: পাঠ, অনুশীলন ও প্রমাণ" } },
-      { id: "map", to: "/knowledge-map", icon: "map", name: "KnowledgeMap", blurb: { en: "See how chapters and topics fit together", bn: "অধ্যায় ও টপিক কীভাবে জুড়ে আছে দেখো" } },
-      { id: "concepts", to: "/concepts", icon: "spark", name: "ConceptConnect", blurb: { en: "Reviewed links between ideas, with the reason for each", bn: "ধারণাগুলোর যাচাই করা সংযোগ, কারণসহ" } },
-      { id: "formulas", to: "/formulas", icon: "pen", name: "FormulaVault", blurb: { en: "Checked formulas, each with its textbook page", bn: "যাচাই করা সূত্র, পাঠ্যবইয়ের পৃষ্ঠাসহ" } },
+      { id: "map", to: "/knowledge-map", icon: "map", name: "KnowledgeMap", blurb: { en: "Your chapters, book by book, coloured by what your answers show", bn: "বই ধরে তোমার অধ্যায়, উত্তরের প্রমাণ অনুযায়ী রঙে" } },
+      { id: "formulas", to: "/formulas", icon: "pen", name: "FormulaVault", blurb: { en: "Maths and science formulas by class and chapter", bn: "শ্রেণি ও অধ্যায় ধরে গণিত ও বিজ্ঞানের সূত্র" } },
     ],
   },
   {

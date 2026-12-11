@@ -35,7 +35,8 @@ export type ConceptDef = {
   subject: SubjectId;
   title: L;
   nctb: L;
-  route?: "/learn/fall" | "/learn/share" | "/learn/tree";
+  /** Former concept-lab route; the lab pages were removed in the 13 Dec 2026 release. */
+  route?: string;
   hook?: L;
   preview?: L;
   prereqs: string[];

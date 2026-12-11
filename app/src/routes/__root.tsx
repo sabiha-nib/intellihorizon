@@ -1,4 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { APPEARANCE_BOOT } from "../lib/appearance";
+import { cspNonce } from "../lib/csp-nonce";
 import { HeadContent, Link, Outlet, Scripts, createRootRouteWithContext, useRouter } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -120,8 +122,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" style={{ colorScheme: "light" }}>
+    <html lang="en" style={{ colorScheme: "light" }} suppressHydrationWarning>
       <head>
+        {/* Sets the light/dark appearance before first paint (no theme flash). Carries this request's CSP nonce. */}
+        <script nonce={cspNonce()} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT }} />
         <HeadContent />
       </head>
       <body>

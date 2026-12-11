@@ -358,7 +358,7 @@ function Done({ done, headingRef, form, onRetryAvatar }: { done: { avatar: "none
   const [retrying, setRetrying] = useState(false);
   const first = form.fullName.trim().split(/\s+/)[0] ?? "";
   return (
-    <AuthLayout title={tx(`Welcome, ${first}.`, `স্বাগতম, ${first}।`)} subtitle={tx("Your account is ready. Your sky will now follow you on any device you sign in to.", "তোমার অ্যাকাউন্ট তৈরি। যেকোনো ডিভাইসে সাইন ইন করলে তোমার আকাশ সাথে থাকবে।")}>
+    <AuthLayout title={tx(`Welcome, ${first}.`, `স্বাগতম, ${first}।`)} subtitle={tx("Your account is ready. Your progress will now follow you on any device you sign in to.", "তোমার অ্যাকাউন্ট তৈরি। যেকোনো ডিভাইসে সাইন ইন করলে তোমার অগ্রগতি সাথে থাকবে।")}>
       <h2 ref={headingRef} tabIndex={-1} className="sr-only">{tx("Account created", "অ্যাকাউন্ট তৈরি হয়েছে")}</h2>
       <div className="space-y-4">
         {done.avatar === "failed" && (

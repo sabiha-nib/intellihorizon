@@ -272,7 +272,7 @@ function Security() {
         <AuthButton type="button" tone="quiet" loading={busy === "out"} onClick={() => void out(false)}>{tx("Sign out", "সাইন আউট")}</AuthButton>
         <AuthButton type="button" tone="quiet" loading={busy === "all"} onClick={() => void out(true)}>{tx("Sign out everywhere", "সব জায়গা থেকে সাইন আউট")}</AuthButton>
       </div>
-      <p className="mt-3 text-sm text-ink-mid">{tx("Signing out keeps your account and your sky. On a shared phone, always sign out when you finish.", "সাইন আউট করলে অ্যাকাউন্ট ও আকাশ থেকেই যায়। শেয়ার করা ফোনে কাজ শেষে সবসময় সাইন আউট করো।")}</p>
+      <p className="mt-3 text-sm text-ink-mid">{tx("Signing out keeps your account and your progress. On a shared phone, always sign out when you finish.", "সাইন আউট করলে অ্যাকাউন্ট ও অগ্রগতি থেকেই যায়। শেয়ার করা ফোনে কাজ শেষে সবসময় সাইন আউট করো।")}</p>
     </Section>
   );
 }

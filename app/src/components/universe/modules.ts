@@ -19,7 +19,7 @@ export const PRIMARY: { to: string; icon: IconName; label: L; match: string[] }[
     to: "/learn",
     icon: "learn",
     label: { en: "Learn", bn: "শেখো" },
-    match: ["/learn", "/subjects", "/books", "/chapters", "/path", "/knowledge-map", "/topics"],
+    match: ["/learn", "/subjects", "/books", "/chapters", "/path", "/knowledge-map"],
   },
   {
     to: "/practice",
@@ -42,8 +42,7 @@ export const MODULES: Module[] = [
   { id: "exam", to: "/exam-arena", icon: "shield", group: "assess", label: { en: "ExamArena", bn: "পরীক্ষা অঙ্গন" }, blurb: { en: "Chapter readiness from four visible factors, then a timed exam", bn: "চারটি দৃশ্যমান কারণে অধ্যায়ের প্রস্তুতি, তারপর সময় বাঁধা পরীক্ষা" } },
   { id: "cards", to: "/cards", icon: "revision", group: "you", label: { en: "MemoryCards", bn: "মেমরি কার্ড" }, blurb: { en: "Flashcards from your book's definitions, spaced for recall", bn: "বইয়ের সংজ্ঞা থেকে ফ্ল্যাশকার্ড, মনে রাখার মতো বিরতিতে" } },
   { id: "notes", to: "/notes", icon: "pen", group: "you", label: { en: "SmartNotes", bn: "স্মার্ট নোট" }, blurb: { en: "Your own private notes, searchable, tied to chapters", bn: "তোমার নিজের ব্যক্তিগত নোট, খোঁজা যায়, অধ্যায়ের সঙ্গে যুক্ত" } },
-  { id: "formulas", to: "/formulas", icon: "book", group: "learn", label: { en: "FormulaVault", bn: "সূত্র ভান্ডার" }, blurb: { en: "Checked formulas, each with its textbook page", bn: "যাচাই করা সূত্র, প্রতিটির পাঠ্যবইয়ের পৃষ্ঠাসহ" } },
-  { id: "concepts", to: "/concepts", icon: "map", group: "learn", label: { en: "ConceptConnect", bn: "ধারণা সংযোগ" }, blurb: { en: "Reviewed links between topics, with the reason for each", bn: "টপিকের মধ্যে যাচাই করা সংযোগ, প্রতিটির কারণসহ" } },
+  { id: "formulas", to: "/formulas", icon: "book", group: "learn", label: { en: "FormulaVault", bn: "সূত্র ভান্ডার" }, blurb: { en: "Maths and science formulas by class and chapter", bn: "শ্রেণি ও অধ্যায় ধরে গণিত ও বিজ্ঞানের সূত্র" } },
   { id: "summary", to: "/summary", icon: "layers", group: "learn", label: { en: "IntelliSummary", bn: "ইন্টেলিসারাংশ" }, blurb: { en: "Chapter summaries copied from the book's own sentences", bn: "বইয়ের নিজের বাক্য থেকে অধ্যায়ের সারাংশ" } },
   { id: "reflect", to: "/reflect", icon: "sun", group: "you", label: { en: "Reflection", bn: "প্রতিফলন" }, blurb: { en: "Write what you learned and what to revisit", bn: "কী শিখলে আর কী আবার দেখবে লেখো" } },
   { id: "share", to: "/share", icon: "user", group: "you", label: { en: "Teacher and parent access", bn: "শিক্ষক ও অভিভাবকের প্রবেশ" }, blurb: { en: "Share a progress summary with an expiring code", bn: "মেয়াদি কোড দিয়ে অগ্রগতির সারাংশ দেখাও" } },
@@ -54,14 +53,6 @@ export const MODULES: Module[] = [
     group: "practise",
     label: { en: "IntelliQuiz", bn: "ইন্টেলিকুইজ" },
     blurb: { en: "Daily Five, mistake replay, topic practice and timed exam simulation", bn: "দৈনিক পাঁচ, ভুল আবার করা, টপিক অনুশীলন ও সময় বাঁধা পরীক্ষা" },
-  },
-  {
-    id: "topics",
-    to: "/topics",
-    icon: "layers",
-    group: "learn",
-    label: { en: "Topics", bn: "টপিক" },
-    blurb: { en: "Topic by topic: material, practice, evidence and revision", bn: "টপিক ধরে: উপাদান, অনুশীলন, প্রমাণ ও পুনরালোচনা" },
   },
   {
     id: "horizon",
@@ -119,17 +110,6 @@ export const MODULES: Module[] = [
     group: "you",
     label: { en: "Saved notes", bn: "সংরক্ষিত নোট" },
     blurb: { en: "Passages and questions you kept", bn: "তোমার রাখা অংশ ও প্রশ্ন" },
-  },
-  {
-    id: "lab",
-    to: "/sky",
-    icon: "spark",
-    group: "learn",
-    label: { en: "Concept lab", bn: "ধারণা ল্যাব" },
-    blurb: {
-      en: "Hands-on ideas, not tied to a chapter",
-      bn: "হাতেকলমে ধারণা, কোনো অধ্যায়ের সঙ্গে বাঁধা নয়",
-    },
   },
   {
     id: "practice",

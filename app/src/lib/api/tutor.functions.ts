@@ -38,16 +38,6 @@ async function guard() {
   return { DB, me, error: null } as const;
 }
 
-const LESSONS: { key: "fall" | "share" | "tree"; route: "/learn/fall" | "/learn/share" | "/learn/tree"; words: string[] }[] = [
-  { key: "fall", route: "/learn/fall", words: ["gravity", "free fall", "falling", "fall", "অভিকর্ষ", "পড়ন্ত", "মুক্তভাবে"] },
-  { key: "share", route: "/learn/share", words: ["fraction", "denominator", "numerator", "ভগ্নাংশ", "লব", "হর"] },
-  { key: "tree", route: "/learn/tree", words: ["photosynthesis", "photosynthesi", "chlorophyll", "সালোকসংশ্লেষণ", "ক্লোরোফিল"] },
-];
-function lessonFor(q: string) {
-  const low = toAsciiDigits(q.toLowerCase());
-  const l = LESSONS.find((x) => x.words.some((w) => low.includes(w)));
-  return l ? { route: l.route, key: l.key } : null;
-}
 
 const CONFUSED = /(বুঝিনি|বুঝতে পারছি না|বুঝলাম না|বুঝি নাই|আবার বলো|সহজ করে|don'?t understand|do not understand|confus|not clear|still lost|simpler|explain again)/i;
 
@@ -205,7 +195,7 @@ export const ask = createServerFn({ method: "POST" })
       scope: { grade: student.grade, medium: student.medium, textbookId: selected.textbookId, chapterId: selected.chapterId, booksInScope: 0, subjectKey: selected.subjectId },
       subject: { subjectId: selected.subjectId, from: selected.subjectId ? "selected" : null, book: null },
       offering: offering ? { grade: offering.grade, medium: offering.medium, status: offering.status } : null,
-      practice: null, lesson: lessonFor(question),
+      practice: null, lesson: null,
     };
     const langInfo = detectLanguage(question);
     const teachMode = teachingMode(data.persona, data.style);

@@ -2,6 +2,7 @@
 // teacher/parent sharing, ExamArena readiness, the Learning Twin and the improvement view, plus admin QuestionGen.
 // Rules: students only ever see checked/teacher-reviewed curriculum records and STUDENT_VISIBLE passages; private
 // study data (notes, reflections, tutor conversations, uploads) never leaves the student's account, including via sharing.
+import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -282,7 +283,7 @@ export const summaryChapters = createServerFn({ method: "GET" }).handler(async (
   const { DB } = bindings();
   if (!DB) return fail("unavailable_now");
   const rows = (await DB.prepare(`SELECT c.id, c.title, c.position, t.title AS book_title, t.subject_key, COUNT(p.id) AS n FROM chapters c JOIN textbooks t ON t.id = c.textbook_id
-      JOIN passages p ON p.textbook_id = t.id AND p.page BETWEEN c.start_page AND c.end_page WHERE ${REVIEWED_VISIBLE} GROUP BY c.id, t.subject_key, t.title ORDER BY t.subject_key, c.position`).all()).results ?? [];
+      JOIN passages p ON p.textbook_id = t.id AND p.page BETWEEN c.start_page AND c.end_page WHERE ${REVIEWED_VISIBLE} AND ${realChapterSql()} GROUP BY c.id, t.subject_key, t.title ORDER BY t.subject_key, c.position`).all()).results ?? [];
   return { ok: true as const, chapters: rows as { id: string; title: string; position: number; book_title: string; subject_key: string; n: number }[] };
 });
 

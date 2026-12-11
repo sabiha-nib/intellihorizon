@@ -67,7 +67,7 @@ function SubjectPage() {
               [tx("Practice answers", "অনুশীলনের উত্তর"), String(data.mine.attempts)],
               [tx("Right", "সঠিক"), data.mine.attempts ? `${data.mine.correct} (${pct(data.mine.correct, data.mine.attempts)}%)` : "0"],
               [tx("Tutor conversations", "টিউটরের সাথে কথোপকথন"), String(data.mine.threads)],
-              [tx("Chapters opened", "খোলা অধ্যায়"), `${data.mine.opened.length} / ${data.chapters.length}`],
+              data.mine.completed ? [tx("Chapters completed", "সম্পন্ন অধ্যায়"), `${data.mine.completed.length} / ${data.chapters.length}`] : [tx("Chapters opened", "খোলা অধ্যায়"), `${data.mine.opened.length} / ${data.chapters.length}`],
             ].map(([k, v]) => (
               <div key={k} className={`${card} p-4`}><dt className="text-sm text-ink-mid">{k}</dt><dd className="font-display mt-1 text-xl font-bold tabular-nums">{v}</dd></div>
             ))}
@@ -92,16 +92,17 @@ function SubjectPage() {
                 {chs.map((c) => {
                   const st = data.mine?.stats[c.id];
                   const opened = data.mine?.opened.includes(c.id);
+                  const done = data.mine?.completed?.includes(c.id) ?? false;
                   const printed = reg && c.start_page !== null && c.end_page !== null ? `${c.start_page - reg.pageOffset}–${c.end_page - reg.pageOffset}` : null;
                   return (
                     <li key={c.id}>
-                      <Link to="/chapters/$chapterId" params={{ chapterId: c.id }} className="flex items-start gap-3 rounded-[14px] border border-ink-low/15 p-3 hover:border-ink">
-                        <span className="mt-0.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-paper px-1.5 text-xs font-bold tabular-nums">{c.position}</span>
+                      <Link to="/chapters/$chapterId" params={{ chapterId: c.id }} className="flex items-start gap-3 rounded-[14px] border border-line p-3 transition-colors hover:border-line-strong hover:bg-lilac/50" data-testid="chapter-row" data-done={done ? "1" : undefined}>
+                        <span className={`mt-0.5 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums ${done ? "bg-sage-fill text-[#191d23]" : "bg-paper"}`}>{done ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-label={tx("Completed", "সম্পন্ন")}><path d="M5 12.5 10 17l9-10" /></svg> : c.position}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold leading-snug" lang={b.language}>{c.label ? `${c.label}: ` : ""}{c.title}</span>
                           <span className="block text-xs text-ink-mid">
                             {printed && tx(`pages ${printed}`, `পৃষ্ঠা ${printed}`)}
-                            {opened && <> · {tx("opened", "খোলা হয়েছে")}</>}
+                            {done ? <> · <span className="font-semibold text-sage">{tx("completed", "সম্পন্ন")}</span></> : opened && <> · {tx("opened", "খোলা হয়েছে")}</>}
                             {st && <> · {tx(`${st.correct}/${st.attempts} right`, `${st.attempts}টির ${st.correct}টি সঠিক`)}</>}
                             {c.questions > 0 && <> · {tx(`${c.questions} questions`, `${c.questions}টি প্রশ্ন`)}</>}
                           </span>

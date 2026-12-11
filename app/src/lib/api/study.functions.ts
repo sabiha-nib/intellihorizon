@@ -1,6 +1,7 @@
 // Server functions for study goals with the weekly plan, and the opt-in weekly leaderboard. Each reads only the
 // signed-in student's own rows (the leaderboard reads opted-in aliases and weekly XP, nothing else). The rules live in
 // src/lib/learning/study.ts.
+import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -102,7 +103,7 @@ export const getStudyPlan = createServerFn({ method: "GET" }).handler(async () =
     ? ((
         await g.DB.prepare(
           `SELECT c.id, c.title, c.position, c.textbook_id, (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AS available
-       FROM chapters c WHERE c.textbook_id IN (${bookIds.map(() => "?").join(",")})`,
+       FROM chapters c WHERE c.textbook_id IN (${bookIds.map(() => "?").join(",")}) AND ${realChapterSql()}`,
         )
           .bind(...bookIds)
           .all<{

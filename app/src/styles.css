@@ -154,6 +154,11 @@
   --color-fog: #dedcdc;
   --color-night: #191d23;
   --color-night-soft: #20252d;
+  --color-sage: #46683f;
+  --color-sage-fill: #8fae87;
+  --color-sage-soft: #eaf1e6;
+  --color-sage-line: #c8d8c2;
+  --color-pink-text: #a8336a;
 
   /* Legacy aliases */
   --color-night-0: #f7f6f6;
@@ -410,4 +415,169 @@ html[data-motion="reduce"] .ih-enter, html[data-motion="reduce"] .ih-grow { anim
 
 /* Tutor composer: the box shows focus, so the field inside doesn't draw a second ring. */
 .ih-app form:focus-within > textarea#ask:focus-visible { outline: none; box-shadow: none; }
-.ih-app form:has(> textarea#ask):focus-within { border-color: #f9a8d4; box-shadow: 0 0 0 3px rgba(249, 168, 212, 0.18); }
+
+/* ───────────── Sage accent (Dec 2026) ─────────────
+ * Sage is the colour of progress: completion, streaks, "done", positive change. Pink stays the colour of focus,
+ * selection and the single highlight. A component uses one of them as its accent, never both as competing primaries.
+ * Dark: sage text #A9C4A0 on #20252D 9.1:1, on #191D23 9.9:1. Light: sage text #46683F on #FFFFFF 6.4:1. */
+body:has(.ih-app), .ih-app {
+  --color-sage: #a9c4a0;
+  --color-sage-fill: #9cb894;
+  --color-sage-soft: #1f2a23;
+  --color-sage-line: #344536;
+  --color-pink-text: #f9a8d4;
+  --ih-track: #2d343e;
+  --ih-surface-2: #262c35;
+}
+
+/* ───────────── Light appearance (signed-in app only) ─────────────
+ * Chosen with the toggle (stored in localStorage "ih-theme") or, with no choice, the system preference. Set on <html>
+ * as data-appearance before first paint by the boot script in __root.tsx, so there is no flash. The landing page
+ * (.ih-home) is never touched. Not an inversion: warm-neutral paper surfaces, charcoal text, a charcoal primary
+ * action, pink kept for highlights (deep pink #A8336A for text: 6.6:1 on white), sage for progress.
+ * Text: ink #191D23 16.9:1 on white · ink-mid #465C65 7.1:1 · ink-low #5A6670 5.9:1 (5.4:1 on canvas #F6F5F3). */
+html[data-appearance="light"] body:has(.ih-app), html[data-appearance="light"] .ih-app {
+  --color-canvas: #f6f5f3;
+  --color-sheet: #ffffff;
+  --color-ink: #191d23;
+  --color-ink-mid: #465c65;
+  --color-ink-low: #5a6670;
+  --color-lilac: #eef1f2;
+  --color-lilac-2: #e3e8ea;
+  --color-line: #e3e1df;
+  --color-line-strong: #c9c2c8;
+  --color-brand: #191d23;
+  --color-brand-deep: #000000;
+  --color-brand-soft: #fce7f3;
+  --color-paper: #eef1f2;
+  --color-mint: #0d7a62;
+  --color-mint-soft: #e3f2ee;
+  --color-amber: #8a5a0e;
+  --color-amber-soft: #fcf1dc;
+  --color-pink: #a8336a;
+  --color-pink-soft: #fce7f3;
+  --color-blush: #fce7f3;
+  --color-again: #b43a2e;
+  --color-again-soft: #fbe9e6;
+  --color-right: #0d7a62;
+  --color-thread: #191d23;
+  --color-thread-deep: #000000;
+  --color-cloth: #191d23;
+  --color-cloth-mid: #465c65;
+  --color-cloth-low: #5a6670;
+  --color-night-0: #f6f5f3;
+  --color-night-1: #ffffff;
+  --color-night-2: #eef1f2;
+  --color-stitch: #c9c2c8;
+  --color-sage: #46683f;
+  --color-sage-fill: #8fae87;
+  --color-sage-soft: #eaf1e6;
+  --color-sage-line: #c8d8c2;
+  --color-pink-text: #a8336a;
+  --ih-track: #e6e3e1;
+  --ih-surface-2: #f1f3f4;
+  --shadow-quiet: 0 1px 2px rgba(25, 29, 35, 0.05);
+  --shadow-lift: 0 1px 2px rgba(25, 29, 35, 0.05), 0 18px 40px -26px rgba(25, 29, 35, 0.28);
+  color-scheme: light;
+}
+html[data-appearance="light"] body:has(.ih-app) { background: #f6f5f3; }
+html[data-appearance="light"] .ih-app { color: #191d23; background: #f6f5f3; }
+html[data-appearance="light"] .ih-app::before {
+  background: radial-gradient(70% 100% at 60% -30%, rgba(249, 168, 212, 0.16), rgba(197, 186, 196, 0.06) 45%, rgba(246, 245, 243, 0) 75%);
+}
+html[data-appearance="light"] .ih-app ::selection { background: rgba(249, 168, 212, 0.45); color: #191d23; }
+html[data-appearance="light"] .ih-app :focus-visible { outline-color: #a8336a; }
+/* Charcoal fills carry white labels in light mode; pastel fills keep charcoal labels. */
+html[data-appearance="light"] .ih-app :is(.bg-brand, .bg-thread, .bg-ink, .bg-cloth),
+html[data-appearance="light"] .ih-app :is(.bg-brand, .bg-thread, .bg-ink, .bg-cloth) :is(.text-white, .text-sheet, .text-ink) { color: #ffffff; }
+html[data-appearance="light"] .ih-app .bg-white { background-color: #ffffff; }
+html[data-appearance="light"] .ih-app .border-white { border-color: #ffffff; }
+/* Shell */
+html[data-appearance="light"] .ih-sidebar { background: #fbfaf9; border-right-color: #e3e1df; }
+html[data-appearance="light"] .ih-nav-item { color: #465c65; }
+html[data-appearance="light"] .ih-nav-item:hover { background: #eef1f2; color: #191d23; }
+html[data-appearance="light"] .ih-nav-item[aria-current="page"] { background: #ffffff; color: #191d23; box-shadow: inset 0 0 0 1px #e3e1df, 0 1px 2px rgba(25, 29, 35, 0.05); }
+html[data-appearance="light"] .ih-nav-item[aria-current="page"] .ih-nav-ico { color: #a8336a; }
+html[data-appearance="light"] .ih-nav-sub { color: #5a6670; }
+html[data-appearance="light"] .ih-nav-sub:hover, html[data-appearance="light"] .ih-nav-sub[aria-current="page"] { color: #191d23; background: #eef1f2; }
+html[data-appearance="light"] .ih-nav-sub[aria-current="page"]::before { background: #a8336a; }
+html[data-appearance="light"] .ih-topbar { background: rgba(246, 245, 243, 0.88); border-bottom-color: #e3e1df; }
+html[data-appearance="light"] .ih-tabbar { background: rgba(251, 250, 249, 0.96); border-top-color: #e3e1df; }
+html[data-appearance="light"] .ih-side-scroll { scrollbar-color: #d6d3d1 transparent; }
+/* Buttons */
+html[data-appearance="light"] .ih-cta { background: #191d23; color: #ffffff; }
+html[data-appearance="light"] .ih-cta:hover { background: #2c323b; }
+html[data-appearance="light"] .ih-btn-quiet { border-color: #c9c2c8; color: #191d23; }
+html[data-appearance="light"] .ih-btn-quiet:hover { background: #eef1f2; border-color: #98939a; }
+/* Cards */
+html[data-appearance="light"] .ih-app a.ih-card-link:hover { border-color: #c9c2c8; background-color: #ffffff; box-shadow: 0 1px 2px rgba(25, 29, 35, 0.05), 0 12px 28px -20px rgba(25, 29, 35, 0.3); }
+html[data-appearance="light"] .ih-app-hero { background:
+    radial-gradient(90% 120% at 85% 130%, rgba(249, 168, 212, 0.28), rgba(197, 186, 196, 0.12) 40%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #ffffff 0%, #fbf9f9 100%);
+  border-color: #e3e1df; box-shadow: 0 1px 2px rgba(25, 29, 35, 0.05), 0 24px 48px -32px rgba(25, 29, 35, 0.25); }
+html[data-appearance="light"] .ih-gradient-word { background: linear-gradient(90deg, #a8336a, #c25a8c 55%, #7b6a7a); -webkit-background-clip: text; background-clip: text; }
+html[data-appearance="light"] .ih-app :is(input, textarea, select)::placeholder { color: #6b7480; }
+/* Hard-coded dark utility classes written for the night theme, remapped once here. */
+html[data-appearance="light"] .ih-app :is(.text-white, .hover\:text-white:hover, .text-white\/90, .text-white\/85) { color: #191d23; }
+html[data-appearance="light"] .ih-app :is(.bg-\[\#2a3039\], .bg-\[\#1d2128\], .bg-\[\#232932\], .bg-\[\#1f242b\], .bg-\[\#323943\], .bg-\[\#2b3139\], .bg-\[\#2a2f38\], .hover\:bg-\[\#1f242b\]:hover) { background-color: #eef1f2; }
+html[data-appearance="light"] .ih-app :is(.border-\[\#2c323b\], .border-\[\#262b33\], .border-\[\#3a414b\], .border-\[\#4a525d\], .hover\:border-\[\#3a414b\]:hover) { border-color: #e3e1df; }
+html[data-appearance="light"] .ih-app .text-\[\#4a525d\] { color: #5a6670; }
+html[data-appearance="light"] .ih-app :is(.text-\[\#f9a8d4\], .text-\[\#fce7f3\]) { color: #a8336a; }
+html[data-appearance="light"] .ih-app :is(.bg-\[\#f9a8d4\], .bg-\[\#fce7f3\]) :is(.text-white) { color: #191d23; }
+html[data-appearance="light"] .ih-app .bg-\[\#f9a8d4\].text-\[\#191d23\] { color: #191d23; }
+html[data-appearance="light"] .ih-app .bg-\[\#fce7f3\].text-\[\#191d23\] { color: #191d23; }
+
+/* Theme toggle */
+.ih-theme-toggle { display: inline-flex; height: 40px; width: 40px; align-items: center; justify-content: center; border-radius: 999px;
+  color: var(--color-ink-mid); transition: background-color var(--ih-fast) var(--ih-ease), color var(--ih-fast) var(--ih-ease); }
+.ih-theme-toggle:hover { background: var(--ih-surface-2); color: var(--color-ink); }
+
+/* Dashboard */
+.ih-kicker { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.ih-hello { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.028em; line-height: 1.04; }
+.ih-hello em { font-family: var(--font-editorial); font-style: italic; font-weight: 500; letter-spacing: -0.01em; }
+.ih-panel { background: var(--color-sheet); border: 1px solid var(--color-line); border-radius: 20px; box-shadow: var(--shadow-quiet); }
+.ih-track { background: var(--ih-track); }
+
+/* ───────────── IntelliTutor ─────────────
+ * The conversation is the page. Tutor answers read as a document (no bubble), student turns are compact blush
+ * bubbles, the composer is one card holding the field, attachments and send. */
+.ih-composer { border: 1px solid var(--color-line-strong); background: var(--color-sheet); border-radius: 24px; padding: 6px 8px 6px 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 20px 44px -28px rgba(0, 0, 0, 0.75);
+  transition: border-color var(--ih-fast) var(--ih-ease), box-shadow var(--ih-fast) var(--ih-ease); }
+.ih-composer:focus-within { border-color: #f9a8d4; box-shadow: 0 0 0 3px rgba(249, 168, 212, 0.16), 0 20px 44px -28px rgba(0, 0, 0, 0.75); }
+.ih-app .ih-composer textarea#ask:focus-visible { outline: none; box-shadow: none; }
+.ih-app .ih-composer textarea::placeholder { color: var(--color-ink-low); }
+.ih-send { background: #fce7f3; color: #191d23; }
+.ih-send:not(:disabled):hover { background: #ffffff; }
+.ih-student-bubble { background: var(--color-pink-soft); color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--color-pink-text) 18%, transparent); border-radius: 20px 20px 6px 20px; }
+.ih-tutor-mark { background: linear-gradient(135deg, #fce7f3, #f9a8d4); color: #191d23; margin-top: 2px; }
+.ih-answer { font-size: 16px; line-height: 1.72; color: var(--color-ink); }
+.ih-answer :where(p + p) { margin-top: 0.8em; }
+.ih-answer :where(ul, ol) { padding-left: 1.25em; }
+.ih-answer :where(ul) { list-style: disc; } .ih-answer :where(ol) { list-style: decimal; }
+.ih-answer :where(li + li) { margin-top: 0.3em; }
+.ih-answer :where(blockquote) { border-left: 3px solid var(--color-line-strong); padding-left: 0.9em; color: var(--color-ink-mid); }
+.ih-answer :where(table) { border-collapse: collapse; font-size: 14.5px; display: block; overflow-x: auto; }
+.ih-answer :where(th, td) { border: 1px solid var(--color-line); padding: 6px 10px; text-align: left; }
+.ih-answer :where(pre) { background: var(--ih-surface-2); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-size: 14px; }
+.ih-answer .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.ih-dots { display: inline-flex; gap: 4px; }
+.ih-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--color-pink-text); opacity: 0.35; animation: ih-dot 1.1s infinite ease-in-out; }
+.ih-dots i:nth-child(2) { animation-delay: 0.15s; } .ih-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ih-dot { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ih-dots i { animation: none; opacity: 0.7; } }
+.ih-dock { background: linear-gradient(180deg, rgba(25, 29, 35, 0) 0%, var(--color-canvas) 38%); }
+.ih-chatbar { background: color-mix(in srgb, var(--color-canvas) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-line); }
+html[data-appearance="light"] .ih-composer { box-shadow: 0 1px 2px rgba(25, 29, 35, 0.05), 0 18px 40px -28px rgba(25, 29, 35, 0.35); }
+html[data-appearance="light"] .ih-composer:focus-within { border-color: #a8336a; box-shadow: 0 0 0 3px rgba(249, 168, 212, 0.35); }
+html[data-appearance="light"] .ih-send { background: #191d23; color: #ffffff; }
+html[data-appearance="light"] .ih-send:not(:disabled):hover { background: #2c323b; }
+html[data-appearance="light"] .ih-dock { background: linear-gradient(180deg, rgba(246, 245, 243, 0) 0%, #f6f5f3 38%); }
+
+/* KnowledgeMap nodes */
+.ih-node { cursor: pointer; outline: none; }
+.ih-node .ih-node-c { transition: stroke-width var(--ih-fast) var(--ih-ease); }
+.ih-node:hover .ih-node-c { stroke-width: 3.25; }
+.ih-node:hover .ih-node-halo { opacity: 0.12; }
+.ih-node:focus-visible .ih-node-halo { opacity: 0.35; }

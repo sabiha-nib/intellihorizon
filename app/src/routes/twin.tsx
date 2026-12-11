@@ -9,7 +9,7 @@ import { startQuiz } from "../lib/api/quiz.functions";
 import { twinData, twinFeedback } from "../lib/api/studio.functions";
 import type { TopicState } from "../lib/learning/quiz";
 import { useLearner } from "../lib/store";
-import { STATE } from "./topics.index";
+import { STATE } from "../lib/learning/topic-state";
 
 export const Route = createFileRoute("/twin")({
   head: () => ({ meta: [{ title: "Learning Twin | IntelliHorizon" }] }),
@@ -53,7 +53,7 @@ function Twin() {
           <section className="space-y-3"><h2 className="font-display text-xl font-bold">{tx("Topics", "টপিক")}</h2>
             {d.topics.length === 0 ? <EmptyState title={tx("No reviewed topics yet", "এখনো পর্যালোচিত টপিক নেই")} body={tx("Topics appear once they've been checked.", "যাচাই হলে টপিক আসবে।")} /> : d.topics.map((tp) => (
               <article key={tp.id} className={`${card} space-y-2 p-5`} data-testid="twin-topic">
-                <div className="flex flex-wrap items-baseline justify-between gap-2"><Link to="/topics/$topicId" params={{ topicId: tp.id }} className="font-display text-lg font-bold underline-offset-4 hover:underline" lang="bn">{tp.title}</Link><span className="rounded-full bg-lilac px-2.5 py-0.5 text-sm font-semibold">{t(STATE[tp.state as TopicState].label)}</span></div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-display text-lg font-bold" lang="bn">{tp.title}</span><span className="rounded-full bg-lilac px-2.5 py-0.5 text-sm font-semibold">{t(STATE[tp.state as TopicState].label)}</span></div>
                 <p className="text-sm text-ink-mid">{t(STATE[tp.state as TopicState].means)}</p>
                 <p className="text-sm">{tx(`Evidence: ${tp.coverage.answered} answers; ${tp.coverage.distinctCorrect} of ${tp.coverage.distinctQuestions} different questions right at least once; ${tp.coverage.due} due for review.`, `প্রমাণ: ${tp.coverage.answered}টি উত্তর; ${tp.coverage.distinctQuestions}টি ভিন্ন প্রশ্নের ${tp.coverage.distinctCorrect}টি অন্তত একবার ঠিক; ${tp.coverage.due}টি রিভিউ বাকি।`)}</p>
                 <div className="flex flex-wrap gap-2">

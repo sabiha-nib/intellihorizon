@@ -48,7 +48,7 @@ function SignIn() {
   };
 
   return (
-    <AuthLayout title={tx("Welcome back", "আবার স্বাগতম")} subtitle={tx("Sign in to pick up your sky where you left it.", "যেখানে থেমেছিলে সেখান থেকে শুরু করতে সাইন ইন করো।")}>
+    <AuthLayout title={tx("Welcome back", "আবার স্বাগতম")} subtitle={tx("Sign in to pick up where you left off.", "যেখানে থেমেছিলে সেখান থেকে শুরু করতে সাইন ইন করো।")}>
       <form onSubmit={submit} noValidate className="space-y-6">
         {notice === "created" && <FormAlert tone="success">{tx("Your account was created. Sign in to continue.", "তোমার অ্যাকাউন্ট তৈরি হয়েছে। চালিয়ে যেতে সাইন ইন করো।")}</FormAlert>}
         {notice === "expired" && <FormAlert tone="info">{tx("Your session ended. Please sign in again.", "তোমার সেশন শেষ হয়েছে। আবার সাইন ইন করো।")}</FormAlert>}

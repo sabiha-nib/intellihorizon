@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { completedChapterIds } from "../learning/completion.server";
+import { realChapterSql } from "../curriculum/answer-key";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 
@@ -42,7 +44,21 @@ export const getCatalog = createServerFn({ method: "POST" })
     const offering = offeringFor(grade, medium);
     const books: CatalogBook[] = offering ? await catalog(DB, grade, medium) : [];
     const subjects = subjectsForGrade(grade).map((s) => ({ id: s.id, label: s.label, short: s.short, hue: s.hue, books: books.filter((b) => b.subject_key === s.id) }));
-    return { ok: true as const, grade, medium, offering, supportedGrades: SUPPORTED_GRADES, profileGrade: ctx?.grade ?? null, profileCurriculum: ctx?.curriculum ?? null, subjects, books };
+    // The signed-in student's verified chapter completions per subject (null: completion tracking not available).
+    let completed: Record<string, number> | null = null;
+    if (me && books.length) {
+      const done = await completedChapterIds(DB, me.id);
+      if (done) {
+        completed = {};
+        if (done.size) {
+          const ids = [...done];
+          const rows = (await DB.prepare(`SELECT t.subject_key, COUNT(*) AS n FROM chapters c JOIN textbooks t ON t.id = c.textbook_id WHERE c.id IN (${ids.map(() => "?").join(",")}) AND c.textbook_id IN (${books.map(() => "?").join(",")}) AND ${realChapterSql()} GROUP BY t.subject_key`)
+            .bind(...ids, ...books.map((b) => b.id)).all<{ subject_key: string; n: number }>()).results ?? [];
+          for (const r of rows) completed[r.subject_key] = Number(r.n);
+        }
+      }
+    }
+    return { ok: true as const, grade, medium, offering, supportedGrades: SUPPORTED_GRADES, profileGrade: ctx?.grade ?? null, profileCurriculum: ctx?.curriculum ?? null, subjects, books, completed };
   });
 
 /** One subject: its books (Bangla 1st Paper has two), chapters, and the signed-in student's own activity in it. */
@@ -65,10 +81,10 @@ export const getSubject = createServerFn({ method: "POST" })
       ? (await DB.prepare(
           `SELECT c.id, c.textbook_id, c.position, c.label, c.title, c.start_page, c.end_page,
                   (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AS questions
-             FROM chapters c WHERE c.textbook_id IN (${ids.map(() => "?").join(",")}) ORDER BY c.textbook_id, c.position`,
+             FROM chapters c WHERE c.textbook_id IN (${ids.map(() => "?").join(",")}) AND ${realChapterSql()} ORDER BY c.textbook_id, c.position`,
         ).bind(...ids).all<{ id: string; textbook_id: string; position: number; label: string | null; title: string; start_page: number | null; end_page: number | null; questions: number }>()).results ?? []
       : [];
-    let mine: { attempts: number; correct: number; due: number; threads: number; saved: number; opened: string[]; stats: Record<string, { attempts: number; correct: number; last: string }> } | null = null;
+    let mine: { attempts: number; correct: number; due: number; threads: number; saved: number; opened: string[]; completed: string[] | null; stats: Record<string, { attempts: number; correct: number; last: string }> } | null = null;
     if (me) {
       const stats = await myChapterStats(DB, me.id, chapters.map((c) => c.id));
       const [due, threads, saved, opened] = await Promise.all([
@@ -81,7 +97,10 @@ export const getSubject = createServerFn({ method: "POST" })
       mine = {
         attempts: all.reduce((n, x) => n + x.attempts, 0), correct: all.reduce((n, x) => n + x.correct, 0), due: due?.n ?? 0, threads: threads?.n ?? 0, saved: saved?.n ?? 0,
         opened: (opened.results ?? []).map((r) => r.chapter_id), stats: Object.fromEntries(stats),
+        completed: null,
       };
+      const done = await completedChapterIds(DB, me.id, chapters.map((c) => c.id));
+      mine.completed = done ? [...done] : null;
     }
     return { ok: true as const, subject, grade, medium, offering, inClass, books, chapters, mine };
   });
@@ -107,7 +126,7 @@ export const getBook = createServerFn({ method: "POST" })
       `SELECT c.id, c.textbook_id, c.position, c.label, c.title, c.start_page, c.end_page,
               (SELECT COUNT(*) FROM objectives o WHERE o.chapter_id = c.id) AS objectives,
               (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AS questions
-         FROM chapters c WHERE c.textbook_id = ? ORDER BY c.position`,
+         FROM chapters c WHERE c.textbook_id = ? AND ${realChapterSql()} ORDER BY c.position`,
     ).bind(data.id).all<ChapterRow>();
     const chapters = ch.results ?? [];
     const me = await currentUser();
@@ -126,15 +145,16 @@ export const getChapter = createServerFn({ method: "POST" })
               (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AS questions,
               (SELECT COUNT(*) FROM passages p WHERE p.textbook_id = c.textbook_id AND p.page BETWEEN c.start_page AND c.end_page) AS passages,
               (SELECT COUNT(*) FROM passages p WHERE p.textbook_id = c.textbook_id AND p.page BETWEEN c.start_page AND c.end_page AND ${STUDENT_VISIBLE}) AS searchable
-         FROM chapters c JOIN textbooks t ON t.id = c.textbook_id WHERE c.id = ? AND t.status != 'retired'`,
+         FROM chapters c JOIN textbooks t ON t.id = c.textbook_id WHERE c.id = ? AND t.status != 'retired' AND ${realChapterSql()}`,
     ).bind(data.id).first<Record<string, string | number | null>>();
     if (!c) return fail("not_found");
     const obj = await DB.prepare("SELECT id, position, text, source_page, bloom FROM objectives WHERE chapter_id = ? ORDER BY position").bind(data.id)
       .all<{ id: string; position: number; text: string; source_page: number | null; bloom: string | null }>();
-    const siblings = await DB.prepare("SELECT id, position, title FROM chapters WHERE textbook_id = ? ORDER BY position").bind(c.textbook_id as string).all<{ id: string; position: number; title: string }>();
+    const siblings = await DB.prepare(`SELECT c.id, c.position, c.title FROM chapters c WHERE c.textbook_id = ? AND ${realChapterSql()} ORDER BY c.position`).bind(c.textbook_id as string).all<{ id: string; position: number; title: string }>();
     const me = await currentUser();
     const stats = me ? (await myChapterStats(DB, me.id, [data.id])).get(data.id) ?? null : null;
-    return { ok: true as const, chapter: c, objectives: obj.results ?? [], siblings: siblings.results ?? [], mine: stats, signedIn: !!me };
+    const done = me ? await completedChapterIds(DB, me.id, [data.id]) : null;
+    return { ok: true as const, chapter: c, objectives: obj.results ?? [], siblings: siblings.results ?? [], mine: stats, signedIn: !!me, completed: done ? done.has(data.id) : null };
   });
 
 export const markChapterOpened = createServerFn({ method: "POST" })
@@ -339,7 +359,7 @@ export const getPracticeOverview = createServerFn({ method: "GET" }).handler(asy
             (SELECT COALESCE(SUM(a.correct), 0) FROM attempts a WHERE a.chapter_id = c.id AND a.user_id = ?) AS correct
        FROM chapters c JOIN textbooks t ON t.id = c.textbook_id
       WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired'
-        AND EXISTS (SELECT 1 FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published')
+        AND EXISTS (SELECT 1 FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AND ${realChapterSql()}
       ORDER BY t.subject_key, t.paper, c.position`,
   ).bind(g.me.id, g.me.id, ACTIVE_VERSION, bookGrade(ctx.grade), ctx.medium).all<{ id: string; position: number; title: string; book_id: string; book_title: string; subject_key: string; subject_name: string; paper: string; language: string; questions: number; attempts: number; correct: number }>();
   return { ok: true as const, ctx, due: due?.n ?? 0, nextDue: upcoming?.next ?? null, chapters: r.results ?? [] };

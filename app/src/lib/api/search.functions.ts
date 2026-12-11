@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { realChapterSql } from "../curriculum/answer-key";
 import { z } from "zod";
 
 import { currentUser, rateLimit } from "../auth/session.server";
@@ -41,7 +42,7 @@ export const globalSearch = createServerFn({ method: "POST" })
     const books = (await DB.prepare(`SELECT t.id, t.title, t.subject_key, t.status FROM textbooks t WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' AND (t.title LIKE ? ESCAPE '\\' OR t.book_key LIKE ? ESCAPE '\\') ${subjectFilter} LIMIT 10`)
       .bind(ACTIVE_VERSION, bookGrade(grade), medium, like, like, ...subjectArg).all<{ id: string; title: string; subject_key: string; status: string }>()).results ?? [];
     const chapters = (await DB.prepare(`SELECT c.id, c.label, c.title, c.position, t.id AS book_id, t.title AS book_title, t.subject_key FROM chapters c JOIN textbooks t ON t.id = c.textbook_id
-         WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' AND (c.title LIKE ? ESCAPE '\\' OR c.label LIKE ? ESCAPE '\\') ${subjectFilter} ORDER BY t.subject_key, c.position LIMIT 20`)
+         WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' AND ${realChapterSql()} AND (c.title LIKE ? ESCAPE '\\' OR c.label LIKE ? ESCAPE '\\') ${subjectFilter} ORDER BY t.subject_key, c.position LIMIT 20`)
       .bind(ACTIVE_VERSION, bookGrade(grade), medium, like, like, ...subjectArg).all<{ id: string; label: string | null; title: string; position: number; book_id: string; book_title: string; subject_key: string }>()).results ?? [];
 
     let passages: { text: string; title: string; subjectKey: string; chapterId: string | null; chapterTitle: string | null; printedPage: number | null; pdfPage: number; ocr: boolean }[] = [];

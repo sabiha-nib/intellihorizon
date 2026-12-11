@@ -182,10 +182,10 @@ export function AskInputs({ onText, disabled }: { onText: (text: string, from: "
     setNote({ tone: "warn", text: tx(...(m[r.code] ?? ["The photo couldn't be read. Nothing was put in the box.", "ছবিটি পড়া যায়নি। বক্সে কিছু দেওয়া হয়নি।"])) });
   };
 
-  const btn = "inline-flex h-9 items-center gap-1.5 rounded-full border border-ink-low/30 bg-sheet px-3 text-sm font-semibold text-ink-mid hover:border-ink hover:text-ink disabled:opacity-50";
+  const btn = "inline-flex h-9 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-[13px] font-semibold text-ink-mid transition-colors hover:border-line hover:bg-lilac hover:text-ink disabled:opacity-50";
   return (
-    <div className="mt-2 space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-1">
         {voiceOk && (
           <>
             <button type="button" onClick={listen} disabled={disabled} aria-pressed={listening} className={`${btn} ${listening ? "border-brand text-brand" : ""}`}>
@@ -193,7 +193,7 @@ export function AskInputs({ onText, disabled }: { onText: (text: string, from: "
               {listening ? tx("Stop", "থামাও") : tx("Speak", "বলে প্রশ্ন করো")}
             </button>
             <label className="sr-only" htmlFor="voice-lang">{tx("Speaking language", "বলার ভাষা")}</label>
-            <select id="voice-lang" value={voiceLang} disabled={listening} onChange={(e) => setVoiceLang(e.target.value as "bn-BD")} className="h-9 rounded-full border border-ink-low/30 bg-sheet px-2 text-sm" title={tx("Speaking language", "বলার ভাষা")}>
+            <select id="voice-lang" value={voiceLang} disabled={listening} onChange={(e) => setVoiceLang(e.target.value as "bn-BD")} className="h-9 rounded-full border border-line bg-transparent px-2 text-sm" title={tx("Speaking language", "বলার ভাষা")}>
               <option value="bn-BD">বাংলা</option>
               <option value="en-US">English</option>
             </select>

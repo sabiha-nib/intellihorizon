@@ -23,12 +23,12 @@ type Data = Extract<Awaited<ReturnType<typeof getKnowledgeMap>>, { ok: true }>;
 type Ch = Data["subjects"][number]["books"][number]["chapters"][number];
 type NodeState = Ch["status"];
 const NODE: Record<NodeState, { fill: string; stroke: string; label: L; means: L }> = {
-  none: { fill: "#20252D", stroke: "#4A525D", label: { en: "Not explored", bn: "দেখা হয়নি" }, means: { en: "You haven't opened this chapter in IntelliHorizon.", bn: "ইন্টেলিহরাইজনে এই অধ্যায় এখনো খোলোনি।" } },
-  introduced: { fill: "#2A3039", stroke: "#989DAA", label: { en: "Introduced", bn: "পরিচিত" }, means: { en: "You've opened it, but haven't answered a question yet. Opening is not understanding.", bn: "খুলেছ, তবে এখনো কোনো প্রশ্নের উত্তর দাওনি। খোলা মানে বোঝা নয়।" } },
-  practising: { fill: "#2A3039", stroke: "#7B919C", label: { en: "Practising", bn: "অনুশীলন চলছে" }, means: { en: "You've answered at least one question here.", bn: "এখানে অন্তত একটি প্রশ্নের উত্তর দিয়েছ।" } },
+  none: { fill: "var(--ih-surface-2)", stroke: "var(--color-line-strong)", label: { en: "Not explored", bn: "দেখা হয়নি" }, means: { en: "You haven't opened this chapter in IntelliHorizon.", bn: "ইন্টেলিহরাইজনে এই অধ্যায় এখনো খোলোনি।" } },
+  introduced: { fill: "var(--color-sheet)", stroke: "#989DAA", label: { en: "Introduced", bn: "পরিচিত" }, means: { en: "You've opened it, but haven't answered a question yet. Opening is not understanding.", bn: "খুলেছ, তবে এখনো কোনো প্রশ্নের উত্তর দাওনি। খোলা মানে বোঝা নয়।" } },
+  practising: { fill: "var(--color-sheet)", stroke: "#7B919C", label: { en: "Practising", bn: "অনুশীলন চলছে" }, means: { en: "You've answered at least one question here.", bn: "এখানে অন্তত একটি প্রশ্নের উত্তর দিয়েছ।" } },
   developing: { fill: "#F0C56F", stroke: "#F0C56F", label: { en: "Developing", bn: "এগোচ্ছে" }, means: { en: "3 or more different questions, and 60% or more of your recent answers right.", bn: "৩ বা বেশি ভিন্ন প্রশ্ন, আর সাম্প্রতিক উত্তরের ৬০% বা বেশি সঠিক।" } },
-  demonstrated: { fill: "#86D4BD", stroke: "#86D4BD", label: { en: "Demonstrated", bn: "প্রমাণিত" }, means: { en: "5 different questions right, a due revision right, and 70% or more recently.", bn: "৫টি ভিন্ন প্রশ্ন সঠিক, একটি পুনরালোচনা সঠিক, আর সাম্প্রতিক ৭০% বা বেশি।" } },
-  needs_revision: { fill: "#33252F", stroke: "#F9A8D4", label: { en: "Needs revision", bn: "পুনরালোচনা দরকার" }, means: { en: "Questions from this chapter are due back in your revision queue.", bn: "এই অধ্যায়ের প্রশ্ন তোমার পুনরালোচনায় ফিরে এসেছে।" } },
+  demonstrated: { fill: "var(--color-sage-fill)", stroke: "var(--color-sage-fill)", label: { en: "Demonstrated", bn: "প্রমাণিত" }, means: { en: "5 different questions right, a due revision right, and 70% or more recently.", bn: "৫টি ভিন্ন প্রশ্ন সঠিক, একটি পুনরালোচনা সঠিক, আর সাম্প্রতিক ৭০% বা বেশি।" } },
+  needs_revision: { fill: "var(--color-pink-soft)", stroke: "#F9A8D4", label: { en: "Needs revision", bn: "পুনরালোচনা দরকার" }, means: { en: "Questions from this chapter are due back in your revision queue.", bn: "এই অধ্যায়ের প্রশ্ন তোমার পুনরালোচনায় ফিরে এসেছে।" } },
 };
 
 function KnowledgeMap() {
@@ -85,6 +85,10 @@ function KnowledgeMap() {
             </span>
             {tx("Has checked questions", "যাচাই করা প্রশ্ন আছে")}
           </li>
+          <li className="flex items-center gap-1.5">
+            <span className="h-4 w-4 rounded-full border-2 border-dashed" style={{ borderColor: "var(--color-sage-fill)" }} />
+            {tx("Completed (verified)", "সম্পন্ন (যাচাই করা)")}
+          </li>
         </ul>
         {!d ? (
           <Loading label={tx("Loading", "লোড হচ্ছে")} />
@@ -122,31 +126,25 @@ function KnowledgeMap() {
               ) : (
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
                   <div className="space-y-5">
-                    {subj.books.map((b) => (
-                      <Panel key={b.id} className="p-5">
-                        <p className="font-display text-[18px] font-bold" lang={b.language}>
-                          {b.title}
-                        </p>
-                        <div className="mt-3 hidden md:block">
-                          <ChapterPath
-                            chapters={b.chapters}
-                            perRow={9}
-                            sel={sel}
-                            onSelect={setSel}
-                            label={b.title}
-                          />
-                        </div>
-                        <div className="mt-3 md:hidden">
-                          <ChapterPath
-                            chapters={b.chapters}
-                            perRow={4}
-                            sel={sel}
-                            onSelect={setSel}
-                            label={b.title}
-                          />
-                        </div>
-                      </Panel>
-                    ))}
+                    {subj.books.map((b) => {
+                      const shown = b.chapters.filter((c) => c.status === "demonstrated").length;
+                      const done = b.chapters.filter((c) => c.completed).length;
+                      return (
+                        <Panel key={b.id} className="p-5" data-testid="map-book">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <p className="font-display text-[18px] font-bold" lang={b.language}>{b.title}</p>
+                            <p className="text-[13px] text-ink-low">
+                              {tx(`${b.chapters.length} chapters · ${shown} demonstrated`, `${bnDigits(b.chapters.length)}টি অধ্যায় · ${bnDigits(shown)}টি প্রমাণিত`)}
+                              {d.completionTracked && <span className="font-semibold text-sage">{tx(` · ${done} completed`, ` · ${bnDigits(done)}টি সম্পন্ন`)}</span>}
+                            </p>
+                          </div>
+                          <div className="mt-4 hidden md:block">
+                            <ChapterPath chapters={b.chapters} perRow={7} sel={sel} onSelect={setSel} label={b.title} />
+                          </div>
+                          <ChapterSteps chapters={b.chapters} sel={sel} onSelect={setSel} />
+                        </Panel>
+                      );
+                    })}
                   </div>
                   <Panel tone="lift" className="h-fit p-5 lg:sticky lg:top-24" aria-live="polite">
                     {sel ? (
@@ -181,88 +179,74 @@ function KnowledgeMap() {
   );
 }
 
-/** Chapters as a winding path, a fixed number per row so every dot stays a comfortable size. */
-function ChapterPath({
-  chapters,
-  perRow,
-  sel,
-  onSelect,
-  label,
-}: {
-  chapters: Ch[];
-  perRow: number;
-  sel: Ch | null;
-  onSelect: (c: Ch) => void;
-  label: string;
-}) {
+/** Chapters as a winding path in the book's order (the only relationship the books state), a fixed number per row. */
+function ChapterPath({ chapters, perRow, sel, onSelect, label }: { chapters: Ch[]; perRow: number; sel: Ch | null; onSelect: (c: Ch) => void; label: string }) {
   const { t } = useLearner();
-  const gap = 76,
-    rowH = 84,
-    pad = 36;
+  const gap = 104, rowH = 118, padX = 56, padY = 40;
   const pos = chapters.map((_, i) => {
-    const r = Math.floor(i / perRow),
-      c = i % perRow;
+    const r = Math.floor(i / perRow), c = i % perRow;
     const col = r % 2 ? perRow - 1 - c : c;
-    return { x: pad + col * gap, y: pad + r * rowH };
+    return { x: padX + col * gap, y: padY + r * rowH };
   });
   const rows = Math.max(1, Math.ceil(chapters.length / perRow));
-  const w = pad * 2 + (perRow - 1) * gap,
-    h = pad * 2 + (rows - 1) * rowH;
+  const w = padX * 2 + (perRow - 1) * gap, h = padY + (rows - 1) * rowH + 64;
+  // Smooth curve between consecutive chapters; row turns bend outward.
+  const d = pos.map((p, i) => {
+    if (!i) return `M${p.x} ${p.y}`;
+    const a = pos[i - 1];
+    if (a.y === p.y) return `L${p.x} ${p.y}`;
+    const bend = a.x > w / 2 ? 46 : -46;
+    return `C${a.x + bend} ${a.y}, ${p.x + bend} ${p.y}, ${p.x} ${p.y}`;
+  }).join(" ");
+  const short = (s: string) => (s.length > 14 ? s.slice(0, 13) + "…" : s);
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full" role="group" aria-label={label}>
-      <path
-        d={pos.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ")}
-        fill="none"
-        stroke="#4A525D"
-        strokeWidth="2.5"
-        strokeDasharray="6 6"
-      />
+      <path d={d} fill="none" stroke="var(--color-line-strong)" strokeWidth="2" strokeLinecap="round" />
       {chapters.map((c, i) => {
         const n = NODE[c.status];
         const on = sel?.id === c.id;
         const { x, y } = pos[i];
+        const dark = c.status === "demonstrated" || c.status === "developing";
         return (
-          <g
-            key={c.id}
-            role="button"
-            tabIndex={0}
-            aria-pressed={on}
-            aria-label={`${c.position}. ${c.title}: ${t(n.label)}`}
-            onClick={() => onSelect(c)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onSelect(c);
-              }
-            }}
-            style={{ cursor: "pointer" }}
-          >
-            <circle
-              cx={x}
-              cy={y}
-              r={on ? 24 : 21}
-              fill={n.fill}
-              stroke={on ? "#F9A8D4" : n.stroke}
-              strokeWidth={on ? 3 : 2.5}
-            />
-            <text
-              x={x}
-              y={y + 6}
-              textAnchor="middle"
-              fontSize="17"
-              fontWeight="700"
-              fill={c.status === "demonstrated" || c.status === "developing" ? "#191D23" : "#F5F3F4"}
-              fontFamily="Figtree, system-ui"
-            >
-              {c.position}
-            </text>
-            {c.questions > 0 && (
-              <circle cx={x + 16} cy={y - 16} r="7" fill="#F9A8D4" stroke="#20252D" strokeWidth="2" />
-            )}
+          <g key={c.id} className="ih-node" role="button" tabIndex={0} aria-pressed={on} aria-label={`${c.position}. ${c.title}: ${t(n.label)}${c.completed ? " ✓" : ""}`}
+            onClick={() => onSelect(c)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(c); } }}>
+            <title>{`${c.position}. ${c.title}`}</title>
+            <circle className="ih-node-halo" cx={x} cy={y} r={31} fill="#F9A8D4" opacity={on ? 0.22 : 0} />
+            {c.completed && <circle cx={x} cy={y} r={27} fill="none" stroke="var(--color-sage-fill)" strokeWidth="2" strokeDasharray="4 3" />}
+            <circle className="ih-node-c" cx={x} cy={y} r={21} fill={n.fill} stroke={on ? "#F9A8D4" : n.stroke} strokeWidth={on ? 3 : 2.25} />
+            <text x={x} y={y + 5.5} textAnchor="middle" fontSize="15" fontWeight="700" fill={dark ? "#191D23" : "var(--color-ink)"} className="font-display">{c.position}</text>
+            {c.questions > 0 && <circle cx={x + 15} cy={y - 15} r="5.5" fill="#F9A8D4" stroke="var(--color-sheet)" strokeWidth="2" />}
+            <text x={x} y={y + 44} textAnchor="middle" fontSize="11.5" fill={on ? "var(--color-ink)" : "var(--color-ink-low)"} fontWeight={on ? 700 : 500} lang="bn">{short(c.title)}</text>
           </g>
         );
       })}
     </svg>
+  );
+}
+
+/** Phones: the same chapters as a vertical list, readable without zooming. */
+function ChapterSteps({ chapters, sel, onSelect }: { chapters: Ch[]; sel: Ch | null; onSelect: (c: Ch) => void }) {
+  const { t, tx } = useLearner();
+  return (
+    <ol className="mt-3 space-y-1.5 md:hidden">
+      {chapters.map((c) => {
+        const n = NODE[c.status];
+        const on = sel?.id === c.id;
+        const dark = c.status === "demonstrated" || c.status === "developing";
+        return (
+          <li key={c.id}>
+            <button type="button" aria-pressed={on} onClick={() => onSelect(c)} className={`flex w-full items-center gap-3 rounded-[12px] border px-3 py-2.5 text-left ${on ? "border-[#f9a8d4] bg-pink-soft" : "border-line"}`}>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-bold" style={{ background: n.fill, borderColor: n.stroke, color: dark ? "#191D23" : "var(--color-ink)" }}>{c.position}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14.5px] font-semibold text-ink" lang="bn">{c.title}</span>
+                <span className="block text-[12px] text-ink-low">{t(n.label)}{c.questions > 0 ? tx(" · questions", " · প্রশ্ন আছে") : ""}</span>
+              </span>
+              {c.completed && <span className="shrink-0 rounded-full bg-sage-soft px-2 py-0.5 text-[11px] font-semibold text-sage">✓ {tx("Done", "সম্পন্ন")}</span>}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

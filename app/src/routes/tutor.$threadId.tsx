@@ -33,6 +33,8 @@ function Thread() {
   const [editing, setEditing] = useState(false);
   const [persona, setPersona] = usePersona();
   const [tutorLang, setTutorLang] = useTutorLang();
+  const [failed, setFailed] = useState<{ text: string; style: StyleId | null } | null>(null);
+  const [menu, setMenu] = useState(false);
 
   if (!account) return <PaperPage><main className="mx-auto max-w-3xl px-4 pt-6"><SignInPrompt next={`/tutor/${threadId}`} why={{ en: "Sign in to see your conversation.", bn: "তোমার কথোপকথন দেখতে সাইন ইন করো।" }} /></main></PaperPage>;
   if (!data.ok) {
@@ -54,53 +56,82 @@ function Thread() {
   const send = async (text: string, style: StyleId | null = null, subjectOverride: SubjectId | null = null) => {
     setPending(text);
     setErr(null);
+    setFailed(null);
     const scope = subjectOverride ? { subjectId: subjectOverride, textbookId: null, chapterId: null } : { subjectId: ctx.subject, textbookId: ctx.book, chapterId: ctx.chapter };
     if (subjectOverride) setCtx({ subject: subjectOverride, book: null, chapter: null });
     const r = await call(ask({ data: { threadId, question: text, ...scope, scopeExplicit: true, persona, style, langMode: tutorLang } }), 58000);
     setPending(null);
-    if (!r.ok) { setErr(r.code); return false; }
+    if (!r.ok) { setErr(r.code); setFailed({ text, style }); return false; }
     setMessages((m) => [...m, ...r.messages]);
     return true;
   };
 
   return (
     <PaperPage>
-      <main className="mx-auto flex w-full max-w-3xl flex-col px-4 pt-4 md:px-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link to="/tutor" className="text-sm text-ink-mid hover:text-ink">{tx("All conversations", "সব কথোপকথন")}</Link>
-          <Link to="/tutor" className="ml-auto inline-flex min-h-[36px] items-center rounded-full bg-[#f9a8d4] px-3 text-sm font-semibold text-[#191d23] hover:bg-[#f7bfdf]" data-testid="new-conversation">{tx("New conversation", "নতুন কথোপকথন")}</Link>
-        </div>
-        <div className="mt-2 flex items-start justify-between gap-3">
-          {editing ? (
-            <form className="flex flex-1 gap-2" onSubmit={async (e) => { e.preventDefault(); const r = await call(renameThread({ data: { id: threadId, title } })); if (r.ok) setEditing(false); }}>
-              <label htmlFor="title" className="sr-only">{tx("Conversation name", "কথোপকথনের নাম")}</label>
-              <input id="title" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} className="h-11 flex-1 rounded-[12px] border border-ink-low/30 bg-sheet px-3 text-lg font-semibold outline-none focus:border-ink" />
-              <button type="submit" className="h-11 rounded-[12px] bg-brand px-4 font-semibold text-sheet">{tx("Save", "সংরক্ষণ")}</button>
-            </form>
-          ) : (
-            <h1 className="font-display min-w-0 break-words text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
-          )}
-          {!editing && (
-            <div className="flex shrink-0 gap-1">
-              <button type="button" onClick={() => setEditing(true)} className="rounded-full px-3 py-1.5 text-sm font-semibold text-ink-mid hover:text-ink">{tx("Rename", "নাম বদলাও")}</button>
-              <button type="button" onClick={async () => { if (!confirm(tx("Delete this conversation?", "এই কথোপকথন মুছে ফেলবে?"))) return; const r = await call(deleteThread({ data: { id: threadId } })); if (r.ok) void navigate({ to: "/tutor" }); }} className="rounded-full px-3 py-1.5 text-sm font-semibold text-ink-mid hover:text-again">{tx("Delete", "মুছো")}</button>
+      <main className="mx-auto flex w-full max-w-[820px] flex-col px-4 md:px-6" data-testid="tutor-thread">
+        {/* Conversation bar: back, title, context, actions. Sticky so the context is always visible. */}
+        <div className="ih-chatbar sticky top-14 z-20 -mx-4 px-4 py-3 md:-mx-6 md:px-6 lg:top-16">
+          <div className="flex items-center gap-2">
+            <Link to="/tutor" aria-label={tx("All conversations", "সব কথোপকথন")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-mid hover:bg-lilac hover:text-ink">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </Link>
+            {editing ? (
+              <form className="flex min-w-0 flex-1 gap-2" onSubmit={async (e) => { e.preventDefault(); const r = await call(renameThread({ data: { id: threadId, title } })); if (r.ok) setEditing(false); }}>
+                <label htmlFor="title" className="sr-only">{tx("Conversation name", "কথোপকথনের নাম")}</label>
+                <input id="title" autoFocus value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} className="h-10 min-w-0 flex-1 rounded-[12px] border border-line bg-sheet px-3 text-[16px] font-semibold text-ink outline-none focus:border-line-strong" />
+                <button type="submit" className="ih-cta !min-h-10 !px-4 !text-[14px]">{tx("Save", "সংরক্ষণ")}</button>
+                <button type="button" onClick={() => { setTitle(th.title); setEditing(false); }} className="ih-btn-quiet !min-h-10 !px-3 !text-[14px]">{tx("Cancel", "বাতিল")}</button>
+              </form>
+            ) : (
+              <h1 className="min-w-0 flex-1 truncate font-display text-[17px] font-bold text-ink md:text-[19px]" title={title}>{title}</h1>
+            )}
+            {!editing && (
+              <div className="relative flex shrink-0 items-center gap-1">
+                <Link to="/tutor" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#f9a8d4] px-3.5 text-[14px] font-semibold text-[#191d23] hover:bg-[#fce7f3]" data-testid="new-conversation">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  <span className="hidden sm:inline">{tx("New conversation", "নতুন কথোপকথন")}</span><span className="sm:hidden">{tx("New", "নতুন")}</span>
+                </Link>
+                <button type="button" aria-label={tx("Conversation options", "কথোপকথনের অপশন")} aria-expanded={menu} onClick={() => setMenu((v) => !v)} className="flex h-10 w-10 items-center justify-center rounded-full text-ink-mid hover:bg-lilac hover:text-ink">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+                </button>
+                {menu && (
+                  <div role="menu" className="ih-panel absolute right-0 top-12 z-30 w-48 p-1.5 shadow-[var(--shadow-lift)]">
+                    <button role="menuitem" type="button" onClick={() => { setMenu(false); setEditing(true); }} className="block w-full rounded-[10px] px-3 py-2 text-left text-[14px] font-semibold text-ink hover:bg-lilac">{tx("Rename", "নাম বদলাও")}</button>
+                    <button role="menuitem" type="button" onClick={async () => { setMenu(false); if (!confirm(tx("Delete this conversation?", "এই কথোপকথন মুছে ফেলবে?"))) return; const r = await call(deleteThread({ data: { id: threadId } })); if (r.ok) void navigate({ to: "/tutor" }); }} className="block w-full rounded-[10px] px-3 py-2 text-left text-[14px] font-semibold text-again hover:bg-lilac">{tx("Delete", "মুছে ফেলো")}</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2 pl-12 text-[13px]">
+            <button type="button" onClick={() => setShowCtx((v) => !v)} aria-expanded={showCtx} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line px-3 py-1 text-ink-mid hover:border-line-strong hover:text-ink">
+              <span className="truncate">{tx("Searching in: ", "খোঁজা হচ্ছে: ")}<span className="font-semibold text-ink" data-testid="tutor-scope">{learnerScope ? `${learnerScope} · ` : ""}{ctxLabel}</span></span>
+              <span aria-hidden className="text-ink-low">{showCtx ? "▴" : "▾"}</span>
+            </button>
+            <span className="rounded-full bg-lilac px-2.5 py-1 text-ink-mid">{t(PERSONAS[persona].name)}</span>
+          </div>
+          {showCtx && (
+            <div className="edu-rise mt-3 space-y-4 rounded-[16px] border border-line bg-sheet p-4">
+              <ContextPicker value={ctx} onChange={setCtx} />
+              <PersonaPicker value={persona} onChange={setPersona} />
+              <LangPicker value={tutorLang} onChange={setTutorLang} />
+              <button type="button" onClick={() => setShowCtx(false)} className="ih-btn-quiet !min-h-10">{tx("Done", "ঠিক আছে")}</button>
             </div>
           )}
         </div>
-        <div className="mt-2 text-sm text-ink-mid">
-          {tx("Searching in: ", "খোঁজা হচ্ছে: ")}<span className="font-semibold text-ink" data-testid="tutor-scope">{learnerScope ? `${learnerScope} · ` : ""}{ctxLabel}</span>{" · "}{t(PERSONAS[persona].name)}{" "}
-          <button type="button" onClick={() => setShowCtx((v) => !v)} className="font-semibold underline decoration-dashed underline-offset-4">{showCtx ? tx("Done", "ঠিক আছে") : tx("Change", "বদলাও")}</button>
-        </div>
-        {showCtx && <div className="edu-rise mt-3 space-y-4"><ContextPicker value={ctx} onChange={setCtx} /><PersonaPicker value={persona} onChange={setPersona} /></div>}
-        {/* Explanation language stays one tap away during a conversation. */}
-        <div className="mt-3"><LangPicker value={tutorLang} onChange={setTutorLang} /></div>
-        <div className="mt-6 flex-1 pb-40">
+        <div className="flex-1 pb-56 pt-6">
           <MessageList messages={messages} pending={pending} onAppend={(ms) => setMessages((m) => [...m, ...ms])} onAskDifferently={(q, style) => void send(q, style)} onAskInSubject={(q, sid) => { if (isSubjectId(sid)) void send(q, null, sid); }} />
         </div>
-        <div className="fixed inset-x-0 bottom-[76px] z-20 px-4 md:bottom-4">
-          <div className="mx-auto max-w-3xl space-y-2">
-            {err && <p className="rounded-[12px] bg-sheet px-3 py-2 text-sm font-medium text-again shadow" role="alert">{err === "rate_limited" ? tx("You've asked a lot in a short time. Take a short break and try again.", "অল্প সময়ে অনেক প্রশ্ন হয়েছে। একটু বিরতি নিয়ে আবার চেষ্টা করো।") : t(msg(err) ?? msg("unknown")!)}</p>}
-            <Composer onSend={(text) => send(text)} busy={pending !== null} />
+        <div className="ih-dock fixed inset-x-0 bottom-[68px] z-20 px-4 pb-3 pt-8 lg:bottom-0 lg:left-[248px] lg:pb-5">
+          <div className="mx-auto max-w-[780px] space-y-2">
+            {err && (
+              <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-sheet px-3.5 py-2.5 text-[14px] shadow-[var(--shadow-lift)]" role="alert" data-testid="tutor-error">
+                <span className="min-w-0 flex-1 font-medium text-again">{err === "rate_limited" ? tx("You've asked a lot in a short time. Take a short break and try again.", "অল্প সময়ে অনেক প্রশ্ন হয়েছে। একটু বিরতি নিয়ে আবার চেষ্টা করো।") : t(msg(err) ?? msg("unknown")!)}</span>
+                {failed && err !== "rate_limited" && <button type="button" onClick={() => void send(failed.text, failed.style)} className="ih-btn-quiet !min-h-9 !px-3 !text-[13px]" data-testid="tutor-retry">{tx("Retry", "আবার চেষ্টা")}</button>}
+              </div>
+            )}
+            <Composer onSend={(text) => send(text)} busy={pending !== null} placeholder={tx("Ask a follow-up…", "পরের প্রশ্ন করো…")} />
+            <p className="text-center text-[11.5px] text-ink-low">{tx("Answers say what comes from your textbook and what is general knowledge. Check important facts with your book or teacher.", "উত্তরে কোনটি পাঠ্যবই থেকে আর কোনটি সাধারণ জ্ঞান তা বলা থাকে। গুরুত্বপূর্ণ তথ্য বই বা শিক্ষকের সঙ্গে মিলিয়ে নাও।")}</p>
           </div>
         </div>
       </main>

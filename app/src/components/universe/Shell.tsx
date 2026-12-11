@@ -1,5 +1,6 @@
 // IntelliHorizon navigation. Signed-in students get the app shell (top bar on wide screens, bottom bar on phones,
 // and a labelled More menu). Visitors get the public header. Both use the same mark, type and colours.
+import { useAppearance } from "../../lib/appearance";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -140,6 +141,24 @@ function Sidebar() {
   );
 }
 
+
+/** Light / dark appearance for the signed-in app; remembered on this device. */
+export function ThemeToggle() {
+  const { tx } = useLearner();
+  const [mode, setMode] = useAppearance();
+  const next = mode === "dark" ? "light" : "dark";
+  const label = mode === "dark" ? tx("Switch to light mode", "লাইট মোডে যাও") : tx("Switch to dark mode", "ডার্ক মোডে যাও");
+  return (
+    <button type="button" onClick={() => setMode(next)} aria-label={label} title={label} data-testid="theme-toggle" data-mode={mode} className="ih-theme-toggle">
+      {mode === "dark" ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" /></svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>
+      )}
+    </button>
+  );
+}
+
 function TopBar() {
   const { tx, t, account } = useLearner();
   const here = useHere();
@@ -162,6 +181,7 @@ function TopBar() {
           </Link>
           <SyncPill />
           <LangSwitch compact />
+          <ThemeToggle />
           <Link to="/tutor" data-testid="ask-tutor" className="flex h-10 items-center gap-2 rounded-full bg-[#f9a8d4] px-4 text-[14px] font-bold text-[#191d23] transition-[background-color,transform] duration-150 hover:bg-[#fce7f3] active:scale-[0.98]">
             <Icon name="spark" size={16} />
             {tx("Ask IntelliTutor", "ইন্টেলিটিউটরকে জিজ্ঞেস করো")}
@@ -226,6 +246,7 @@ export function AppHeader() {
           <div className="ml-auto flex items-center gap-1">
             <SyncPill />
             <span className="hidden sm:block"><LangSwitch compact /></span>
+            <ThemeToggle />
             <Link to="/search" aria-label={tx("Search", "খোঁজো")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-mid hover:bg-[#1f242b] hover:text-white">
               <Icon name="search" size={20} />
             </Link>

@@ -16,7 +16,6 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
 import { Route as CardsRouteImport } from './routes/cards'
 import { Route as CoachRouteImport } from './routes/coach'
-import { Route as ConceptsRouteImport } from './routes/concepts'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExamArenaRouteImport } from './routes/exam-arena'
 import { Route as FamilyRouteImport } from './routes/family'
@@ -52,10 +51,8 @@ import { Route as ShareRouteImport } from './routes/share'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SkyRouteImport } from './routes/sky'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as SummaryRouteImport } from './routes/summary'
-import { Route as TomorrowRouteImport } from './routes/tomorrow'
 import { Route as TwinRouteImport } from './routes/twin'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
@@ -63,9 +60,6 @@ import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as BooksBookIdRouteImport } from './routes/books.$bookId'
 import { Route as ChaptersChapterIdRouteImport } from './routes/chapters.$chapterId'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
-import { Route as LearnFallRouteImport } from './routes/learn.fall'
-import { Route as LearnShareRouteImport } from './routes/learn.share'
-import { Route as LearnTreeRouteImport } from './routes/learn.tree'
 import { Route as ModelTestIndexRouteImport } from './routes/model-test.index'
 import { Route as ModelTestExamIdRouteImport } from './routes/model-test.$examId'
 import { Route as PracticeIndexRouteImport } from './routes/practice.index'
@@ -74,11 +68,8 @@ import { Route as PracticeReviewRouteImport } from './routes/practice.review'
 import { Route as QuizIndexRouteImport } from './routes/quiz.index'
 import { Route as QuizSetIdRouteImport } from './routes/quiz.$setId'
 import { Route as SubjectsSubjectIdRouteImport } from './routes/subjects.$subjectId'
-import { Route as TopicsIndexRouteImport } from './routes/topics.index'
-import { Route as TopicsTopicIdRouteImport } from './routes/topics.$topicId'
 import { Route as TutorIndexRouteImport } from './routes/tutor.index'
 import { Route as TutorThreadIdRouteImport } from './routes/tutor.$threadId'
-import { Route as WorldSubjectRouteImport } from './routes/world.$subject'
 import { Route as ApiCronWorkflowsRouteImport } from './routes/api/cron.workflows'
 import { Route as PracticeSessionSessionIdRouteImport } from './routes/practice.session.$sessionId'
 import { Route as SubjectsSubjectIdChaptersChapterIdRouteImport } from './routes/subjects.$subjectId.chapters.$chapterId'
@@ -116,11 +107,6 @@ const CardsRoute = CardsRouteImport.update({
 const CoachRoute = CoachRouteImport.update({
   id: '/coach',
   path: '/coach',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConceptsRoute = ConceptsRouteImport.update({
-  id: '/concepts',
-  path: '/concepts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -298,11 +284,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SkyRoute = SkyRouteImport.update({
-  id: '/sky',
-  path: '/sky',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const StartRoute = StartRouteImport.update({
   id: '/start',
   path: '/start',
@@ -311,11 +292,6 @@ const StartRoute = StartRouteImport.update({
 const SummaryRoute = SummaryRouteImport.update({
   id: '/summary',
   path: '/summary',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TomorrowRoute = TomorrowRouteImport.update({
-  id: '/tomorrow',
-  path: '/tomorrow',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TwinRoute = TwinRouteImport.update({
@@ -351,21 +327,6 @@ const ChaptersChapterIdRoute = ChaptersChapterIdRouteImport.update({
 const LearnIndexRoute = LearnIndexRouteImport.update({
   id: '/learn/',
   path: '/learn/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LearnFallRoute = LearnFallRouteImport.update({
-  id: '/learn/fall',
-  path: '/learn/fall',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LearnShareRoute = LearnShareRouteImport.update({
-  id: '/learn/share',
-  path: '/learn/share',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LearnTreeRoute = LearnTreeRouteImport.update({
-  id: '/learn/tree',
-  path: '/learn/tree',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModelTestIndexRoute = ModelTestIndexRouteImport.update({
@@ -408,16 +369,6 @@ const SubjectsSubjectIdRoute = SubjectsSubjectIdRouteImport.update({
   path: '/subjects/$subjectId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TopicsIndexRoute = TopicsIndexRouteImport.update({
-  id: '/topics/',
-  path: '/topics/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TopicsTopicIdRoute = TopicsTopicIdRouteImport.update({
-  id: '/topics/$topicId',
-  path: '/topics/$topicId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TutorIndexRoute = TutorIndexRouteImport.update({
   id: '/tutor/',
   path: '/tutor/',
@@ -426,11 +377,6 @@ const TutorIndexRoute = TutorIndexRouteImport.update({
 const TutorThreadIdRoute = TutorThreadIdRouteImport.update({
   id: '/tutor/$threadId',
   path: '/tutor/$threadId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WorldSubjectRoute = WorldSubjectRouteImport.update({
-  id: '/world/$subject',
-  path: '/world/$subject',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCronWorkflowsRoute = ApiCronWorkflowsRouteImport.update({
@@ -459,7 +405,6 @@ export interface FileRoutesByFullPath {
   '/blueprint': typeof BlueprintRoute
   '/cards': typeof CardsRoute
   '/coach': typeof CoachRoute
-  '/concepts': typeof ConceptsRoute
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
   '/family': typeof FamilyRoute
@@ -495,32 +440,24 @@ export interface FileRoutesByFullPath {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sky': typeof SkyRoute
   '/start': typeof StartRoute
   '/summary': typeof SummaryRoute
-  '/tomorrow': typeof TomorrowRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/health': typeof ApiHealthRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/chapters/$chapterId': typeof ChaptersChapterIdRoute
-  '/learn/fall': typeof LearnFallRoute
-  '/learn/share': typeof LearnShareRoute
-  '/learn/tree': typeof LearnTreeRoute
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
-  '/topics/$topicId': typeof TopicsTopicIdRoute
   '/tutor/$threadId': typeof TutorThreadIdRoute
-  '/world/$subject': typeof WorldSubjectRoute
   '/learn/': typeof LearnIndexRoute
   '/model-test/': typeof ModelTestIndexRoute
   '/practice/': typeof PracticeIndexRoute
   '/quiz/': typeof QuizIndexRoute
-  '/topics/': typeof TopicsIndexRoute
   '/tutor/': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
   '/practice/session/$sessionId': typeof PracticeSessionSessionIdRoute
@@ -534,7 +471,6 @@ export interface FileRoutesByTo {
   '/blueprint': typeof BlueprintRoute
   '/cards': typeof CardsRoute
   '/coach': typeof CoachRoute
-  '/concepts': typeof ConceptsRoute
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
   '/family': typeof FamilyRoute
@@ -570,32 +506,24 @@ export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sky': typeof SkyRoute
   '/start': typeof StartRoute
   '/summary': typeof SummaryRoute
-  '/tomorrow': typeof TomorrowRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/health': typeof ApiHealthRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/chapters/$chapterId': typeof ChaptersChapterIdRoute
-  '/learn/fall': typeof LearnFallRoute
-  '/learn/share': typeof LearnShareRoute
-  '/learn/tree': typeof LearnTreeRoute
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
-  '/topics/$topicId': typeof TopicsTopicIdRoute
   '/tutor/$threadId': typeof TutorThreadIdRoute
-  '/world/$subject': typeof WorldSubjectRoute
   '/learn': typeof LearnIndexRoute
   '/model-test': typeof ModelTestIndexRoute
   '/practice': typeof PracticeIndexRoute
   '/quiz': typeof QuizIndexRoute
-  '/topics': typeof TopicsIndexRoute
   '/tutor': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
   '/practice/session/$sessionId': typeof PracticeSessionSessionIdRoute
@@ -610,7 +538,6 @@ export interface FileRoutesById {
   '/blueprint': typeof BlueprintRoute
   '/cards': typeof CardsRoute
   '/coach': typeof CoachRoute
-  '/concepts': typeof ConceptsRoute
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
   '/family': typeof FamilyRoute
@@ -646,32 +573,24 @@ export interface FileRoutesById {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sky': typeof SkyRoute
   '/start': typeof StartRoute
   '/summary': typeof SummaryRoute
-  '/tomorrow': typeof TomorrowRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/health': typeof ApiHealthRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/chapters/$chapterId': typeof ChaptersChapterIdRoute
-  '/learn/fall': typeof LearnFallRoute
-  '/learn/share': typeof LearnShareRoute
-  '/learn/tree': typeof LearnTreeRoute
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
-  '/topics/$topicId': typeof TopicsTopicIdRoute
   '/tutor/$threadId': typeof TutorThreadIdRoute
-  '/world/$subject': typeof WorldSubjectRoute
   '/learn/': typeof LearnIndexRoute
   '/model-test/': typeof ModelTestIndexRoute
   '/practice/': typeof PracticeIndexRoute
   '/quiz/': typeof QuizIndexRoute
-  '/topics/': typeof TopicsIndexRoute
   '/tutor/': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
   '/practice/session/$sessionId': typeof PracticeSessionSessionIdRoute
@@ -687,7 +606,6 @@ export interface FileRouteTypes {
     | '/blueprint'
     | '/cards'
     | '/coach'
-    | '/concepts'
     | '/dashboard'
     | '/exam-arena'
     | '/family'
@@ -723,32 +641,24 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/sitemap.xml'
-    | '/sky'
     | '/start'
     | '/summary'
-    | '/tomorrow'
     | '/twin'
     | '/verify-email'
     | '/api/avatar'
     | '/api/health'
     | '/books/$bookId'
     | '/chapters/$chapterId'
-    | '/learn/fall'
-    | '/learn/share'
-    | '/learn/tree'
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
     | '/subjects/$subjectId'
-    | '/topics/$topicId'
     | '/tutor/$threadId'
-    | '/world/$subject'
     | '/learn/'
     | '/model-test/'
     | '/practice/'
     | '/quiz/'
-    | '/topics/'
     | '/tutor/'
     | '/api/cron/workflows'
     | '/practice/session/$sessionId'
@@ -762,7 +672,6 @@ export interface FileRouteTypes {
     | '/blueprint'
     | '/cards'
     | '/coach'
-    | '/concepts'
     | '/dashboard'
     | '/exam-arena'
     | '/family'
@@ -798,32 +707,24 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/sitemap.xml'
-    | '/sky'
     | '/start'
     | '/summary'
-    | '/tomorrow'
     | '/twin'
     | '/verify-email'
     | '/api/avatar'
     | '/api/health'
     | '/books/$bookId'
     | '/chapters/$chapterId'
-    | '/learn/fall'
-    | '/learn/share'
-    | '/learn/tree'
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
     | '/subjects/$subjectId'
-    | '/topics/$topicId'
     | '/tutor/$threadId'
-    | '/world/$subject'
     | '/learn'
     | '/model-test'
     | '/practice'
     | '/quiz'
-    | '/topics'
     | '/tutor'
     | '/api/cron/workflows'
     | '/practice/session/$sessionId'
@@ -837,7 +738,6 @@ export interface FileRouteTypes {
     | '/blueprint'
     | '/cards'
     | '/coach'
-    | '/concepts'
     | '/dashboard'
     | '/exam-arena'
     | '/family'
@@ -873,32 +773,24 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/sitemap.xml'
-    | '/sky'
     | '/start'
     | '/summary'
-    | '/tomorrow'
     | '/twin'
     | '/verify-email'
     | '/api/avatar'
     | '/api/health'
     | '/books/$bookId'
     | '/chapters/$chapterId'
-    | '/learn/fall'
-    | '/learn/share'
-    | '/learn/tree'
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
     | '/subjects/$subjectId'
-    | '/topics/$topicId'
     | '/tutor/$threadId'
-    | '/world/$subject'
     | '/learn/'
     | '/model-test/'
     | '/practice/'
     | '/quiz/'
-    | '/topics/'
     | '/tutor/'
     | '/api/cron/workflows'
     | '/practice/session/$sessionId'
@@ -913,7 +805,6 @@ export interface RootRouteChildren {
   BlueprintRoute: typeof BlueprintRoute
   CardsRoute: typeof CardsRoute
   CoachRoute: typeof CoachRoute
-  ConceptsRoute: typeof ConceptsRoute
   DashboardRoute: typeof DashboardRoute
   ExamArenaRoute: typeof ExamArenaRoute
   FamilyRoute: typeof FamilyRoute
@@ -949,32 +840,24 @@ export interface RootRouteChildren {
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SkyRoute: typeof SkyRoute
   StartRoute: typeof StartRoute
   SummaryRoute: typeof SummaryRoute
-  TomorrowRoute: typeof TomorrowRoute
   TwinRoute: typeof TwinRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   ApiAvatarRoute: typeof ApiAvatarRoute
   ApiHealthRoute: typeof ApiHealthRoute
   BooksBookIdRoute: typeof BooksBookIdRoute
   ChaptersChapterIdRoute: typeof ChaptersChapterIdRoute
-  LearnFallRoute: typeof LearnFallRoute
-  LearnShareRoute: typeof LearnShareRoute
-  LearnTreeRoute: typeof LearnTreeRoute
   ModelTestExamIdRoute: typeof ModelTestExamIdRoute
   PracticeChapterIdRoute: typeof PracticeChapterIdRoute
   PracticeReviewRoute: typeof PracticeReviewRoute
   QuizSetIdRoute: typeof QuizSetIdRoute
   SubjectsSubjectIdRoute: typeof SubjectsSubjectIdRouteWithChildren
-  TopicsTopicIdRoute: typeof TopicsTopicIdRoute
   TutorThreadIdRoute: typeof TutorThreadIdRoute
-  WorldSubjectRoute: typeof WorldSubjectRoute
   LearnIndexRoute: typeof LearnIndexRoute
   ModelTestIndexRoute: typeof ModelTestIndexRoute
   PracticeIndexRoute: typeof PracticeIndexRoute
   QuizIndexRoute: typeof QuizIndexRoute
-  TopicsIndexRoute: typeof TopicsIndexRoute
   TutorIndexRoute: typeof TutorIndexRoute
   ApiCronWorkflowsRoute: typeof ApiCronWorkflowsRoute
   PracticeSessionSessionIdRoute: typeof PracticeSessionSessionIdRoute
@@ -1029,13 +912,6 @@ declare module '@tanstack/react-router' {
       path: '/coach'
       fullPath: '/coach'
       preLoaderRoute: typeof CoachRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/concepts': {
-      id: '/concepts'
-      path: '/concepts'
-      fullPath: '/concepts'
-      preLoaderRoute: typeof ConceptsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -1283,13 +1159,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sky': {
-      id: '/sky'
-      path: '/sky'
-      fullPath: '/sky'
-      preLoaderRoute: typeof SkyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/start': {
       id: '/start'
       path: '/start'
@@ -1302,13 +1171,6 @@ declare module '@tanstack/react-router' {
       path: '/summary'
       fullPath: '/summary'
       preLoaderRoute: typeof SummaryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tomorrow': {
-      id: '/tomorrow'
-      path: '/tomorrow'
-      fullPath: '/tomorrow'
-      preLoaderRoute: typeof TomorrowRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/twin': {
@@ -1358,27 +1220,6 @@ declare module '@tanstack/react-router' {
       path: '/learn'
       fullPath: '/learn/'
       preLoaderRoute: typeof LearnIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/learn/fall': {
-      id: '/learn/fall'
-      path: '/learn/fall'
-      fullPath: '/learn/fall'
-      preLoaderRoute: typeof LearnFallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/learn/share': {
-      id: '/learn/share'
-      path: '/learn/share'
-      fullPath: '/learn/share'
-      preLoaderRoute: typeof LearnShareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/learn/tree': {
-      id: '/learn/tree'
-      path: '/learn/tree'
-      fullPath: '/learn/tree'
-      preLoaderRoute: typeof LearnTreeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/model-test/': {
@@ -1437,20 +1278,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubjectsSubjectIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/topics/': {
-      id: '/topics/'
-      path: '/topics'
-      fullPath: '/topics/'
-      preLoaderRoute: typeof TopicsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/topics/$topicId': {
-      id: '/topics/$topicId'
-      path: '/topics/$topicId'
-      fullPath: '/topics/$topicId'
-      preLoaderRoute: typeof TopicsTopicIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/tutor/': {
       id: '/tutor/'
       path: '/tutor'
@@ -1463,13 +1290,6 @@ declare module '@tanstack/react-router' {
       path: '/tutor/$threadId'
       fullPath: '/tutor/$threadId'
       preLoaderRoute: typeof TutorThreadIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/world/$subject': {
-      id: '/world/$subject'
-      path: '/world/$subject'
-      fullPath: '/world/$subject'
-      preLoaderRoute: typeof WorldSubjectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/cron/workflows': {
@@ -1516,7 +1336,6 @@ const rootRouteChildren: RootRouteChildren = {
   BlueprintRoute: BlueprintRoute,
   CardsRoute: CardsRoute,
   CoachRoute: CoachRoute,
-  ConceptsRoute: ConceptsRoute,
   DashboardRoute: DashboardRoute,
   ExamArenaRoute: ExamArenaRoute,
   FamilyRoute: FamilyRoute,
@@ -1552,32 +1371,24 @@ const rootRouteChildren: RootRouteChildren = {
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SkyRoute: SkyRoute,
   StartRoute: StartRoute,
   SummaryRoute: SummaryRoute,
-  TomorrowRoute: TomorrowRoute,
   TwinRoute: TwinRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   ApiAvatarRoute: ApiAvatarRoute,
   ApiHealthRoute: ApiHealthRoute,
   BooksBookIdRoute: BooksBookIdRoute,
   ChaptersChapterIdRoute: ChaptersChapterIdRoute,
-  LearnFallRoute: LearnFallRoute,
-  LearnShareRoute: LearnShareRoute,
-  LearnTreeRoute: LearnTreeRoute,
   ModelTestExamIdRoute: ModelTestExamIdRoute,
   PracticeChapterIdRoute: PracticeChapterIdRoute,
   PracticeReviewRoute: PracticeReviewRoute,
   QuizSetIdRoute: QuizSetIdRoute,
   SubjectsSubjectIdRoute: SubjectsSubjectIdRouteWithChildren,
-  TopicsTopicIdRoute: TopicsTopicIdRoute,
   TutorThreadIdRoute: TutorThreadIdRoute,
-  WorldSubjectRoute: WorldSubjectRoute,
   LearnIndexRoute: LearnIndexRoute,
   ModelTestIndexRoute: ModelTestIndexRoute,
   PracticeIndexRoute: PracticeIndexRoute,
   QuizIndexRoute: QuizIndexRoute,
-  TopicsIndexRoute: TopicsIndexRoute,
   TutorIndexRoute: TutorIndexRoute,
   ApiCronWorkflowsRoute: ApiCronWorkflowsRoute,
   PracticeSessionSessionIdRoute: PracticeSessionSessionIdRoute,

@@ -9,7 +9,7 @@ export const Route = createFileRoute('/sitemap.xml')({
         const xml = [
           '<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          ...['/', '/learn/fall', '/learn/share', '/learn/tree', '/tomorrow', '/mirror', '/blueprint', '/world/physics', '/world/math', '/world/biology', '/world/chemistry', '/world/english', '/world/bangla', '/world/ict', '/world/social'].flatMap((p) => [
+          ...['/', '/blueprint'].flatMap((p) => [
             '  <url>',
             `    <loc>${origin}${p}</loc>`,
             `    <lastmod>${today}</lastmod>`,

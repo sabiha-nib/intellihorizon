@@ -1,4 +1,85 @@
-# IntelliHorizon: final project readiness (prepared 10 Dec 2026, for 13 Dec 2026)
+# IntelliHorizon: final project readiness for 13 Dec 2026 (updated 11 Dec 2026)
+
+Part A is the product transformation done on 11 Dec 2026 on branch `claude/vigilant-volta-3mhrbb` (base `2c80778`).
+Part B, unchanged below, is the 10 Dec report for the curriculum-scope phase; where they differ, Part A is current
+(TopicWise, ConceptConnect and the Sky lab listed in Part B have since been removed from the student product).
+
+# Part A: 11 Dec 2026 product transformation
+
+## A1. Status
+
+**Implemented and locally verified. Not production-verified. Release-blocked** on owner decisions only:
+
+1. **Five migrations still unapproved** (`PRODUCTION-MIGRATION-PLAN.md`). This phase adds **no new migration**.
+   The dashboard's syllabus completion and the chapter "completed" marks read `wf_outputs` (migration #4); without
+   it they show "Completion tracking isn't switched on here yet, so no percentage is shown" on the dashboard, and simply no completed marks elsewhere, instead of failing or inventing numbers.
+2. **Landing page** still says "Bangla Version + English Version" (wording change needs your approval). The only
+   landing edit made: two feature-list entries that linked to removed pages (TopicWise, the concept lab) were
+   taken out so the landing page has no dead links.
+3. Not pushed, not deployed, no real AI provider called, no production data touched.
+4. Tutor regression gate (`e2e.intellitutor`) and the legacy wrangler e2e suites were not rerun (harness paths are
+   gone in this workspace; section A5).
+
+## A2. What changed
+
+| Area | Change | Evidence |
+|---|---|---|
+| Curriculum | Bangla Medium only, Classes 6–10, Science group (from the previous phase) kept. **Answer-key "chapters"** (উত্তরমালা, অনুশীলনীর উত্তর, Answer key: 6 rows in Classes 6–9 Mathematics and two English books) are no longer shown as lessons anywhere: library, subject, chapter page (404), practice, search, summaries, KnowledgeMap, dashboard "continue". One shared SQL filter, `src/lib/curriculum/answer-key.ts`. Rows are left in the database (already-applied seeds) | unit test; browser: answer-key chapter URL shows "not found" |
+| Design system | Palette kept; restrained **sage** added for progress/completion/streak only (`--color-sage*`, dark and light values). Montserrat/Open Sans/Playfair kept; new hero type (`.ih-hello`) | screenshots |
+| Light/Dark | Functional toggle in the top bar (desktop and phone), persisted in `localStorage` (`ih-theme`), defaults to the system setting, applied by a CSP-nonced inline script before first paint (no flash), covers the whole signed-in app. Landing page unaffected | browser: toggled, reloaded, persisted |
+| Dashboard | Rebuilt: full-name greeting by local time; **Continue** never offers a random chapter (empty state "Ready for your next lesson?"); syllabus completion from verified chapter completions (definition shown); study streak from real activity with the rule written on the card (Bangladesh day, one missed day per 7 forgiven); progress by subject; recent assessments with a trend only after 3 results; focus items. Every card has an honest empty state | browser 18/18; helper unit tests |
+| Learning Library | "Sky" concept lab removed (`/sky`, `/learn/fall|tree|share`, `/world/$subject`, `/tomorrow` and 11 unused components). Library is now NCTB subject → book → chapter browsing with verified completion counts and a plain 4-step learning loop. Chapter pages lead with "Learn this chapter with IntelliTutor" and say whether the tutor has the chapter text or will answer from general knowledge | browser |
+| IntelliTutor | New layout: sticky conversation bar (rename, delete, new conversation, scope chip for book/chapter/persona/language), docked composer, clearer answer typography with math rendering, visible error with **Retry**. Intelligence, routing, evidence labels and tests untouched | unit suite; browser (mock provider) |
+| TopicWise | Student pages removed (`/topics`, `/topics/$id`) and all links. Topic tables, admin TopicAdmin and topic server code kept (used by Twin, ExamArena, family view) | unit test: routes and nav |
+| ConceptConnect | **Removed** from the student product: its links pointed at TopicWise pages, it was a flat list of a handful of reviewed links, and KnowledgeMap covers chapter relationships. Admin data/tables kept | unit test |
+| KnowledgeMap | Real data only: per-book summary, curved chapter path with labels, verified-completion ring, mobile vertical list, keyboard focus. Still book order, no invented relations | browser |
+| FormulaVault | Rebuilt: class/subject/chapter filters (default = student's class), search in Bangla or English, grouped by chapter, expandable symbols/units/conditions, honest badges. 103 curated chapter-mapped formulas + database formulas verified against the book. See `FORMULA-VAULT-COVERAGE.md` | 6 unit tests; browser |
+| Wording | Leftover "your sky" copy in sign-in, sign-up, account and privacy mirror replaced with plain wording | grep |
+
+## A3. Four pillars
+
+- **Learn**: Library → chapter → IntelliTutor grounded on the chapter text (or labelled general knowledge).
+- **Practise**: quiz and learning sessions unchanged; the no-lesson step now hands off to the tutor.
+- **Track**: dashboard and KnowledgeMap read only recorded attempts, sessions and verified completions.
+- **Coach**: Learning Coach unchanged; "Mark a chapter done" is the only way a chapter counts as completed
+  (opened, ≥5 graded answers, estimate ≥ 0.6), checked server-side by workflow C.
+
+## A4. Security review of this phase
+
+- Every new query filters by the signed-in student's id from the session (`me.id`), never a client value:
+  `syllabusProgress`, `recentAssessments`, `completedChapterIds`, KnowledgeMap completion, catalog/subject/chapter
+  completion. Chapter and book ids are bound parameters.
+- The theme boot script is a constant string with the request's CSP nonce; it reads only `localStorage` and
+  `matchMedia`. No user data is rendered with `dangerouslySetInnerHTML`.
+- FormulaVault content is static code; database formulas are rendered as text through MathText (no HTML).
+- No secrets, keys or production identifiers were added. No new endpoint, table or permission.
+
+## A5. Test results (11 Dec 2026, this workspace)
+
+| Check | Result |
+|---|---|
+| `bunx tsc --noEmit` | clean |
+| `bun test tests/*.unit.test.ts` | **382 pass, 0 fail** (21 files; includes 16 new in `release-1213.unit.test.ts`) |
+| Postgres tests (`tests/*.pg.test.ts`) on a fresh local Postgres 16 with all 13 migrations | **15 pass, 0 fail** |
+| ESLint, non-formatting rules (`--rule 'prettier/prettier: off'`) | clean. Prettier formatting differs repo-wide, as before |
+| `vite build` (node-server preset) | passes |
+| Browser walkthrough (built server + local Postgres + local mock AI, Chromium) | **18/18**: sign-up, full-name greeting, empty Continue state, theme toggle + persistence, library without Sky, answer-key chapter hidden, FormulaVault filters/badge/empty state, KnowledgeMap, `/topics` `/sky` `/concepts` `/tomorrow` return 404, tutor thread with composer, phone width without horizontal overflow, no console errors |
+| Legacy e2e suites (`tests/e2e.*.mjs`) | **not run**: they need the old wrangler/D1 harness paths, which are not in this workspace. `e2e.quiz`, `e2e.studio`, `e2e.gaps` also still visit the removed `/topics` and `/concepts` pages and must be updated before they are used as a gate |
+| Real AI provider | not called (not approved) |
+
+Labels: implemented = all of A2; locally tested = rows above; integration-tested = browser walkthrough on local
+Postgres with mock AI; **real-provider verified: no; production-verified: no.**
+
+## A6. Owner decisions
+
+1. Approve the five migrations (or not) — `PRODUCTION-MIGRATION-PLAN.md`.
+2. Approve landing-page wording ("Bangla Version + English Version" → Bangla Medium only).
+3. Approve pushing this branch, then a preview deploy, then the low-cost live AI check.
+4. Optional later cleanup migrations (not written): delete the answer-key chapter rows; drop ConceptConnect tables
+   if the admin tool is no longer wanted.
+
+# Part B: 10 Dec 2026 report (curriculum scope phase)
+
 
 ## 1. Executive summary
 

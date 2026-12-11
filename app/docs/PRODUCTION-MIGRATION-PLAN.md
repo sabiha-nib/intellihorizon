@@ -72,3 +72,18 @@ Medium, keeps its class and gets an ISO timestamp. Other profiles are untouched,
   first: `CREATE TABLE _pre_bangla_only AS SELECT user_id FROM profiles WHERE curriculum = 'nctb-english';`
   The deleted offerings are placeholders and can be re-created from `20261120070100_seed_curriculum.sql`.
 - Full restore: the backup from precondition 2.
+
+## Update, 11 Dec 2026 (product transformation)
+
+- **No new migration.** The five above are still the complete list, still unapproved, still not applied.
+- All 13 repository migrations were applied in order to a fresh local Postgres 16 database again on 11 Dec;
+  `tests/*.pg.test.ts` pass (15/15).
+- New code that depends on migration #4 (`wf_outputs`): dashboard syllabus completion, chapter "completed" marks in
+  the library, subject and chapter pages, KnowledgeMap completion ring. Each catches the missing table and shows
+  "Completion tracking isn't switched on here yet" (dashboard) or no completed marks (elsewhere) rather than failing
+  or guessing. It is still not a supported state:
+  deploy the code only after the migrations.
+- Possible later cleanup migrations (not written, not needed for this release):
+  1. delete the answer-key rows seeded as chapters (উত্তরমালা / অনুশীলনীর উত্তর / Answer key; 6 rows). The code
+     already hides them (`src/lib/curriculum/answer-key.ts`), so this is cosmetic;
+  2. drop the ConceptConnect `concept_links` data and admin tool if the owner no longer wants it.

@@ -10,7 +10,12 @@ const SYMBOLS: Record<string, string> = {
   therefore: "∴", because: "∵", degree: "°", circ: "°", infty: "∞", pi: "π", theta: "θ", alpha: "α", beta: "β", gamma: "γ", delta: "δ",
   Delta: "Δ", lambda: "λ", mu: "μ", sigma: "σ", Sigma: "Σ", omega: "ω", Omega: "Ω", rightarrow: "→", to: "→", leftarrow: "←", Rightarrow: "⇒",
   angle: "∠", triangle: "△", perp: "⊥", parallel: "∥", percent: "%", colon: ":", ldots: "…", cdots: "⋯",
+  sin: "sin ", cos: "cos ", tan: "tan ", csc: "cosec ", sec: "sec ", cot: "cot ", log: "log", quad: " ", left: "", right: "",
+  rho: "ρ", eta: "η", phi: "φ", nu: "ν", epsilon: "ε", tau: "τ", propto: "∝", sum: "Σ", deg: "°", cap: "∩", cup: "∪", in: "∈", subset: "⊂",
 };
+
+/** Every command the renderer understands (tests check content against this). */
+export const MATH_COMMANDS = [...Object.keys(SYMBOLS), "frac", "sqrt", "text", "mathrm"];
 
 function parse(s: string, key: { n: number }, commands = false): ReactNode[] {
   const out: ReactNode[] = [];

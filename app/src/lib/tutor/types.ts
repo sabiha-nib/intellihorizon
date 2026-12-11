@@ -57,7 +57,8 @@ export type TutorPayload = {
   conflict?: { selected: string; named: string; bookId: string | null };
   calc?: { expression: string; decimal: string; fraction: string | null } | { expression: string; error: string };
   practice?: { chapterId: string; chapterTitle: string; count: number } | null;
-  lesson?: { route: "/learn/fall" | "/learn/share" | "/learn/tree"; key: "fall" | "share" | "tree" } | null;
+  /** Always null since the concept-lab pages were removed (13 Dec 2026). */
+  lesson?: null;
   check?: { covered: string[]; missing: string[]; forMessageId: number };
   /** Subjects to choose from when the question is ambiguous. */
   choices?: { subjectId: string; name: string }[];

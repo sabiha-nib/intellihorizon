@@ -35,7 +35,7 @@ export function AuthLayout({ title, subtitle, children, aside }: { title: string
         </svg>
         <div>
           <p className="font-display max-w-sm text-3xl font-bold leading-tight tracking-tight">{aside?.title ?? tx("Your learning universe starts here.", "তোমার শেখার মহাবিশ্ব শুরু এখানেই।")}</p>
-          <p className="mt-3 max-w-sm leading-relaxed text-ink-mid">{aside?.body ?? tx("One account keeps your sky with you on any phone or computer. Your details stay private by default.", "একটি অ্যাকাউন্টে যেকোনো ফোন বা কম্পিউটারে তোমার আকাশ তোমার সাথে থাকে। তোমার তথ্য শুরু থেকেই গোপন থাকে।")}</p>
+          <p className="mt-3 max-w-sm leading-relaxed text-ink-mid">{aside?.body ?? tx("One account keeps your progress with you on any phone or computer. Your details stay private by default.", "একটি অ্যাকাউন্টে যেকোনো ফোন বা কম্পিউটারে তোমার অগ্রগতি তোমার সাথে থাকে। তোমার তথ্য শুরু থেকেই গোপন থাকে।")}</p>
         </div>
       </aside>
       <div className="flex min-h-dvh flex-col">

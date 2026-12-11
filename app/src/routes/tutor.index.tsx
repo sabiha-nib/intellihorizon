@@ -2,7 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { call, msg } from "../components/auth/messages";
-import { Composer, ContextPicker, PersonaPicker, usePersona, type TutorContext, useTutorLang, LangPicker } from "../components/app/Tutor";
+import { Composer, ContextPicker, PersonaPicker, TutorMark, usePersona, type TutorContext, useTutorLang, LangPicker } from "../components/app/Tutor";
 import { SUBJECTS, isSubjectId, subjectById, subjectsForGrade, type SubjectId } from "../lib/curriculum/registry";
 import { PERSONAS } from "../lib/tutor/teach";
 import { PageHeader, SignInPrompt } from "../components/app/kit";
@@ -78,9 +78,13 @@ function TutorHome() {
       <main className="mx-auto w-full max-w-[1240px] px-4 pt-4 md:px-8 md:pt-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section className="min-w-0 space-y-5" aria-labelledby="ask-h">
-            <div>
-              <h1 id="ask-h" className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink md:text-[36px]">IntelliTutor</h1>
-              <p className="mt-2 text-[16px] text-ink-low">{tx("Answers from your own textbook, with the page they come from.", "উত্তর আসে তোমার নিজের পাঠ্যবই থেকে, পৃষ্ঠা নম্বরসহ।")}</p>
+            <div className="flex items-start gap-4">
+              <TutorMark size={44} />
+              <div>
+                <p className="ih-kicker text-ink-low">IntelliTutor</p>
+                <h1 id="ask-h" className="ih-hello mt-1.5 text-[30px] text-ink md:text-[40px]">{lang === "bn" ? <>আজ কী <em className="ih-gradient-word">বুঝতে</em> চাও?</> : <>What do you want to <em className="ih-gradient-word">understand</em> today?</>}</h1>
+                <p className="mt-2 max-w-[56ch] text-[15.5px] leading-relaxed text-ink-mid">{tx("Explained step by step from your own NCTB textbook, with the page it comes from. When the book is silent, it still teaches, and says so.", "তোমার নিজের এনসিটিবি পাঠ্যবই থেকে ধাপে ধাপে ব্যাখ্যা, পৃষ্ঠাসহ। বইয়ে না থাকলেও শেখায়, এবং তা জানিয়ে দেয়।")}</p>
+              </div>
             </div>
             <Composer key={search.q ?? ""} onSend={send} busy={busy} autoFocus initial={search.q ?? ""} />
             {err && <p className="text-sm font-medium text-again" role="alert">{err === "rate_limited" ? tx("You've asked a lot in a short time. Take a short break and try again.", "অল্প সময়ে অনেক প্রশ্ন হয়েছে। একটু বিরতি নিয়ে আবার চেষ্টা করো।") : t(msg(err) ?? msg("unknown")!)}</p>}

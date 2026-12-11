@@ -1,5 +1,7 @@
 // Server functions for the student's learning universe: dashboard, Learning Sessions, explain-it-back, progress, mistakes,
 // mastery, knowledge map and missions. Every function reads or writes only the signed-in student's own rows.
+import { completedChapterIds } from "../learning/completion.server";
+import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
 import { BOX_DAYS } from "../curriculum/text";
 import { evaluateExplanation } from "../ai/explain.server";
@@ -134,7 +136,7 @@ async function starterChapter(
   if (grade === null || medium === null) return null;
   return DB.prepare(
     `SELECT c.id, c.title, t.subject_key, t.title AS book_title, COUNT(q.id) AS questions FROM chapters c JOIN textbooks t ON t.id = c.textbook_id JOIN questions q ON q.chapter_id = c.id AND q.status = 'published'
-      WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' GROUP BY c.id, t.subject_key, t.title ORDER BY questions DESC, c.position LIMIT 1`,
+      WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' AND ${realChapterSql()} GROUP BY c.id, t.subject_key, t.title ORDER BY questions DESC, c.position LIMIT 1`,
   )
     .bind(ACTIVE_VERSION, bookGrade(grade), medium)
     .first<{
@@ -191,7 +193,7 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
     DB.prepare(
       `SELECT ca.chapter_id, ca.last_opened_at, c.title, c.position, t.title AS book_title, t.subject_key,
               (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AS questions
-         FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE ca.user_id = ? ORDER BY ca.last_opened_at DESC LIMIT 1`,
+         FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE ca.user_id = ? AND ${realChapterSql()} ORDER BY ca.last_opened_at DESC LIMIT 1`,
     )
       .bind(me.id)
       .first<{
@@ -389,9 +391,23 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
   };
   for (const c of chapterStatuses) counts[c.status]++;
 
+  const syllabus = await syllabusProgress(DB, me.id, books);
+  const assessments = await recentAssessments(DB, me.id);
+  const resumeChapter = resume?.kind === "session" ? (activeSession?.chapter_id ?? null) : resume?.kind === "chapter" ? resume.id : null;
+
   return {
     ok: true as const,
     name: ctx.fullName.split(/\s+/)[0] || "",
+    fullName: ctx.fullName.trim(),
+    syllabus: { status: syllabus.status, done: syllabus.done, total: syllabus.total, bySubject: syllabus.bySubject },
+    week: lastDays(days, today.day, 7),
+    assessments,
+    resumeMeta: resume
+      ? {
+          at: resume.kind === "session" ? (activeSession?.started_at ?? null) : resume.kind === "chapter" ? (lastChapter?.last_opened_at ?? null) : null,
+          completed: resumeChapter ? syllabus.doneIds.has(resumeChapter) : false,
+        }
+      : null,
     ctx,
     offering: offeringFor(ctx.grade, ctx.medium),
     level: xp,
@@ -420,6 +436,81 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
     },
   };
 });
+
+/* ─────────── Dashboard: syllabus completion, assessments, recent days ─────────── */
+
+/**
+ * Syllabus completion for the student's own class: chapters whose completion the Chapter-completion workflow verified
+ * (opened, at least 5 graded answers, estimate at least 0.6) over every real chapter in the class's books. Answer-key
+ * sections are not chapters and are never counted. Each chapter counts once however many times it was completed.
+ * If the workflow tables don't exist yet (production before the AI-ecosystem migration) the status is "unavailable"
+ * and no percentage is shown.
+ */
+export async function syllabusProgress(DB: D1Database, userId: string, books: CatalogBook[]) {
+  const total = books.reduce((n, b) => n + Number(b.chapters ?? 0), 0);
+  const bySubjectTotal = new Map<string, number>();
+  for (const b of books) bySubjectTotal.set(b.subject_key, (bySubjectTotal.get(b.subject_key) ?? 0) + Number(b.chapters ?? 0));
+  const doneIds = new Set<string>();
+  if (!books.length || total === 0) return { status: "no_books" as const, done: 0, total, doneIds, bySubject: [] as { subject: string; done: number; total: number }[] };
+  const ids = books.map((b) => b.id);
+  let rows: { chapter_id: string; subject_key: string }[];
+  try {
+    rows =
+      (
+        await DB.prepare(
+          `SELECT DISTINCT c.id AS chapter_id, t.subject_key FROM wf_outputs o JOIN chapters c ON c.id = o.ref JOIN textbooks t ON t.id = c.textbook_id
+            WHERE o.user_id = ? AND o.kind = 'chapter_completion' AND c.textbook_id IN (${ids.map(() => "?").join(",")}) AND ${realChapterSql()}`,
+        )
+          .bind(userId, ...ids)
+          .all<{ chapter_id: string; subject_key: string }>()
+      ).results ?? [];
+  } catch {
+    return { status: "unavailable" as const, done: 0, total, doneIds, bySubject: [] as { subject: string; done: number; total: number }[] };
+  }
+  for (const r of rows) doneIds.add(r.chapter_id);
+  const bySubjectDone = new Map<string, number>();
+  for (const r of rows) bySubjectDone.set(r.subject_key, (bySubjectDone.get(r.subject_key) ?? 0) + 1);
+  return {
+    status: "ok" as const,
+    done: doneIds.size,
+    total,
+    doneIds,
+    bySubject: [...bySubjectTotal.entries()].map(([subject, t]) => ({ subject, done: bySubjectDone.get(subject) ?? 0, total: t })),
+  };
+}
+
+/** The student's latest graded assessments (submitted quizzes and completed Learning Sessions), newest first. */
+export async function recentAssessments(DB: D1Database, userId: string) {
+  const rows =
+    (
+      await DB.prepare(
+        `SELECT * FROM (
+           SELECT 'quiz' AS kind, qs.id, qs.mode, qs.submitted_at AS at, c.title AS chapter,
+                  (SELECT COUNT(*) FROM attempts a WHERE a.user_id = qs.user_id AND a.client_event_id LIKE 'quiz:' || qs.id || ':%') AS answered,
+                  (SELECT COALESCE(SUM(a.correct), 0) FROM attempts a WHERE a.user_id = qs.user_id AND a.client_event_id LIKE 'quiz:' || qs.id || ':%') AS correct
+             FROM quiz_sets qs LEFT JOIN chapters c ON c.id = qs.chapter_id WHERE qs.user_id = ?1 AND qs.status = 'submitted'
+           UNION ALL
+           SELECT 'session', s.id, 'session', s.completed_at, c.title,
+                  (SELECT COUNT(*) FROM attempts a WHERE a.user_id = s.user_id AND a.session_id = s.id),
+                  (SELECT COALESCE(SUM(a.correct), 0) FROM attempts a WHERE a.user_id = s.user_id AND a.session_id = s.id)
+             FROM learning_sessions s JOIN chapters c ON c.id = s.chapter_id WHERE s.user_id = ?1 AND s.status = 'completed'
+         ) x WHERE answered > 0 ORDER BY at DESC LIMIT 6`,
+      )
+        .bind(userId)
+        .all<{ kind: "quiz" | "session"; id: string; mode: string; at: string; chapter: string | null; answered: number; correct: number }>()
+    ).results ?? [];
+  return rows.map((r) => ({ ...r, answered: Number(r.answered), correct: Number(r.correct) }));
+}
+
+/** The last n local days ending today, each marked active if the student studied that day (see learningDays). */
+export function lastDays(days: string[], today: string, n: number) {
+  const set = new Set(days);
+  const t = Date.parse(`${today}T00:00:00Z`);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(t - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+    return { day: d, active: set.has(d) };
+  });
+}
 
 /* ─────────── Today's plan: tasks complete themselves from recorded events ─────────── */
 
@@ -964,7 +1055,7 @@ async function nextStep(DB: D1Database, userId: string, chapterId: string, misse
   if ((fresh?.n ?? 0) > 0)
     return { kind: "continue" as const, n: fresh!.n, chapterId, title: null };
   const other = await DB.prepare(
-    `SELECT c.id, c.title FROM chapters c JOIN questions q ON q.chapter_id = c.id AND q.status = 'published' WHERE c.id != ? AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.user_id = ? AND a.chapter_id = c.id) GROUP BY c.id LIMIT 1`,
+    `SELECT c.id, c.title FROM chapters c JOIN questions q ON q.chapter_id = c.id AND q.status = 'published' WHERE c.id != ? AND ${realChapterSql()} AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.user_id = ? AND a.chapter_id = c.id) GROUP BY c.id LIMIT 1`,
   )
     .bind(chapterId, userId)
     .first<{ id: string; title: string }>();
@@ -1156,7 +1247,7 @@ export const getKnowledgeMap = createServerFn({ method: "GET" }).handler(async (
   const chapters = ids.length
     ? ((
         await g.DB.prepare(
-          `SELECT c.id, c.textbook_id, c.position, c.title, (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AS questions, (SELECT COUNT(*) FROM objectives o WHERE o.chapter_id = c.id) AS objectives FROM chapters c WHERE c.textbook_id IN (${ids.map(() => "?").join(",")}) ORDER BY c.position`,
+          `SELECT c.id, c.textbook_id, c.position, c.title, (SELECT COUNT(*) FROM questions q WHERE q.chapter_id = c.id AND q.status = 'published') AS questions, (SELECT COUNT(*) FROM objectives o WHERE o.chapter_id = c.id) AS objectives FROM chapters c WHERE c.textbook_id IN (${ids.map(() => "?").join(",")}) AND ${realChapterSql()} ORDER BY c.position`,
         )
           .bind(...ids)
           .all<{
@@ -1190,8 +1281,10 @@ export const getKnowledgeMap = createServerFn({ method: "GET" }).handler(async (
       ).results ?? []
     ).map((r) => r.chapter_id),
   );
+  const completedSet = await completedChapterIds(g.DB, g.me.id, chapters.map((c) => c.id));
   return {
     ok: true as const,
+    completionTracked: completedSet !== null,
     subjects: subjectsForGrade(ctx.grade).map((s) => ({
       id: s.id,
       label: s.label,
@@ -1229,6 +1322,7 @@ export const getKnowledgeMap = createServerFn({ method: "GET" }).handler(async (
                   }
                 : null,
               hasLesson: !!LESSONS[c.id],
+              completed: completedSet?.has(c.id) ?? false,
             })),
         })),
     })),
@@ -1319,7 +1413,7 @@ export const getHorizonPath = createServerFn({ method: "GET" }).handler(async ()
          FROM learning_sessions s JOIN chapters c ON c.id = s.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE s.user_id = ? AND s.status = 'active' ORDER BY s.started_at DESC LIMIT 1`,
     ).bind(me.id).first<{ id: string; chapter_id: string; question_ids: string; title: string; subject_key: string; answered: number }>(),
     DB.prepare(
-      `SELECT ca.chapter_id, c.title, c.position, c.textbook_id, t.subject_key FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE ca.user_id = ? ORDER BY ca.last_opened_at DESC LIMIT 1`,
+      `SELECT ca.chapter_id, c.title, c.position, c.textbook_id, t.subject_key FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE ca.user_id = ? AND ${realChapterSql()} ORDER BY ca.last_opened_at DESC LIMIT 1`,
     ).bind(me.id).first<{ chapter_id: string; title: string; position: number; textbook_id: string; subject_key: string }>(),
     DB.prepare("SELECT COUNT(*) AS n FROM review_state rs JOIN questions q ON q.id = rs.question_id WHERE rs.user_id = ? AND rs.due_at <= ? AND q.status = 'published'").bind(me.id, nowIso()).first<{ n: number }>(),
     DB.prepare(`SELECT date(rs.due_at, '${DAY_SHIFT}') AS day, COUNT(*) AS n FROM review_state rs JOIN questions q ON q.id = rs.question_id WHERE rs.user_id = ? AND rs.due_at > ? AND q.status = 'published' GROUP BY day ORDER BY day LIMIT 4`).bind(me.id, nowIso()).all<{ day: string; n: number }>(),
@@ -1336,7 +1430,7 @@ export const getHorizonPath = createServerFn({ method: "GET" }).handler(async ()
   const unfinished = mastery.filter((c) => c.status !== "demonstrated" && c.distinct < c.published && c.chapterId !== weak?.chapterId && c.chapterId !== active?.chapter_id)[0];
   if (unfinished) ahead.push({ kind: "practise_new", chapterId: unfinished.chapterId, sessionId: null, title: unfinished.title, subject: unfinished.subject, n: unfinished.published - unfinished.distinct, m: 0 });
   if (lastChapter) {
-    const nx = await DB.prepare("SELECT id, title FROM chapters WHERE textbook_id = ? AND position > ? ORDER BY position LIMIT 1").bind(lastChapter.textbook_id, lastChapter.position).first<{ id: string; title: string }>();
+    const nx = await DB.prepare(`SELECT c.id, c.title FROM chapters c WHERE c.textbook_id = ? AND c.position > ? AND ${realChapterSql()} ORDER BY c.position LIMIT 1`).bind(lastChapter.textbook_id, lastChapter.position).first<{ id: string; title: string }>();
     if (nx) ahead.push({ kind: "next_chapter", chapterId: nx.id, sessionId: null, title: nx.title, subject: lastChapter.subject_key, n: 0, m: 0 });
   }
   if (!ahead.length) {

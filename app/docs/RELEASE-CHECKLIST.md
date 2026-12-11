@@ -1,4 +1,4 @@
-# Release checklist (feature/final-release)
+# Release checklist (branch `claude/vigilant-volta-3mhrbb`, based on the feature/final-release work)
 
 Nothing here has been done in production. Every step marked **owner** needs the owner's explicit approval in chat.
 Variable values are never written in this repository.
@@ -43,7 +43,8 @@ Code must not be deployed before this.
 ## 5. Security checks before deploy
 
 - [ ] `bun test tests/*.unit.test.ts` and `tests/run-pg-unit.sh` pass on the release commit.
-- [ ] `e2e.security` and `e2e.csp` pass locally.
+- [ ] `e2e.security` and `e2e.csp` pass locally (needs the wrangler harness; not available in the 11 Dec workspace).
+- [ ] Update `e2e.quiz`, `e2e.studio`, `e2e.gaps` for the removed `/topics` and `/concepts` pages before using them as a gate.
 - [ ] No secrets in the diff (`git diff main...feature/final-release | grep -iE "api_key|secret|password"` shows only
       variable names and test placeholders).
 - [ ] Repository visibility decided (it is public; no textbook pages are committed).
@@ -68,6 +69,14 @@ Code must not be deployed before this.
       labelled as general knowledge, with no invented citation.
 - [ ] Practice/quiz answer → Learning Coach shows next steps; "done with this chapter" responds.
 - [ ] Admin → AI providers tab shows agent and workflow health.
+- [ ] Dashboard: full name in the greeting; a new student sees "Ready for your next lesson?" (no random chapter);
+      syllabus completion shows a number (not "Completion tracking isn't switched on", which would mean migration #4 is missing).
+- [ ] Theme toggle switches light/dark across the signed-in app, survives a reload, and the landing page is unchanged.
+- [ ] `/topics`, `/concepts`, `/sky`, `/tomorrow` return 404; no menu links to them.
+- [ ] A Class 7 Mathematics answer-key chapter (উত্তরমালা) does not appear in the subject page.
+- [ ] FormulaVault: class filter defaults to the student's class; cards say "page not yet verified" unless they are
+      database formulas checked against the book.
+- [ ] IntelliTutor: send, see the answer, force an error (e.g. offline) and use Retry.
 
 ## 8. Rollback
 

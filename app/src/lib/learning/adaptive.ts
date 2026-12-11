@@ -140,7 +140,7 @@ export function bloomActivity(level: Bloom, topic: { title: string }): BloomActi
     case "remember": return { level, kind: "recall_quiz", feature: "IntelliQuiz", prompt: { en: `Quick recall: key terms and definitions from "${t}".`, bn: `দ্রুত মনে করো: "${t}" অধ্যায়ের মূল শব্দ ও সংজ্ঞা।` } };
     case "understand": return { level, kind: "explain_back", feature: "Explain It Back", prompt: { en: `Explain the main idea of "${t}" in your own words.`, bn: `"${t}" অধ্যায়ের মূল ধারণা নিজের ভাষায় ব্যাখ্যা করো।` } };
     case "apply": return { level, kind: "worked_problem", feature: "Practice", prompt: { en: `Solve a problem from "${t}" and show each step.`, bn: `"${t}" থেকে একটি সমস্যা সমাধান করো, প্রতিটি ধাপ দেখাও।` } };
-    case "analyze": return { level, kind: "compare", feature: "ConceptConnect", prompt: { en: `Compare two ideas in "${t}": how are they alike and how are they different?`, bn: `"${t}" অধ্যায়ের দুটি ধারণা তুলনা করো: মিল কোথায়, অমিল কোথায়?` } };
+    case "analyze": return { level, kind: "compare", feature: "KnowledgeMap", prompt: { en: `Compare two ideas in "${t}": how are they alike and how are they different?`, bn: `"${t}" অধ্যায়ের দুটি ধারণা তুলনা করো: মিল কোথায়, অমিল কোথায়?` } };
     case "evaluate": return { level, kind: "justify", feature: "IntelliTutor", prompt: { en: `Is the textbook's conclusion in "${t}" always true? Justify with evidence from the book.`, bn: `"${t}" অধ্যায়ের সিদ্ধান্তটি কি সবসময় সত্য? বই থেকে প্রমাণ দিয়ে যুক্তি দাও।` } };
     case "create": return { level, kind: "create", feature: "SmartNotes", prompt: { en: `Make your own example or question that uses "${t}", then answer it.`, bn: `"${t}" ব্যবহার করে নিজে একটি উদাহরণ বা প্রশ্ন তৈরি করো, তারপর উত্তর দাও।` } };
   }

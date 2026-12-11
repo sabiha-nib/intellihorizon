@@ -1,5 +1,6 @@
 import type { D1Database } from "@cloudflare/workers-types";
 
+import { realChapterSql } from "./answer-key";
 import { ACTIVE_VERSION, mediumForCurriculum } from "./config";
 import { BOOKS, SUBJECTS, bookGrade } from "./registry";
 
@@ -25,7 +26,7 @@ export type CatalogBook = {
 export async function catalog(DB: D1Database, grade: number, medium: "bangla"): Promise<CatalogBook[]> {
   const r = await DB.prepare(
     `SELECT t.id, t.grade, t.medium, t.subject_key, t.subject_name, t.paper, t.title, t.language, t.edition, t.official_url, t.license_status, t.status, t.page_count,
-            (SELECT COUNT(*) FROM chapters c WHERE c.textbook_id = t.id) AS chapters,
+            (SELECT COUNT(*) FROM chapters c WHERE c.textbook_id = t.id AND ${realChapterSql()}) AS chapters,
             (SELECT COUNT(*) FROM questions q JOIN chapters c ON c.id = q.chapter_id WHERE c.textbook_id = t.id AND q.status = 'published') AS questions
        FROM textbooks t WHERE t.version_id = ? AND t.grade = ? AND t.medium = ? AND t.status != 'retired' ORDER BY t.subject_key, t.paper`,
   ).bind(ACTIVE_VERSION, bookGrade(grade), medium).all<CatalogBook>();

@@ -262,21 +262,19 @@ function SessionPage() {
                 </p>
                 <p className="text-[15px] text-ink-mid">
                   {tx(
-                    "IntelliHorizon hasn't written a checked explanation for this chapter yet, so it won't make one up.",
+                    "IntelliHorizon hasn't written a checked explanation for this chapter yet, so it won't make one up here. IntelliTutor can teach it step by step, and labels what comes from the book and what doesn't.",
                     "এই অধ্যায়ের জন্য ইন্টেলিহরাইজন এখনো যাচাই করা ব্যাখ্যা লেখেনি, তাই বানিয়ে কিছু বলবে না।",
                   )}
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  {data.chapter.bookReady && (
-                    <LinkButton
-                      to="/tutor"
-                      search={{ book: data.chapter.textbookId, chapter: data.chapter.id }}
-                      variant="secondary"
-                      icon="tutor"
-                    >
-                      {tx("Ask the tutor about it", "টিউটরকে জিজ্ঞেস করো")}
-                    </LinkButton>
-                  )}
+                  <LinkButton
+                    to="/tutor"
+                    search={{ book: data.chapter.textbookId, chapter: data.chapter.id, q: tx(`Teach me "${data.chapter.title}" step by step with an example.`, `"${data.chapter.title}" ধাপে ধাপে একটি উদাহরণসহ বুঝিয়ে দাও।`) }}
+                    variant="secondary"
+                    icon="tutor"
+                  >
+                    {data.chapter.bookReady ? tx("Learn it with IntelliTutor (from the book)", "ইন্টেলিটিউটরের সঙ্গে শেখো (বই থেকে)") : tx("Learn it with IntelliTutor", "ইন্টেলিটিউটরের সঙ্গে শেখো")}
+                  </LinkButton>
                   <Button onClick={next} icon="arrow">
                     {qs.length
                       ? tx("I've read it, let me try", "পড়েছি, চেষ্টা করি")

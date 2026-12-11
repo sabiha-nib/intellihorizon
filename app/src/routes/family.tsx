@@ -6,7 +6,7 @@ import { card } from "../components/app/kit";
 import { ErrorLine, StudioPage, btn, input } from "../components/app/studio-kit";
 import { viewShare } from "../lib/api/studio.functions";
 import { useLearner } from "../lib/store";
-import { STATE } from "./topics.index";
+import { STATE } from "../lib/learning/topic-state";
 import type { TopicState } from "../lib/learning/quiz";
 
 export const Route = createFileRoute("/family")({

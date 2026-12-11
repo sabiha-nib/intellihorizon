@@ -163,14 +163,14 @@ function Mirror() {
               <li>{storage ? tx("Saved on IntelliHorizon's server so it works on a shared phone.", "ইন্টেলিহরাইজনের সার্ভারে সংরক্ষিত, তাই শেয়ার করা ফোনেও চলে।") : tx("Server storage is not connected right now; nothing leaves this phone.", "সার্ভার সংরক্ষণ এখন যুক্ত নেই; কিছুই এই ফোনের বাইরে যায় না।")}</li>
             </ul>
             {gone ? (
-              <p className="mt-4 font-semibold text-thread">{tx("Everything has been deleted. Your sky is fresh.", "সব মুছে ফেলা হয়েছে। তোমার আকাশ নতুন।")}</p>
+              <p className="mt-4 font-semibold text-thread">{tx("Everything has been deleted. You are starting fresh.", "সব মুছে ফেলা হয়েছে। তুমি নতুন করে শুরু করছ।")}</p>
             ) : !confirm ? (
               <button type="button" onClick={() => setConfirm(true)} className="mt-4 rounded-[14px] border border-again px-4 py-2 font-semibold text-again hover:bg-again/15">
                 {tx("Delete everything", "সব মুছে ফেলো")}
               </button>
             ) : (
               <div className="mt-4 rounded-[14px] border border-again p-4">
-                <p>{tx("This permanently removes your sky and all evidence. It cannot be undone.", "এটি তোমার আকাশ আর সব প্রমাণ স্থায়ীভাবে মুছে দেবে। আর ফেরানো যাবে না।")}</p>
+                <p>{tx("This permanently removes your learning record and all evidence. It cannot be undone.", "এটি তোমার শেখার রেকর্ড আর সব প্রমাণ স্থায়ীভাবে মুছে দেবে। আর ফেরানো যাবে না।")}</p>
                 <div className="mt-3 flex gap-3">
                   <button type="button" onClick={async () => { await forget(); setConfirm(false); setGone(true); }} className="rounded-[14px] bg-again px-4 py-2 font-semibold text-sheet">{tx("Yes, delete", "হ্যাঁ, মুছে দাও")}</button>
                   <button type="button" onClick={() => setConfirm(false)} className="rounded-[14px] px-4 py-2 font-semibold text-cloth-mid hover:text-cloth">{tx("Keep it", "রেখে দাও")}</button>

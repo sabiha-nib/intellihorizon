@@ -94,7 +94,7 @@ function Blueprint() {
             ))}
           </div>
           <p className="mt-5 max-w-[70ch] leading-relaxed">{DEFINING.distinct}</p>
-          <div className="mt-6"><IgniteLink to="/learn/fall">Try it now</IgniteLink></div>
+          <div className="mt-6"><IgniteLink to="/learn">Open the Learning Library</IgniteLink></div>
         </section>
 
         <section id="portfolio" className="mt-16">

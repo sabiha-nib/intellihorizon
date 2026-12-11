@@ -241,7 +241,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
             {onAskDifferently && <Chip onClick={() => onAskDifferently("steps")}>{tx("Step by step", "ধাপে ধাপে")}</Chip>}
             {onAskDifferently && <Chip onClick={() => onAskDifferently("analogy")}>{tx("With an analogy", "তুলনা দিয়ে")}</Chip>}
             {onAskDifferently && <Chip onClick={() => onAskDifferently("testme")}>{tx("Check what I know", "আমি কী জানি যাচাই করো")}</Chip>}
-            <Chip to="/topics">{tx("Pick a topic to practise", "অনুশীলনের টপিক বাছো")}</Chip>
+            <Chip to="/quiz">{tx("Practise a chapter", "একটি অধ্যায় অনুশীলন করো")}</Chip>
           </div>
         </div>
       )}
@@ -306,7 +306,6 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
         {p.keyTerms.length > 0 && !explaining && <Chip onClick={() => setExplaining(true)}>{tx("Explain it back", "নিজের ভাষায় বলো")}</Chip>}
         {p.practice && <Chip to="/practice/$chapterId" params={{ chapterId: p.practice.chapterId }}>{tx(`Practise this chapter (${p.practice.count})`, `এই অধ্যায় অনুশীলন (${p.practice.count})`)}</Chip>}
         {p.excerpts[0]?.source.chapter && <Chip to="/chapters/$chapterId" params={{ chapterId: p.excerpts[0].source.chapter.id }}>{tx("Open the chapter", "অধ্যায়টি খোলো")}</Chip>}
-        {p.lesson && <Chip to={p.lesson.route}>{tx("Try the interactive lesson", "ইন্টারঅ্যাকটিভ পাঠ চেষ্টা করো")}</Chip>}
         {p.status === "no_books" && <Chip to="/learn">{tx("See what's available", "কী আছে দেখো")}</Chip>}
       </div>}
       {explaining && (
@@ -391,30 +390,28 @@ export function MessageList({ messages, onAppend, pending, readOnly, onAskDiffer
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!readOnly) end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length, pending, readOnly]);
   return (
-    <ol className="space-y-6" aria-live="polite">
+    <ol className="space-y-8" aria-live="polite" data-testid="messages">
       {messages.map((m, i) =>
         m.role === "student" ? (
-          <li key={m.id} className="flex justify-end">
-            <p className="max-w-[85%] whitespace-pre-wrap rounded-[20px] rounded-br-[6px] bg-brand px-4 py-2.5 text-[16px] leading-relaxed text-sheet">{m.text}</p>
+          <li key={m.id} className="flex justify-end" data-role="student">
+            <p className="ih-student-bubble max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-[16px] leading-relaxed">{m.text}</p>
           </li>
         ) : (
-          <li key={m.id} className="edu-rise flex gap-3">
-            <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-night-0" aria-hidden="true">
-              <svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#57707A" /></svg>
-            </span>
-            <div className="min-w-0 flex-1 rounded-[20px] rounded-tl-[6px] bg-paper/70 p-4">{m.payload ? <TutorBubble m={m} onAppend={onAppend} readOnly={readOnly} onAskDifferently={onAskDifferently && !pending && questionFor(i) ? (style) => onAskDifferently(questionFor(i)!, style) : undefined} onAskInSubject={onAskInSubject && !pending && questionFor(i) ? (sid) => onAskInSubject(questionFor(i)!, sid) : undefined} /> : null}</div>
+          <li key={m.id} className="edu-rise flex gap-3 md:gap-4" data-role="tutor">
+            <TutorMark />
+            <div className="ih-answer min-w-0 flex-1 pt-0.5">{m.payload ? <TutorBubble m={m} onAppend={onAppend} readOnly={readOnly} onAskDifferently={onAskDifferently && !pending && questionFor(i) ? (style) => onAskDifferently(questionFor(i)!, style) : undefined} onAskInSubject={onAskInSubject && !pending && questionFor(i) ? (sid) => onAskInSubject(questionFor(i)!, sid) : undefined} /> : null}</div>
           </li>
         ),
       )}
       {pending && (
         <>
-          <li className="flex justify-end"><p className="max-w-[85%] whitespace-pre-wrap rounded-[20px] rounded-br-[6px] bg-ink/80 px-4 py-2.5 text-[16px] text-sheet">{pending}</p></li>
-          <li className="flex gap-3" role="status">
-            <span className="mt-1 h-8 w-8 shrink-0 rounded-full bg-night-0" aria-hidden="true" />
-            <div className="flex-1 space-y-2 rounded-[20px] bg-paper/70 p-4">
-              <p className="text-sm text-ink-mid">{tx("Searching your textbooks…", "তোমার পাঠ্যবইয়ে খুঁজছি…")}</p>
-              <div className="h-3 w-3/4 animate-pulse rounded bg-ink-low/20 motion-reduce:animate-none" />
-              <div className="h-3 w-1/2 animate-pulse rounded bg-ink-low/20 motion-reduce:animate-none" />
+          <li className="flex justify-end"><p className="ih-student-bubble max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-[16px] leading-relaxed opacity-80">{pending}</p></li>
+          <li className="flex gap-3 md:gap-4" role="status" data-testid="tutor-thinking">
+            <TutorMark />
+            <div className="flex-1 space-y-2.5 pt-1.5">
+              <p className="flex items-center gap-2 text-[14px] text-ink-mid"><span className="ih-dots" aria-hidden="true"><i /><i /><i /></span>{tx("Searching your textbooks and preparing an explanation…", "তোমার পাঠ্যবইয়ে খুঁজে ব্যাখ্যা তৈরি করছি…")}</p>
+              <div className="h-3 w-3/4 animate-pulse rounded bg-lilac motion-reduce:animate-none" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-lilac motion-reduce:animate-none" />
             </div>
           </li>
         </>
@@ -478,44 +475,57 @@ export function ContextPicker({ value, onChange }: { value: TutorContext; onChan
   );
 }
 
-export function Composer({ onSend, busy, autoFocus, initial = "" }: { onSend: (text: string) => Promise<boolean>; busy: boolean; autoFocus?: boolean; initial?: string }) {
+export function Composer({ onSend, busy, autoFocus, initial = "", placeholder }: { onSend: (text: string) => Promise<boolean>; busy: boolean; autoFocus?: boolean; initial?: string; placeholder?: string }) {
   const { tx } = useLearner();
   const [text, setText] = useState(initial);
   const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { if (autoFocus) ref.current?.focus(); }, [autoFocus]);
+  const grow = (el: HTMLTextAreaElement) => { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 200) + "px"; };
+  useEffect(() => { if (autoFocus) ref.current?.focus(); if (ref.current && initial) grow(ref.current); }, [autoFocus, initial]);
   const submit = async () => {
     const v = text.trim();
     if (!v || busy) return;
     const ok = await onSend(v);
-    if (ok) setText("");
+    if (ok) { setText(""); if (ref.current) ref.current.style.height = "auto"; }
   };
   return (
-    <div>
-    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex items-end gap-2 rounded-[22px] border border-ink-low/25 bg-sheet p-2 shadow-[0_18px_40px_-26px_rgba(87,112,122,0.6)] focus-within:border-ink">
-      {/* Always mounted (outside the button), so screen readers announce the change when an answer is being prepared. */}
-      <span role="status" aria-live="polite" className="sr-only" data-testid="ask-status">{busy ? tx("Preparing an answer…", "উত্তর তৈরি হচ্ছে…") : ""}</span>
-      <label htmlFor="ask" className="sr-only">{tx("Your question", "তোমার প্রশ্ন")}</label>
-      <textarea
-        id="ask"
-        ref={ref}
-        value={text}
-        rows={1}
-        maxLength={1000}
-        onChange={(e) => { setText(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 160) + "px"; }}
-        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); } }}
-        placeholder={tx("Ask a question or try 3/4 + 1/6", "প্রশ্ন করো বা লেখো ৩/৪ + ১/৬")}
-        className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] leading-relaxed text-ink outline-none placeholder:text-ink-low/80"
-      />
-      <button type="submit" disabled={busy || !text.trim()} aria-label={tx("Send", "পাঠাও")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-sheet transition-transform active:scale-95 disabled:opacity-40">
-        {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-sheet border-t-transparent motion-reduce:animate-none" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>}
-      </button>
-    </form>
-    <AskInputs disabled={busy} onText={(t) => { setText((cur) => (cur.trim() ? `${cur.trim()} ${t}` : t).slice(0, 1000)); ref.current?.focus(); }} />
+    <div className="ih-composer" data-testid="composer">
+      <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex items-end gap-2">
+        {/* Always mounted (outside the button), so screen readers announce the change when an answer is being prepared. */}
+        <span role="status" aria-live="polite" className="sr-only" data-testid="ask-status">{busy ? tx("Preparing an answer…", "উত্তর তৈরি হচ্ছে…") : ""}</span>
+        <label htmlFor="ask" className="sr-only">{tx("Your question", "তোমার প্রশ্ন")}</label>
+        <textarea
+          id="ask"
+          ref={ref}
+          value={text}
+          rows={1}
+          maxLength={1000}
+          enterKeyHint="send"
+          onChange={(e) => { setText(e.target.value); grow(e.target); }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }}
+          placeholder={placeholder ?? tx("Ask in Bangla, English or Banglish — or try 3/4 + 1/6", "বাংলা, ইংরেজি বা বাংলিশে প্রশ্ন করো — বা লেখো ৩/৪ + ১/৬")}
+          className="max-h-[200px] min-h-[48px] flex-1 resize-none bg-transparent px-2 py-3 text-[16px] leading-relaxed text-ink outline-none"
+        />
+        <button type="submit" disabled={busy || !text.trim()} aria-label={tx("Send", "পাঠাও")} className="ih-send mb-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[transform,opacity] active:scale-95 disabled:opacity-35">
+          {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>}
+        </button>
+      </form>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-1.5">
+        <AskInputs disabled={busy} onText={(t) => { setText((cur) => (cur.trim() ? `${cur.trim()} ${t}` : t).slice(0, 1000)); ref.current?.focus(); }} />
+        <span className="hidden pr-1 text-[11.5px] text-ink-low sm:block">{tx("Enter to send · Shift+Enter for a new line", "Enter চাপলে পাঠাবে · নতুন লাইনে Shift+Enter")}</span>
+      </div>
     </div>
   );
 }
 
-/** Why this answer can be trusted, or where it is limited: how the evidence was found and what language is what. */
+/** The tutor's mark: the horizon arc of the app icon. */
+export function TutorMark({ size = 30 }: { size?: number }) {
+  return (
+    <span className="ih-tutor-mark flex shrink-0 items-center justify-center rounded-full" style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 32 32"><path d="M5 21c3.5-4 7.2-6 11-6s7.5 2 11 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /><circle cx="16" cy="9" r="3.2" fill="currentColor" /></svg>
+    </span>
+  );
+}
+
 function TrustLine({ p }: { p: TutorPayload }) {
   const { tx } = useLearner();
   const bookLang = p.excerpts[0]?.source.language;
