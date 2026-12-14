@@ -20,7 +20,7 @@ const chapters = (data as unknown as { chapters: Record<string, ChapterStructure
 export const STRUCTURE_SOURCE = {
   name: "nctb-mcp",
   url: "https://github.com/Imnasir-X/nctb-mcp",
-  license: "CC BY 4.0 (metadata compilation)",
+  license: "CC BY 4.0",
 };
 
 /** Printed page range and topic headings for one of our chapters, or null when the dataset has no match. */
