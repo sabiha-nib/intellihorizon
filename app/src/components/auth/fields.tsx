@@ -8,7 +8,7 @@ import { useLearner } from "../../lib/store";
 import { msg } from "./messages";
 
 const inputBase =
-  "block h-[52px] w-full rounded-[14px] border bg-sheet px-4 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-low/70 focus:border-ink focus:shadow-[0_0_0_4px_rgba(246,196,83,0.35)] disabled:opacity-60";
+  "block h-[52px] w-full rounded-[14px] border bg-sheet px-4 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-low/70 focus:border-ink focus:shadow-[0_0_0_4px_rgba(249,168,212,0.35)] disabled:opacity-60";
 
 export function FieldError({ id, code }: { id: string; code?: string | null }) {
   const { t } = useLearner();
@@ -16,7 +16,7 @@ export function FieldError({ id, code }: { id: string; code?: string | null }) {
   if (!m) return null;
   return (
     <p id={id} className="mt-2 flex items-start gap-1.5 text-sm font-medium text-again" role="alert">
-      <svg width="16" height="16" viewBox="0 0 16 16" className="mt-0.5 shrink-0" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" /><rect x="7.2" y="3.6" width="1.6" height="5.6" rx=".8" fill="#fff" /><circle cx="8" cy="11.6" r="1" fill="#fff" /></svg>
+      <svg width="16" height="16" viewBox="0 0 16 16" className="mt-0.5 shrink-0" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" /><rect x="7.2" y="3.6" width="1.6" height="5.6" rx=".8" fill="#fce7f3" /><circle cx="8" cy="11.6" r="1" fill="#fce7f3" /></svg>
       <span>{t(m)}</span>
     </p>
   );
@@ -296,9 +296,9 @@ export function CurriculumPicker({ value, other, otherText, onChange, errors }: 
 export function AuthButton({ children, loading, loadingLabel, disabled, type = "submit", onClick, tone = "primary" }: { children: ReactNode; loading?: boolean; loadingLabel?: string; disabled?: boolean; type?: "submit" | "button"; onClick?: () => void; tone?: "primary" | "quiet" | "danger" }) {
   const styles =
     tone === "primary"
-      ? "bg-brand text-sheet hover:bg-brand-deep shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_8px_20px_-12px_rgba(87,112,122,0.8)]"
+      ? "bg-brand text-sheet hover:bg-brand-deep shadow-[0_1px_0_rgba(252,231,243,0.12)_inset,0_8px_20px_-12px_rgba(87,112,122,0.8)]"
       : tone === "danger"
-        ? "bg-again text-sheet hover:bg-[#a9432f]"
+        ? "bg-again text-sheet hover:bg-ink"
         : "border border-ink-low/35 bg-sheet text-ink hover:border-ink";
   return (
     <button

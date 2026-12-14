@@ -74,14 +74,14 @@ export function ModuleExplorer() {
                     to={m.to as "/"}
                     search={m.search as never}
                     data-module={m.id}
-                    className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-[#232932]"
+                    className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-lilac"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#2a3039] text-ink-mid transition-colors group-hover:text-[#f9a8d4]"><Icon name={m.icon} size={18} /></span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid transition-colors group-hover:text-[#f9a8d4]"><Icon name={m.icon} size={18} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-semibold leading-tight text-white">{m.name}</span>
+                      <span className="block text-[15px] font-semibold leading-tight text-ink">{m.name}</span>
                       <span className="mt-0.5 block truncate text-[13px] text-ink-low">{t(m.blurb)}</span>
                     </span>
-                    <Icon name="arrow" size={15} className="shrink-0 text-ink-low transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+                    <Icon name="arrow" size={15} className="shrink-0 text-ink-low transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                   </Link>
                 </li>
               ))}

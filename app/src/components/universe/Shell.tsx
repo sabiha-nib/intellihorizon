@@ -28,7 +28,7 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
           aria-pressed={lang === l}
           onClick={() => updatePrefs({ lang: l })}
           lang={l}
-          className={`min-h-[32px] rounded-full font-semibold transition-colors ${compact ? "px-2.5" : "px-3"} ${lang === l ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-mid hover:text-white"}`}
+          className={`min-h-[32px] rounded-full font-semibold transition-colors ${compact ? "px-2.5" : "px-3"} ${lang === l ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-mid hover:text-ink"}`}
         >
           {l === "bn" ? "বাংলা" : "EN"}
         </button>
@@ -64,7 +64,7 @@ export function AppMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <defs><linearGradient id="ih-app-mark" x1="0" x2="1"><stop offset="0" stopColor="#FCE7F3" /><stop offset="1" stopColor="#F9A8D4" /></linearGradient></defs>
-      <circle cx="16" cy="16" r="15" fill="#20252D" stroke="rgba(222,220,220,0.25)" />
+      <circle cx="16" cy="16" r="15" fill="#191D23" stroke="rgba(222,220,220,0.25)" />
       <path d="M5 20c3.5-4 7.2-6 11-6s7.5 2 11 6" fill="none" stroke="url(#ih-app-mark)" strokeWidth="2.4" strokeLinecap="round" />
       <circle cx="16" cy="10" r="2.2" fill="#F9A8D4" />
     </svg>
@@ -87,7 +87,7 @@ function ScopeChip() {
   const version = account.curriculum === "nctb-bangla" ? tx("Bangla Medium", "বাংলা মাধ্যম") : null;
   const label = [account.grade ? t(gradeLabel(account.grade)) : null, "NCTB", version].filter(Boolean).join(" · ");
   return (
-    <Link to="/start" className="block rounded-[10px] px-3 py-2 text-[13px] font-semibold text-ink-mid transition-colors hover:bg-[#1d2128] hover:text-white" data-testid="scope-chip"
+    <Link to="/start" className="block rounded-[10px] px-3 py-2 text-[13px] font-semibold text-ink-mid transition-colors hover:bg-lilac hover:text-ink" data-testid="scope-chip"
       aria-label={tx(`Your curriculum: ${label}. Change class or version`, `তোমার পাঠ্যক্রম: ${label}। শ্রেণি বা ভার্সন বদলাও`)}>
       {label}
     </Link>
@@ -104,7 +104,7 @@ function Sidebar() {
       <div className="px-5 pb-5 pt-5">
         <Link to="/dashboard" className="inline-flex items-center gap-2.5 rounded-[10px]" aria-label={tx("IntelliHorizon, go home", "ইন্টেলিহরাইজন, হোমে যাও")}>
           <AppMark />
-          <span className="font-display text-[18px] font-bold tracking-tight text-white" lang="en">IntelliHorizon</span>
+          <span className="font-display text-[18px] font-bold tracking-tight text-ink" lang="en">IntelliHorizon</span>
         </Link>
       </div>
       <nav aria-label={tx("Main", "প্রধান")} className="ih-side-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
@@ -119,7 +119,7 @@ function Sidebar() {
                   <span className="truncate">{t(s.label)}</span>
                 </Link>
                 {on && items.length > 0 && (
-                  <ul className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-[#262b33] pl-3" aria-label={t(s.label)}>
+                  <ul className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-line pl-3" aria-label={t(s.label)}>
                     {items.map((i) => (
                       <li key={i.id}>
                         <Link to={i.to as "/"} search={(i.mode ? { mode: i.mode } : undefined) as never} aria-current={hit?.item.id === i.id ? "page" : undefined} className="ih-nav-sub" data-sub={i.id}>
@@ -134,7 +134,7 @@ function Sidebar() {
           })}
         </ul>
       </nav>
-      <div className="border-t border-[#262b33] px-3 py-3">
+      <div className="border-t border-line px-3 py-3">
         <ScopeChip />
       </div>
     </aside>
@@ -167,16 +167,16 @@ function TopBar() {
       <header className="mx-auto flex h-16 max-w-[1240px] items-center gap-3 px-8">
         <div className="min-w-0">
           <p className="flex items-center gap-2 truncate text-[15px]" data-testid="where-am-i">
-            {here.section && <><span className="text-ink-low">{t(here.section)}</span><span aria-hidden className="text-[#4a525d]">/</span></>}
-            <span className="font-semibold text-white">{t(here.label)}</span>
+            {here.section && <><span className="text-ink-low">{t(here.section)}</span><span aria-hidden className="text-ink-low">/</span></>}
+            <span className="font-semibold text-ink">{t(here.label)}</span>
           </p>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Link to="/search" className="hidden h-10 w-56 items-center gap-2 rounded-full border border-[#2c323b] bg-[#1d2128] px-4 text-[14px] text-ink-low transition-colors hover:border-[#3a414b] hover:text-ink-mid xl:flex">
+          <Link to="/search" className="hidden h-10 w-56 items-center gap-2 rounded-full border border-line bg-lilac px-4 text-[14px] text-ink-low transition-colors hover:border-line-strong hover:text-ink-mid xl:flex">
             <Icon name="search" size={16} />
             {tx("Search your books", "বইয়ে খোঁজো")}
           </Link>
-          <Link to="/search" aria-label={tx("Search", "খোঁজো")} className="flex h-10 w-10 items-center justify-center rounded-full text-ink-mid hover:bg-[#1f242b] hover:text-white xl:hidden">
+          <Link to="/search" aria-label={tx("Search", "খোঁজো")} className="flex h-10 w-10 items-center justify-center rounded-full text-ink-mid hover:bg-lilac hover:text-ink xl:hidden">
             <Icon name="search" size={18} />
           </Link>
           <SyncPill />
@@ -222,7 +222,7 @@ function SectionTabs({ inset = false }: { inset?: boolean }) {
         const on = hit?.item.id === i.id;
         return (
           <Link key={i.id} to={i.to as "/"} search={(i.mode ? { mode: i.mode } : undefined) as never} aria-current={on ? "page" : undefined}
-            className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[14px] font-semibold transition-colors ${on ? "border-transparent bg-[#fce7f3] text-[#191d23]" : "border-[#2c323b] text-ink-mid hover:text-white"}`}>
+            className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[14px] font-semibold transition-colors ${on ? "border-transparent bg-[#fce7f3] text-[#191d23]" : "border-line text-ink-mid hover:text-ink"}`}>
             {t(i.name)}
           </Link>
         );
@@ -242,12 +242,12 @@ export function AppHeader() {
           <Link to="/dashboard" className="flex shrink-0 items-center rounded-full" aria-label={tx("IntelliHorizon, go home", "ইন্টেলিহরাইজন, হোমে যাও")}>
             <AppMark size={30} />
           </Link>
-          <p className="min-w-0 truncate font-display text-[16px] font-bold text-white" data-testid="where-am-i-mobile">{t(here.label)}</p>
+          <p className="min-w-0 truncate font-display text-[16px] font-bold text-ink" data-testid="where-am-i-mobile">{t(here.label)}</p>
           <div className="ml-auto flex items-center gap-1">
             <SyncPill />
             <span className="hidden sm:block"><LangSwitch compact /></span>
             <ThemeToggle />
-            <Link to="/search" aria-label={tx("Search", "খোঁজো")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-mid hover:bg-[#1f242b] hover:text-white">
+            <Link to="/search" aria-label={tx("Search", "খোঁজো")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-mid hover:bg-lilac hover:text-ink">
               <Icon name="search" size={20} />
             </Link>
             {account && (
@@ -274,8 +274,8 @@ function BottomNav() {
         const on = current?.id === s.id || (!current && s.id === "more");
         return (
           <Link key={s.id} to={s.to as "/"} aria-current={on ? "page" : undefined}
-            className={`flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] text-[12px] font-semibold transition-colors ${on ? "text-white" : "text-ink-low hover:text-ink-mid"}`}>
-            <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-[#2a2f38] text-[#f9a8d4]" : ""}`}>
+            className={`flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] text-[12px] font-semibold transition-colors ${on ? "text-ink" : "text-ink-low hover:text-ink-mid"}`}>
+            <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-lilac text-[#f9a8d4]" : ""}`}>
               <Icon name={s.icon} size={20} />
             </span>
             <span className="max-w-full truncate px-0.5">{t(s.label)}</span>
@@ -291,14 +291,14 @@ export function AppShell({ children, bare = false }: { children: ReactNode; bare
   const { account, lang } = useLearner();
   const path = usePath();
   return (
-    <div className={account ? "ih-app" : "min-h-dvh bg-canvas pb-28 lg:pb-12"} lang={lang}>
+    <div className={account ? "ih-app" : "ih-app pb-28 lg:pb-12"} lang={lang}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[#fce7f3] focus:px-4 focus:py-2 focus:text-[#191d23]">
         Skip to content
       </a>
       {account ? <AppHeader /> : <PublicHeader />}
-      <div className={account ? "ih-main-col pb-28 lg:pb-16" : ""}>
+      <div className={account ? "ih-main-col min-w-0 pb-28 lg:pb-16" : ""}>
         {account && <TopBar />}
-        <div id="main" key={path} className={`ih-enter ${bare ? "" : "mx-auto w-full max-w-[1240px] px-4 pt-4 md:px-8 md:pt-10"}`}>
+        <div id="main" key={path} className={`ih-enter min-w-0 ${bare ? "" : "mx-auto w-full max-w-[1240px] px-4 pt-4 md:px-8 md:pt-10"}`}>
           {account && <SectionTabs inset={bare} />}
           {children}
         </div>

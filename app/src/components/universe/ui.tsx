@@ -16,8 +16,8 @@ const TONE: Record<Tone, string> = {
 
 const BTN = {
   primary:
-    "bg-brand text-white hover:bg-brand-deep",
-  secondary: "border border-line-strong bg-transparent text-ink hover:border-[#4a525d] hover:bg-lilac",
+    "bg-brand text-ink hover:bg-brand-deep",
+  secondary: "border border-line-strong bg-transparent text-ink hover:border-line-strong hover:bg-lilac",
   quiet: "text-ink hover:bg-lilac",
 } as const;
 const SIZE = {
@@ -197,7 +197,7 @@ export function LevelRing({
     c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#323943" strokeWidth="6" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke="#57707A" strokeWidth="6" />
       <circle
         cx="32"
         cy="32"
@@ -218,7 +218,7 @@ export function LevelRing({
         fontFamily="Montserrat, system-ui"
         fontWeight="800"
         fontSize="20"
-        fill="#F5F3F4"
+        fill="#DEDCDC"
       >
         {level}
       </text>
@@ -291,7 +291,6 @@ export function Stat({ value, label, hint }: { value: string; label: string; hin
 }
 
 export function Empty({
-  icon = "spark",
   title,
   body,
   action,
@@ -302,10 +301,7 @@ export function Empty({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[20px] border border-line bg-sheet p-7">
-      <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#2a3039] text-[#f9a8d4]">
-        <Icon name={icon} size={24} />
-      </span>
+    <div className="ih-empty">
       <h2 className="font-display text-[19px] font-bold leading-tight text-ink">{title}</h2>
       <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-low">{body}</p>
       {action}

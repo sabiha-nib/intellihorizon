@@ -26,7 +26,7 @@ const NODE: Record<NodeState, { fill: string; stroke: string; label: L; means: L
   none: { fill: "var(--ih-surface-2)", stroke: "var(--color-line-strong)", label: { en: "Not explored", bn: "দেখা হয়নি" }, means: { en: "You haven't opened this chapter in IntelliHorizon.", bn: "ইন্টেলিহরাইজনে এই অধ্যায় এখনো খোলোনি।" } },
   introduced: { fill: "var(--color-sheet)", stroke: "#989DAA", label: { en: "Introduced", bn: "পরিচিত" }, means: { en: "You've opened it, but haven't answered a question yet. Opening is not understanding.", bn: "খুলেছ, তবে এখনো কোনো প্রশ্নের উত্তর দাওনি। খোলা মানে বোঝা নয়।" } },
   practising: { fill: "var(--color-sheet)", stroke: "#7B919C", label: { en: "Practising", bn: "অনুশীলন চলছে" }, means: { en: "You've answered at least one question here.", bn: "এখানে অন্তত একটি প্রশ্নের উত্তর দিয়েছ।" } },
-  developing: { fill: "#F0C56F", stroke: "#F0C56F", label: { en: "Developing", bn: "এগোচ্ছে" }, means: { en: "3 or more different questions, and 60% or more of your recent answers right.", bn: "৩ বা বেশি ভিন্ন প্রশ্ন, আর সাম্প্রতিক উত্তরের ৬০% বা বেশি সঠিক।" } },
+  developing: { fill: "#F9A8D4", stroke: "#F9A8D4", label: { en: "Developing", bn: "এগোচ্ছে" }, means: { en: "3 or more different questions, and 60% or more of your recent answers right.", bn: "৩ বা বেশি ভিন্ন প্রশ্ন, আর সাম্প্রতিক উত্তরের ৬০% বা বেশি সঠিক।" } },
   demonstrated: { fill: "var(--color-sage-fill)", stroke: "var(--color-sage-fill)", label: { en: "Demonstrated", bn: "প্রমাণিত" }, means: { en: "5 different questions right, a due revision right, and 70% or more recently.", bn: "৫টি ভিন্ন প্রশ্ন সঠিক, একটি পুনরালোচনা সঠিক, আর সাম্প্রতিক ৭০% বা বেশি।" } },
   needs_revision: { fill: "var(--color-pink-soft)", stroke: "#F9A8D4", label: { en: "Needs revision", bn: "পুনরালোচনা দরকার" }, means: { en: "Questions from this chapter are due back in your revision queue.", bn: "এই অধ্যায়ের প্রশ্ন তোমার পুনরালোচনায় ফিরে এসেছে।" } },
 };
@@ -80,7 +80,7 @@ function KnowledgeMap() {
             </li>
           ))}
           <li className="flex items-center gap-1.5">
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[9px] font-bold text-ink">
               ?
             </span>
             {tx("Has checked questions", "যাচাই করা প্রশ্ন আছে")}
@@ -97,7 +97,7 @@ function KnowledgeMap() {
             <div
               role="tablist"
               aria-label={tx("Subjects", "বিষয়")}
-              className="flex gap-2 overflow-x-auto pb-1"
+              className="flex max-w-full gap-2 overflow-x-auto pb-1"
             >
               {d.subjects.map((s) => (
                 <button
@@ -124,7 +124,7 @@ function KnowledgeMap() {
                   )}
                 </Panel>
               ) : (
-                <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
                   <div className="space-y-5">
                     {subj.books.map((b) => {
                       const shown = b.chapters.filter((c) => c.status === "demonstrated").length;

@@ -42,7 +42,7 @@ function More() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={tx("Find a tool", "টুল খোঁজো")}
-                className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none"
+                className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none"
               />
             </span>
           </label>
@@ -70,10 +70,10 @@ function ToolList({ label, items, empty }: { label: string; items: { id: string;
     <ul aria-label={label} className="overflow-hidden rounded-[16px] border border-line bg-sheet">
       {items.map((m) => (
         <li key={m.id} className="border-t border-line first:border-t-0">
-          <Link to={m.to as "/"} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-[#232932]">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#2a3039] text-ink-mid group-hover:text-[#f9a8d4]"><Icon name={m.icon} size={18} /></span>
+          <Link to={m.to as "/"} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-lilac">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid group-hover:text-[#f9a8d4]"><Icon name={m.icon} size={18} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold leading-tight text-white">{m.title}</span>
+              <span className="block text-[15px] font-semibold leading-tight text-ink">{m.title}</span>
               <span className="mt-0.5 block truncate text-[13px] text-ink-low">{m.body}</span>
             </span>
             <Icon name="arrow" size={15} className="shrink-0 text-ink-low" />

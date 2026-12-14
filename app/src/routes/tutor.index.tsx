@@ -126,9 +126,12 @@ function TutorHome() {
           </section>
           <aside aria-labelledby="hist-h">
             <h2 id="hist-h" className="font-display text-[13px] font-bold uppercase tracking-[0.14em] text-ink-low">{tx("Your conversations", "তোমার কথোপকথন")}</h2>
-            <div className="mt-3 flex flex-wrap gap-1" role="radiogroup" aria-label={tx("Filter by subject", "বিষয় দিয়ে ছাঁকো")}>
-              <button type="button" role="radio" aria-checked={filter === null} onClick={() => setFilter(null)} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${filter === null ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-low hover:text-ink"}`}>{tx("All", "সব")}</button>
-              {subjectsForGrade(account?.grade ?? null).map((s) => <button key={s.id} type="button" role="radio" aria-checked={filter === s.id} onClick={() => setFilter(s.id)} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${filter === s.id ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-low hover:text-ink"}`}>{t(s.short)}</button>)}
+            <div className="mt-3 flex gap-2">
+              <label className="sr-only" htmlFor="conv-subject">{tx("Filter by subject", "বিষয় দিয়ে ছাঁকো")}</label>
+              <select id="conv-subject" value={filter ?? ""} onChange={(e) => setFilter((e.target.value || null) as SubjectId | null)} className="h-10 w-full rounded-[12px] border border-line bg-sheet px-3 text-[14px] text-ink outline-none focus:border-[#f9a8d4]">
+                <option value="">{tx("All subjects", "সব বিষয়")}</option>
+                {subjectsForGrade(account?.grade ?? null).map((s) => <option key={s.id} value={s.id}>{t(s.short)}</option>)}
+              </select>
             </div>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} aria-label={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} className="mt-3 h-10 w-full rounded-[12px] border border-line bg-sheet px-3 text-[14px] text-ink outline-none focus:border-[#f9a8d4]" />
             <ul className="mt-3 divide-y divide-line">

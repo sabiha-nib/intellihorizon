@@ -18,7 +18,7 @@ export function StudioPage({ title, subtitle, next, needsAccount = true, why, no
     </PaperPage>
   );
 }
-export const btn = "inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#2b3139] disabled:opacity-50";
+export const btn = "inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-lilac disabled:opacity-50";
 export const btnGhost = "inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-sheet px-5 text-[15px] font-semibold transition-colors hover:border-ink hover:bg-lilac disabled:opacity-50";
 export const input = "w-full rounded-[16px] border border-line-strong bg-sheet px-4 py-2.5 text-[16px] transition-colors focus:border-ink focus:outline-none";
 export function Loading() { return <div className={`${card} h-32 animate-pulse motion-reduce:animate-none`} />; }

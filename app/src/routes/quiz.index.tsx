@@ -86,21 +86,21 @@ function QuizHome() {
             <Panel className="space-y-4 p-5">
               {(mode === "chapter" || mode === "exam") && (
                 <label className="block text-[15px] font-semibold">{tx("Chapter", "অধ্যায়")}
-                  <select value={chapterId} onChange={(e) => setChapterId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border border-line bg-[#1d2128] px-3 text-[16px] text-ink">
+                  <select value={chapterId} onChange={(e) => setChapterId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border border-line bg-lilac px-3 text-[16px] text-ink">
                     {d.chapters.map((c) => <option key={c.id} value={c.id}>{c.book}: {c.position}. {c.title} ({N(c.n)})</option>)}
                   </select>
                 </label>
               )}
               {mode === "topic" && (
                 <label className="block text-[15px] font-semibold">{tx("Topic", "টপিক")}
-                  <select value={topicId} onChange={(e) => setTopicId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border border-line bg-[#1d2128] px-3 text-[16px] text-ink">
+                  <select value={topicId} onChange={(e) => setTopicId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border border-line bg-lilac px-3 text-[16px] text-ink">
                     {d.topics.map((tp) => <option key={tp.id} value={tp.id}>{tp.title}{tp.title_en ? ` (${tp.title_en})` : ""} · {N(tp.n)}</option>)}
                   </select>
                 </label>
               )}
               {mode !== "daily" && (
                 <label className="block text-[15px] font-semibold">{tx("Number of questions", "প্রশ্নের সংখ্যা")}
-                  <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="mt-1 h-12 w-full max-w-[12rem] rounded-[12px] border border-line bg-[#1d2128] px-3 text-[16px] text-ink">
+                  <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="mt-1 h-12 w-full max-w-[12rem] rounded-[12px] border border-line bg-lilac px-3 text-[16px] text-ink">
                     {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{N(n)}</option>)}
                   </select>
                   <span className="mt-1 block text-[13px] font-normal text-ink-low">{tx("If fewer checked questions fit your choice, you get all of them.", "তোমার বাছাইয়ে এর চেয়ে কম যাচাই করা প্রশ্ন থাকলে সবগুলো পাবে।")}</span>

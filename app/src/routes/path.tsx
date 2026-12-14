@@ -22,7 +22,7 @@ type Data = Extract<Awaited<ReturnType<typeof getHorizonPath>>, { ok: true }>;
 
 /** One stop on the path: a marker on the stitched line, then its content. */
 function Stop({ icon, tone, children, last }: { icon: IconName; tone: "done" | "now" | "ahead" | "check"; children: ReactNode; last?: boolean }) {
-  const ring = tone === "done" ? "border-mint bg-mint text-white" : tone === "now" ? "border-brand bg-brand text-white" : tone === "check" ? "border-pink bg-pink-soft text-pink" : "border-line-strong bg-sheet text-ink-mid";
+  const ring = tone === "done" ? "border-mint bg-mint text-ink" : tone === "now" ? "border-brand bg-brand text-ink" : tone === "check" ? "border-pink bg-pink-soft text-pink" : "border-line-strong bg-sheet text-ink-mid";
   return (
     <li className="relative flex gap-4 pb-6">
       {!last && <span aria-hidden="true" className={`absolute left-[19px] top-10 bottom-0 border-l-2 border-dashed ${tone === "done" ? "border-mint" : "border-line-strong"}`} />}

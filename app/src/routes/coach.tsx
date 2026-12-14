@@ -143,7 +143,7 @@ function WorkingChecker() {
       {err && <p role="alert" className="mt-3 text-again">{err}</p>}
       {res && (
         <div className="mt-4 space-y-2" data-testid="working-result">
-          {res.needsConfirmation && <p className="rounded-[12px] bg-amber-500/10 p-3 text-sm">{tx("Check that this is what you wrote before trusting the result:", "ফল বিশ্বাস করার আগে মিলিয়ে নাও এটাই তুমি লিখেছিলে কিনা:")} {res.uncertain.join(", ")}</p>}
+          {res.needsConfirmation && <p className="rounded-[12px] bg-amber-soft p-3 text-sm">{tx("Check that this is what you wrote before trusting the result:", "ফল বিশ্বাস করার আগে মিলিয়ে নাও এটাই তুমি লিখেছিলে কিনা:")} {res.uncertain.join(", ")}</p>}
           <ol className="space-y-1 font-mono text-[15px]">{res.steps.map((s, k) => <li key={k} className={s.status === "wrong" ? "text-again" : s.status === "ok" ? "" : "text-ink-low"}>{k + 1}. {s.line} <span className="font-sans text-xs">{s.status === "ok" ? "✓" : s.status === "wrong" ? tx("does not follow", "আগের লাইন থেকে আসে না") : tx("not checked", "যাচাই হয়নি")}</span></li>)}</ol>
           <p className="font-semibold">{res.firstWrong === null ? tx("Every checked step holds.", "যাচাই করা সব ধাপ ঠিক আছে।") : tx(`The first step that doesn't hold is step ${res.firstWrong + 1}.`, `প্রথম যে ধাপ মেলে না সেটি ${res.firstWrong + 1} নম্বর।`)}</p>
           <p className="text-xs text-ink-low">{res.trace.agents.join(" → ")} · {res.trace.ms} ms</p>

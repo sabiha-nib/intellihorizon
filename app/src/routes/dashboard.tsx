@@ -57,13 +57,18 @@ function Dashboard() {
       <div className="mx-auto max-w-[1120px] space-y-6 md:space-y-8">
         {account?.demo && <JudgeWelcome />}
         <Hero d={d} name={name} />
-        <div className="grid gap-5 lg:grid-cols-12">
-          <div className="lg:col-span-7"><ContinueCard d={d} /></div>
-          <div className="lg:col-span-5"><SyllabusCard d={d} /></div>
-          <div className="lg:col-span-5 lg:self-start"><StreakCard d={d} /></div>
-          <div className="lg:col-span-7"><SubjectProgress d={d} /></div>
-          <div className="lg:col-span-6"><AssessmentCard d={d} /></div>
-          <div className="lg:col-span-6"><FocusCard d={d} /></div>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
+          <div className="min-w-0 space-y-8">
+            <ContinueCard d={d} />
+            <SubjectProgress d={d} />
+          </div>
+          {/* One rail, sections divided by rules: no card per number. */}
+          <aside className="space-y-0 lg:border-l lg:border-line lg:pl-8" aria-label={tx("Your week", "তোমার সপ্তাহ")}>
+            <SyllabusCard d={d} />
+            <StreakCard d={d} />
+            <AssessmentCard d={d} />
+            <FocusCard d={d} />
+          </aside>
         </div>
       </div>
     </Frame>
@@ -77,12 +82,16 @@ function Hero({ d, name }: { d: Data; name: string }) {
   const [hello, setHello] = useState<string | null>(null);
   useEffect(() => setHello(greetingFor(new Date().getHours(), lang)), [lang]);
   const cls = d.ctx.grade ? tx(`Class ${d.ctx.grade}`, `${bnClass(d.ctx.grade)} শ্রেণি`) : null;
+  const due = d.insights.find((x) => x.kind === "due");
+  const todayLine = due && due.kind === "due"
+    ? tx(`${due.n} question${due.n > 1 ? "s" : ""} to revise today.`, `আজ ${bnDigits(due.n)}টি প্রশ্ন পুনরালোচনার আছে।`)
+    : d.streak.activeToday ? tx("You've studied today.", "আজ তুমি পড়েছ।") : tx("Nothing studied yet today.", "আজ এখনো পড়া হয়নি।");
   return (
     <header className="pt-1" data-testid="hero">
       <p className="ih-kicker text-ink-low">
         {[cls, tx("NCTB · Bangla Medium", "এনসিটিবি · বাংলা মাধ্যম")].filter(Boolean).join("  ·  ")}
       </p>
-      <p className="mt-3 font-display text-[17px] font-semibold text-ink-mid md:text-[19px]" data-testid="greeting">
+      <h1 id="hello-h" className="mt-3 font-display text-[30px] font-bold leading-tight tracking-tight text-ink-mid md:text-[38px]" data-testid="greeting">
         {hello ?? tx("Welcome", "স্বাগতম")}
         {name ? (
           <>
@@ -91,18 +100,8 @@ function Hero({ d, name }: { d: Data; name: string }) {
         ) : (
           "."
         )}
-      </p>
-      <h1 id="hello-h" className="ih-hello mt-2 max-w-[18ch] text-[34px] text-ink sm:text-[42px] md:text-[52px]">
-        {lang === "bn" ? (
-          <>
-            নতুন কিছু <em className="ih-gradient-word">শিখতে</em> প্রস্তুত?
-          </>
-        ) : (
-          <>
-            Ready to learn something <em className="ih-gradient-word">new?</em>
-          </>
-        )}
       </h1>
+      <p className="mt-2 text-[15px] text-ink-low" data-testid="today">{todayLine}</p>
     </header>
   );
 }
@@ -119,7 +118,7 @@ function ContinueCard({ d }: { d: Data }) {
   const r = d.resume && d.resume.kind !== "start" ? d.resume : null;
   if (!r)
     return (
-      <Card className="ih-app-hero flex h-full flex-col justify-between p-6 md:p-8" testid="continue">
+      <Card className="ih-app-hero flex flex-col justify-between p-6 md:p-8" testid="continue">
         <div>
           <p className="ih-kicker text-pink-text">{tx("Continue learning", "শেখা চালিয়ে যাও")}</p>
           <h2 className="mt-3 font-display text-[26px] font-bold leading-tight text-ink md:text-[30px]">{tx("Ready for your next lesson?", "পরের পাঠের জন্য প্রস্তুত?")}</h2>
@@ -154,7 +153,7 @@ function ContinueCard({ d }: { d: Data }) {
     else setFailed(true);
   };
   return (
-    <Card className="ih-app-hero relative flex h-full flex-col justify-between overflow-hidden p-6 md:p-8" testid="continue">
+    <Card className="ih-app-hero relative flex flex-col justify-between overflow-hidden p-6 md:p-8" testid="continue">
       <div className="relative">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="ih-kicker text-pink-text">{r.kind === "session" ? tx("Your session", "তোমার সেশন") : tx("Continue learning", "শেখা চালিয়ে যাও")}</p>
@@ -217,10 +216,10 @@ function SyllabusCard({ d }: { d: Data }) {
   const pct = s.status === "ok" ? percent(s.done, s.total) : null;
   const num = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
   return (
-    <Card className="flex h-full flex-col p-6" testid="syllabus">
+    <RailSection testid="syllabus">
       <CardHead kicker={tx("Syllabus", "সিলেবাস")} title={tx("Completion", "সম্পন্ন")} />
       {s.status === "ok" && pct !== null ? (
-        <div className="mt-4 flex flex-1 items-center gap-6">
+        <div className="mt-4 flex items-center gap-5">
           <Ring pct={pct} label={tx(`${pct}% of the syllabus completed`, `সিলেবাসের ${num(pct)}% সম্পন্ন`)} />
           <div className="min-w-0">
             <p className="font-display text-[34px] font-extrabold leading-none tabular-nums text-ink" data-testid="syllabus-count">
@@ -233,7 +232,7 @@ function SyllabusCard({ d }: { d: Data }) {
           </div>
         </div>
       ) : (
-        <div className="mt-4 flex-1 rounded-[14px] bg-lilac p-4 text-[14px] leading-relaxed text-ink-mid" data-testid="syllabus-unavailable">
+        <div className="mt-3 text-[14px] leading-relaxed text-ink-mid" data-testid="syllabus-unavailable">
           {s.status === "no_books"
             ? tx("Your class's chapters aren't available yet, so there's nothing to measure.", "তোমার শ্রেণির অধ্যায় এখনো নেই, তাই মাপার কিছু নেই।")
             : tx(`Completion tracking isn't switched on here yet, so no percentage is shown. Your class has ${s.total} chapters.`, `এখানে সম্পন্ন-হিসাব এখনো চালু হয়নি, তাই কোনো শতাংশ দেখানো হচ্ছে না। তোমার শ্রেণিতে ${num(s.total)}টি অধ্যায়।`)}
@@ -242,7 +241,7 @@ function SyllabusCard({ d }: { d: Data }) {
       <Link to="/coach" className="mt-4 inline-flex items-center gap-1 self-start text-[14px] font-semibold text-ink hover:underline">
         {tx("Mark a chapter done", "অধ্যায় সম্পন্ন চিহ্নিত করো")}<Icon name="arrow" size={14} />
       </Link>
-    </Card>
+    </RailSection>
   );
 }
 
@@ -250,7 +249,7 @@ function Ring({ pct, label }: { pct: number; label: string }) {
   const r = 42;
   const c = 2 * Math.PI * r;
   return (
-    <svg width="112" height="112" viewBox="0 0 100 100" role="img" aria-label={label} className="shrink-0">
+    <svg width="88" height="88" viewBox="0 0 100 100" role="img" aria-label={label} className="shrink-0">
       <circle cx="50" cy="50" r={r} fill="none" stroke="var(--ih-track)" strokeWidth="9" />
       <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-sage-fill)" strokeWidth="9" strokeLinecap="round"
         strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 50 50)" />
@@ -268,7 +267,7 @@ function StreakCard({ d }: { d: Data }) {
   const dayName = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "narrow", timeZone: "UTC" });
   const fresh = st.current === 0 && st.best === 0;
   return (
-    <Card className="flex h-full flex-col p-6" testid="streak">
+    <RailSection testid="streak">
       <CardHead kicker={tx("Study streak", "পড়ার ধারাবাহিকতা")} title={fresh ? tx("Start today", "আজ শুরু করো") : tx("Keep it going", "চালিয়ে যাও")} />
       <div className="mt-4 flex items-end gap-6">
         <div>
@@ -308,7 +307,7 @@ function StreakCard({ d }: { d: Data }) {
       <p className="mt-auto pt-3 text-[12px] leading-snug text-ink-low">
         {tx("A study day: you answered a practice question, explained an idea back, or finished a session (Bangladesh time). One missed day in seven is forgiven.", "পড়ার দিন: অনুশীলনের প্রশ্নের উত্তর, নিজের ভাষায় ব্যাখ্যা, বা সেশন শেষ করা (বাংলাদেশ সময়)। প্রতি সাত দিনে একটি বাদ পড়া দিন ক্ষমা।")}
       </p>
-    </Card>
+    </RailSection>
   );
 }
 
@@ -320,15 +319,15 @@ function SubjectProgress({ d }: { d: Data }) {
   const subjects = d.subjects.filter((s) => s.books > 0);
   const num = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
   return (
-    <Card className="h-full p-6" testid="subjects">
+    <section data-testid="subjects">
       <div className="flex items-start justify-between gap-3">
         <CardHead kicker={tx("Subjects", "বিষয়")} title={tx("Progress by subject", "বিষয়ভিত্তিক অগ্রগতি")} />
         <Link to="/learn" className="inline-flex shrink-0 items-center gap-1 pt-1 text-[14px] font-semibold text-ink hover:underline">{tx("Library", "লাইব্রেরি")}<Icon name="arrow" size={14} /></Link>
       </div>
       {subjects.length === 0 ? (
-        <p className="mt-4 rounded-[14px] bg-lilac p-4 text-[14px] text-ink-mid">{tx("No books for your class yet.", "তোমার শ্রেণির বই এখনো নেই।")}</p>
+        <p className="mt-4 text-[14px] text-ink-mid">{tx("No books for your class yet.", "তোমার শ্রেণির বই এখনো নেই।")}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line">
+        <ul className="ih-panel mt-3 divide-y divide-line px-5">
           {subjects.map((s) => {
             const p = by.get(s.id);
             const pct = p && d.syllabus.status === "ok" ? percent(p.done, p.total) : null;
@@ -354,7 +353,7 @@ function SubjectProgress({ d }: { d: Data }) {
         </ul>
       )}
       <p className="mt-3 text-[12px] text-ink-low">{tx("“% right” appears after 5 answers in a subject.", "কোনো বিষয়ে ৫টি উত্তরের পর “% সঠিক” দেখা যায়।")}</p>
-    </Card>
+    </section>
   );
 }
 
@@ -367,11 +366,11 @@ function AssessmentCard({ d }: { d: Data }) {
   const latest = a[0];
   const trend = assessmentTrend(a);
   return (
-    <Card className="flex h-full flex-col p-6" testid="assessment">
+    <RailSection testid="assessment">
       <CardHead kicker={tx("Assessment", "মূল্যায়ন")} title={tx("Recent results", "সাম্প্রতিক ফলাফল")} />
       {!latest ? (
         <div className="mt-4 flex flex-1 flex-col justify-between gap-4">
-          <p className="rounded-[14px] bg-lilac p-4 text-[14px] leading-relaxed text-ink-mid">{tx("No quiz or session finished yet. Your scores will appear here.", "এখনো কোনো কুইজ বা সেশন শেষ হয়নি। তোমার নম্বর এখানে দেখা যাবে।")}</p>
+          <p className="text-[14px] leading-relaxed text-ink-mid">{tx("No quiz or session finished yet. Your scores will appear here.", "এখনো কোনো কুইজ বা সেশন শেষ হয়নি। তোমার নম্বর এখানে দেখা যাবে।")}</p>
           <Link to="/quiz" className="ih-btn-quiet self-start"><Icon name="practice" size={18} />{tx("Take a quick quiz", "একটি দ্রুত কুইজ দাও")}</Link>
         </div>
       ) : (
@@ -398,7 +397,7 @@ function AssessmentCard({ d }: { d: Data }) {
           </Link>
         </>
       )}
-    </Card>
+    </RailSection>
   );
 }
 
@@ -422,10 +421,10 @@ function FocusCard({ d }: { d: Data }) {
   const { tx } = useLearner();
   const items = d.insights.filter((x) => x.kind !== "start");
   return (
-    <Card className="flex h-full flex-col p-6" testid="focus">
+    <RailSection testid="focus">
       <CardHead kicker={tx("Focus", "মনোযোগ")} title={tx("What to work on", "কোথায় কাজ করবে")} />
       {items.length === 0 ? (
-        <p className="mt-4 rounded-[14px] bg-lilac p-4 text-[14px] leading-relaxed text-ink-mid" data-testid="focus-empty">
+        <p className="mt-4 text-[14px] leading-relaxed text-ink-mid" data-testid="focus-empty">
           {d.progress.attempts === 0
             ? tx("Nothing to flag yet. After you answer some questions, weak chapters and repeated mistakes show up here.", "এখনো কিছু চিহ্নিত নেই। কিছু প্রশ্নের উত্তর দিলে দুর্বল অধ্যায় আর বারবার হওয়া ভুল এখানে দেখা যাবে।")
             : tx("Nothing needs attention right now. Keep practising.", "এই মুহূর্তে বিশেষ মনোযোগের কিছু নেই। অনুশীলন চালিয়ে যাও।")}
@@ -433,7 +432,7 @@ function FocusCard({ d }: { d: Data }) {
       ) : (
         <ul className="mt-3 space-y-2.5">{items.map((x) => <InsightRow key={x.id} x={x} />)}</ul>
       )}
-    </Card>
+    </RailSection>
   );
 }
 
@@ -463,7 +462,7 @@ function InsightRow({ x }: { x: Data["insights"][number] }) {
     text = tx(`You've fixed ${x.n} earlier mistake${x.n > 1 ? "s" : ""}.`, `আগের ${bnDigits(x.n)}টি ভুল শুধরেছ।`);
   }
   return (
-    <li data-testid="insight" className="flex items-center gap-3 rounded-[14px] border border-line px-3.5 py-3">
+    <li data-testid="insight" className="flex items-center gap-3 rounded-[12px] border border-line px-3 py-2.5">
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${good ? "bg-sage-soft text-sage" : "bg-pink-soft text-pink-text"}`}><Icon name={icon} size={16} /></span>
       <p className="min-w-0 flex-1 text-[14px] leading-snug text-ink-mid" lang="bn">{text}</p>
       {link}
@@ -472,6 +471,14 @@ function InsightRow({ x }: { x: Data["insights"][number] }) {
 }
 
 /* ───────────── Shared ───────────── */
+
+function RailSection({ children, testid }: { children: ReactNode; testid: string }) {
+  return (
+    <section className="flex flex-col border-b border-line py-6 first:pt-0 last:border-b-0 max-lg:first:pt-6 max-lg:border-t-0" data-testid={testid}>
+      {children}
+    </section>
+  );
+}
 
 function Card({ children, className = "", testid }: { children: ReactNode; className?: string; testid?: string }) {
   return (

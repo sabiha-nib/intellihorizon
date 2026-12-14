@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { structureForChapter } from "../curriculum/nctb-structure";
 import { completedChapterIds } from "../learning/completion.server";
 import { realChapterSql } from "../curriculum/answer-key";
 import type { D1Database } from "@cloudflare/workers-types";
@@ -154,7 +155,7 @@ export const getChapter = createServerFn({ method: "POST" })
     const me = await currentUser();
     const stats = me ? (await myChapterStats(DB, me.id, [data.id])).get(data.id) ?? null : null;
     const done = me ? await completedChapterIds(DB, me.id, [data.id]) : null;
-    return { ok: true as const, chapter: c, objectives: obj.results ?? [], siblings: siblings.results ?? [], mine: stats, signedIn: !!me, completed: done ? done.has(data.id) : null };
+    return { ok: true as const, chapter: c, objectives: obj.results ?? [], siblings: siblings.results ?? [], mine: stats, signedIn: !!me, completed: done ? done.has(data.id) : null, structure: structureForChapter(data.id) };
   });
 
 export const markChapterOpened = createServerFn({ method: "POST" })

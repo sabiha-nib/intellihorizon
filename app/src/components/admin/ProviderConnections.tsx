@@ -69,7 +69,7 @@ export function ProviderConnections() {
           );
         })}
       </ul>
-      <button type="button" disabled={!anyConfigured || busy} className="rounded-[12px] bg-brand px-4 py-2 font-semibold text-white disabled:opacity-50" onClick={async () => { setBusy(true); await call(testProviderConnections()); setBusy(false); load(); }}>
+      <button type="button" disabled={!anyConfigured || busy} className="rounded-[12px] bg-brand px-4 py-2 font-semibold text-ink disabled:opacity-50" onClick={async () => { setBusy(true); await call(testProviderConnections()); setBusy(false); load(); }}>
         {busy ? "Testing…" : "Test connections (one tiny real request each)"}
       </button>
     </div>

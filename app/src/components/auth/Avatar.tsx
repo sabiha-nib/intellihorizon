@@ -5,7 +5,7 @@ import type { AvatarRef } from "../../lib/auth/types";
 import { useLearner } from "../../lib/store";
 import { msg } from "./messages";
 
-const PRESET_BG: Record<string, string> = { comet: "#E2A93B", ringed: "#E8644A", moon: "#7FA7EA", star: "#191D23", galaxy: "#E57AA0", leaf: "#8DBF5A", atom: "#4FB5A5", kite: "#C98B62" };
+const PRESET_BG: Record<string, string> = { comet: "#F9A8D4", ringed: "#C5BAC4", moon: "#7B919C", star: "#191D23", galaxy: "#FCE7F3", leaf: "#989DAA", atom: "#DEDCDC", kite: "#57707A" };
 
 export function PresetArt({ id, size }: { id: string; size: number }) {
   const ink = "#191D23";
@@ -16,13 +16,13 @@ export function PresetArt({ id, size }: { id: string; size: number }) {
     moon: <path d="M38 16a17 17 0 1 0 8 30A14 14 0 0 1 38 16z" fill={cloth} />,
     star: <path d="M32 12 L37 27 L52 32 L37 37 L32 52 L27 37 L12 32 L27 27 Z" fill="#57707A" />,
     galaxy: <><path d="M32 32m-3 0a3 3 0 1 0 6 0a9 9 0 1 0-18 0a15 15 0 1 0 30 0" fill="none" stroke={cloth} strokeWidth="3.2" strokeLinecap="round" /></>,
-    leaf: <><path d="M18 46C18 26 32 16 48 16c0 18-12 30-30 30z" fill={cloth} /><path d="M20 44 L40 24" stroke="#8DBF5A" strokeWidth="2.5" /></>,
+    leaf: <><path d="M18 46C18 26 32 16 48 16c0 18-12 30-30 30z" fill={cloth} /><path d="M20 44 L40 24" stroke="#FCE7F3" strokeWidth="2.5" /></>,
     atom: <><circle cx="32" cy="32" r="4" fill={cloth} />{[0, 60, 120].map((r) => <ellipse key={r} cx="32" cy="32" rx="19" ry="7" fill="none" stroke={cloth} strokeWidth="2.4" transform={`rotate(${r} 32 32)`} />)}</>,
-    kite: <><path d="M32 12 L46 30 L32 44 L18 30 Z" fill={cloth} /><path d="M32 12 V44 M18 30 H46" stroke="#C98B62" strokeWidth="2" /><path d="M32 44 q4 6 0 10 q-4 4 0 8" fill="none" stroke={cloth} strokeWidth="2" /></>,
+    kite: <><path d="M32 12 L46 30 L32 44 L18 30 Z" fill={cloth} /><path d="M32 12 V44 M18 30 H46" stroke="#F9A8D4" strokeWidth="2" /><path d="M32 44 q4 6 0 10 q-4 4 0 8" fill="none" stroke={cloth} strokeWidth="2" /></>,
   };
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="32" fill={PRESET_BG[id] ?? "#E2E8EA"} />
+      <circle cx="32" cy="32" r="32" fill={PRESET_BG[id] ?? "#DEDCDC"} />
       {glyph[id] ?? glyph.star}
     </svg>
   );
@@ -98,7 +98,7 @@ function Cropper({ bitmap, onCancel, onDone }: { bitmap: ImageBitmap; onCancel: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-night-0/70 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-night-0/70 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="crop-title">
       <div className="edu-rise w-full max-w-md rounded-t-[22px] bg-sheet p-6 text-ink sm:rounded-[22px]">
         <h2 id="crop-title" className="font-display text-xl font-bold">{tx("Position your photo", "ছবিটি ঠিক জায়গায় বসাও")}</h2>
         <p className="mt-1 text-sm text-ink-mid">{tx("Drag to move. Use the slider or arrow keys to adjust.", "টেনে সরাও। স্লাইডার বা অ্যারো কী দিয়ে ঠিক করো।")}</p>
@@ -126,7 +126,7 @@ function Cropper({ bitmap, onCancel, onDone }: { bitmap: ImageBitmap; onCancel: 
           }}
         >
           <canvas ref={canvasPreview} width={V} height={V} className="h-full w-full" />
-          <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_2px_rgba(255,255,255,0.8)]" />
+          <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_2px_rgba(252,231,243,0.8)]" />
         </div>
         <label className="mt-5 flex items-center gap-3 text-sm font-semibold text-ink-mid">
           {tx("Zoom", "জুম")}

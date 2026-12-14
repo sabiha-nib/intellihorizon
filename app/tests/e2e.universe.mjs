@@ -77,7 +77,7 @@ pa.on("pageerror", (e) => console.log("PAGEERROR A", e.message));
 await register(pa, { name: "Nadia Rahman", username: "nadia_r", email: "nadia@example.com" });
 check("new signup is a student, never an admin", sql("SELECT role FROM users WHERE email = 'nadia@example.com'")[0].role === "student");
 await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
+await pa.getByTestId("greeting").waitFor({ timeout: 15000 });
 check("dashboard greets the student by display name", /, Nadia\b/.test(await pa.locator("#main").innerText()));
 check("dashboard opens the Learning Library, IntelliTutor and IntelliQuiz", (await pa.locator("[data-explore]").count()) === 3 && (await pa.locator("[data-explore='library']").getAttribute("href")) === "/learn");
 check("dashboard shows one next step: the chapter and a single Continue Learning action", (await pa.getByTestId("continue").getByRole("button", { name: "Continue Learning" }).count()) === 1 && (await pa.getByTestId("continue").locator("a, button").count()) === 1);
@@ -152,7 +152,7 @@ await pa.getByRole("button", { name: /^2\. .*: Developing$/ }).first().click({ t
 await pa.getByText("Recommended next step").waitFor({ timeout: 10000 }).catch(() => undefined);
 check("Knowledge Map node shows its evidence and a recommended next step", (await pa.getByText("Recommended next step", { exact: true }).count()) === 1 && (await pa.getByText("Questions right", { exact: true }).count()) === 1);
 await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
+await pa.getByTestId("greeting").waitFor({ timeout: 15000 });
 check("dashboard links the tutor and every learning tool (Knowledge Map, Horizon Path via More)", (await pa.locator("a[href='/tutor']").count()) >= 1 && (await pa.locator("nav a[href='/more']").count()) >= 1);
 await pa.goto(`${BASE}/more`);
 check("All learning tools reaches Knowledge Map and Horizon Path", (await pa.locator("#main a[href='/knowledge-map']").count()) >= 1 && (await pa.locator("#main a[href='/path']").count()) >= 1);
@@ -221,7 +221,7 @@ await pb.goto(`${BASE}/progress`);
 await pb.getByText("Your progress starts with one answer").waitFor({ timeout: 15000 });
 check("a new student's progress starts empty (nothing invented)", true);
 await pb.goto(`${BASE}/dashboard`);
-await pb.getByRole("heading", { name: "Ready to learn something new?" }).waitFor({ timeout: 15000 });
+await pb.getByTestId("greeting").waitFor({ timeout: 15000 });
 const overflow = [];
 for (const p of ["/path", "/tutor", "/mistakes", "/dashboard", "/more", "/practice", "/progress", "/mastery", "/knowledge-map", "/achievements", "/missions", "/settings", "/help", "/learn", "/"]) {
   await pb.goto(`${BASE}${p}`);

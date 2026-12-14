@@ -68,7 +68,7 @@ export function ProviderEval() {
             ))}
           </fieldset>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className="rounded-[12px] bg-brand px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={!!progress || !chosen?.length} onClick={() => void run()}>Run evaluation ({(chosen?.length ?? 0) * plan.cases.length} answers)</button>
+            <button type="button" className="rounded-[12px] bg-brand px-4 py-2 font-semibold text-ink disabled:opacity-50" disabled={!!progress || !chosen?.length} onClick={() => void run()}>Run evaluation ({(chosen?.length ?? 0) * plan.cases.length} answers)</button>
             {progress && <><span role="status" className="text-sm tnum">{progress.done} of {progress.total} done</span><button type="button" className="rounded-[12px] border border-line px-3 py-2 text-sm font-semibold" onClick={() => { stop.current = true; }}>Stop</button></>}
             <span className="text-xs text-ink-low">Each answer is a real, billed request (two or three for verified and collaborative configurations).</span>
           </div>

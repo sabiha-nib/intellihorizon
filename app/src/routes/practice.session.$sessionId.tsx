@@ -480,8 +480,8 @@ function Celebrate({
   return (
     <section aria-labelledby="cel-h" className="edu-rise space-y-5">
       <Panel tone="lift" className="overflow-hidden">
-        <div className="ih-app-hero rounded-none border-0 p-6 text-white md:p-8">
-          <p className="text-[15px] font-semibold text-white/85" lang={language}>
+        <div className="ih-app-hero rounded-none border-0 p-6 text-ink md:p-8">
+          <p className="text-[15px] font-semibold text-ink" lang={language}>
             {chapterTitle}
           </p>
           <h1
@@ -491,7 +491,7 @@ function Celebrate({
             {s.answered ? tx("Session complete", "সেশন শেষ") : tx("Lesson complete", "পাঠ শেষ")}
           </h1>
           {s.answered > 0 && (
-            <p className="mt-2 text-[17px] text-white/90">
+            <p className="mt-2 text-[17px] text-ink">
               {tx(
                 `${s.correctNow} of ${s.answered} right by the end (${s.correctFirstTry} on the first try).`,
                 `শেষে ${bnDigits(s.answered)}টির মধ্যে ${bnDigits(s.correctNow)}টি সঠিক (প্রথম চেষ্টায় ${bnDigits(s.correctFirstTry)}টি)।`,

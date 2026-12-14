@@ -79,7 +79,7 @@ function Settings() {
             <p className="mb-2 text-[15px] font-semibold">
               {tx("Interface language", "ইন্টারফেসের ভাষা")}
             </p>
-            <LangSwitch />
+            <div className="inline-flex"><LangSwitch /></div>
           </div>
           <p className="text-[15px] text-ink-mid">
             {tx(

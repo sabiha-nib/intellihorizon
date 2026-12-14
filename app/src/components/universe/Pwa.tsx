@@ -74,7 +74,7 @@ export function PwaManager() {
     return (
       <div
         role="status"
-        className="edu-pop fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-[18px] bg-ink p-3 pl-4 text-white shadow-[var(--shadow-lift)] lg:bottom-6"
+        className="edu-pop fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-[18px] bg-ink p-3 pl-4 text-ink shadow-[var(--shadow-lift)] lg:bottom-6"
       >
         <Icon name="download" className="shrink-0" />
         <span className="flex-1 text-[15px]">
@@ -86,7 +86,7 @@ export function PwaManager() {
             (window as { __eduUpdating?: boolean }).__eduUpdating = true;
             waiting.postMessage("SKIP_WAITING");
           }}
-          className="h-10 rounded-[12px] bg-white px-4 text-[15px] font-semibold text-ink"
+          className="h-10 rounded-[12px] bg-sheet px-4 text-[15px] font-semibold text-ink"
         >
           {tx("Update", "হালনাগাদ")}
         </button>
@@ -113,7 +113,7 @@ export function PwaManager() {
             await install.prompt();
             setInstall(null);
           }}
-          className="h-10 rounded-[12px] bg-brand px-4 text-[15px] font-semibold text-white"
+          className="h-10 rounded-[12px] bg-brand px-4 text-[15px] font-semibold text-ink"
         >
           {tx("Install", "ইনস্টল")}
         </button>

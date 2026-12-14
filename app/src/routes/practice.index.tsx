@@ -144,7 +144,7 @@ function Practice() {
                           params={{ chapterId: c.id }}
                           className="group flex h-full items-start gap-4 rounded-[20px] border border-line bg-sheet p-5 hover:border-brand"
                         >
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white transition-transform group-hover:scale-105">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-ink transition-transform group-hover:scale-105">
                             <Icon name="play" size={20} />
                           </span>
                           <span className="min-w-0 flex-1">

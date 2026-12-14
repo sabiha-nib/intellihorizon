@@ -152,7 +152,7 @@ export function QuestionPlayer({
                 className={`flex min-h-[54px] items-center gap-3 rounded-[14px] border-2 px-4 py-3 text-left text-[17px] font-medium transition-colors ${right ? "border-mint bg-mint-soft" : wrong ? "border-again bg-again-soft" : chosen ? "border-brand bg-brand-soft" : "border-line hover:border-line-strong"} ${res && !right && !wrong ? "opacity-60" : ""}`}
               >
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[14px] font-bold ${chosen ? "border-brand bg-brand text-white" : "border-line-strong text-ink-mid"}`}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[14px] font-bold ${chosen ? "border-brand bg-brand text-ink" : "border-line-strong text-ink-mid"}`}
                 >
                   {o.id === "true" || o.id === "false" ? (o.id === "true" ? "✓" : "✗") : o.id}
                 </span>
@@ -356,7 +356,7 @@ export function RewardNote({ xp, kind }: { xp: number; kind: XpKind }) {
   const rule = XP_RULES.find((r) => r.kind === kind);
   return (
     <p className="edu-pop mt-3 inline-flex items-center gap-2 rounded-full bg-sheet px-3 py-1.5 text-[14px] font-semibold text-brand-deep shadow-[var(--shadow-quiet)]">
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] text-white">
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] text-ink">
         +
       </span>
       {tx(`${xp} XP`, `${bnDigits(xp)} এক্সপি`)}{" "}
@@ -415,7 +415,7 @@ export function LessonSteps({
             key={i}
             className={`edu-rise flex gap-3 rounded-[18px] p-4 ${i === n - 1 ? "bg-brand-soft" : "bg-lilac"}`}
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[14px] font-bold text-white">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[14px] font-bold text-ink">
               {i + 1}
             </span>
             <p className="text-[17px] leading-relaxed">{t(s)}</p>
@@ -693,7 +693,7 @@ export function StageTrail({ stage }: { stage: Stage }) {
           >
             <span className="flex flex-col items-center gap-1">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[13px] font-bold ${i < at ? "border-mint bg-mint text-white" : i === at ? "border-brand bg-brand text-white" : "border-line-strong bg-sheet text-ink-low"}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[13px] font-bold ${i < at ? "border-mint bg-mint text-ink" : i === at ? "border-brand bg-brand text-ink" : "border-line-strong bg-sheet text-ink-low"}`}
               >
                 {i < at ? <Icon name="check" size={16} /> : i + 1}
               </span>

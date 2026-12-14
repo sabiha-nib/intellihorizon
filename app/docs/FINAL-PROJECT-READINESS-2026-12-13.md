@@ -252,3 +252,30 @@ repository is public (no textbook pages committed).
 ## 13. Recommended next action
 
 Approve the five migrations together with the push (#5 must ship with the code). Separately, decide on the landing-page wording and the Business Studies behaviour (section 11), and run the tutor gate.
+
+## Addendum, 14 Dec 2026: app redesign, palette enforcement and NCTB data
+
+- **Design system:** one design system for every signed-in and auth screen, limited to the 8-colour palette
+  and the brand fonts. See `docs/DESIGN-SYSTEM.md`.
+  - Enforced in source by `tests/palette.unit.test.ts`.
+  - Checked at runtime: 38 routes × 2 themes, 0 off-palette colours.
+  - Dead image-studio scaffold removed: 48 files plus unused CSS.
+- **Pages restructured:**
+  - Dashboard: the greeting is the heading; one main column plus a ruled side rail; no cards nested in cards.
+  - Library: subjects as grouped rows.
+  - Subject page: an inline stats rule; chapters as one ruled list.
+  - Chapter page: NCTB topic outline, printed pages and textbook facts with attribution.
+  - Tutor: a subject select replaces 13 pills.
+  - Every page: quieter empty states; no glow or blur on the auth pages.
+  - Other pages pick up the new tokens and components.
+- **Landing page:** pixel-identical to the previous build in 6 viewport/theme combinations, and no landing file
+  changed.
+- **NCTB datasets:** see `docs/NCTB-DATASET-INTEGRATION.md`.
+  - NCTB-MCP structure metadata integrated: 163 chapters, 458 topics.
+  - BanglaEdu Bench used for validation: 28 of 28 Class 9-10 dev items resolve.
+  - The Mendeley datasets, NCTBench data, official NCTB pages and NCTB.cloud are unavailable from the build
+    environment (hosts blocked).
+- **Not built, on purpose:** KnowledgeSpy, Blind Spot Mirror, Knowledge Autopsy and Study Momentum Engine are
+  MillionX features (see README).
+- **Unchanged:** production is still on `main` at `2c80778`, and the five pending migrations are still
+  unapplied.

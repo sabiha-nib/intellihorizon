@@ -33,7 +33,7 @@ export function JudgeAdmin() {
       )}
       {msg && <p className="text-sm" role="status">{msg}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="rounded-[12px] bg-brand px-4 py-2 font-semibold text-white" onClick={async () => { const r = await call(rotateJudgePassword()); if (r.ok) { setShown({ username: r.username, password: r.password }); setMsg(`Rotated. ${r.endedSessions} judge session(s) ended.`); load(); } else setMsg(`Not rotated: ${r.code}`); }}>Rotate password</button>
+        <button type="button" className="rounded-[12px] bg-brand px-4 py-2 font-semibold text-ink" onClick={async () => { const r = await call(rotateJudgePassword()); if (r.ok) { setShown({ username: r.username, password: r.password }); setMsg(`Rotated. ${r.endedSessions} judge session(s) ended.`); load(); } else setMsg(`Not rotated: ${r.code}`); }}>Rotate password</button>
         <button type="button" className="rounded-[12px] border border-line px-4 py-2 font-semibold" onClick={async () => { const r = await call(endJudgeSessions()); setMsg(r.ok ? `${r.ended} judge session(s) ended.` : `Failed: ${r.code}`); load(); }}>End judge sessions</button>
         {s.access && <button type="button" className="rounded-[12px] border border-line px-4 py-2 font-semibold" onClick={async () => { await call(setJudgeAccess({ data: { active: !s.access!.active } })); load(); }}>{s.access.active ? "Turn judge access off" : "Turn judge access on"}</button>}
       </div>

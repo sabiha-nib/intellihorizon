@@ -21,7 +21,7 @@ export function StarPanel({ id, onSelect, onClose }: { id: string; onSelect: (id
   const s = subjectById(c.subject)!;
   const m = concept(id);
   return (
-    <section className="edu-rise rounded-[14px] border border-dashed border-stitch bg-night-1/90 p-5 backdrop-blur-sm" aria-live="polite">
+    <section className="edu-rise rounded-[14px] border border-dashed border-stitch bg-night-1 p-5" aria-live="polite">
       <div className="flex items-start justify-between gap-3">
         <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-night-0" style={{ background: s.thread }}>
           {t(s.name)}

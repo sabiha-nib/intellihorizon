@@ -68,7 +68,7 @@ export function SaveOffline({ chapterId, className }: { chapterId: string; class
     <div className="space-y-1" data-testid="save-offline" data-state={state}>
       <button
         type="button"
-        className={`${className} w-full border border-ink-low/35 bg-sheet disabled:opacity-70`}
+        className={`${className} w-full disabled:opacity-70`}
         disabled={state === "busy" || state === "saved"}
         onClick={() => void save()}
       >

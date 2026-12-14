@@ -100,7 +100,7 @@ export function JourneyList({ tasks }: { tasks: PlanTask[] }) {
               className={`group flex items-start gap-3 rounded-[16px] border p-3.5 transition-colors ${done ? "border-transparent bg-mint-soft" : "border-line bg-sheet hover:border-brand"}`}
             >
               <span
-                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${done ? "border-mint bg-mint text-white" : "border-line-strong text-transparent group-hover:border-brand"}`}
+                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${done ? "border-mint bg-mint text-ink" : "border-line-strong text-transparent group-hover:border-brand"}`}
               >
                 <Icon name="check" size={16} />
               </span>

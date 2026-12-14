@@ -12,11 +12,11 @@ const STARS: [number, number, number, "holding" | "shapeshifter" | "fragile" | "
 export function AuthLayout({ title, subtitle, children, aside }: { title: string; subtitle?: string; children: ReactNode; aside?: { title: string; body: string } }) {
   const { lang, tx } = useLearner();
   return (
-    <div className="theme-paper min-h-dvh lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" lang={lang}>
+    <div className="ih-app min-h-dvh lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" lang={lang}>
       <aside
         className="ih-appbar relative hidden overflow-hidden text-ink lg:flex lg:flex-col lg:justify-between lg:p-12"
         // The homepage hero's night sky: a rose horizon glow over night #191D23 (text on it is white / fog).
-        style={{ background: "radial-gradient(120% 70% at 50% 108%, rgba(249,168,212,0.42) 0%, rgba(197,186,196,0.16) 30%, rgba(87,112,122,0.1) 48%, rgba(25,29,35,0) 66%), #191D23" }}
+        style={{ background: "linear-gradient(180deg, #191D23 55%, rgba(87,112,122,0.22) 100%), #191D23" }}
         aria-hidden="true"
       >
         <Link to="/" className="flex items-center gap-2" tabIndex={-1}>

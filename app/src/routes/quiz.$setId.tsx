@@ -179,7 +179,7 @@ function QuizPlayer() {
           {d.questions.map((x, k) => (
             <button key={x.id} type="button" onClick={() => setI(k)} aria-current={k === i ? "step" : undefined}
               aria-label={`${k + 1}${x.response ? tx(", answered", ", উত্তর দেওয়া") : tx(", not answered", ", উত্তর নেই")}${x.flagged ? tx(", marked for review", ", পর্যালোচনার জন্য চিহ্নিত") : ""}`}
-              className={`relative h-9 min-w-9 rounded-full border-2 px-2 text-[14px] font-semibold ${k === i ? "border-brand bg-brand text-white" : x.result ? (x.result.correct ? "border-mint bg-mint-soft" : "border-again bg-again-soft") : x.response ? "border-brand bg-brand-soft" : "border-line bg-sheet"}`}>
+              className={`relative h-9 min-w-9 rounded-full border-2 px-2 text-[14px] font-semibold ${k === i ? "border-brand bg-brand text-ink" : x.result ? (x.result.correct ? "border-mint bg-mint-soft" : "border-again bg-again-soft") : x.response ? "border-brand bg-brand-soft" : "border-line bg-sheet"}`}>
               {N(k + 1)}{x.flagged && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-fill" aria-hidden="true" />}
             </button>
           ))}
@@ -196,7 +196,7 @@ function QuizPlayer() {
                 return (
                   <button key={o.id} type="button" role="radio" aria-checked={chosen} disabled={!active || !!q.result || busy || timeUp} onClick={() => void save(q, o.id, q.flagged, false)}
                     className={`flex min-h-[54px] items-center gap-3 rounded-[14px] border-2 px-4 py-3 text-left text-[17px] font-medium ${right ? "border-mint bg-mint-soft" : wrong ? "border-again bg-again-soft" : chosen ? "border-brand bg-brand-soft" : "border-line hover:border-line-strong"}`}>
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[14px] font-bold ${chosen ? "border-brand bg-brand text-white" : "border-line-strong text-ink-mid"}`}>{o.id}</span>
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[14px] font-bold ${chosen ? "border-brand bg-brand text-ink" : "border-line-strong text-ink-mid"}`}>{o.id}</span>
                     <span>{o.text}</span>
                     <span className="sr-only">{tx(`(key ${k + 1})`, `(কী ${k + 1})`)}</span>
                     {right && <Icon name="check" className="ml-auto text-mint" />}

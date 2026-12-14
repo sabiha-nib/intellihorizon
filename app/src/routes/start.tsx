@@ -70,7 +70,7 @@ function Start() {
 
         <ol className="mt-6 flex flex-wrap gap-2 text-sm" aria-label={tx("Steps", "ধাপ")}>
           {[tx("Class", "শ্রেণি"), tx("Subject", "বিষয়")].map((s, i) => (
-            <li key={i} aria-current={step === i + 1 ? "step" : undefined} className={`rounded-full px-3 py-1 font-semibold ${step === i + 1 ? "bg-brand text-white" : step > i + 1 ? "bg-mint-soft text-mint" : "bg-lilac text-ink-mid"}`}>{N(i + 1)}. {s}</li>
+            <li key={i} aria-current={step === i + 1 ? "step" : undefined} className={`rounded-full px-3 py-1 font-semibold ${step === i + 1 ? "bg-brand text-ink" : step > i + 1 ? "bg-mint-soft text-mint" : "bg-lilac text-ink-mid"}`}>{N(i + 1)}. {s}</li>
           ))}
         </ol>
 

@@ -90,7 +90,7 @@ export function SubjectDot({ hue, size = 10 }: { hue: string; size?: number }) {
     <span
       aria-hidden="true"
       className="inline-block shrink-0 rounded-full"
-      style={{ width: size, height: size, background: hue }}
+      style={{ width: size, height: size, background: hue, boxShadow: "0 0 0 1px rgba(87, 112, 122, 0.6)" }}
     />
   );
 }

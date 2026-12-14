@@ -230,7 +230,7 @@ function SignUp() {
                 hint={tx("3 to 20 characters: letters, numbers, dots or underscores. It doesn't need to be your real name.", "৩ থেকে ২০ অক্ষর: অক্ষর, সংখ্যা, ডট বা আন্ডারস্কোর। আসল নাম হওয়ার দরকার নেই।")}
                 trailing={
                   uname.state === "checking" ? <span className="mr-3 h-4 w-4 animate-spin rounded-full border-2 border-ink-low border-t-transparent motion-reduce:animate-none" aria-hidden="true" />
-                  : uname.state === "available" ? <svg className="mr-3 text-right" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="currentColor" /><path d="M5 9.4l2.6 2.6L13 6.6" stroke="#fff" strokeWidth="2" fill="none" /></svg>
+                  : uname.state === "available" ? <svg className="mr-3 text-right" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="currentColor" /><path d="M5 9.4l2.6 2.6L13 6.6" stroke="#191d23" strokeWidth="2" fill="none" /></svg>
                   : null
                 }
                 status={unameStatus && !show("username") ? <p className={`mt-2 text-sm font-medium ${unameStatus.cls}`} aria-live="polite">{unameStatus.text}</p> : null}

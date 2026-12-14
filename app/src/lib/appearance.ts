@@ -29,7 +29,7 @@ export function resolveAppearance(stored: Appearance | null, system: Appearance)
 function apply(a: Appearance) {
   document.documentElement.setAttribute("data-appearance", a);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", a === "light" ? "#F6F5F3" : "#191D23");
+  if (meta) meta.setAttribute("content", a === "light" ? "#FCE7F3" : "#191D23");
 }
 
 export function useAppearance(): [Appearance, (a: Appearance) => void] {

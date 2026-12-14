@@ -29,7 +29,7 @@ export function JudgeWelcome() {
       <p className="mt-3 max-w-prose text-[15px] text-ink-mid">
         {tx("This private workspace started empty, so everything you see comes from what you do here. Other judges can't see it. It doesn't expire: sign in again on this browser with the same username and password to continue where you left off. Content today: Class 7, Bangla Version, starting with checked Mathematics passages; other classes and versions are shown honestly as coming soon.", "এই ব্যক্তিগত ওয়ার্কস্পেস শূন্য থেকে শুরু, তাই এখানে যা দেখবেন সবই আপনার নিজের কাজ থেকে। অন্য বিচারকেরা এটি দেখতে পান না। এর মেয়াদ শেষ হয় না: এই ব্রাউজারে একই ইউজারনেম ও পাসওয়ার্ড দিয়ে আবার সাইন ইন করলে যেখানে থেমেছিলেন সেখান থেকে চলবে। আজকের বিষয়বস্তু: ৭ম শ্রেণি, বাংলা ভার্সন, যাচাই করা গণিতের অংশ দিয়ে শুরু; অন্য শ্রেণি ও ভার্সন সৎভাবে 'শীঘ্রই আসছে' হিসেবে দেখানো হয়।")}
       </p>
-      <Link to="/tutor" search={{ subject: "mathematics" }} className="mt-5 inline-flex items-center gap-2 rounded-[14px] bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-deep">
+      <Link to="/tutor" search={{ subject: "mathematics" }} className="mt-5 inline-flex items-center gap-2 rounded-[14px] bg-brand px-5 py-3 font-semibold text-ink hover:bg-brand-deep">
         <Icon name="tutor" size={20} /> {tx("Open IntelliTutor", "ইন্টেলিটিউটর খুলুন")}
       </Link>
       <ol className="mt-6 grid gap-3 md:grid-cols-2" aria-label={tx("Guided demonstration", "নির্দেশিত প্রদর্শনী")}>

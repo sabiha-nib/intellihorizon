@@ -22,7 +22,8 @@ const KIND: Record<AiAid["kind"], L> = {
   chart: { en: "Chart", bn: "চার্ট" },
   flow: { en: "Step by step", bn: "ধাপে ধাপে" },
 };
-const HUES = ["#f9a8d4", "#7dd3c0", "#fcd34d", "#a5b4fc", "#fdba74", "#86efac", "#f0abfc", "#93c5fd", "#fca5a5", "#c4b5fd", "#67e8f9", "#bef264"];
+// Series colours: the palette only, in an order that keeps neighbours distinguishable on charcoal.
+const HUES = ["#f9a8d4", "#7b919c", "#c5bac4", "#fce7f3", "#dedcdc", "#989daa", "#57707a"];
 
 export function StudyAids({ aids, sourceNo }: { aids: AiAid[]; sourceNo: (id: number) => number }) {
   return (
@@ -129,7 +130,7 @@ function Chart({ a }: { a: Extract<AiAid, { kind: "chart" }> }) {
             const a0 = ang; const a1 = ang + (v / total) * Math.PI * 2; ang = a1;
             const large = a1 - a0 > Math.PI ? 1 : 0;
             const p = (t: number) => `${100 + 90 * Math.cos(t)} ${100 + 90 * Math.sin(t)}`;
-            return a.values.length === 1 ? <circle key={i} cx="100" cy="100" r="90" fill={HUES[0]} /> : <path key={i} d={`M100 100 L${p(a0)} A90 90 0 ${large} 1 ${p(a1)} Z`} fill={HUES[i % HUES.length]} stroke="#20252d" strokeWidth="1.5" />;
+            return a.values.length === 1 ? <circle key={i} cx="100" cy="100" r="90" fill={HUES[0]} /> : <path key={i} d={`M100 100 L${p(a0)} A90 90 0 ${large} 1 ${p(a1)} Z`} fill={HUES[i % HUES.length]} stroke="#191d23" strokeWidth="1.5" />;
           })}
         </svg>
         <Legend a={a} />
@@ -144,9 +145,9 @@ function Chart({ a }: { a: Extract<AiAid, { kind: "chart" }> }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[460px]" role="img" aria-label={desc}>
         <line x1={P} y1={H - P} x2={W - P / 2} y2={H - P} stroke="#989daa" strokeWidth="1" />
         {a.chart === "bar"
-          ? a.values.map((v, i) => <g key={i}><rect x={x(i) - bw / 2} y={y(v)} width={bw} height={H - P - y(v)} rx="3" fill={HUES[i % HUES.length]} /><text x={x(i)} y={y(v) - 4} textAnchor="middle" fontSize="10" fill="#f5f3f4">{v}</text></g>)
-          : <><polyline points={a.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke={HUES[0]} strokeWidth="2.5" />{a.values.map((v, i) => <g key={i}><circle cx={x(i)} cy={y(v)} r="3.5" fill={HUES[0]} /><text x={x(i)} y={y(v) - 7} textAnchor="middle" fontSize="10" fill="#f5f3f4">{v}</text></g>)}</>}
-        {a.labels.map((l, i) => <text key={i} x={x(i)} y={H - P + 13} textAnchor="middle" fontSize="9.5" fill="#c3c7cf">{l.length > 10 ? l.slice(0, 9) + "…" : l}</text>)}
+          ? a.values.map((v, i) => <g key={i}><rect x={x(i) - bw / 2} y={y(v)} width={bw} height={H - P - y(v)} rx="3" fill={HUES[i % HUES.length]} /><text x={x(i)} y={y(v) - 4} textAnchor="middle" fontSize="10" fill="#dedcdc">{v}</text></g>)
+          : <><polyline points={a.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke={HUES[0]} strokeWidth="2.5" />{a.values.map((v, i) => <g key={i}><circle cx={x(i)} cy={y(v)} r="3.5" fill={HUES[0]} /><text x={x(i)} y={y(v) - 7} textAnchor="middle" fontSize="10" fill="#dedcdc">{v}</text></g>)}</>}
+        {a.labels.map((l, i) => <text key={i} x={x(i)} y={H - P + 13} textAnchor="middle" fontSize="9.5" fill="#c5bac4">{l.length > 10 ? l.slice(0, 9) + "…" : l}</text>)}
       </svg>
       <Legend a={a} />
       <figcaption className="text-xs text-ink-low">{tx("Every number in this chart is printed in your textbook.", "এই চার্টের প্রতিটি সংখ্যা তোমার পাঠ্যবইয়ে ছাপা আছে।")}</figcaption>

@@ -77,10 +77,10 @@ function buildHead(meta: AppMeta) {
 
 function NotFoundComponent() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
-      <p className="font-display text-5xl font-bold tracking-tight text-brand">404</p>
+    <main className="ih-app flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+      <p className="font-display text-5xl font-bold tracking-tight text-pink">404</p>
       <h1 className="font-display text-2xl font-bold">This page isn't on the map.</h1>
-      <Link to="/" className="inline-flex h-12 items-center rounded-[14px] bg-brand px-5 font-semibold text-white">
+      <Link to="/" className="ih-cta">
         Go to the home page
       </Link>
     </main>
@@ -94,7 +94,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
     reportError("boundary", error);
   }, [error]);
   return (
-    <main className="theme-night flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="ih-app flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
       <h1 className="font-display text-2xl font-bold">Something went wrong on our side.</h1>
       <p className="text-cloth-mid">Your learning record is safe. Try again in a moment.</p>
       <button

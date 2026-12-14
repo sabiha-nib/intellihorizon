@@ -2,8 +2,9 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { call } from "../components/auth/messages";
-import { BookStatus, EmptyState, card } from "../components/app/kit";
+import { BookStatus, EmptyState } from "../components/app/kit";
 import { PaperPage } from "../components/edu/ui";
+import { SubjectDot } from "../components/universe/icons";
 import { getSubject } from "../lib/api/learning.functions";
 import { BOOKS, bnClass, isSubjectId, subjectById } from "../lib/curriculum/registry";
 import { useLearner } from "../lib/store";
@@ -47,29 +48,34 @@ function SubjectPage() {
           <span aria-hidden="true" className="block h-1.5 w-14 rounded-full" style={{ background: s.hue }} />
           <h1 className="font-display mt-3 text-3xl font-bold tracking-tight md:text-4xl">{t(s.label)}</h1>
           <p className="mt-1 text-ink-mid">{t({ en: s.label.bn, bn: s.label.en })} · {data ? tx(`Class ${data.grade}`, `${bnClass(data.grade)} শ্রেণি`) : ""} · {data ? tx("Bangla medium", "বাংলা মাধ্যম") : ""}</p>
-          {data && !data.inClass && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid" data-testid="not-in-class">{data.grade >= 9 ? tx(`${s.label.en} is not one of the Class ${data.grade} subjects here: the Class 9-10 books supplied are Physics, Chemistry and Biology (no general Science book).`, `${s.label.bn} এখানে ${bnClass(data.grade)} শ্রেণির বিষয় নয়: ৯ম-১০ম শ্রেণির জন্য পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞান বই দেওয়া হয়েছে (সাধারণ বিজ্ঞান বই নেই)।`) : tx(`${s.label.en} starts in Class 9. In Class ${data.grade}, these topics are part of your subjects (physics, chemistry and biology are in Science).`, `${s.label.bn} শুরু হয় ৯ম শ্রেণিতে। ${bnClass(data.grade)} শ্রেণিতে এসব বিষয় তোমার বইয়েই আছে (পদার্থ, রসায়ন ও জীববিজ্ঞান বিজ্ঞান বইয়ে)।`)}</p>}
-          {s.id === "bangla-1st" && (data?.grade === 9 || data?.grade === 10) && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Bangla Sahitya (prose and poems) and Bangla Sahapath (the novel 1971 and the play Bohipir). Classes 9 and 10 use the same books.", "একটি বিষয়, দুটি বই: বাংলা সাহিত্য (গদ্য ও কবিতা) এবং বাংলা সহপাঠ (উপন্যাস ১৯৭১ ও নাটক বহিপীর)। ৯ম ও ১০ম শ্রেণি একই বই পড়ে।")}</p>}
-          {s.id === "bangla-1st" && data?.grade === 6 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Charupath (prose and poems) and Anandapath (stories, a short play and a travel piece for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: চারুপাঠ (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প, নাটিকা ও ভ্রমণকাহিনি)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
-          {s.id === "bangla-1st" && data?.grade === 8 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Sahitya Kanika (prose and poems) and Anandapath (stories and a play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সাহিত্য-কণিকা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটক)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
-          {s.id === "bangla-1st" && data?.grade === 7 && <p className="mt-3 max-w-[64ch] rounded-[14px] bg-sheet p-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Soptoborna (prose and poems) and Anandapath (stories and a short play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সপ্তবর্ণা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটিকা)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
+          {data && !data.inClass && <p className="mt-3 max-w-[64ch] border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-mid" data-testid="not-in-class">{data.grade >= 9 ? tx(`${s.label.en} is not one of the Class ${data.grade} subjects here: the Class 9-10 books supplied are Physics, Chemistry and Biology (no general Science book).`, `${s.label.bn} এখানে ${bnClass(data.grade)} শ্রেণির বিষয় নয়: ৯ম-১০ম শ্রেণির জন্য পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞান বই দেওয়া হয়েছে (সাধারণ বিজ্ঞান বই নেই)।`) : tx(`${s.label.en} starts in Class 9. In Class ${data.grade}, these topics are part of your subjects (physics, chemistry and biology are in Science).`, `${s.label.bn} শুরু হয় ৯ম শ্রেণিতে। ${bnClass(data.grade)} শ্রেণিতে এসব বিষয় তোমার বইয়েই আছে (পদার্থ, রসায়ন ও জীববিজ্ঞান বিজ্ঞান বইয়ে)।`)}</p>}
+          {s.id === "bangla-1st" && (data?.grade === 9 || data?.grade === 10) && <p className="mt-3 max-w-[64ch] border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Bangla Sahitya (prose and poems) and Bangla Sahapath (the novel 1971 and the play Bohipir). Classes 9 and 10 use the same books.", "একটি বিষয়, দুটি বই: বাংলা সাহিত্য (গদ্য ও কবিতা) এবং বাংলা সহপাঠ (উপন্যাস ১৯৭১ ও নাটক বহিপীর)। ৯ম ও ১০ম শ্রেণি একই বই পড়ে।")}</p>}
+          {s.id === "bangla-1st" && data?.grade === 6 && <p className="mt-3 max-w-[64ch] border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Charupath (prose and poems) and Anandapath (stories, a short play and a travel piece for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: চারুপাঠ (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প, নাটিকা ও ভ্রমণকাহিনি)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
+          {s.id === "bangla-1st" && data?.grade === 8 && <p className="mt-3 max-w-[64ch] border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Sahitya Kanika (prose and poems) and Anandapath (stories and a play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সাহিত্য-কণিকা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটক)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
+          {s.id === "bangla-1st" && data?.grade === 7 && <p className="mt-3 max-w-[64ch] border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-mid">{tx("One subject, two books: Soptoborna (prose and poems) and Anandapath (stories and a short play for quick reading). The tutor searches both unless you pick one, and every excerpt says which book it came from.", "একটি বিষয়, দুটি বই: সপ্তবর্ণা (গদ্য ও কবিতা) আর আনন্দপাঠ (দ্রুতপঠনের গল্প ও নাটিকা)। একটি না বাছলে টিউটর দুটোতেই খোঁজে, আর প্রতিটি উদ্ধৃতিতে লেখা থাকে কোন বই থেকে।")}</p>}
         </header>
         <nav aria-label={tx("Quick actions", "দ্রুত কাজ")} className="flex flex-wrap gap-2">
-          <Link to="/tutor" search={{ subject: s.id }} className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-sheet">{tx(`Ask about ${s.short.en}`, `${s.short.bn} নিয়ে প্রশ্ন করো`)}</Link>
-          <Link to="/search" search={{ subject: s.id }} className="inline-flex h-10 items-center rounded-full border border-ink-low/35 bg-sheet px-4 text-sm font-semibold hover:border-ink">{tx("Search this subject", "এই বিষয়ে খোঁজো")}</Link>
-          {account && <Link to="/saved" className="inline-flex h-10 items-center rounded-full border border-ink-low/35 bg-sheet px-4 text-sm font-semibold hover:border-ink">{tx("Saved notes", "সংরক্ষিত নোট")}{data?.mine ? ` (${data.mine.saved})` : ""}</Link>}
-          {data?.mine && data.mine.due > 0 && <Link to="/practice/review" className="inline-flex h-10 items-center rounded-full border border-ink-low/35 bg-sheet px-4 text-sm font-semibold hover:border-ink">{tx(`Review due (${data.mine.due})`, `পুনরালোচনা বাকি (${data.mine.due})`)}</Link>}
+          <Link to="/tutor" search={{ subject: s.id }} className="ih-cta">{tx(`Ask about ${s.short.en}`, `${s.short.bn} নিয়ে প্রশ্ন করো`)}</Link>
+          <Link to="/search" search={{ subject: s.id }} className="ih-btn-quiet">{tx("Search this subject", "এই বিষয়ে খোঁজো")}</Link>
+          {account && <Link to="/saved" className="ih-btn-quiet">{tx("Saved notes", "সংরক্ষিত নোট")}{data?.mine ? ` (${data.mine.saved})` : ""}</Link>}
+          {data?.mine && data.mine.due > 0 && <Link to="/practice/review" className="ih-btn-quiet">{tx(`Review due (${data.mine.due})`, `পুনরালোচনা বাকি (${data.mine.due})`)}</Link>}
         </nav>
         {err && <EmptyState title={tx("Couldn't load this subject", "বিষয়টি লোড হয়নি")} body={tx("Check your connection and try again.", "সংযোগ দেখে আবার চেষ্টা করো।")} />}
-        {!data && !err && <div className={`${card} h-64 animate-pulse motion-reduce:animate-none`} />}
+        {!data && !err && (
+          <div className="ih-panel p-6" aria-busy="true" aria-label={tx("Loading chapters", "অধ্যায় লোড হচ্ছে")}>
+            <div className="h-6 w-48 rounded-[6px] bg-lilac" />
+            {Array.from({ length: 6 }, (_, i) => <div key={i} className="mt-4 flex gap-3"><span className="h-6 w-6 rounded-full bg-lilac" /><span className="h-5 flex-1 animate-pulse rounded-[6px] bg-lilac motion-reduce:animate-none" /></div>)}
+          </div>
+        )}
         {data?.mine && (
-          <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <dl className="ih-rule grid grid-cols-2 gap-y-4 pt-4 md:grid-cols-4 md:divide-x md:divide-line">
             {[
               [tx("Practice answers", "অনুশীলনের উত্তর"), String(data.mine.attempts)],
               [tx("Right", "সঠিক"), data.mine.attempts ? `${data.mine.correct} (${pct(data.mine.correct, data.mine.attempts)}%)` : "0"],
               [tx("Tutor conversations", "টিউটরের সাথে কথোপকথন"), String(data.mine.threads)],
               data.mine.completed ? [tx("Chapters completed", "সম্পন্ন অধ্যায়"), `${data.mine.completed.length} / ${data.chapters.length}`] : [tx("Chapters opened", "খোলা অধ্যায়"), `${data.mine.opened.length} / ${data.chapters.length}`],
             ].map(([k, v]) => (
-              <div key={k} className={`${card} p-4`}><dt className="text-sm text-ink-mid">{k}</dt><dd className="font-display mt-1 text-xl font-bold tabular-nums">{v}</dd></div>
+              <div key={k} className="md:px-5 md:first:pl-0"><dt className="text-[13px] text-ink-low">{k}</dt><dd className="font-display mt-0.5 text-xl font-bold tabular-nums">{v}</dd></div>
             ))}
           </dl>
         )}
@@ -80,7 +86,7 @@ function SubjectPage() {
           const reg = BOOKS.find((x) => x.id === b.id);
           const chs = data.chapters.filter((c) => c.textbook_id === b.id);
           return (
-            <section key={b.id} className={`${card} p-5 md:p-6`} aria-labelledby={`b-${b.id}`}>
+            <section key={b.id} className="ih-panel p-5 md:p-6" aria-labelledby={`b-${b.id}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 id={`b-${b.id}`} className="font-display text-2xl font-bold" lang={b.language}>{b.title}</h2>
@@ -88,7 +94,7 @@ function SubjectPage() {
                 </div>
                 <div className="flex items-center gap-2"><BookStatus status={b.status} /><Link to="/books/$bookId" params={{ bookId: b.id }} className="text-sm font-semibold underline decoration-dashed underline-offset-4">{tx("Book page", "বইয়ের পাতা")}</Link></div>
               </div>
-              <ol className="mt-4 grid gap-2 md:grid-cols-2">
+              <ol className="mt-4 divide-y divide-line border-t border-line">
                 {chs.map((c) => {
                   const st = data.mine?.stats[c.id];
                   const opened = data.mine?.opened.includes(c.id);
@@ -96,7 +102,7 @@ function SubjectPage() {
                   const printed = reg && c.start_page !== null && c.end_page !== null ? `${c.start_page - reg.pageOffset}–${c.end_page - reg.pageOffset}` : null;
                   return (
                     <li key={c.id}>
-                      <Link to="/chapters/$chapterId" params={{ chapterId: c.id }} className="flex items-start gap-3 rounded-[14px] border border-line p-3 transition-colors hover:border-line-strong hover:bg-lilac/50" data-testid="chapter-row" data-done={done ? "1" : undefined}>
+                      <Link to="/chapters/$chapterId" params={{ chapterId: c.id }} className="-mx-2 flex items-start gap-3 rounded-[8px] px-2 py-3 transition-colors hover:bg-lilac" data-testid="chapter-row" data-done={done ? "1" : undefined}>
                         <span className={`mt-0.5 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums ${done ? "bg-sage-fill text-[#191d23]" : "bg-paper"}`}>{done ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-label={tx("Completed", "সম্পন্ন")}><path d="M5 12.5 10 17l9-10" /></svg> : c.position}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold leading-snug" lang={b.language}>{c.label ? `${c.label}: ` : ""}{c.title}</span>

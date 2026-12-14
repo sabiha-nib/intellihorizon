@@ -27,7 +27,7 @@ export const GLOW_HINT: Record<Glow, L> = {
 /** Star glyph used everywhere a concept appears. Brightness carries meaning. */
 export function StarGlyph({ glow, r = 9, thread = "#57707A", ignite = false }: { glow: Glow; r?: number; thread?: string; ignite?: boolean }) {
   const lit = glow === "holding" || glow === "shapeshifter" || glow === "durable";
-  const fill = glow === "unexplored" ? "transparent" : glow === "glimpsed" ? "#8E95B8" : "#57707A";
+  const fill = glow === "unexplored" ? "transparent" : glow === "glimpsed" ? "#989DAA" : "#57707A";
   const op = glow === "glimpsed" ? 0.75 : glow === "fragile" ? 0.7 : 1;
   const d = `M0 ${-r} L${r * 0.28} ${-r * 0.28} L${r} 0 L${r * 0.28} ${r * 0.28} L0 ${r} L${-r * 0.28} ${r * 0.28} L${-r} 0 L${-r * 0.28} ${-r * 0.28} Z`;
   return (
@@ -39,7 +39,7 @@ export function StarGlyph({ glow, r = 9, thread = "#57707A", ignite = false }: {
         d={d}
         fill={fill}
         opacity={op}
-        stroke={glow === "unexplored" ? "#8E95B8" : "none"}
+        stroke={glow === "unexplored" ? "#989DAA" : "none"}
         strokeWidth={1.2}
         className={`${glow === "fragile" ? "edu-flicker" : ""} ${ignite ? "edu-ignite" : ""}`}
       />
@@ -191,7 +191,7 @@ export function SourceTag({ source }: { source?: "verified" | "historical" | "ge
   const s = source ?? "generated";
   const label =
     s === "verified" ? tx("Checked curriculum fact", "যাচাই করা পাঠ্যক্রম তথ্য") : s === "historical" ? tx("Historical record", "ঐতিহাসিক নথি") : tx("IntelliHorizon explanation, may contain mistakes", "ইন্টেলিহরাইজনের ব্যাখ্যা, ভুল থাকতে পারে");
-  const c = s === "generated" ? "border-ink-low/50 text-ink-mid" : s === "historical" ? "border-[#C98B62] text-amber" : "border-right/60 text-right";
+  const c = s === "generated" ? "border-ink-low/50 text-ink-mid" : s === "historical" ? "border-mauve text-amber" : "border-right/60 text-right";
   return <span className={`inline-flex items-center rounded-full border border-dashed px-2.5 py-0.5 text-xs font-semibold ${c}`}>{label}</span>;
 }
 
