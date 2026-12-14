@@ -6,24 +6,57 @@ presented as an import: where a number is the source's own claim, it says so.
 
 ## How this was investigated
 
-The work ran in a cloud container whose network allows GitHub and package registries but refuses these hosts
-(the proxy answered `403 connect_rejected`): `data.mendeley.com`, `nctb.gov.bd`, `www.nctb.gov.bd`,
-`nctb.cloud`, `huggingface.co`. Resources served only from those hosts could not be
-downloaded or inspected here. GitHub search (`search/repositories`, `search/code`) was used to find every
-public repository that mirrors or builds on an NCTB dataset.
+The first pass ran with these hosts blocked: `data.mendeley.com`, `nctb.gov.bd`, `www.nctb.gov.bd`,
+`nctb.cloud`, `huggingface.co`. On 14 Dec 2026 the project owner allowed them, plus `us.aws.cdn.hf.co`
+(Hugging Face file storage), in the Default cloud environment, and each resource was checked again. GitHub search
+(`search/repositories`, `search/code`) was used to find public repositories built on NCTB data.
+
+What the second pass found per host:
+- `data.mendeley.com`: the public API (`/public-api/datasets/<id>`) answers, giving title, description, licence,
+  file list and SHA-256 of every file. **File downloads do not work from a script:** the file URLs return a
+  Cloudflare "Just a moment..." challenge page (HTTP 403) instead of the file. Every download was checked against
+  the published SHA-256 and rejected. No Mendeley data was imported.
+- `huggingface.co`: works; NCTBench downloaded (below).
+- `nctb.gov.bd` and `www.nctb.gov.bd`: the network allows them, but the server presents a certificate for
+  `ndmis.gov.bd` without its intermediate certificate (`unable to verify the first certificate`). TLS
+  verification was not switched off, so these pages were not read.
+- `nctb.cloud`: works. It describes itself as "an independent textbook archive" of NCTB textbooks, carries
+  "(c) 2026 NCTB. All rights reserved", and links PDFs hosted on an Oracle object-storage host
+  (`objectstorage.ap-dcc-gazipur-1.oraclecloud15.com`). Its 2026 secondary page listed one document (an
+  assessment guide), not the Class 6-10 textbooks. Nothing was downloaded.
 
 ## Status of each resource
 
-| # | Resource | Status | Licence | What IntelliHorizon uses |
+| # | Resource | Status | Licence (as published) | Counts (from the publisher unless marked measured) |
 |---|---|---|---|---|
-| 1 | NCTB-SchoolText (Mendeley Data) | **Unavailable** from this environment | Not verifiable here (Mendeley page blocked) | Nothing |
-| 2 | NCTB-SchoolText-EN | **Unavailable** from this environment | Not verifiable here | Nothing |
-| 3 | NCTB-PrimaryText | **Unavailable** from this environment | Not verifiable here | Nothing (IntelliHorizon covers Classes 6-10 only) |
-| 4 | NCTB QA dataset 2023 | **Unavailable** from this environment | Not verifiable here | Nothing |
-| 5 | NCTBench / NCTB-QA (`ShihabRezaAdit/nctb-bench-rag-benchmark`, HF `ShihabReza/nctb-qa`) | **Unavailable** (data on Hugging Face, blocked); code inspected | Code MIT; dataset stated CC BY 4.0, but it contains verbatim NCTB textbook sentences (`evidence` field), which remain (c) NCTB | Nothing |
-| 6 | NCTB-MCP (`Imnasir-X/nctb-mcp`, commit `5f2b12e`, dataset_version 0.1.0) | **Integrated partially (metadata only)** and **used for validation** | Metadata compilation CC BY 4.0; code MIT; textbook headings (c) NCTB | Chapter page ranges, topic headings, exercise counts for Class 9-10 |
-| 7 | Official NCTB resources (nctb.gov.bd e-books) | **Unavailable** from this environment; **already the source of the books** | (c) NCTB, all rights reserved | The 2026 PDFs already in the library were supplied by the project owner; the app links students to the official book |
-| 8 | NCTB.cloud | **Unavailable** from this environment | Not verifiable here | Nothing |
+| 1 | NCTB-SchoolText (Mendeley `f3882ccczp` v1, DOI 10.17632/f3882ccczp.1) | **Metadata only**: download blocked by Cloudflare | CC BY 4.0 for the dataset; the underlying text is NCTB textbook text, (c) NCTB | 58,872 passage chunks, 1,535 chapters, 34 subjects, Classes 1-10; Tesseract OCR; one 12.2 MB zip |
+| 2 | NCTB-SchoolText-EN (Mendeley `xwr5vy66nb` v1) | **Metadata only**: download blocked; and **incompatible** (English-medium books; IntelliHorizon is Bangla-medium only) | CC BY 4.0; text (c) NCTB | 50,502 chunks, 800 chapters, 86 books, Classes 1-10; 7.7 MB zip |
+| 3 | NCTB-PrimaryText (Mendeley `w3hj4m45d9` v1) | **Metadata only**; and **incompatible** (Classes 1-5; IntelliHorizon covers 6-10) | CC BY 4.0; text (c) NCTB | 1.4 MB zip; chunk count not stated |
+| 4 | NCTB QA dataset 2023 ("Textbook Dataset from NCTB", Mendeley `gktc5y2sy2` v1, Sept 2023) | **Metadata only**: download blocked | CC BY 4.0; passages are NCTB textbook text | about 3,000 human-annotated QA pairs from Classes 6-10 books, passages of about 387 words; one 4.1 MB CSV |
+| 5 | NCTBench / NCTB-QA (HF `ShihabReza/nctb-qa`, revision `fbef3ff`) | **Downloaded and profiled; benchmarking only, not imported** | Dataset stated CC BY 4.0, but the `evidence` and `source_text` fields are verbatim NCTB textbook text, (c) NCTB | **Measured:** train 12,203 pairs, test 200 pairs, 0 duplicate questions; Science and ICT only, Classes 6-9; Bangla: 5,812 train and 93 test pairs |
+| 6 | NCTB-MCP (`Imnasir-X/nctb-mcp`, commit `5f2b12e`) | **Integrated partially (metadata only)** and **used for validation** | Metadata CC BY 4.0; code MIT; headings (c) NCTB | **Measured:** 163 matched chapters, 458 topics |
+| 7 | Official NCTB resources (nctb.gov.bd) | **Unavailable**: the site's TLS certificate chain is broken | (c) NCTB, all rights reserved | The 2026 PDFs already in the library were supplied by the project owner |
+| 8 | NCTB.cloud | **Inspected, not used**: an independent mirror, not an official NCTB source; no open licence | Marked (c) NCTB, all rights reserved | None |
+
+Also found on Mendeley: **BD-SciQA-9-10** (`ktdbjc3rrd` v2, 10 Dec 2026, CC BY 4.0).
+- It contains 25,555 synthetic QA pairs for Class 9-10 Physics, Chemistry and Biology (39 chapters).
+- They are aligned with the **English-version** books, so they don't match IntelliHorizon's Bangla-medium scope.
+- Status: metadata only, with the download blocked like the others.
+
+### NCTBench in detail
+
+The data came from the Hugging Face file storage in two Parquet files, train (sha256 `43f271e1e251fb30...`)
+and test (`802c5f177e272f57...`). It was kept in the scratch area and is not in the repository.
+
+It is not used in the product, for three reasons:
+1. Its evidence text is copied from NCTB books.
+2. Its source books are the pilot-curriculum Science and ICT books (`Science_ben_class9.pdf` and so on). Its
+   Class 9 "Science" is a different book from the 2026 Physics, Chemistry and Biology books in the library.
+3. It has no Class 10 items.
+
+What it is useful for: the 93-item Bangla test split could benchmark retrieval for Classes 6-8 Science and ICT,
+once those books' text is imported and if the editions match. This was **not run**: no imported text to
+retrieve from for those books in this environment, and no model calls were authorised.
 
 Related open dataset found during the search and used:
 
@@ -109,9 +142,10 @@ What does not exist yet:
 
 ## To finish the job
 
-1. Allow these hosts for a session (environment network settings): `data.mendeley.com`, `huggingface.co`,
-   `nctb.gov.bd`, `nctb.cloud`. Then read each Mendeley dataset's licence page before downloading anything.
-2. Fetch NCTBench (`ShihabReza/nctb-qa`). Use it for benchmarking retrieval only, and do not ship its
-   `evidence` text in the product.
-3. Hash our own PDFs and compare them with NCTB-MCP's `source.sha256` to confirm both describe the same files.
-4. Re-run `scripts/nctb-structure.py` when NCTB-MCP publishes verified data.
+1. **Mendeley files:** download the four datasets in a browser from their Mendeley pages. The site blocks
+   scripted downloads. Check each file against the SHA-256 the Mendeley API publishes, then place them for
+   import. Read the licence notes again before importing NCTB-SchoolText into the database: the CC BY licence
+   covers the compilation, but the passages are NCTB's own text.
+2. **nctb.gov.bd:** works only once NCTB fixes its certificate chain.
+3. **Our own PDFs:** hash them and compare with NCTB-MCP's `source.sha256`.
+4. **Updates:** re-run `scripts/nctb-structure.py` when NCTB-MCP publishes verified data.

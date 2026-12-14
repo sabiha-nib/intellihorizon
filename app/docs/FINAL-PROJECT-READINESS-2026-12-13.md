@@ -273,8 +273,11 @@ Approve the five migrations together with the push (#5 must ship with the code).
 - **NCTB datasets:** see `docs/NCTB-DATASET-INTEGRATION.md`.
   - NCTB-MCP structure metadata integrated: 163 chapters, 458 topics.
   - BanglaEdu Bench used for validation: 28 of 28 Class 9-10 dev items resolve.
-  - The Mendeley datasets, NCTBench data, official NCTB pages and NCTB.cloud are unavailable from the build
-    environment (hosts blocked).
+  - After the dataset hosts were allowed, the four Mendeley datasets were checked: all CC BY 4.0, metadata
+    read, but scripted file downloads are blocked by Cloudflare.
+  - NCTBench was downloaded and profiled (12,203 + 200 pairs). It is benchmark data only: it quotes NCTB text
+    and covers other books.
+  - nctb.gov.bd has a broken TLS certificate chain. NCTB.cloud is an independent mirror and was not used.
 - **Not built, on purpose:** KnowledgeSpy, Blind Spot Mirror, Knowledge Autopsy and Study Momentum Engine are
   MillionX features (see README).
 - **Unchanged:** production is still on `main` at `2c80778`, and the five pending migrations are still
