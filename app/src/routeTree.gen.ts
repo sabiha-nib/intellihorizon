@@ -74,6 +74,8 @@ import { Route as SubjectsSubjectIdRouteImport } from './routes/subjects.$subjec
 import { Route as TutorIndexRouteImport } from './routes/tutor.index'
 import { Route as TutorThreadIdRouteImport } from './routes/tutor.$threadId'
 import { Route as ApiCronWorkflowsRouteImport } from './routes/api/cron.workflows'
+import { Route as ApiMcpIndexRouteImport } from './routes/api/mcp.index'
+import { Route as ApiMcpServerRouteImport } from './routes/api/mcp.$server'
 import { Route as PracticeSessionSessionIdRouteImport } from './routes/practice.session.$sessionId'
 import { Route as SubjectsSubjectIdChaptersChapterIdRouteImport } from './routes/subjects.$subjectId.chapters.$chapterId'
 
@@ -402,6 +404,16 @@ const ApiCronWorkflowsRoute = ApiCronWorkflowsRouteImport.update({
   path: '/api/cron/workflows',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMcpIndexRoute = ApiMcpIndexRouteImport.update({
+  id: '/api/mcp/',
+  path: '/api/mcp/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpServerRoute = ApiMcpServerRouteImport.update({
+  id: '/api/mcp/$server',
+  path: '/api/mcp/$server',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PracticeSessionSessionIdRoute =
   PracticeSessionSessionIdRouteImport.update({
     id: '/practice/session/$sessionId',
@@ -481,7 +493,9 @@ export interface FileRoutesByFullPath {
   '/quiz/': typeof QuizIndexRoute
   '/tutor/': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
+  '/api/mcp/$server': typeof ApiMcpServerRoute
   '/practice/session/$sessionId': typeof PracticeSessionSessionIdRoute
+  '/api/mcp/': typeof ApiMcpIndexRoute
   '/subjects/$subjectId/chapters/$chapterId': typeof SubjectsSubjectIdChaptersChapterIdRoute
 }
 export interface FileRoutesByTo {
@@ -550,7 +564,9 @@ export interface FileRoutesByTo {
   '/quiz': typeof QuizIndexRoute
   '/tutor': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
+  '/api/mcp/$server': typeof ApiMcpServerRoute
   '/practice/session/$sessionId': typeof PracticeSessionSessionIdRoute
+  '/api/mcp': typeof ApiMcpIndexRoute
   '/subjects/$subjectId/chapters/$chapterId': typeof SubjectsSubjectIdChaptersChapterIdRoute
 }
 export interface FileRoutesById {
@@ -620,7 +636,9 @@ export interface FileRoutesById {
   '/quiz/': typeof QuizIndexRoute
   '/tutor/': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
+  '/api/mcp/$server': typeof ApiMcpServerRoute
   '/practice/session/$sessionId': typeof PracticeSessionSessionIdRoute
+  '/api/mcp/': typeof ApiMcpIndexRoute
   '/subjects/$subjectId/chapters/$chapterId': typeof SubjectsSubjectIdChaptersChapterIdRoute
 }
 export interface FileRouteTypes {
@@ -691,7 +709,9 @@ export interface FileRouteTypes {
     | '/quiz/'
     | '/tutor/'
     | '/api/cron/workflows'
+    | '/api/mcp/$server'
     | '/practice/session/$sessionId'
+    | '/api/mcp/'
     | '/subjects/$subjectId/chapters/$chapterId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -760,7 +780,9 @@ export interface FileRouteTypes {
     | '/quiz'
     | '/tutor'
     | '/api/cron/workflows'
+    | '/api/mcp/$server'
     | '/practice/session/$sessionId'
+    | '/api/mcp'
     | '/subjects/$subjectId/chapters/$chapterId'
   id:
     | '__root__'
@@ -829,7 +851,9 @@ export interface FileRouteTypes {
     | '/quiz/'
     | '/tutor/'
     | '/api/cron/workflows'
+    | '/api/mcp/$server'
     | '/practice/session/$sessionId'
+    | '/api/mcp/'
     | '/subjects/$subjectId/chapters/$chapterId'
   fileRoutesById: FileRoutesById
 }
@@ -899,7 +923,9 @@ export interface RootRouteChildren {
   QuizIndexRoute: typeof QuizIndexRoute
   TutorIndexRoute: typeof TutorIndexRoute
   ApiCronWorkflowsRoute: typeof ApiCronWorkflowsRoute
+  ApiMcpServerRoute: typeof ApiMcpServerRoute
   PracticeSessionSessionIdRoute: typeof PracticeSessionSessionIdRoute
+  ApiMcpIndexRoute: typeof ApiMcpIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1359,6 +1385,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronWorkflowsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mcp/': {
+      id: '/api/mcp/'
+      path: '/api/mcp'
+      fullPath: '/api/mcp/'
+      preLoaderRoute: typeof ApiMcpIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp/$server': {
+      id: '/api/mcp/$server'
+      path: '/api/mcp/$server'
+      fullPath: '/api/mcp/$server'
+      preLoaderRoute: typeof ApiMcpServerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/practice/session/$sessionId': {
       id: '/practice/session/$sessionId'
       path: '/practice/session/$sessionId'
@@ -1454,7 +1494,9 @@ const rootRouteChildren: RootRouteChildren = {
   QuizIndexRoute: QuizIndexRoute,
   TutorIndexRoute: TutorIndexRoute,
   ApiCronWorkflowsRoute: ApiCronWorkflowsRoute,
+  ApiMcpServerRoute: ApiMcpServerRoute,
   PracticeSessionSessionIdRoute: PracticeSessionSessionIdRoute,
+  ApiMcpIndexRoute: ApiMcpIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

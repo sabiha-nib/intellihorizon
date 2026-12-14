@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { dhakaLabel } from "../../lib/docs/schedule";
+import { MCP_BASE_PATH, MCP_SERVERS } from "../../lib/mcp/catalog";
 import type { DocsContent, LiveData } from "../../lib/docs/types";
 import { TeamGrid } from "./Team";
 
@@ -93,6 +94,19 @@ export const LIVE_BLOCKS: Record<string, { label: string; render: (c: Ctx) => Re
       <p className="my-3 text-ink-mid" data-testid="docs-live-deploy">
         Running commit <code className="text-ink">{live.deploy.commit ?? "unknown"}</code> · environment {live.deploy.env ?? "unknown"} · database migrations applied: {fmt(live.deploy.migrations)}
       </p>
+    ),
+  },
+  mcp: {
+    label: "MCP servers",
+    render: () => (
+      <>
+        <Table testid="docs-live-mcp" head={["Server", "Endpoint (POST)", "Tools"]} rows={MCP_SERVERS.map((m) => [
+          <span key="n"><span className="font-semibold text-ink">{m.title}</span><span className="mt-0.5 block text-[13px] text-ink-low">{m.description}</span></span>,
+          <code key="e" className="font-mono text-[13px] text-ink">{`${MCP_BASE_PATH}/${m.name}`}</code>,
+          <span key="t" className="font-mono text-[13px] text-ink-mid">{m.tools.map((t) => t.name).join(", ")}</span>,
+        ])} />
+        <p className="ih-meta mt-3">Discovery list: <a href={`${MCP_BASE_PATH}/`} className="underline decoration-dotted underline-offset-4">{MCP_BASE_PATH}</a>. Endpoints are on this site's address.</p>
+      </>
     ),
   },
   team: {

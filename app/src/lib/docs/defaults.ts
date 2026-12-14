@@ -158,6 +158,15 @@ This list is read from the deployed source code, so it can't go out of date.
 
 ::: live apis
 `),
+  s("mcp", "tech", "MCP servers", `
+Five public, read-only [Model Context Protocol](https://modelcontextprotocol.io) servers let an AI assistant (Claude, an IDE agent or any MCP client) work with IntelliHorizon's curriculum directly. They speak Streamable HTTP (JSON-RPC over POST) and need no key.
+
+::: live mcp
+
+**What they never return:** textbook passage text (shown only to signed-in students in the app), account data or anyone's answers. Practice answers come back only after an attempt, through \`check_answer\`. The docs server follows the same visibility switch and schedule as this page.
+
+**Connect:** add an endpoint as a remote MCP server in your client, for example \`claude mcp add --transport http intellihorizon-curriculum <site>/api/mcp/curriculum\`.
+`),
   s("data", "tech", "Data layer", `
 - **Sources:** NCTB textbooks (official PDFs, imported page by page and reviewed before students see them), and curriculum structure metadata compiled from public NCTB datasets (CC BY 4.0, attributed on each chapter page).
 - **Parsing:** PDF text extraction, then OCR where needed, then Bangla normalisation, then passage chunking. Each step is recorded in \`import_jobs\`.
