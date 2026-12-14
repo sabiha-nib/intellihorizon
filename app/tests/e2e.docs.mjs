@@ -58,8 +58,7 @@ sql(`UPDATE users SET role = 'admin' FROM profiles WHERE profiles.user_id = user
 
 r = await p.goto(`${BASE}/docs`);
 check("admin sees a preview while closed (200)", r.status() === 200 && await p.getByTestId("docs-preview").isVisible());
-check("all 27 default sections render", (await p.getByTestId("docs-section").count()) === 27, await p.getByTestId("docs-section").count());
-check("MCP servers block lists five endpoints", (await p.getByTestId("docs-live-mcp").locator("tbody tr").count()) === 5);
+check("all 26 default sections render", (await p.getByTestId("docs-section").count()) === 26, await p.getByTestId("docs-section").count());
 check("live numbers render", /Registered accounts/.test(await p.getByTestId("docs-live-stats").innerText()));
 check("feature matrix is live", (await p.getByTestId("docs-live-features").locator("tbody tr").count()) >= 10);
 check("diagrams render as SVG", (await p.getByTestId("docs-diagram").count()) === 2);
@@ -74,7 +73,7 @@ await p.getByRole("button", { name: "Open now for 24 hours" }).click();
 await p.getByText("Open now for 24 hours.").waitFor();
 check("status says public now", /Public now, until/.test(await p.getByTestId("docs-vis-status").innerText()));
 r = await anon.p.goto(`${BASE}/docs`);
-check("anonymous sees docs once opened (200)", r.status() === 200 && (await anon.p.getByTestId("docs-section").count()) === 27);
+check("anonymous sees docs once opened (200)", r.status() === 200 && (await anon.p.getByTestId("docs-section").count()) === 26);
 check("no preview banner for the public", (await anon.p.getByTestId("docs-preview").count()) === 0);
 
 await p.getByTestId("docs-add-member").click();

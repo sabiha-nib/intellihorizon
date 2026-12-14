@@ -5,8 +5,6 @@ import { join } from "node:path";
 import { z } from "zod";
 
 import { DEFAULT_SECTIONS } from "../src/lib/docs/defaults";
-import { liveMarkdown } from "../src/lib/docs/export";
-import type { LiveData } from "../src/lib/docs/types";
 import { MCP_PROTOCOL_VERSIONS, MCP_SERVERS, mcpEndpoint } from "../src/lib/mcp/catalog";
 import { handleBody, handleMessage, inputSchema, negotiate, ToolError, type McpServer, type RpcReply } from "../src/lib/mcp/protocol";
 
@@ -115,12 +113,7 @@ describe("MCP catalog", () => {
     expect(src).not.toMatch(/\b(users|sessions|attempts|tutor_messages|profiles|learners)\b\s+(?:\w+\s+)?(?:WHERE|JOIN|ON)/i);
   });
 
-  test("/docs has an MCP section and the live block exports as a table", () => {
-    const sec = DEFAULT_SECTIONS.find((x) => x.id === "mcp");
-    expect(sec?.part).toBe("tech");
-    expect(sec?.body).toContain("::: live mcp");
-    const md = liveMarkdown("mcp", {} as LiveData, { teamName: "", team: [], sections: [] }, "https://ih.example");
-    expect(md).toContain("https://ih.example/api/mcp/curriculum");
-    expect(md.split("\n")).toHaveLength(2 + MCP_SERVERS.length);
+  test("/docs does not list the MCP servers", () => {
+    expect(DEFAULT_SECTIONS.some((x) => x.id === "mcp" || x.body.includes("::: live mcp"))).toBe(false);
   });
 });

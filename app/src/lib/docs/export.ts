@@ -1,6 +1,5 @@
 // Markdown export of /docs. Live blocks become a dated snapshot table, so the file stays truthful after it leaves the app.
 import { dhakaLabel } from "./schedule";
-import { MCP_SERVERS, mcpEndpoint } from "../mcp/catalog";
 import type { DocsContent, DocsSection, LiveData } from "./types";
 
 const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
@@ -19,7 +18,6 @@ export function liveMarkdown(name: string, live: LiveData, content: DocsContent,
     case "team": return content.team.length
       ? `${content.teamName ? `**${content.teamName}**\n\n` : ""}${table(["Name", "Role", "Email"], content.team.map((m) => [m.name, m.role, m.email]))}`
       : "_Team not added yet._";
-    case "mcp": return table(["MCP server", "Endpoint", "Tools"], MCP_SERVERS.map((m) => [m.title, mcpEndpoint(origin, m.name), m.tools.map((t) => t.name).join(", ")]));
     default: return "";
   }
 }
