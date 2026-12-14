@@ -1,390 +1,690 @@
+<div align="center">
+
 # IntelliHorizon
 
-### A curriculum-grounded, learner-centered AI learning platform for Bangladesh
+**Expand the horizons of human learning.**
 
-**IntelliHorizon is designed to help students in NCTB Classes 6–10 understand, practise, remember, and connect what they learn—in Bangla or English.** It brings tutoring, assessment, revision, curriculum resources, and learner insight into one educational product vision.
+An AI learning companion for Bangladeshi secondary students. It teaches from the NCTB textbooks a student actually uses, cites the page, and says plainly when the books don't cover something.
 
-> **Project status and evidence (audited 8 December 2026)**  
-> The application source is in `app/` and was inspected and tested for this revision. The current, evidence-based status of every feature, the production data inventory and the prioritised gap register are in [`app/docs/AUDIT-2026-12-08.md`](app/docs/AUDIT-2026-12-08.md). In short: Classes 6, 7 and 8 (Bangla medium) have textbook text in production; Classes 9–10 and the English Version have no textbooks yet; production has 22 published questions (Class 7 Mathematics only). Local test suites pass; local verification is not production verification, and several features have never been exercised in production. No module below is claimed as production-ready.
+Bangla Medium · Classes 6–10 · NCTB curriculum
 
-[Repository](https://github.com/sabiha-nib/intellihorizon) · **Audience:** NCTB Classes 6–10 · **Languages:** Bangla and English
+[Live app](https://intellihorizon.vercel.app) · [Live docs and pitch](https://intellihorizon.vercel.app/docs) · [Docs as Markdown](https://intellihorizon.vercel.app/api/docs.md) · [MCP discovery](https://intellihorizon.vercel.app/api/mcp)
+
+</div>
 
 ---
 
 ## Contents
 
-- [What IntelliHorizon is](#what-intellihorizon-is)
-- [Product principles](#product-principles)
-- [Feature inventory](#feature-inventory)
-- [Feature maturity and evidence](#feature-maturity-and-evidence)
-- [Curriculum and data foundation](#curriculum-and-data-foundation)
-- [AI behavior and learning design](#ai-behavior-and-learning-design)
-- [Conceptual architecture](#conceptual-architecture)
-- [Privacy, safety, and governance](#privacy-safety-and-governance)
-- [Quality, evaluation, and observability](#quality-evaluation-and-observability)
-- [Limitations and open questions](#limitations-and-open-questions)
-- [Repository facts and development environment](#repository-facts-and-development-environment)
-- [Getting started](#getting-started)
-- [Deployment and operations](#deployment-and-operations)
-- [Reproducibility and contribution](#reproducibility-and-contribution)
-- [Roadmap framing](#roadmap-framing)
-- [Acknowledgements and licensing](#acknowledgements-and-licensing)
-
-## What IntelliHorizon is
-
-School learning is not a single interaction. A student may need a patient explanation, a short practice set, a way to revisit a misconception, a map of connected ideas, and a realistic view of progress. IntelliHorizon is the product vision for bringing those jobs together around the learner and the curriculum.
-
-The target curriculum context is **Bangladesh's National Curriculum and Textbook Board (NCTB), Classes 6–10**, across **Bangla- and English-medium learning experiences**. Curriculum-grounded retrieval is a core product objective: when a feature depends on curriculum evidence, it should use relevant textbook or curriculum material and make uncertainty visible when evidence is absent or weak.
-
-IntelliHorizon is intended to support learning rather than replace teachers, textbooks, guardians, or student judgment. Its north star is durable understanding, not merely answer production.
-
-### The intended learning loop
-
-```mermaid
-flowchart LR
-    A[Choose a class, subject, chapter, or goal] --> B[Explore curriculum material]
-    B --> C[Ask, explain, or practise]
-    C --> D[Check understanding]
-    D --> E[Notice strengths, gaps, and mistakes]
-    E --> F[Revise and connect concepts]
-    F --> C
-    E --> G[Adjust the next learning step]
-    G --> A
-```
-
-This diagram describes the product model, not a claim that the full loop is currently integrated in a released application.
-
-## Product principles
-
-1. **Curriculum before confident-sounding answers.** Learning assistance should be scoped to the learner's class, subject, topic, language, and available curriculum evidence.
-2. **Teach for understanding.** Prefer hints, questions, worked reasoning, retrieval practice, and reflection to simply giving away an answer.
-3. **Adapt presentation, preserve correctness.** Persona and difficulty may change the explanation; they must not change academic facts.
-4. **Make progress legible.** Show what a learner has practised and what evidence supports a recommendation. Avoid implying that a score fully measures ability.
-5. **Respect student privacy.** Minimize personal information, keep learner data appropriately separated, and explain where processing occurs. These are requirements and design principles, not a certification claim.
-6. **Be honest about uncertainty.** “Zero Hallucination” is an aspiration for grounded, cautious behavior—not a guarantee that a model can never be wrong.
-7. **Design for access.** Bangla and English are first-class product languages. Offline-first/PWA behavior is an intent that must be verified for each feature and release.
-
-## Feature inventory
-
-The following is the **complete named IntelliHorizon feature inventory currently established in product context**. Descriptions explain intended roles. A name in this table is not evidence of implementation, integration, availability, or validation; consult [Feature maturity and evidence](#feature-maturity-and-evidence).
-
-| Module | Intended role |
-|---|---|
-| **IntelliTutor** | Curriculum-grounded tutoring with explanations, follow-up questions, and guided problem solving. |
-| **PersonaShift** | Adjusts the teaching voice, explanation style, or level of detail to suit a learner's preference while preserving accuracy. |
-| **Learning Library** | Organizes learning resources around class, subject, chapter, and topic. |
-| **TopicWise** | Supports focused learning and practice around a specific topic. |
-| **IntelliQuiz** | Provides quiz and formative assessment experiences. |
-| **HorizonPath** | Helps structure a learner's next steps toward a learning goal. |
-| **SmartRevision** | Supports review and retrieval practice over time. |
-| **Learning Twin** | Represents relevant learner context and learning history for personalization, subject to privacy and data controls. |
-| **KnowledgeMap** | Makes topics and knowledge relationships easier to explore. |
-| **ConceptConnect** | Helps learners relate ideas across topics or subjects. |
-| **FormulaVault** | Provides a focused way to review formulas and associated learning context. |
-| **ExamArena** | Offers exam-oriented practice and assessment experiences. |
-| **Learning Analytics** | Summarizes learning activity and progress indicators for the learner. |
-| **IntelliXP** | Represents learning participation or achievement through an experience/progression layer. |
-| **MemoryCards** | Supports flashcard-style recall and review. |
-| **SmartNotes** | Helps capture and organize study notes. |
-| **IntelliSummary** | Produces concise learning summaries from relevant material. |
-| **Explain It Back** | Invites learners to explain an idea in their own words as a check for understanding. |
-| **Reflection** | Prompts learners to reflect on their learning process, confidence, or next steps. |
-| **Multimodal Desk** | Provides a learning workspace intended to handle more than one content or input modality. Exact supported modalities require implementation verification. |
-| **Mistake Replay** | Lets learners revisit errors and the reasoning around them as a learning opportunity. |
-| **Weak Spots** | Helps identify topics that may need more practice based on available learning evidence. |
-
-Supporting pages that belong to these modules rather than being separate modules: **Study Plan** (`/plan`: today's plan, missions, and the student's own study goals with a seven-day plan built from their record; part of HorizonPath) and an **opt-in weekly leaderboard** (`/leaderboard`: alias only, ranked by learning XP within the student's class; part of IntelliXP). Neither is deployed yet; see the audit.
-
-### Product capabilities that cross modules
-
-These are product-wide capabilities and educational approaches, not additional claims about shipped components:
-
-- **Bangla and English learning experiences** for the target NCTB context.
-- **Curriculum-grounded retrieval** intended to connect answers and activities to relevant source material.
-- **Socratic questioning** to encourage learners to reason through a problem.
-- **Bloom's Taxonomy** as a learning-design reference for varying cognitive demand—from recall and understanding through application, analysis, evaluation, and creation.
-- **Offline-first/PWA intent** to make learning more resilient where connectivity is limited.
-- **Student privacy and safety principles** appropriate to a school-age audience.
-
-### Explicit exclusions
-
-IntelliHorizon documentation and code must not absorb features belonging to MillionX. The following are **not IntelliHorizon modules** and are intentionally excluded: **KnowledgeSpy, Blind Spot Mirror, Knowledge Autopsy, Study Momentum Engine, and Future You Snapshot**. None of them exists in the IntelliHorizon codebase (versions of the first four were built in a local, never-deployed commit and removed on 8 December 2026); `app/tests/e2e.study.mjs` checks that their pages, navigation entries and controls are absent.
-
-## Feature maturity and evidence
-
-Product inventories often mix prototypes, plans, and production capabilities. IntelliHorizon documentation should keep those states distinct.
-
-| Evidence class | What it means here |
-|---|---|
-| **Repository fact** | A fact explicitly established about the public repository or development environment. It does not imply release readiness. |
-| **Historical validation snapshot** | A dated or earlier processing/reporting result. It is useful context, but may no longer describe current data or code. |
-| **Designed / intended** | A named capability or product behavior in the established product direction. No implementation claim follows from the name alone. |
-| **Implemented / verified** | May be claimed only when the current repository, running application, or reproducible evidence demonstrates the capability. |
-| **Production / deployed** | May be claimed only with evidence of a live deployment and its operating configuration. No such deployment status is asserted in this README. |
-
-**Current status:** see the feature table and completion matrix in [`app/docs/AUDIT-2026-12-08.md`](app/docs/AUDIT-2026-12-08.md). That audit distinguishes local verification (automated tests against a fresh local database and a stand-in AI provider), production verification (checked on the live site or the production database) and features blocked by missing data. Update it, with repository paths and reproducible evidence, whenever a module's state changes.
-
-### Historical curriculum-processing snapshot
-
-Earlier product reporting recorded the following processing snapshot:
-
-| Reported item | Historical value |
-|---|---:|
-| Pages processed for OCR | 1,181 |
-| Subjects | 8 |
-| Offerings | 16 |
-| Books | 9 |
-| Chapters | 110 |
-| Math pages reported below 75% OCR confidence | 35 |
-
-These figures are **historical, not a current dataset inventory or quality guarantee**. In particular, OCR confidence is a processing signal; it does not establish that recognized text is correct or that every curriculum concept is complete. Verify the current corpus, source editions, processing date, and quality checks before using these numbers in a release claim.
-
-An earlier application-stage report also described **16 passages and 22 published questions**, keyword search with optional semantic search, **no production embeddings**, and **no real model provider configured** at that stage. This is an earlier snapshot only. It must not be read as a statement about the current repository state.
-
-The current production inventory (checked against the production database on 8 December 2026) is in [`app/docs/AUDIT-2026-12-08.md`](app/docs/AUDIT-2026-12-08.md) (section 3).
-
-## Curriculum and data foundation
-
-### Intended curriculum scope
-
-- **Board:** Bangladesh NCTB.
-- **Classes:** 6–10.
-- **Languages:** Bangla and English.
-- **Organization:** class → subject → textbook/resource → chapter → topic, where source data supports that structure.
-- **Retrieval goal:** use relevant curriculum passages to ground explanations and learning activities.
-
-The exact textbook editions, publication years, licensing terms, coverage by class/subject/language, ingestion pipeline, and current corpus counts must be documented from the actual data manifest before being asserted. This README does not infer them from the historical snapshot.
-
-### Data categories to keep separate
-
-| Category | Examples | Documentation requirement |
-|---|---|---|
-| **Curriculum source material** | Textbook pages, extracted passages, chapter metadata | Identify source, edition, language, rights/terms, processing history, and coverage. |
-| **Processed content** | OCR text, normalized passages, search indexes | Record transformations, confidence/quality signals, and known extraction defects. |
-| **Learner-provided data** | Questions, answers, notes, preferences, reflections | State purpose, retention, access, and deletion behavior based on actual implementation. |
-| **Generated content** | Explanations, quiz items, summaries, recommendations | Label as AI-generated or generated where appropriate; do not present as official textbook content. |
-| **Evaluation data** | Curated test prompts, expected answers, reviewer judgments | Record provenance, consent/rights, methodology, and limitations. |
-
-### Retrieval and source attribution goals
-
-Where retrieval is present, a trustworthy experience should make it possible to answer:
-
-- Which class, subject, chapter, and topic informed this response?
-- Which passage or source edition was retrieved?
-- Was the evidence a direct source excerpt, a derived summary, or learner content?
-- What happens when no relevant passage is found or OCR quality is weak?
-- Can the learner report an incorrect or mismatched explanation?
-
-The earlier report of keyword search and optional semantic search describes a prior stage. It is not evidence of a current embedding model, vector database, retrieval endpoint, corpus coverage, or production retrieval quality.
-
-## AI behavior and learning design
-
-### Grounding is a method, not a guarantee
-
-IntelliHorizon's **Zero Hallucination objective** means the product should reduce unsupported educational claims through curriculum grounding, careful scope, uncertainty handling, and review. It does **not** mean hallucinations are impossible. OCR mistakes, missing curriculum coverage, retrieval mismatch, model errors, ambiguous questions, or incorrect reasoning can still produce a wrong answer.
-
-Recommended behavior for a grounded learning interaction:
-
-1. Establish the student's class, subject, topic, language, and task when needed.
-2. Retrieve relevant material only when a supported retrieval path exists.
-3. Explain with age-appropriate language and show the basis for the explanation when possible.
-4. Ask a guiding question or offer a hint when the learning goal benefits from learner reasoning.
-5. Say when evidence is missing, ambiguous, or insufficient; do not fabricate a textbook citation.
-6. Separate sourced curriculum statements from examples, interpretations, and generated practice.
-7. Invite the student to check, challenge, or report a response.
-
-### Pedagogy
-
-**Socratic questioning** is an intended interaction pattern: use well-timed prompts to help a learner reason, while still providing a direct explanation when that is more useful or the learner asks for it. It should not become an obstacle that withholds help.
-
-**Bloom's Taxonomy** can inform activity design and variety. For example, a sequence might move from recalling a definition to explaining it, applying it, comparing cases, evaluating a claim, or creating a solution. It is a planning lens, not a validated measure of a student's intelligence or mastery.
-
-### Model and provider transparency
-
-The development environment included an **Ollama local runtime** on a **Mac M4 with 16 GB memory**. The specific models run locally have not been established here and are not named. A previous product report said no real model provider was configured at that earlier stage; it is historical, not current provider evidence.
-
-Therefore this README does not claim a production model integration, model roster, model routing policy, fine-tuning, provider endpoint count, or cloud/local hybrid architecture. Before claiming one, document the provider and model identifiers, runtime path, configuration, data flow, fallback behavior, and the evidence used to verify it. Do not include secrets or learner data in documentation.
-
-## Conceptual architecture
-
-The diagram below is a **product-level reference model**, not a verified map of current services, frameworks, databases, endpoints, or deployment topology.
-
-```mermaid
-flowchart TD
-    Learner[Student experience<br/>Bangla / English] --> UX[Learning modules<br/>tutor · practice · library · revision]
-    UX --> Context[Learning context<br/>class · subject · topic · learner intent]
-    Context --> Retrieval[Curriculum retrieval boundary<br/>when implemented and available]
-    Curriculum[NCTB source material<br/>processed and quality-checked] --> Retrieval
-    Retrieval --> Orchestrator[Task-specific application logic<br/>status to be verified]
-    Orchestrator --> AI[Configured AI capability<br/>provider/runtime to be verified]
-    Orchestrator --> NonAI[Deterministic app logic<br/>where implemented]
-    AI --> Response[Explanation / practice / feedback]
-    NonAI --> Response
-    Response --> Learner
-    UX --> LearnerData[Learning records and preferences<br/>privacy controls to be verified]
-    LearnerData --> Context
-```
-
-### Architecture boundaries to document from code
-
-When implementation details are available, replace this conceptual view with a repository-verified architecture and identify:
-
-- client application, server-side services, and data stores actually used;
-- authentication and authorization boundaries, if present;
-- curriculum ingestion, OCR, indexing, and retrieval paths;
-- which tasks call a model and which are deterministic;
-- model-provider configuration and failure/fallback behavior;
-- what learner information is stored, where, for how long, and who can access it;
-- offline cache and synchronization behavior, including conflict handling;
-- external services and the data each receives.
-
-No endpoint count, embedding implementation, MCP server, named application framework, or production infrastructure is asserted here.
-
-## Privacy, safety, and governance
-
-Because the intended audience includes school-age learners, privacy and safety need concrete implementation evidence. The principles below set expectations; they are **not claims that controls have been implemented, audited, or certified**.
-
-### Student privacy principles
-
-- Collect only information needed for a clearly described learning purpose.
-- Keep identity data separate from curriculum content where feasible.
-- Avoid sending names, contact details, or other direct identifiers to an AI service unless necessary and explicitly governed.
-- Provide clear retention, access, correction, export, and deletion behavior based on actual product capabilities.
-- Protect learner records with appropriate authentication, authorization, and secure transport/storage controls.
-- Do not use learner data for unrelated profiling or model training without an appropriate basis, notice, and consent process.
-- Explain local versus remote processing honestly. Ollama being present in the development environment does not prove that student data is processed locally in a deployed product.
-
-### Student safety principles
-
-- Keep responses age-appropriate and oriented toward learning.
-- Avoid presenting generated output as an official answer key or teacher judgment.
-- Make it easy to seek help from a teacher or trusted adult when a situation falls outside educational support.
-- Treat prompt injection, unsafe requests, harmful content, and disclosure of personal information as risks to test and mitigate.
-- Do not imply perfect moderation or fail-safe behavior without evidence.
-
-### Compliance and governance status
-
-No privacy-law compliance certification, security audit, child-safety certification, institutional approval, or formal governance framework is claimed. Applicable obligations depend on deployment location, operator, data types, age group, and operating model and should be assessed by qualified maintainers before launch.
-
-## Quality, evaluation, and observability
-
-The product objective is educational usefulness with academic reliability. Fluency alone is not a quality measure.
-
-### Recommended evaluation dimensions
-
-| Dimension | Example question |
-|---|---|
-| Curriculum correctness | Does the answer match the relevant NCTB material and class level? |
-| Retrieval relevance | Does the cited or supplied passage actually support the answer? |
-| Faithfulness | Does the explanation stay within the evidence, and does it admit gaps? |
-| Pedagogical quality | Does the interaction support understanding rather than only answer copying? |
-| Language quality | Is the Bangla or English clear, natural, and appropriate to the learner? |
-| Assessment quality | Is the question unambiguous, answerable, and correctly keyed? |
-| Accessibility and resilience | Can learners use the experience across supported devices and connectivity conditions? |
-| Privacy and safety | Are data handling and responses consistent with the stated student protections? |
-
-### Evaluation status
-
-No automated evaluation framework, LLM-as-judge system, RAGAS setup, benchmark score, human-review result, regression-set size, or quality metric is asserted as currently in use. The above dimensions are a proposed evaluation rubric. Any future result should state the dataset, sample size, reviewer method, scoring rubric, date, and known biases; avoid reporting a single aggregate score without context.
-
-### Data quality and observability
-
-The historical OCR snapshot (35 math pages below 75% confidence) shows why extraction quality matters, but is not a current monitoring signal. A release-grade data-quality record should include source and edition, page-level OCR confidence, math/formula review, missing-page checks, chapter mapping, language coverage, retrieval checks, and correction history.
-
-Lineage should make source material, transformations, indexes, generated outputs, and learner activity distinguishable. Monitoring should not expose student content unnecessarily. No live observability dashboards, lineage tooling, cost monitoring, latency targets, or service-level objectives are claimed here.
-
-## Limitations and open questions
-
-- **Feature implementation is unverified.** The module inventory captures product scope, not shipped status.
-- **Corpus coverage may be incomplete.** Historical page/book/chapter counts do not establish current or complete NCTB coverage.
-- **OCR may distort educational content.** Mathematics, tables, diagrams, Bangla script, and mixed-language layouts need particular scrutiny.
-- **Retrieval can miss or mis-rank evidence.** Search results can be incomplete even when source material exists.
-- **AI can be wrong.** Grounding and guardrails reduce risk but cannot guarantee correctness.
-- **Model configuration is unknown.** Ollama is confirmed as a local development runtime; model identities and production integrations are not confirmed.
-- **Offline support is an intent.** A PWA shell may work offline while tutoring, search, sync, or other functions still require connectivity; verify each one independently.
-- **Personalization needs careful boundaries.** A Learning Twin must not imply a complete or objective representation of a student.
-- **Analytics can mislead.** Activity and quiz results are partial evidence, not a definitive measure of ability or future outcomes.
-- **No deployment, security, or compliance status is asserted.** Confirm these before inviting real students to use the system.
-
-## Repository facts and development environment
-
-The public repository is [sabiha-nib/intellihorizon](https://github.com/sabiha-nib/intellihorizon). Reported language composition:
-
-| Language | Repository share |
-|---|---:|
-| TypeScript | 83.1% |
-| CSS | 9.2% |
-| JavaScript | 6.7% |
-| PL/pgSQL | 1.0% |
-
-These are repository language proportions, not a dependency inventory or proof of particular services. The development hardware/runtime confirmed in product context is **Mac M4, 16 GB memory, and Ollama**. This does not identify which model(s) were run or establish production inference behavior.
-
-No additional frameworks, libraries, providers, database products, deployment platforms, AI-DLC frameworks, agent frameworks, workflow automation tools, MCP servers, or model families are listed as verified in this README.
-
-## Getting started
-
-### For learners and educators
-
-This README does not provide a learner sign-up link or claim a publicly available hosted application. Use the public repository to review the project, and check its current status before relying on it for instruction.
-
-### For developers
-
-The current project materials available while preparing this README did not include the repository source tree, dependency manifests, environment-variable documentation, or a verified setup procedure. To avoid inventing commands or configuration:
-
-1. Open the [public repository](https://github.com/sabiha-nib/intellihorizon) and review its current README, package manifests, and contribution notes.
-2. Follow the setup instructions documented in that repository revision.
-3. Use only environment variables documented by the project; never commit secrets.
-4. Confirm whether any model, database, or external service is optional or required before starting the application.
-5. Do not use real student data in development unless the project has appropriate safeguards and authorization.
-
-Maintainers should replace this section with verified prerequisites and exact commands for installation, local development, migrations/data preparation, tests, and production builds. Commands should be checked against the current default branch and should not expose credentials.
-
-## Deployment and operations
-
-**No current deployment target or production deployment is asserted.** Before deployment, document and verify:
-
-- supported runtime and hosting configuration;
-- required services and their data-processing roles;
-- secret management and environment configuration;
-- database setup, migrations, backups, and restore procedure, if applicable;
-- model provider configuration, quotas, data retention, and failure behavior, if applicable;
-- offline cache scope and update behavior, if a PWA is implemented;
-- monitoring, incident response, and rollback process;
-- privacy notice, consent flow, support channel, and data deletion process for learners.
-
-Deployment documentation should distinguish a local demonstration from a service suitable for real student use.
-
-## Reproducibility and contribution
-
-Reproducible educational AI requires more than rerunning a prompt. A mature release record should pin the application revision, curriculum source editions and processing version, retrieval/index configuration, model identifier and parameters (where allowed), and evaluation dataset/version. Avoid publishing learner data or credentials in logs, fixtures, or example exports.
-
-### Contribution guidance
-
-Contributions should preserve the distinctions between source curriculum, processed content, learner records, and generated output. For changes to learning behavior or educational data, include:
-
-- the learner problem and intended age/class context;
-- source and licensing information for curriculum material;
-- examples of expected behavior and known edge cases;
-- Bangla/English considerations;
-- privacy and safety implications;
-- reproducible validation evidence, when tests or evaluation are added.
-
-No contribution test command or review workflow is specified here because it was not verified from the repository contents available for this README.
-
-## Roadmap framing
-
-The complete module inventory above is best treated as the **product scope**, with delivery tracked explicitly across states such as:
-
-`Proposed → Designed → In development → Implemented → Verified → Released`
-
-For each module, maintainers should record an evidence link, supported classes/subjects/languages, dependencies, accessibility status, privacy considerations, and known limitations. Only move a capability to “Verified” after a repeatable check against the actual application. Only use “Released” when users can access that version and its operating boundaries are documented.
-
-## Acknowledgements and licensing
-
-IntelliHorizon's curriculum focus is aligned to Bangladesh NCTB Classes 6–10. Any use or redistribution of textbook content, extracted text, illustrations, or other educational materials must follow the applicable source terms and rights. Repository licensing does not automatically grant rights to third-party curriculum materials.
-
-The repository's license and attribution requirements should be checked directly in the current repository before reuse or redistribution. This README does not infer a license.
+1. [What it is](#1-what-it-is)
+2. [Principles](#2-principles)
+3. [Features](#3-features)
+4. [System architecture](#4-system-architecture)
+5. [Request lifecycle: how an answer is built](#5-request-lifecycle-how-an-answer-is-built)
+6. [AI layer: IntelliCore](#6-ai-layer-intellicore)
+7. [Agents and workflows](#7-agents-and-workflows)
+8. [Curriculum and content pipeline](#8-curriculum-and-content-pipeline)
+9. [Data model](#9-data-model)
+10. [Public interfaces: HTTP routes and MCP servers](#10-public-interfaces-http-routes-and-mcp-servers)
+11. [The /docs module](#11-the-docs-module)
+12. [Security and privacy](#12-security-and-privacy)
+13. [Design system](#13-design-system)
+14. [Repository layout](#14-repository-layout)
+15. [Getting started](#15-getting-started)
+16. [Testing](#16-testing)
+17. [Deployment and operations](#17-deployment-and-operations)
+18. [Status, limitations and roadmap](#18-status-limitations-and-roadmap)
+19. [Team](#19-team)
 
 ---
 
-**IntelliHorizon is an educational product vision grounded in a simple promise: help each learner make the next idea clearer, the next practice more purposeful, and the next step easier to see.**
+## 1. What it is
+
+IntelliHorizon is one full-stack web application. A student picks their class and subject, then:
+
+- asks the tutor questions in Bangla, English or Banglish;
+- practises with published questions;
+- revises on a spaced schedule;
+- reviews their own mistakes.
+
+Every explanation rests on approved passages from that student's own NCTB textbooks. When the textbook evidence is missing, the tutor says so. When a check on an answer fails, the student sees that it failed rather than a confident guess.
+
+| | |
+|---|---|
+| **Audience** | Students in Classes 6–10, Bangla Medium, NCTB curriculum |
+| **Scope** | English Version was removed from scope on 10 Dec 2026. Classes 9 and 10 share one set of books. |
+| **Hosting** | Vercel (region `bom1`, Mumbai) and Supabase Postgres (`ap-south-1`) |
+| **Shape** | One TanStack Start app with typed server functions. There is no separate backend service. |
+
+Production figures on 14 Dec 2026, read from the live database:
+
+| Accounts | Textbooks | Chapters | Passages | Published questions | Checked formulas | Checked topics |
+|---:|---:|---:|---:|---:|---:|---:|
+| 19 | 39 | 589 | 9,168 | 22 | 2 | 4 |
+
+The `/docs` page shows these figures live.
+
+## 2. Principles
+
+1. **The textbook is the evidence.** Models write explanations, but they don't decide what is true. Citations are checked against the passages actually retrieved. Arithmetic is checked exactly. Two models agreeing never promotes a claim.
+2. **Abstain honestly.** If no approved passage is found, the tutor makes no model call and says the topic isn't in the student's books. General-knowledge text is always labelled as such.
+3. **Grading is deterministic.** XP, mastery, streaks and grading run in pure, unit-tested code on the server. No model grades a student.
+4. **Evidence over estimates.** Mastery needs repeated correct answers over time. Readiness is shown as separate visible factors, never as one blended percentage.
+5. **Nothing unreviewed reaches students.** Passages, questions, formulas, topics and concept links all go through a review lifecycle first.
+6. **Secrets stay on the server.** Provider keys never reach the browser, logs, API responses or the admin page. Tests and CI check this.
+
+## 3. Features
+
+### For students
+
+| Module | Route | What it does |
+|---|---|---|
+| **IntelliTutor** | `/tutor` | Grounded explanations with page citations. Takes Bangla, English, Banglish and mixed input. Personas and "ask differently" styles, a step-by-step working checker, doubt detection, read-aloud. |
+| **Learning Library** | `/learn`, `/subjects/…`, `/books/…` | Class → subject → book → chapter, with honest availability labels. |
+| **Practice** | `/practice` | Chapter practice with an adaptive level (Foundation → Challenging) and session summaries. |
+| **IntelliQuiz** | `/quiz` | Daily Five, quick, chapter, topic, mistake replay, weak spots, and exam simulation with a time limit enforced on the server. |
+| **Model tests (CQ)** | `/model-test` | Creative-question exams with structured parts. |
+| **SmartRevision** | `/revision` | Spaced review boxes; each item says why it is due. |
+| **Mistake Replay** | `/mistakes` | Revisit wrong answers with the verified answer and the named misconception. |
+| **KnowledgeMap** | `/knowledge-map` | Six node states, with the evidence and next step for each. |
+| **HorizonPath** | `/path` | A recommended route through chapters. |
+| **TopicWise** | server functions `listTopics` / `getTopic`, and the `knowledge-map` MCP server | Reviewed topics that report five separate signals, never blended. There is no dedicated student page yet. |
+| **FormulaVault** | `/formulas` | Checked formulas with page and provenance. |
+| **MemoryCards** | `/cards` | SM-2 flashcards. Definition cards quote the book verbatim. |
+| **SmartNotes** | `/notes` | Private notes. |
+| **IntelliSummary** | `/summary` | Extractive summaries: book sentences only, each with its page. |
+| **ExamArena** | `/exam-arena` | Readiness shown as four visible factors. |
+| **Learning Twin** | `/twin` | Per-topic evidence. "This isn't right about me" starts a check; it never edits evidence. |
+| **Learning Coach** | `/coach`, `/plan` | Weekly plan and next steps, built from graded attempts. |
+| **Reflection** | `/reflect` | Self-reflection prompts. They are never used as evidence. |
+| **Insights and progress** | `/insights`, `/progress`, `/mastery`, `/achievements` | Activity, mastery evidence, XP ledger and achievements. |
+| **Family sharing** | `/share`, `/family` | An expiring, revocable code (stored only as a hash) gives a read-only progress summary. |
+| **Offline** | PWA | A service worker and saved pages for low-connectivity use. |
+
+### For owners and reviewers
+
+| Module | Route | What it does |
+|---|---|---|
+| **Content Studio** | `/admin` | Import text packs, review OCR against the page image, review questions, formulas, topics and concept links. AI question drafts (QuestionGen). Semantic index. Audit log. |
+| **AI providers** | `/admin` | Per-provider calls, errors, latency, tokens, estimated cost, spend against caps, and the dispute queue. |
+| **Provider evaluation** | `/admin` | Fixed cases run under each provider, each pair and production routing, with automatic checks and human scoring. |
+| **Judge demo** | `/judge` | An isolated 24-hour demo student per sign-in, with its own AI limits. |
+| **Docs editor** | `/docs/admin` | Edit, schedule and publish the live pitch and technical documentation. |
+
+## 4. System architecture
+
+### 4.1 Context
+
+```mermaid
+flowchart LR
+  student([Student / browser PWA])
+  admin([Owner / reviewer])
+  agent([External AI agent / MCP client])
+
+  subgraph Vercel["Vercel · bom1"]
+    app["IntelliHorizon<br/>TanStack Start (Nitro, Node 22)"]
+    cdn[(Static assets · CDN)]
+  end
+
+  subgraph Supabase["Supabase · ap-south-1"]
+    pg[(Postgres 17<br/>role ih_app, RLS on)]
+    store[(Storage · private files)]
+  end
+
+  llm{{Model providers<br/>Anthropic · Gemini · OpenAI · Groq · OpenRouter}}
+  mail{{Resend · email}}
+  gh[(GitHub<br/>source + CI)]
+
+  student -->|HTTPS| cdn
+  student -->|server functions| app
+  admin -->|server functions| app
+  agent -->|JSON-RPC over HTTP| app
+  app -->|pooled TLS| pg
+  app --> store
+  app -.->|HTTPS, server-side keys| llm
+  app -.-> mail
+  gh -->|manual deploy of main| Vercel
+```
+
+The browser never talks to Supabase. Every query runs on the server as the least-privilege role `ih_app`, and the app's own authentication decides what each user can see. The public `anon` and `authenticated` API roles have no access to any table.
+
+### 4.2 Inside the application
+
+```mermaid
+flowchart TB
+  subgraph Client["Browser · React 19"]
+    routes["File-based routes<br/>src/routes/*"]
+    comps["Components<br/>universe · home · admin · docs · ui"]
+    sw["Service worker<br/>offline pages"]
+  end
+
+  subgraph Server["Server · TanStack Start"]
+    fns["Server functions (createServerFn, zod-validated)<br/>src/lib/api/*.functions.ts"]
+    http["HTTP route handlers<br/>src/routes/api/*"]
+    guard["Guards: session · role · same-origin · rate limit"]
+
+    subgraph Domain["Domain services · src/lib"]
+      cur["curriculum/<br/>registry · retrieval · semantic · quality"]
+      learn["learning/<br/>rules · engine · quiz · adaptive · studio"]
+      tutor["tutor/<br/>language · banglish · working · algebra"]
+      ai["ai/<br/>orchestrator · providers · grounding · crosscheck"]
+      agents["agents/<br/>framework · registry · supervisor"]
+      wf["workflows/<br/>engine · definitions · hooks"]
+      docs["docs/<br/>store · live · export · schedule"]
+      mcp["mcp/<br/>catalog · protocol · servers"]
+      authm["auth/<br/>crypto · session · account · judge"]
+    end
+
+    db["db/pg-d1.server.ts<br/>D1-shaped adapter + SQL translation"]
+  end
+
+  routes --> fns
+  fns --> guard --> Domain
+  http --> Domain
+  Domain --> db --> PG[(Postgres)]
+  ai -.-> LLM{{Providers}}
+```
+
+**Server functions** are grouped by module:
+
+`admin` · `auth` · `coach` · `cq` · `docs` · `judge` · `learner` · `learning` · `monitor` · `provider-eval` · `quiz` · `review` · `search` · `studio` · `study` · `topics` · `tutor` · `universe` · `upload`
+
+Each validates its input with zod and runs its guards before touching data.
+
+**The database adapter.** `src/lib/db/pg-d1.server.ts` exposes a D1-shaped API (`DB.prepare(sql).bind(...).first() / .all() / .run()`) over a pooled Postgres client. It translates the app's SQLite-dialect SQL with `src/lib/db/translate.ts`, which is unit-tested. This let the server code move from Cloudflare D1 to Postgres without a rewrite.
+
+### 4.3 Technology stack
+
+| Layer | Technology |
+|---|---|
+| UI | React 19, TanStack Router (file-based), Tailwind CSS v4, Radix and Base UI primitives, Material Symbols |
+| Server | TanStack Start on Nitro, Node 22 on Vercel Functions, `createServerFn` with zod 4 |
+| Data | Supabase Postgres 17. SQL migrations in `app/supabase/migrations`, tracked in `ih_migrations`. Postgres full-text search. |
+| Files | Supabase Storage when configured, otherwise a private `app_files` table |
+| AI | One orchestrator over Anthropic, Gemini, OpenAI, Groq and OpenRouter. An optional loopback-only local model. Embeddings for hybrid retrieval. |
+| Email | Resend (optional) for verification and password reset |
+| Tooling | Bun (install, unit tests), Vite, TypeScript, Playwright (end-to-end), ESLint, Prettier |
+| CI and CD | GitHub Actions quality gate. Vercel deploys. |
+
+## 5. Request lifecycle: how an answer is built
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor S as Student
+  participant UI as Browser
+  participant T as tutor.functions ask()
+  participant I as Intent + language
+  participant R as Retrieval (STUDENT_VISIBLE)
+  participant O as Orchestrator
+  participant P as Provider(s)
+  participant Q as Grounding + crosscheck
+  participant DB as Postgres
+
+  S->>UI: Question (Bangla / English / Banglish)
+  UI->>T: server function (session cookie, same-origin)
+  T->>T: auth, rate limit, daily AI cap
+  T->>I: detect language, Banglish terms, intent, subject
+  I-->>T: scope (class, version, subject, book, chapter)
+  T->>R: keyword + semantic search in scope
+  R->>DB: approved passages only
+  DB-->>R: ranked passages
+  alt no approved evidence
+    T-->>UI: "Not in your books" (no model call)
+  else evidence found
+    T->>O: task class, passages, learner context
+    O->>P: primary (with retry and fallback)
+    opt high-impact or maths
+      O->>P: verify / collaborate with a second provider
+    end
+    P-->>O: draft answer(s)
+    O->>Q: validate citations, quotes, pages, arithmetic
+    Q-->>O: corrected / disputed / rejected
+    O-->>T: labelled blocks and source cards
+    T->>DB: tutor_messages, ai_requests (metadata only)
+    T-->>UI: answer with page citations and trust labels
+  end
+```
+
+What the validator does (`src/lib/ai/grounding.ts`, `crosscheck.ts`):
+
+- removes citations to records that weren't retrieved;
+- drops quotations that don't appear word for word in the cited passage;
+- marks any block that names the wrong printed page as "unverified";
+- labels check questions as AI-made practice;
+- rejects the whole reply if it needed four or more corrections.
+
+If an answer can't be supported by the evidence, it is withheld as `disputed` and queued in `ai_disputes` for a person to review.
+
+On a timeout, an outage, a rate limit or an invalid reply, the student still gets the textbook passages and an honest note.
+
+## 6. AI layer: IntelliCore
+
+```mermaid
+flowchart LR
+  q[Task] --> cls[Classify<br/>tutoring · conceptual · math · image_homework ·<br/>translation · socratic · mcq_generation · high_impact · explain_back]
+  cls --> route[Route from configured providers<br/>primary · verify · collaborate]
+  route --> gen[Generate<br/>time budget, retries, fallback,<br/>vision only to vision-capable models]
+  gen --> val[validateExplanation]
+  val --> coord[coordinate&#40;&#41;<br/>exact arithmetic first,<br/>then textbook evidence settles disagreements]
+  coord -->|supported| ok([Answer])
+  coord -->|unsupported| disp([Withheld · ai_disputes])
+  gen -. cache .-> cache[(ai_cache)]
+  gen -. metadata .-> log[(ai_requests)]
+```
+
+| Concern | Where | Notes |
+|---|---|---|
+| Provider adapters | `src/lib/ai/providers.ts` | Anthropic Messages, Gemini generateContent, OpenAI Responses, plus OpenAI-compatible Groq and OpenRouter. Free-tier metadata, price table, cost estimates. |
+| Orchestration | `src/lib/ai/orchestrator.server.ts` | Task routing (`AI_ROUTING`), verification (`AI_VERIFY`), collaboration (`AI_COLLABORATE`), retries, answer cache, spending caps |
+| Grounding | `src/lib/ai/grounding.ts` | Citation ids, quotation fidelity, page numbers, response policy |
+| Cross-checks | `src/lib/ai/crosscheck.ts` | Task classification, exact arithmetic checks, disagreement handling |
+| Local model | `src/lib/ai/local.server.ts` | Optional. Loopback-only, so text never leaves the machine. |
+| Evaluation | `src/lib/ai/eval-cases.ts`, `provider-eval.functions.ts` | Fixed cases, automatic checks, human scoring thresholds. Runs against local test doubles are labelled as not real-model results. |
+| Retrieval | `curriculum/retrieval.server.ts`, `curriculum/semantic.server.ts` | Postgres full-text search plus embeddings, fused with reciprocal-rank fusion over the same `STUDENT_VISIBLE` set. A meaning-only match counts only at similarity ≥ 0.6, and is always marked partial. |
+| Cross-language | `curriculum/glossary.ts`, `tutor/banglish.ts` | Rewrites English and Banglish questions into Bangla search terms with a reviewed glossary, and shows the rewrite |
+
+**Cost and abuse controls:**
+
+- per-student daily request limits (`AI_DAILY_LIMIT`);
+- daily and monthly estimated-spend caps (`AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD`); at 80 % of the daily cap, second opinions are skipped;
+- separate judge-demo limits;
+- an answer cache (`AI_CACHE_SECONDS`).
+
+This is retrieval-augmented generation, not GraphRAG. The knowledge map links topics, but retrieval doesn't walk the graph yet.
+
+## 7. Agents and workflows
+
+### 7.1 Agent framework (`app/src/lib/agents`)
+
+A small custom framework:
+
+- a **registry** of agents and tools, each with zod input and output contracts;
+- a **supervisor** that runs plans within budgets;
+- **traces** stored in `agent_runs`.
+
+Deterministic agents wrap the product's existing, tested code. LLM agents go through the orchestrator.
+
+| Agent | Kind | Responsibility |
+|---|---|---|
+| `intent` | deterministic | Language, Banglish, intent, subject, book and search terms; keeps the original text |
+| `retrieval` | deterministic | Approved NCTB passages in the student's class, version and subject; says when evidence is weak. Never writes text. |
+| `teaching` | LLM | Explains at the student's level from retrieved passages; general knowledge is clearly labelled |
+| `quality` | deterministic | Checks citations, arithmetic and labels before a student sees an answer |
+| `assessment` | deterministic | Exact grading against the answer key; names known misconceptions |
+| `profiling` | deterministic | Per-topic mastery with evidence count, confidence, trend and recurring mistakes |
+| `adaptive` | deterministic | Next activity: difficulty one step at a time, next Bloom level |
+| `math_vision` | LLM | Reads handwritten maths from a photo and checks each step exactly. Unclear symbols are shown back, never guessed. |
+| `voice` | deterministic | Cleans speech transcripts; splits Bangla and English segments for read-aloud |
+| `career` | deterministic | Exploratory, age-appropriate pathways; every fact carries a dated source |
+
+Tools: `curriculum.retrieve`, `math.check_working`, `math.check_algebra`, `math.arithmetic_errors`, `rules.grade`, `career.catalog`.
+
+### 7.2 Workflow engine (`app/src/lib/workflows`)
+
+An app-native, event-driven engine with:
+
+- typed triggers and fixed actions;
+- parallel steps, delays and retries;
+- idempotency.
+
+Its state lives in `wf_events`, `wf_runs`, `wf_steps` and `wf_outputs`. Runs advance on students' own requests, and optionally on a schedule through `GET /api/cron/workflows`, which needs `CRON_SECRET`.
+
+```mermaid
+flowchart LR
+  att([assessment_submitted]) --> A[A · Assessment → adaptation]
+  A -->|estimate below threshold| B[B · Learning-gap intervention]
+  A -->|wrong answer| D[D · Mistake Replay]
+  A -->|criteria met| C[C · Chapter completion]
+  day([daily]) --> E[E · Adaptive revision]
+  thr([tutor thread ends]) --> F[F · Tutor session intelligence]
+```
+
+XP is never awarded inside a workflow. Workflows only verify that `recordAttempt` recorded it exactly once.
+
+## 8. Curriculum and content pipeline
+
+```mermaid
+flowchart LR
+  pdf[/NCTB PDF/] --> ocr[Text extraction, then OCR where needed]
+  ocr --> norm[Bangla normalisation<br/>maths markup]
+  norm --> seg[Passage segmentation]
+  seg --> qual{Quality warnings<br/>low OCR confidence · unchecked maths ·<br/>unbalanced markup · duplicate · no page}
+  qual --> draft[(draft passages)]
+  draft --> rev[Content Studio review<br/>side-by-side page image]
+  rev --> pub[(published / approved)]
+  pub --> idx[Search + embedding index]
+  idx --> tutor([Tutor, practice, summaries])
+  ocr -. recorded in .-> jobs[(import_jobs)]
+  rev -. history .-> audit[(passage_reviews, audit_log)]
+```
+
+**Registry.** `src/lib/curriculum/registry.ts` and `nctb-structure.ts` hold subjects, books and chapters. Chapter metadata is compiled from public NCTB datasets (CC BY 4.0) and attributed on each chapter page.
+
+**Two trust fields on every passage:**
+
+- `review_status`: extracted → `ocr_corrected` → `checked` (word by word against the page) → `teacher_reviewed`, or `rejected`;
+- `publish_status`: `draft` → `approved` → `published` → `withdrawn`.
+
+**Student visibility.** One SQL predicate, `STUDENT_VISIBLE`, decides what students see. Students never see rejected or withdrawn text. Mathematics can be marked checked only with an explicit "every expression matches the printed page" confirmation.
+
+**Imports are idempotent.** `scripts/content/import-pack.ts` validates each book against the registry and writes SQL that is safe to run twice. Re-imports never overwrite reviewed or published passages.
+
+**Other visibility rules:**
+
+- Questions reach students only when `status='published'`; a database trigger enforces this.
+- Formulas, topics and concept links need `review_status` of `checked` or `teacher_reviewed`.
+
+Teacher review is not an NCTB endorsement, and publishing is not copyright permission. Copyright status is tracked separately in `textbooks.license_status`.
+
+## 9. Data model
+
+About 60 tables, all with row-level security on. Grouped by domain:
+
+```mermaid
+erDiagram
+  users ||--o| profiles : has
+  users ||--o{ sessions : "signs in"
+  users ||--o{ attempts : answers
+  users ||--o{ xp_events : earns
+  users ||--o{ tutor_threads : asks
+  tutor_threads ||--o{ tutor_messages : contains
+  curricula ||--o{ curriculum_versions : versions
+  subjects ||--o{ subject_offerings : "offered as"
+  subjects ||--o{ textbooks : has
+  textbooks ||--o{ chapters : has
+  textbooks ||--o{ source_pages : has
+  chapters ||--o{ passages : has
+  passages ||--o{ passage_reviews : reviewed
+  passages ||--o| passage_embeddings : embedded
+  chapters ||--o{ questions : has
+  questions ||--o{ attempts : graded
+  questions ||--o{ question_versions : versions
+  chapters ||--o{ topics : has
+  topics ||--o{ topic_prerequisites : requires
+  quiz_sets ||--o{ quiz_responses : has
+  users ||--o{ review_state : schedules
+  wf_events ||--o{ wf_runs : triggers
+  wf_runs ||--o{ wf_steps : runs
+```
+
+| Domain | Tables |
+|---|---|
+| Identity and access | `users`, `profiles`, `learners`, `sessions`, `email_tokens`, `rate_events`, `admin_bootstrap`, `demo_access`, `share_grants`, `audit_log` |
+| Curriculum | `curricula`, `curriculum_versions`, `subjects`, `subject_offerings`, `textbooks`, `chapters`, `objectives`, `source_pages`, `passages`, `passage_reviews`, `passage_embeddings`, `import_jobs` |
+| Knowledge | `topics`, `topic_prerequisites`, `formulas`, `concept_links`, `explanations`, `evidence` |
+| Assessment | `questions`, `question_versions`, `attempts`, `quiz_sets`, `quiz_responses`, `cq_exams`, `cq_items`, `cq_parts`, `cq_responses` |
+| Learning state | `learning_sessions`, `chapter_activity`, `review_state`, `xp_events` (`UNIQUE(user, kind, ref)`, so a replayed event pays nothing), `user_achievements`, `study_goals`, `plan_tasks`, `leaderboard_members` |
+| Study tools | `cards`, `card_reviews`, `notes`, `reflections`, `saved_items`, `twin_feedback`, `uploads`, `app_files` |
+| Tutor and AI | `tutor_threads`, `tutor_messages`, `ai_requests` (metadata only), `ai_cache`, `ai_disputes`, `ai_eval_runs`, `ai_eval_results`, `agent_runs` |
+| Workflows | `wf_events`, `wf_runs`, `wf_steps`, `wf_outputs` |
+| Platform | `app_settings` (including `docs:*`), `app_errors`, `ih_migrations` |
+
+The schema lives in `app/supabase/migrations/*.sql`. These files are additive and re-runnable where possible. The legacy D1 migrations are kept in `app/migrations/` for history.
+
+## 10. Public interfaces: HTTP routes and MCP servers
+
+Most of the app is reached through typed server functions. A few plain HTTP routes exist:
+
+| Route | Method | Purpose |
+|---|---|---|
+| `/api/health` | GET | Liveness and database check |
+| `/api/docs.md` | GET | The published `/docs` content as Markdown, including the deployed commit |
+| `/api/avatar` | GET, POST, DELETE | The signed-in user's private profile photo (type-sniffed, size-limited) |
+| `/api/cron/workflows` | GET | Advances due workflow runs. Needs `Authorization: Bearer $CRON_SECRET`; returns 404 without it. |
+| `/api/mcp` | GET | MCP discovery: lists the servers, their tools and endpoints |
+| `/api/mcp/{server}` | POST, OPTIONS | MCP endpoint (Streamable HTTP, stateless JSON-RPC 2.0) |
+| `/robots.txt`, `/sitemap.xml` | GET | Crawling |
+
+### 10.1 Five MCP servers
+
+IntelliHorizon runs five public, **read-only** [Model Context Protocol](https://modelcontextprotocol.io) servers, so any MCP client can use the curriculum as a tool.
+
+| Server | Endpoint | Tools |
+|---|---|---|
+| **curriculum** | `/api/mcp/curriculum` | `list_subjects`, `list_textbooks`, `list_chapters`, `get_chapter` |
+| **practice** | `/api/mcp/practice` | `list_questions`, `check_answer` |
+| **formulas** | `/api/mcp/formulas` | `search_formulas`, `get_formula` |
+| **knowledge-map** | `/api/mcp/knowledge-map` | `list_topics`, `get_topic` |
+| **docs** | `/api/mcp/docs` | `get_docs_outline`, `get_docs_section`, `get_live_stats` |
+
+```mermaid
+flowchart LR
+  client([MCP client]) -->|POST JSON-RPC| route["/api/mcp/$server"]
+  route --> http["http.server.ts<br/>64 KB limit · 300 req / 10 min per client · CORS"]
+  http --> proto["protocol.ts<br/>initialize · ping · tools/list · tools/call<br/>batches ≤ 20 · zod → JSON Schema"]
+  proto --> impl["servers.server.ts<br/>read-only SQL, same visibility rules as students"]
+  impl --> pg[(Postgres)]
+```
+
+- **Protocol versions:** `2025-06-18`, `2025-03-26` and `2024-11-05`.
+- **Transport:** notifications get `202`, `GET` on a server endpoint gets `405` (no SSE stream), and an unknown server gets `404`.
+- **Data rules:**
+  - The servers apply the same visibility rules as the student app.
+  - They never return passage text or any account data; a unit test checks the SQL for this.
+  - `check_answer` grades with the same `grade()` function the app uses.
+  - The `docs` tools respect the `/docs` open and closed schedule.
+
+The official `@modelcontextprotocol/sdk` client connects to all five servers.
+
+**Try it:**
+
+```bash
+curl -s https://intellihorizon.vercel.app/api/mcp/curriculum \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_subjects","arguments":{"grade":7}}}'
+```
+
+To use it from an MCP client, add a remote HTTP server with the URL `https://intellihorizon.vercel.app/api/mcp/<server>`.
+
+## 11. The /docs module
+
+`/docs` is a live pitch deck and technical document in one page.
+
+**Content and editing:**
+
+- Content is stored in `app_settings` under `docs:config`, `docs:draft`, `docs:published` and `docs:history`.
+- Admins edit at `/docs/admin`: draft, preview, publish, version history and restore, and hide or show each section.
+- The team section (name, roles, photos) is edited there too.
+
+**Live blocks.** A directive such as `::: live providers` in a section is filled from the database and the deployed code at render time. Live figures are cached for 60 seconds. Available blocks:
+
+- curriculum counts;
+- configured providers;
+- the server-function inventory (read from the source at build time);
+- events;
+- the deployed commit.
+
+**Visibility.** It is controlled by a schedule: always open, closed, or a time window in Asia/Dhaka. When it is closed, `/docs`, `/api/docs.md` and the `docs` MCP tools all say so.
+
+**Output.** Diagrams render as plain SVG with no extra script. The same content is exported as Markdown at `/api/docs.md`.
+
+## 12. Security and privacy
+
+| Area | Implementation |
+|---|---|
+| Passwords | PBKDF2-SHA-256, 100,000 iterations, per-user salt, NFKC-normalised input. Constant-time comparison. |
+| Sessions | Random tokens stored only as hashes. Cookie `edu_sid` (httpOnly, Secure, SameSite=Lax). |
+| Writes | Same-origin check on every state-changing server function |
+| Rate limits | Sign-in, sign-up, password reset, AI calls and MCP are bucketed in `rate_events`. Client IPs are hashed. |
+| Roles | `student`, `judge-demo` (a student with limits that can never become admin) and `admin`. Admin comes only from a one-time owner code (hash stored) or the `EDU_ADMIN_TOKEN` secret, never at sign-up, and every attempt is audited. |
+| Headers | Nonce-based CSP, `frame-ancestors 'none'`, `object-src 'none'`, HSTS with preload, and the other security headers in `security-headers.server.ts` |
+| Database | Least-privilege role `ih_app`; RLS on every table; no public API-role access; TLS to Postgres |
+| Secrets | Vercel Sensitive environment variables, read only on the server. CI fails if a secret-like string appears in the browser bundle. |
+| AI data | Providers receive the question and the retrieved passages only. `ai_requests` stores metadata, not message text. |
+| Uploads | Homework photos are validated, re-encoded on the device, confirmed by the student and not stored. Files are private and expire. |
+| Student data | No personal data is needed to learn. Answers, notes and tutor conversations are private to the account and deleted with it. Family sharing is read-only, expiring and revocable. |
+
+## 13. Design system
+
+**Palette.** Eight colours, defined as tokens in `app/src/styles.css`:
+
+| Name | Hex |
+|---|---|
+| Charcoal | `#191d23` |
+| Slate | `#57707a` |
+| Sage | `#7b919c` |
+| Grey | `#989daa` |
+| Mauve | `#c5bac4` |
+| Mist | `#dedcdc` |
+| Pale | `#fce7f3` |
+| Rose | `#f9a8d4` |
+
+**Typefaces:** Montserrat (display), Open Sans (body), Playfair Display (accent) and Hind Siliguri (Bangla).
+
+**Themes and motion.** Light and dark themes. Motion uses transform and opacity only and is switched off under `prefers-reduced-motion`.
+
+**Design files.** The Figma file *IntelliHorizon /docs design* holds the tokens, text styles and core components.
+
+The full specification is in `app/docs/DESIGN-SYSTEM.md`.
+
+## 14. Repository layout
+
+```text
+.
+├── README.md                  ← you are here
+├── DEPLOY.md                  owner guide: GitHub → Vercel → Supabase
+├── .github/workflows/ci.yml   typecheck · unit tests · build · secret scan
+└── app/
+    ├── src/
+    │   ├── routes/            pages (file-based) and api/* HTTP handlers
+    │   ├── components/        universe · home · admin · docs · auth · ui
+    │   ├── lib/
+    │   │   ├── api/           server functions, one file per module
+    │   │   ├── ai/            orchestrator, providers, grounding, crosscheck, eval
+    │   │   ├── agents/        agent framework, registry, supervisor
+    │   │   ├── workflows/     workflow engine and definitions A–F
+    │   │   ├── curriculum/    registry, retrieval, semantic, quality, glossary, scope
+    │   │   ├── learning/      rules, engine, quiz, adaptive, studio, topics
+    │   │   ├── tutor/         language, Banglish, working and algebra checkers
+    │   │   ├── auth/          crypto, sessions, accounts, judge demo, email
+    │   │   ├── docs/          /docs store, live blocks, export, schedule
+    │   │   ├── mcp/           MCP catalog, protocol, server implementations
+    │   │   ├── db/            Postgres adapter, SQL translation, storage
+    │   │   └── career/        sourced career pathway catalogue
+    │   └── styles.css         design tokens
+    ├── supabase/migrations/   Postgres schema and seeds (authoritative)
+    ├── migrations/            legacy D1 migrations (history)
+    ├── scripts/               content import, DB export and tooling
+    ├── tests/                 *.unit.test.ts · *.pg.test.ts · e2e.*.mjs · mocks
+    ├── docs/                  design, audits, readiness, migration plan, operations
+    └── public/                PWA manifest, service worker, offline page
+```
+
+## 15. Getting started
+
+**Prerequisites:** Bun ≥ 1.1, Node 22 and Postgres 16 or newer.
+
+```bash
+cd app
+bun install
+```
+
+```bash
+export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/intellihorizon
+```
+
+Apply every file in `supabase/migrations/` in order. Then build and run:
+
+```bash
+NITRO_PRESET=node-server bunx vite build
+```
+
+```bash
+PORT=3000 node .output/server/index.mjs
+```
+
+For a dev server with hot reload, use this instead:
+
+```bash
+bun run dev
+```
+
+**Environment variables.** Only `DATABASE_URL` is required.
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection (required) |
+| `EDU_ADMIN_TOKEN` | Second way to unlock admin (32+ characters) |
+| `ANTHROPIC_*`, `GEMINI_*`, `OPENAI_*`, `GROQ_*`, `OPENROUTER_*` | `_API_KEY` and `_MODEL` turn a provider on. Optional `_MAX_TOKENS`, `_TIMEOUT_MS`, `_EFFORT`, `_VISION`, `_PRICE_IN`, `_PRICE_OUT` and `_BASE_URL`. |
+| `AI_ROUTING`, `AI_VERIFY`, `AI_COLLABORATE`, `AI_RETRIES`, `AI_CACHE_SECONDS` | Orchestration |
+| `AI_DAILY_LIMIT`, `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD`, `JUDGE_AI_DAILY_LIMIT`, `JUDGE_AI_TOTAL_DAILY` | Limits and spending caps |
+| `EMBED_API_KEY`, `EMBED_MODEL`, `EMBED_BASE_URL`, `EMBED_MIN_SIM` | Semantic retrieval |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `APP_ORIGIN` | Email |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase Storage for files |
+| `CRON_SECRET` | Turns on `/api/cron/workflows` |
+
+With no AI provider configured, the tutor still works: it quotes approved textbook passages only, and says so.
+
+The full reference is in `app/README.md` and `DEPLOY.md`.
+
+## 16. Testing
+
+| Suite | Command | Covers |
+|---|---|---|
+| Unit | `bun test tests/*.unit.test.ts` | Learning rules, grading, adaptive logic, grounding, crosscheck, providers, SQL translation, curriculum registry, `/docs`, MCP protocol and catalog, agents, palette |
+| Postgres | `tests/run-pg-unit.sh` | Workflows and the scope migration against a real database |
+| End-to-end | `node tests/e2e.<suite>.mjs` | Playwright against a built server with mock AI providers: accounts, tutor, Banglish, quiz, studio, content, judge, security, CSP, accessibility, offline, theme, `/docs` and more |
+| AI evaluation | `node tests/eval.ai.mjs` | Fixed cases; writes `tests/eval-report.json` |
+| Types and build | `bunx tsc --noEmit` and `bunx vite build` | Type safety and the production bundle |
+
+The end-to-end suites use local doubles (`tests/mock-ai.mjs`, `tests/mock-providers.mjs`). Results from those doubles are never reported as real-model results.
+
+**CI.** `.github/workflows/ci.yml` runs on every push to `main` and on every pull request:
+
+1. lint (reported only);
+2. typecheck;
+3. unit tests;
+4. a production build;
+5. a scan that fails if a secret-like string reaches the browser bundle.
+
+## 17. Deployment and operations
+
+```mermaid
+flowchart LR
+  dev[Feature branch] -->|pull request| ci[GitHub Actions CI]
+  ci -->|green| main[main]
+  main -->|deploy| vercel[Vercel production<br/>intellihorizon.vercel.app]
+  vercel --> supa[(Supabase Postgres)]
+  mig[supabase/migrations] -. owner-approved, backed up first .-> supa
+```
+
+- **Vercel project** `intellihorizon`: root directory `app`, Bun install, functions in `bom1`. Preview deployments are private.
+- **Database changes** are applied only with the owner's explicit approval and a fresh backup. Each step is in `app/docs/PRODUCTION-MIGRATION-PLAN.md`.
+- **Monitoring:**
+  - `/api/health`;
+  - `app_errors` (server and client errors);
+  - `ai_requests` (provider metrics);
+  - `agent_runs` and `wf_runs` (traces);
+  - the admin monitor.
+- **Runbooks:** `app/docs/operations.md`, `RELEASE-CHECKLIST.md` and `LAUNCH-READINESS.md`.
+
+## 18. Status, limitations and roadmap
+
+**Known limitations**, stated plainly:
+
+- **Pending migrations.** Five production database migrations are written but wait for owner approval. See the migration plan.
+- **Content depth.** The question bank (22 published questions), checked formulas and topics are still small. The OCR text packs for Classes 6–8 are in progress, and Mathematics OCR needs human correction.
+- **Load testing.** The app is sized for a pilot of hundreds of concurrent students, but it has not been load-tested beyond local runs.
+- **Rights.** NCTB's written permission to redistribute textbook text has not been received, so the repository stays private.
+- **Not built:** teacher and class views, school licensing and billing, matching and multi-select question types.
+
+| Horizon | Focus |
+|---|---|
+| 0–3 months | Apply the pending migrations, finish the Class 6–8 text packs, pilot with judges |
+| 3–9 months | Teacher and class views, a school pilot, offline packs per chapter |
+| 9+ months | Other curricula and languages on the same curriculum layer |
+
+## 19. Team
+
+**Team Estrella**
+
+| Member | Role |
+|---|---|
+| **Sabiha Akter Nib** | Team Leader · Backend Engineer |
+| **Angel am Misty** | UI/UX Designer · Frontend |
+| **Maisha Akther Jerin** | Researcher · Domain Expert |
+
+---
+
+<sub>IntelliHorizon (formerly Educerro). Some internal names keep the old name on purpose so existing records and deployments keep working: the cookie `edu_sid`, the `edu_*` storage keys, `EDU_ADMIN_TOKEN` and the `educerro_*` content formats. Curriculum structure metadata is derived from public NCTB datasets (CC BY 4.0). Textbook content belongs to NCTB.</sub>
