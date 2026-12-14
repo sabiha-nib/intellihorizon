@@ -56,9 +56,12 @@ import { Route as SummaryRouteImport } from './routes/summary'
 import { Route as TwinRouteImport } from './routes/twin'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
+import { Route as ApiDocsDotmdRouteImport } from './routes/api/docs[.]md'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as BooksBookIdRouteImport } from './routes/books.$bookId'
 import { Route as ChaptersChapterIdRouteImport } from './routes/chapters.$chapterId'
+import { Route as DocsIndexRouteImport } from './routes/docs.index'
+import { Route as DocsAdminRouteImport } from './routes/docs.admin'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as ModelTestIndexRouteImport } from './routes/model-test.index'
 import { Route as ModelTestExamIdRouteImport } from './routes/model-test.$examId'
@@ -309,6 +312,11 @@ const ApiAvatarRoute = ApiAvatarRouteImport.update({
   path: '/api/avatar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDocsDotmdRoute = ApiDocsDotmdRouteImport.update({
+  id: '/api/docs.md',
+  path: '/api/docs.md',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -322,6 +330,16 @@ const BooksBookIdRoute = BooksBookIdRouteImport.update({
 const ChaptersChapterIdRoute = ChaptersChapterIdRouteImport.update({
   id: '/chapters/$chapterId',
   path: '/chapters/$chapterId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/docs/',
+  path: '/docs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsAdminRoute = DocsAdminRouteImport.update({
+  id: '/docs/admin',
+  path: '/docs/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnIndexRoute = LearnIndexRouteImport.update({
@@ -445,15 +463,18 @@ export interface FileRoutesByFullPath {
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/api/docs.md': typeof ApiDocsDotmdRoute
   '/api/health': typeof ApiHealthRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/chapters/$chapterId': typeof ChaptersChapterIdRoute
+  '/docs/admin': typeof DocsAdminRoute
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
   '/tutor/$threadId': typeof TutorThreadIdRoute
+  '/docs/': typeof DocsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/model-test/': typeof ModelTestIndexRoute
   '/practice/': typeof PracticeIndexRoute
@@ -511,15 +532,18 @@ export interface FileRoutesByTo {
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/api/docs.md': typeof ApiDocsDotmdRoute
   '/api/health': typeof ApiHealthRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/chapters/$chapterId': typeof ChaptersChapterIdRoute
+  '/docs/admin': typeof DocsAdminRoute
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
   '/tutor/$threadId': typeof TutorThreadIdRoute
+  '/docs': typeof DocsIndexRoute
   '/learn': typeof LearnIndexRoute
   '/model-test': typeof ModelTestIndexRoute
   '/practice': typeof PracticeIndexRoute
@@ -578,15 +602,18 @@ export interface FileRoutesById {
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/api/docs.md': typeof ApiDocsDotmdRoute
   '/api/health': typeof ApiHealthRoute
   '/books/$bookId': typeof BooksBookIdRoute
   '/chapters/$chapterId': typeof ChaptersChapterIdRoute
+  '/docs/admin': typeof DocsAdminRoute
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
   '/tutor/$threadId': typeof TutorThreadIdRoute
+  '/docs/': typeof DocsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/model-test/': typeof ModelTestIndexRoute
   '/practice/': typeof PracticeIndexRoute
@@ -646,15 +673,18 @@ export interface FileRouteTypes {
     | '/twin'
     | '/verify-email'
     | '/api/avatar'
+    | '/api/docs.md'
     | '/api/health'
     | '/books/$bookId'
     | '/chapters/$chapterId'
+    | '/docs/admin'
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
     | '/subjects/$subjectId'
     | '/tutor/$threadId'
+    | '/docs/'
     | '/learn/'
     | '/model-test/'
     | '/practice/'
@@ -712,15 +742,18 @@ export interface FileRouteTypes {
     | '/twin'
     | '/verify-email'
     | '/api/avatar'
+    | '/api/docs.md'
     | '/api/health'
     | '/books/$bookId'
     | '/chapters/$chapterId'
+    | '/docs/admin'
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
     | '/subjects/$subjectId'
     | '/tutor/$threadId'
+    | '/docs'
     | '/learn'
     | '/model-test'
     | '/practice'
@@ -778,15 +811,18 @@ export interface FileRouteTypes {
     | '/twin'
     | '/verify-email'
     | '/api/avatar'
+    | '/api/docs.md'
     | '/api/health'
     | '/books/$bookId'
     | '/chapters/$chapterId'
+    | '/docs/admin'
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
     | '/subjects/$subjectId'
     | '/tutor/$threadId'
+    | '/docs/'
     | '/learn/'
     | '/model-test/'
     | '/practice/'
@@ -845,15 +881,18 @@ export interface RootRouteChildren {
   TwinRoute: typeof TwinRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   ApiAvatarRoute: typeof ApiAvatarRoute
+  ApiDocsDotmdRoute: typeof ApiDocsDotmdRoute
   ApiHealthRoute: typeof ApiHealthRoute
   BooksBookIdRoute: typeof BooksBookIdRoute
   ChaptersChapterIdRoute: typeof ChaptersChapterIdRoute
+  DocsAdminRoute: typeof DocsAdminRoute
   ModelTestExamIdRoute: typeof ModelTestExamIdRoute
   PracticeChapterIdRoute: typeof PracticeChapterIdRoute
   PracticeReviewRoute: typeof PracticeReviewRoute
   QuizSetIdRoute: typeof QuizSetIdRoute
   SubjectsSubjectIdRoute: typeof SubjectsSubjectIdRouteWithChildren
   TutorThreadIdRoute: typeof TutorThreadIdRoute
+  DocsIndexRoute: typeof DocsIndexRoute
   LearnIndexRoute: typeof LearnIndexRoute
   ModelTestIndexRoute: typeof ModelTestIndexRoute
   PracticeIndexRoute: typeof PracticeIndexRoute
@@ -1194,6 +1233,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAvatarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/docs.md': {
+      id: '/api/docs.md'
+      path: '/api/docs.md'
+      fullPath: '/api/docs.md'
+      preLoaderRoute: typeof ApiDocsDotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -1213,6 +1259,20 @@ declare module '@tanstack/react-router' {
       path: '/chapters/$chapterId'
       fullPath: '/chapters/$chapterId'
       preLoaderRoute: typeof ChaptersChapterIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/': {
+      id: '/docs/'
+      path: '/docs'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/admin': {
+      id: '/docs/admin'
+      path: '/docs/admin'
+      fullPath: '/docs/admin'
+      preLoaderRoute: typeof DocsAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn/': {
@@ -1376,15 +1436,18 @@ const rootRouteChildren: RootRouteChildren = {
   TwinRoute: TwinRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   ApiAvatarRoute: ApiAvatarRoute,
+  ApiDocsDotmdRoute: ApiDocsDotmdRoute,
   ApiHealthRoute: ApiHealthRoute,
   BooksBookIdRoute: BooksBookIdRoute,
   ChaptersChapterIdRoute: ChaptersChapterIdRoute,
+  DocsAdminRoute: DocsAdminRoute,
   ModelTestExamIdRoute: ModelTestExamIdRoute,
   PracticeChapterIdRoute: PracticeChapterIdRoute,
   PracticeReviewRoute: PracticeReviewRoute,
   QuizSetIdRoute: QuizSetIdRoute,
   SubjectsSubjectIdRoute: SubjectsSubjectIdRouteWithChildren,
   TutorThreadIdRoute: TutorThreadIdRoute,
+  DocsIndexRoute: DocsIndexRoute,
   LearnIndexRoute: LearnIndexRoute,
   ModelTestIndexRoute: ModelTestIndexRoute,
   PracticeIndexRoute: PracticeIndexRoute,

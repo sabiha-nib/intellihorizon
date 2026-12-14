@@ -588,3 +588,16 @@ html[data-appearance="light"] .ih-dock { background: linear-gradient(180deg, rgb
 .ih-app .ih-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px; border: 1px dashed var(--color-line); border-radius: 16px; }
 .ih-app .ih-empty > h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--color-ink); }
 .ih-app .ih-empty > p { max-width: 60ch; font-size: 15px; line-height: 1.6; color: var(--color-ink-mid); }
+
+/* ───────────── /docs: print (Save as PDF) ─────────────
+ * Browsers drop dark backgrounds when printing, so text switches to charcoal and slate on the paper. */
+@media print {
+  body:has(.ih-docs) :is(.ih-sidebar, .ih-topbar, .ih-tabbar, .ih-appbar, [data-docs-noprint]) { display: none !important; }
+  .ih-app:has(.ih-docs) { --color-ink: #191d23; --color-ink-mid: #191d23; --color-ink-low: #57707a; --color-line: #989daa; --color-line-strong: #57707a;
+    --color-sheet: transparent; --color-lilac: transparent; background: none; color: #191d23; }
+  .ih-docs .ih-docs-section { content-visibility: visible; break-inside: avoid-page; }
+  .ih-docs .lg\:grid-cols-\[15rem_minmax\(0\2c 1fr\)\] { grid-template-columns: minmax(0, 1fr); }
+  .ih-docs details { display: block; }
+  .ih-docs details > :not(summary) { display: block; }
+  .ih-docs a { text-decoration: none; }
+}

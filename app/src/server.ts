@@ -54,7 +54,7 @@ export default {
     try { request.headers.set(CSP_NONCE_HEADER, nonce); } catch { withNonce = false; }
     try {
       const handler = await getServerEntry();
-      const response = await normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx), requestId);
+      const response = await docsStatus(request, await normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx), requestId));
       const secured = applySecurityHeaders(response, withNonce ? nonce : undefined);
       // Pages rendered for a signed-in student contain private profile data: never let browsers or the
       // offline cache store them.
@@ -74,6 +74,16 @@ export default {
     }
   },
 };
+
+// /docs renders a "Not available" page while the admin has it switched off or outside its schedule. The page marks
+// that with a meta tag; here it becomes a real 403 so crawlers and link checkers see the page as closed.
+const DOCS_CLOSED = '<meta name="ih-http-status" content="403"';
+async function docsStatus(request: Request, response: Response): Promise<Response> {
+  if (request.method !== "GET" || response.status !== 200 || !/^\/docs\/?$/.test(pathOf(request.url) ?? "")) return response;
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  const html = await response.text();
+  return new Response(html, { status: html.includes(DOCS_CLOSED) ? 403 : 200, statusText: html.includes(DOCS_CLOSED) ? "Forbidden" : "OK", headers: response.headers });
+}
 
 function pathOf(url: string): string | null {
   try { return new URL(url).pathname; } catch { return null; }
