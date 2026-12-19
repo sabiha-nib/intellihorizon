@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { call, msg } from "../components/auth/messages";
@@ -9,7 +9,8 @@ import { Badge, Button, Loading, PageTitle, Panel, SectionTitle } from "../compo
 import type { L } from "../content/types";
 import { quizHome, startQuiz } from "../lib/api/quiz.functions";
 import { requireAccount } from "../lib/guard";
-import { QUIZ_MODES, type QuizMode } from "../lib/learning/quiz";
+import { EXAM_SECONDS_PER_QUESTION, QUIZ_MODES, filterPool, type QuizMode } from "../lib/learning/quiz";
+import { SUBJECTS } from "../lib/curriculum/registry";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/quiz/")({
@@ -29,7 +30,7 @@ export const MODE_INFO: Record<QuizMode, { icon: IconName; title: L; body: L }> 
   topic: { icon: "layers", title: { en: "Topic practice", bn: "টপিক অনুশীলন" }, body: { en: "Questions on one reviewed topic.", bn: "একটি পর্যালোচিত টপিকের প্রশ্ন।" } },
   mistakes: { icon: "revision", title: { en: "Mistake replay", bn: "ভুল আবার করো" }, body: { en: "Questions whose last answer was wrong.", bn: "যেসব প্রশ্নের শেষ উত্তর ভুল ছিল।" } },
   weakness: { icon: "radar", title: { en: "Weak spots", bn: "দুর্বল জায়গা" }, body: { en: "Skills with two or more answers and under 60% right.", bn: "যে দক্ষতায় দুই বা বেশি উত্তরের ৬০%-এর কম ঠিক।" } },
-  exam: { icon: "shield", title: { en: "Exam simulation", bn: "পরীক্ষার অনুশীলন" }, body: { en: "Timed (90 seconds a question), answers checked only when you submit. Practice, not a prediction of your exam.", bn: "সময় বাঁধা (প্রতি প্রশ্নে ৯০ সেকেন্ড), জমা দিলে তবেই উত্তর মেলানো। এটি অনুশীলন, পরীক্ষার ফলের পূর্বাভাস নয়।" } },
+  exam: { icon: "shield", title: { en: "Mock exam", bn: "মক পরীক্ষা" }, body: { en: "Build a timed exam from the chapters you choose; answers are checked when you submit. Practice, not a prediction of your exam.", bn: "নিজের বাছাই করা অধ্যায় দিয়ে সময় বাঁধা পরীক্ষা বানাও; জমা দিলে উত্তর মেলানো। এটি অনুশীলন, পরীক্ষার ফলের পূর্বাভাস নয়।" } },
 };
 
 function QuizHome() {
@@ -45,14 +46,26 @@ function QuizHome() {
   const [err, setErr] = useState<string | null>(null);
   const N = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
   useEffect(() => { void call(quizHome()).then((r) => { if (r.ok) { setD(r as Data); setChapterId((r as Data).chapters[0]?.id ?? ""); setTopicId((r as Data).topics[0]?.id ?? ""); } }); }, []);
+  const [mock, setMock] = useState<MockConfig>(emptyMock);
   const start = async () => {
+    if (mode === "exam") return startMock();
     setBusy(true); setErr(null);
-    const r = await call(startQuiz({ data: { mode, chapterId: mode === "chapter" || mode === "exam" ? chapterId || null : null, topicId: mode === "topic" ? topicId || null : null, count } }));
+    const r = await call(startQuiz({ data: { mode, chapterId: mode === "chapter" ? chapterId || null : null, topicId: mode === "topic" ? topicId || null : null, count } }));
+    setBusy(false);
+    if (!r.ok) return setErr(r.code);
+    void nav({ to: "/quiz/$setId", params: { setId: r.id } });
+  };
+  const fits = d ? filterPool(d.pool.map((q) => ({ chapter_id: q.c, type: q.t, difficulty: q.d })), { chapterIds: mock.chapters, types: mock.types, difficulty: mock.difficulty }).length : 0;
+  const mockCount = Math.min(count, fits);
+  const startMock = async () => {
+    setBusy(true); setErr(null);
+    const r = await call(startQuiz({ data: { mode: "exam", chapterIds: mock.chapters, types: mock.types as ("mcq" | "numeric" | "short")[], difficulty: mock.difficulty, count: mockCount, minutes: mock.minutes, strict: true } }));
     setBusy(false);
     if (!r.ok) return setErr(r.code);
     void nav({ to: "/quiz/$setId", params: { setId: r.id } });
   };
   const ERR: Record<string, L> = {
+    not_enough: { en: "Fewer questions fit this choice than you asked for. Pick fewer questions or more chapters.", bn: "তোমার বাছাইয়ে চাওয়ার চেয়ে কম প্রশ্ন আছে। প্রশ্ন কমাও বা আরও অধ্যায় বাছো।" },
     no_mistakes: { en: "No past mistakes to replay. Every question you've answered is right on its latest try.", bn: "আবার করার মতো পুরোনো ভুল নেই। যত প্রশ্নের উত্তর দিয়েছ, শেষবার সব ঠিক।" },
     no_weakness: { en: "No weak spot yet: a skill needs two or more answers with under 60% right before it shows up here.", bn: "এখনো দুর্বল জায়গা নেই: কোনো দক্ষতায় দুই বা বেশি উত্তরের ৬০%-এর কম ঠিক হলে এখানে আসবে।" },
     no_questions: { en: "There are no checked questions for this choice yet.", bn: "এই বাছাইয়ের জন্য এখনো যাচাই করা প্রশ্ন নেই।" },
@@ -63,7 +76,17 @@ function QuizHome() {
         <PageTitle icon="practice" title={tx("IntelliQuiz", "ইন্টেলিকুইজ")} sub={tx("Checked textbook questions, with the reason behind every answer.", "যাচাই করা পাঠ্যবইয়ের প্রশ্ন, প্রতিটি উত্তরের কারণসহ।")} />
         {!d ? <Loading label={tx("Loading", "লোড হচ্ছে")} /> : (
           <>
-            {d.total === 0 && <p className="text-ink-mid">{tx("No checked questions have been published yet.", "এখনো কোনো যাচাই করা প্রশ্ন প্রকাশিত হয়নি।")}</p>}
+            {d.total === 0 && <p className="text-ink-mid">{d.grade !== null ? tx("No checked questions have been published for your class yet. The tutor still works with your textbooks.", "তোমার শ্রেণির জন্য এখনো যাচাই করা প্রশ্ন প্রকাশিত হয়নি। টিউটর তবুও তোমার পাঠ্যবই দিয়ে কাজ করে।") : tx("No checked questions have been published yet.", "এখনো কোনো যাচাই করা প্রশ্ন প্রকাশিত হয়নি।")}</p>}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Link to="/quiz/bank" className="flex items-start gap-3 rounded-[16px] border border-line bg-sheet p-4 hover:border-line-strong" data-testid="link-bank">
+                <Icon name="book" className="mt-0.5 shrink-0 text-ink-low" />
+                <span><span className="block font-semibold">{tx("Question Bank", "প্রশ্ন ব্যাংক")}</span><span className="block text-[14px] text-ink-low">{tx("Browse every checked question by chapter, type and difficulty; see where each one comes from.", "অধ্যায়, ধরন ও কাঠিন্য ধরে প্রতিটি যাচাই করা প্রশ্ন দেখো; কোনটি কোথা থেকে, তাও।")}</span></span>
+              </Link>
+              <Link to="/quiz/mistake-book" className="flex items-start gap-3 rounded-[16px] border border-line bg-sheet p-4 hover:border-line-strong" data-testid="link-mistake-book">
+                <Icon name="revision" className="mt-0.5 shrink-0 text-ink-low" />
+                <span><span className="block font-semibold">{tx("Mistake Book", "ভুলের খাতা")}{d.mistakes ? ` · ${N(d.mistakes)}` : ""}</span><span className="block text-[14px] text-ink-low">{tx("Questions you got wrong or saved, with every attempt, until you get them right twice in a row.", "যেসব প্রশ্ন ভুল করেছ বা রেখেছ, প্রতিটি চেষ্টাসহ, যতক্ষণ না পরপর দুবার ঠিক হয়।")}</span></span>
+              </Link>
+            </div>
             <p className="text-[14px] text-ink-low">{tx(`${d.total} checked questions · ${d.chapters.length === 1 ? "1 chapter" : `${d.chapters.length} chapters`}`, `${N(d.total)}টি যাচাই করা প্রশ্ন · ${N(d.chapters.length)}টি অধ্যায়`)}</p>
             <section aria-labelledby="modes-h" className="space-y-3">
               <SectionTitle id="modes-h" title={tx("Choose a mode", "একটি ধরন বাছো")} />
@@ -84,7 +107,8 @@ function QuizHome() {
               </div>
             </section>
             <Panel className="space-y-4 p-5">
-              {(mode === "chapter" || mode === "exam") && (
+              {mode === "exam" && <MockBuilder d={d} mock={mock} setMock={setMock} count={count} setCount={setCount} fits={fits} N={N} />}
+              {mode === "chapter" && (
                 <label className="block text-[15px] font-semibold">{tx("Chapter", "অধ্যায়")}
                   <select value={chapterId} onChange={(e) => setChapterId(e.target.value)} className="mt-1 h-12 w-full rounded-[12px] border border-line bg-lilac px-3 text-[16px] text-ink">
                     {d.chapters.map((c) => <option key={c.id} value={c.id}>{c.book}: {c.position}. {c.title} ({N(c.n)})</option>)}
@@ -98,7 +122,7 @@ function QuizHome() {
                   </select>
                 </label>
               )}
-              {mode !== "daily" && (
+              {mode !== "daily" && mode !== "exam" && (
                 <label className="block text-[15px] font-semibold">{tx("Number of questions", "প্রশ্নের সংখ্যা")}
                   <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="mt-1 h-12 w-full max-w-[12rem] rounded-[12px] border border-line bg-lilac px-3 text-[16px] text-ink">
                     {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{N(n)}</option>)}
@@ -107,7 +131,7 @@ function QuizHome() {
                 </label>
               )}
               {err && <p role="alert" className="text-again">{ERR[err] ? t(ERR[err]) : t(msg(err) ?? msg("unknown")!)}</p>}
-              <Button onClick={() => void start()} disabled={busy || d.total === 0}>{busy ? tx("Preparing…", "তৈরি হচ্ছে…") : mode === "daily" && d.daily ? tx("Open today's Daily Five", "আজকের দৈনিক পাঁচ খোলো") : tx("Start", "শুরু করো")}</Button>
+              <Button onClick={() => void start()} disabled={busy || d.total === 0 || (mode === "exam" && mockCount === 0)} data-testid="start-quiz">{busy ? tx("Preparing…", "তৈরি হচ্ছে…") : mode === "daily" && d.daily ? tx("Open today's Daily Five", "আজকের দৈনিক পাঁচ খোলো") : mode === "exam" ? tx(`Start a ${mockCount}-question exam · ${examMinutes(mockCount, mock.minutes)} min`, `${N(mockCount)} প্রশ্নের পরীক্ষা শুরু · ${N(examMinutes(mockCount, mock.minutes))} মিনিট`) : tx("Start", "শুরু করো")}</Button>
             </Panel>
             {d.recent.length > 0 && (
               <section aria-labelledby="recent-h" className="space-y-3">
@@ -128,5 +152,73 @@ function QuizHome() {
         )}
       </div>
     </Frame>
+  );
+}
+
+/* ─────────── Mock exam builder ─────────── */
+
+type MockConfig = { chapters: string[]; types: string[]; difficulty: number | null; minutes: number | null };
+const emptyMock: MockConfig = { chapters: [], types: [], difficulty: null, minutes: null };
+const examMinutes = (count: number, minutes: number | null) => minutes ?? Math.max(1, Math.round((count * EXAM_SECONDS_PER_QUESTION) / 60));
+const TYPE_LABEL: Record<string, L> = { mcq: { en: "Multiple choice", bn: "বহুনির্বাচনি" }, numeric: { en: "Numeric answer", bn: "সংখ্যায় উত্তর" }, short: { en: "Short answer", bn: "সংক্ষিপ্ত উত্তর" } };
+const DIFF_LABEL: [number | null, L][] = [[null, { en: "Any", bn: "যেকোনো" }], [1, { en: "Foundation", bn: "ভিত্তি" }], [2, { en: "Developing", bn: "উন্নয়নশীল" }], [3, { en: "Applied", bn: "প্রয়োগ" }]];
+const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-[14px] font-semibold transition-colors ${on ? "border-[#f9a8d4] bg-brand-soft text-ink" : "border-line bg-sheet text-ink-mid hover:border-line-strong"}`;
+
+function MockBuilder({ d, mock, setMock, count, setCount, fits, N }: { d: Data; mock: MockConfig; setMock: (m: MockConfig) => void; count: number; setCount: (n: number) => void; fits: number; N: (n: number) => string }) {
+  const { tx, t } = useLearner();
+  const [more, setMore] = useState(false);
+  const toggle = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
+  const subjects = [...new Set(d.chapters.map((c) => c.subject_key))];
+  const typesHere = [...new Set(d.pool.map((q) => q.t))];
+  const subjectName = (k: string) => { const s = SUBJECTS.find((x) => x.id === k); return s ? t(s.label) : k; };
+  return (
+    <div className="space-y-5" data-testid="mock-builder">
+      <fieldset className="space-y-2">
+        <legend className="text-[15px] font-semibold">{tx("Chapters", "অধ্যায়")} <span className="font-normal text-ink-low">· {mock.chapters.length ? tx(`${mock.chapters.length} chosen`, `${N(mock.chapters.length)}টি বাছাই`) : tx("all chapters", "সব অধ্যায়")}</span></legend>
+        {subjects.map((sk) => (
+          <div key={sk} className="space-y-1.5">
+            {subjects.length > 1 && <p className="text-[13px] font-semibold uppercase tracking-wide text-ink-low">{subjectName(sk)}</p>}
+            <div className="flex flex-wrap gap-1.5">
+              {d.chapters.filter((c) => c.subject_key === sk).map((c) => (
+                <button key={c.id} type="button" aria-pressed={mock.chapters.includes(c.id)} onClick={() => setMock({ ...mock, chapters: toggle(mock.chapters, c.id) })} className={chip(mock.chapters.includes(c.id))} lang="bn">
+                  {N(c.position)}. {c.title} <span className="font-normal text-ink-low">({N(c.n)})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {mock.chapters.length > 0 && <button type="button" className="text-[14px] font-semibold text-brand-deep hover:underline" onClick={() => setMock({ ...mock, chapters: [] })}>{tx("Use all chapters", "সব অধ্যায় নাও")}</button>}
+      </fieldset>
+      <label className="block text-[15px] font-semibold">{tx("Number of questions", "প্রশ্নের সংখ্যা")}
+        <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="mt-1 h-12 w-full max-w-[12rem] rounded-[12px] border border-line bg-lilac px-3 text-[16px] text-ink" data-testid="mock-count">
+          {[5, 10, 15, 20, 25, 30, 40, 50].map((n) => <option key={n} value={n}>{N(n)}</option>)}
+        </select>
+      </label>
+      <p className="text-[14px]" role="status" data-testid="mock-fits">
+        {fits === 0 ? <span className="text-again">{tx("No checked questions fit this choice. Choose other chapters or remove a filter.", "এই বাছাইয়ে কোনো যাচাই করা প্রশ্ন নেই। অন্য অধ্যায় বাছো বা একটি ফিল্টার সরাও।")}</span>
+          : fits < count ? tx(`Only ${fits} checked question${fits === 1 ? "" : "s"} fit this choice, so the exam will have ${fits}.`, `এই বাছাইয়ে মাত্র ${N(fits)}টি যাচাই করা প্রশ্ন আছে, তাই পরীক্ষায় ${N(fits)}টি থাকবে।`)
+          : tx(`${fits} checked questions fit this choice.`, `এই বাছাইয়ে ${N(fits)}টি যাচাই করা প্রশ্ন আছে।`)}
+      </p>
+      <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="text-[15px] font-semibold text-brand-deep hover:underline">{more ? tx("Fewer options", "কম অপশন") : tx("More options: time, question type, difficulty", "আরও অপশন: সময়, প্রশ্নের ধরন, কাঠিন্য")}</button>
+      {more && (
+        <div className="space-y-4 rounded-[14px] border border-line p-4">
+          <label className="block text-[15px] font-semibold">{tx("Time limit", "সময়সীমা")}
+            <select value={mock.minutes ?? ""} onChange={(e) => setMock({ ...mock, minutes: e.target.value ? Number(e.target.value) : null })} className="mt-1 h-12 w-full max-w-[16rem] rounded-[12px] border border-line bg-lilac px-3 text-[16px] text-ink" data-testid="mock-minutes">
+              <option value="">{tx("Standard: 90 seconds a question", "সাধারণ: প্রতি প্রশ্নে ৯০ সেকেন্ড")}</option>
+              {[5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180].map((m) => <option key={m} value={m}>{tx(`${m} minutes`, `${N(m)} মিনিট`)}</option>)}
+            </select>
+          </label>
+          {typesHere.length > 1 && (
+            <fieldset><legend className="text-[15px] font-semibold">{tx("Question type", "প্রশ্নের ধরন")}</legend>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">{typesHere.map((ty) => <button key={ty} type="button" aria-pressed={mock.types.includes(ty)} onClick={() => setMock({ ...mock, types: toggle(mock.types, ty) })} className={chip(mock.types.includes(ty))}>{t(TYPE_LABEL[ty] ?? { en: ty, bn: ty })}</button>)}</div>
+            </fieldset>
+          )}
+          <fieldset><legend className="text-[15px] font-semibold">{tx("Difficulty", "কাঠিন্য")}</legend>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">{DIFF_LABEL.map(([v, l]) => <button key={String(v)} type="button" aria-pressed={mock.difficulty === v} onClick={() => setMock({ ...mock, difficulty: v })} className={chip(mock.difficulty === v)}>{t(l)}</button>)}</div>
+          </fieldset>
+        </div>
+      )}
+      <p className="text-[13px] text-ink-low">{tx("Questions come only from your own class's checked questions. No question is labelled an official board question unless its source says so.", "প্রশ্ন আসে শুধু তোমার শ্রেণির যাচাই করা প্রশ্ন থেকে। উৎসে না থাকলে কোনো প্রশ্নকে বোর্ডের আনুষ্ঠানিক প্রশ্ন বলা হয় না।")}</p>
+    </div>
   );
 }

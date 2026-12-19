@@ -131,3 +131,46 @@ export function topicState(input: { hasMaterial: boolean; hasQuestions: boolean;
   const m = masteryStatus(input.attempts).status;
   return m === "demonstrated" ? "demonstrated" : m === "developing" ? "developing" : "practicing";
 }
+
+/* ─────────── Question bank and mock exam builder ─────────── */
+
+export const QUESTION_TYPES = ["mcq", "numeric", "short"] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
+export type BankFilter = { chapterIds?: string[]; types?: string[]; difficulty?: number | null };
+
+/** Keeps the questions that match every filter that is set. An empty or missing filter matches everything. */
+export function filterPool<T extends { chapter_id: string; difficulty: number | null; type?: string | null }>(pool: T[], f: BankFilter): T[] {
+  const ch = f.chapterIds?.length ? new Set(f.chapterIds) : null;
+  const ty = f.types?.length ? new Set(f.types) : null;
+  return pool.filter((q) => (!ch || ch.has(q.chapter_id)) && (!ty || (q.type != null && ty.has(q.type))) && (f.difficulty == null || q.difficulty === f.difficulty));
+}
+
+/** Mock exam length: the student's own choice in minutes, else 90 seconds a question. Bounded to 1–180 minutes. */
+export function examSeconds(count: number, minutes: number | null | undefined): number {
+  if (minutes != null && Number.isFinite(minutes)) return Math.round(Math.min(180, Math.max(1, minutes)) * 60);
+  return count * EXAM_SECONDS_PER_QUESTION;
+}
+
+/**
+ * Where a question came from, said plainly. AI drafts are stored as IntelliHorizon-authored with
+ * provenance.origin = "ai_generated", so the provenance decides before the source column does.
+ */
+export function questionOrigin(source: string, provenance: Record<string, unknown> | null): "textbook_exercise" | "intellihorizon_reviewed" | "ai_generated" {
+  if (provenance && provenance.origin === "ai_generated") return "ai_generated";
+  if (source === "ai_generated") return "ai_generated";
+  if (source === "textbook_exercise") return "textbook_exercise";
+  return "intellihorizon_reviewed";
+}
+
+/**
+ * Mistake Book status of one question from its answers, oldest first (true = right).
+ * null: never answered wrong. open: the latest answer is wrong. fixed_once: right once since the last wrong answer.
+ * steady: right at least twice in a row since the last wrong answer. One right retry is never treated as mastered.
+ */
+export type MistakeStatus = "open" | "fixed_once" | "steady";
+export function mistakeStatus(results: boolean[]): MistakeStatus | null {
+  const lastWrong = results.lastIndexOf(false);
+  if (lastWrong < 0) return null;
+  const rightSince = results.length - 1 - lastWrong;
+  return rightSince === 0 ? "open" : rightSince === 1 ? "fixed_once" : "steady";
+}

@@ -28,6 +28,8 @@ export const SECTIONS: NavSection[] = [
     items: [
       { id: "quiz", to: "/quiz", name: brand("IntelliQuiz") },
       { id: "daily", to: "/quiz", mode: "daily", name: brand("DailyHorizon") },
+      { id: "bank", to: "/quiz/bank", name: n("Question Bank", "প্রশ্ন ব্যাংক") },
+      { id: "mock", to: "/quiz", mode: "exam", name: n("Mock exam", "মক পরীক্ষা") },
       { id: "sessions", to: "/practice", name: n("Learning Sessions", "লার্নিং সেশন") },
       { id: "exam", to: "/exam-arena", name: brand("ExamArena") },
       { id: "plan", to: "/plan", name: n("Today's plan", "আজকের পরিকল্পনা") },
@@ -41,6 +43,7 @@ export const SECTIONS: NavSection[] = [
       { id: "analytics", to: "/progress", name: brand("Learning Analytics"), also: ["/insights", "/mirror"] },
       { id: "weak", to: "/quiz", mode: "weakness", name: brand("Weak Spots") },
       { id: "replay", to: "/quiz", mode: "mistakes", name: brand("Mistake Replay") },
+      { id: "mistakebook", to: "/quiz/mistake-book", name: n("Mistake Book", "ভুলের খাতা") },
       { id: "revision", to: "/revision", name: brand("SmartRevision") },
       { id: "horizon", to: "/path", name: brand("HorizonPath") },
       { id: "xp", to: "/achievements", name: brand("IntelliXP") },

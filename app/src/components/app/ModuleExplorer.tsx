@@ -24,6 +24,8 @@ export const EXPLORER: Group[] = [
     items: [
       { id: "quiz", to: "/quiz", icon: "practice", name: "IntelliQuiz", blurb: { en: "Quick quizzes, chapter and topic practice", bn: "দ্রুত কুইজ, অধ্যায় ও টপিক অনুশীলন" } },
       { id: "daily", to: "/quiz", search: { mode: "daily" }, icon: "sun", name: "DailyHorizon", blurb: { en: "Today's Daily Five, picked for you", bn: "আজকের ডেইলি ফাইভ, তোমার জন্য বাছাই" } },
+      { id: "bank", to: "/quiz/bank", icon: "book", name: "Question Bank", blurb: { en: "Every checked question for your class, with its source", bn: "তোমার শ্রেণির প্রতিটি যাচাই করা প্রশ্ন, উৎসসহ" } },
+      { id: "mock", to: "/quiz", search: { mode: "exam" }, icon: "shield", name: "Mock exam", blurb: { en: "Pick chapters, count and time; checked when you submit", bn: "অধ্যায়, সংখ্যা ও সময় বাছো; জমা দিলে মেলানো" } },
       { id: "exam", to: "/exam-arena", icon: "shield", name: "ExamArena", blurb: { en: "Chapter readiness, then a timed exam", bn: "অধ্যায়ের প্রস্তুতি, তারপর সময় ধরে পরীক্ষা" } },
       { id: "cq", to: "/model-test", icon: "pen", name: "Creative-question model test", blurb: { en: "Board-format সৃজনশীল papers, self-marked against reviewed marking schemes", bn: "বোর্ডের ধাঁচে সৃজনশীল প্রশ্নপত্র, যাচাই করা নম্বর-নির্দেশনায় নিজে নম্বর" } },
       { id: "explain", to: "/practice", icon: "spark", name: "Explain It Back", blurb: { en: "Explain a chapter in your words inside a Learning Session", bn: "লার্নিং সেশনে নিজের ভাষায় অধ্যায় বোঝাও" } },
@@ -36,6 +38,7 @@ export const EXPLORER: Group[] = [
       { id: "analytics", to: "/progress", icon: "progress", name: "Learning Analytics", blurb: { en: "Activity, accuracy and your level over time", bn: "সময়ের সঙ্গে কাজ, নির্ভুলতা ও লেভেল" } },
       { id: "weak", to: "/quiz", search: { mode: "weakness" }, icon: "radar", name: "Weak Spots", blurb: { en: "Practice aimed at what your answers show is weakest", bn: "যেখানে তুমি সবচেয়ে দুর্বল, সেখানে অনুশীলন" } },
       { id: "replay", to: "/quiz", search: { mode: "mistakes" }, icon: "revision", name: "Mistake Replay", blurb: { en: "Try again the questions you last got wrong", bn: "শেষবার ভুল হওয়া প্রশ্ন আবার করো" } },
+      { id: "mistakebook", to: "/quiz/mistake-book", icon: "saved", name: "Mistake Book", blurb: { en: "Every mistake with its history, until it's steady", bn: "প্রতিটি ভুল ইতিহাসসহ, পোক্ত না হওয়া পর্যন্ত" } },
       { id: "revision", to: "/revision", icon: "revision", name: "SmartRevision", blurb: { en: "Questions due back today, spaced for memory", bn: "আজ ফিরে আসা প্রশ্ন, মনে রাখার জন্য" } },
       { id: "horizon", to: "/path", icon: "map", name: "HorizonPath", blurb: { en: "Where you've been and what's next", bn: "কোথায় ছিলে, এরপর কী" } },
       { id: "xp", to: "/achievements", icon: "achievements", name: "IntelliXP", blurb: { en: "XP, levels and achievements you've earned", bn: "অর্জিত এক্সপি, লেভেল ও অর্জন" } },

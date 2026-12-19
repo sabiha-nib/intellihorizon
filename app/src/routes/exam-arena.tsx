@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { call } from "../components/auth/messages";
@@ -27,6 +27,7 @@ function Arena() {
     <StudioPage next="/exam-arena" title={tx("ExamArena", "পরীক্ষা অঙ্গন")} subtitle={tx("See how ready each chapter looks from your own evidence, then sit a timed exam with answers shown at the end.", "নিজের প্রমাণে প্রতিটি অধ্যায়ের প্রস্তুতি দেখো, তারপর সময় বাঁধা পরীক্ষা দাও; উত্তর শেষে দেখাবে।")}
       note={tx("Readiness is shown as four separate factors, not a score or a prediction of your exam mark.", "প্রস্তুতি দেখানো হয় চারটি আলাদা কারণে, কোনো স্কোর বা পরীক্ষার নম্বরের ভবিষ্যদ্বাণী হিসেবে নয়।")}>
       <ErrorLine code={err} />
+      <p className="text-[15px]"><Link to="/quiz" search={{ mode: "exam" }} className="font-semibold text-brand-deep hover:underline" data-testid="custom-mock-link">{tx("Build a custom mock exam: several chapters, your own count and time →", "নিজের মতো মক পরীক্ষা বানাও: কয়েকটি অধ্যায়, নিজের সংখ্যা ও সময় →")}</Link></p>
       {list === null ? <Loading /> : list.length === 0 ? <EmptyState title={tx("No chapter has published questions yet", "এখনো কোনো অধ্যায়ে প্রকাশিত প্রশ্ন নেই")} body={tx("Exams appear once questions are published.", "প্রশ্ন প্রকাশিত হলে পরীক্ষা আসবে।")} /> : (
         <>
           <label className="flex items-center gap-2 text-sm font-semibold">{tx("Questions per exam", "পরীক্ষায় প্রশ্ন")}

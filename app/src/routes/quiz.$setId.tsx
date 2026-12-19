@@ -7,7 +7,7 @@ import { Icon } from "../components/universe/icons";
 import { bnDigits } from "../components/universe/learning";
 import { Badge, Button, Loading, Panel, SectionTitle } from "../components/universe/ui";
 import type { L } from "../content/types";
-import { answerQuiz, getQuiz, startQuiz, submitQuiz } from "../lib/api/quiz.functions";
+import { answerQuiz, getQuiz, startQuiz, submitQuiz, toggleBookmark } from "../lib/api/quiz.functions";
 import type { Pacing } from "../lib/learning/study";
 import { requireAccount } from "../lib/guard";
 import { CORRECTIONS, MISCONCEPTIONS, SKILLS } from "../lib/learning/lessons";
@@ -60,6 +60,7 @@ function QuizPlayer() {
   const [syncNote, setSyncNote] = useState<"sent" | null>(null);
   const [lost, setLost] = useState(0);
   const inFlight = useRef(false);
+  const autoSubmitted = useRef(false);
 
   const load = useCallback(async () => {
     const r = await call(getQuiz({ data: { id: setId } }));
@@ -130,6 +131,17 @@ function QuizPlayer() {
   };
   const immediate = d?.set.feedback === "immediate";
   const active = d?.set.status === "active";
+  // When a timed exam's clock reaches zero, submit once by itself. The server measures the time from its own start
+  // timestamp, so changing this device's clock changes nothing; answers after the limit (plus a short grace) are refused.
+  useEffect(() => {
+    if (left !== 0 || !active || !d?.set.timeLimit || autoSubmitted.current) return;
+    autoSubmitted.current = true;
+    void submit();
+  }, [left, active]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bookmark = async (qq: Q) => {
+    const r = await call(toggleBookmark({ data: { questionId: qq.id, on: !qq.bookmarked } }));
+    if (r.ok) patch(qq.id, { bookmarked: r.bookmarked }); else setErr(r.code);
+  };
 
   // Keyboard: A–D or 1–4 picks an option, Enter checks (immediate) or moves on.
   useEffect(() => {
@@ -154,7 +166,10 @@ function QuizPlayer() {
     const r = await call(startQuiz({ data: { mode, chapterId: null, topicId: null, count: 5 } }));
     if (r.ok) void nav({ to: "/quiz/$setId", params: { setId: r.id } }); else setErr(r.code);
     void skill;
-  }} err={err} />;
+  }} onRetryWrong={async () => {
+    const r = await call(startQuiz({ data: { mode: "mistakes", fromSetId: setId } }));
+    if (r.ok) void nav({ to: "/quiz/$setId", params: { setId: r.id } }); else setErr(r.code);
+  }} onBookmark={(qq) => void bookmark(qq)} err={err} />;
   if (!q) return null;
   const timeUp = left !== null && left <= 0;
 
@@ -227,6 +242,8 @@ function QuizPlayer() {
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {immediate && active && !q.result && <Button onClick={() => q.response && void save(q, q.response, q.flagged, true)} disabled={!q.response || busy}>{tx("Check my answer", "উত্তর মেলাও")}</Button>}
             {active && <Button variant="secondary" size="sm" icon="saved" onClick={() => void save(q, q.response, !q.flagged, false)} disabled={busy}>{q.flagged ? tx("Unmark review", "চিহ্ন সরাও") : tx("Mark for review", "পর্যালোচনার জন্য চিহ্নিত করো")}</Button>}
+            <Button variant="secondary" size="sm" onClick={() => void bookmark(q)} aria-pressed={q.bookmarked} data-testid="bookmark">{q.bookmarked ? tx("Saved to Mistake Book", "ভুলের খাতায় রাখা") : tx("Save to Mistake Book", "ভুলের খাতায় রাখো")}</Button>
+            {q.result && <ExplainLink q={q} />}
           </div>
         </article>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -251,8 +268,32 @@ function QuizPlayer() {
   );
 }
 
-function Results({ d, r, N, onRetry, err }: { d: Data; r: Result; N: (n: number) => string; onRetry: (mode: "mistakes" | "weakness" | "exam" | "quick", skill: string | null) => void; err: string | null }) {
+/** What the student answered, in words (an option's letter and text for MCQs). */
+function myAnswer(q: Q): string | null {
+  if (!q.response) return null;
+  const o = q.options?.find((x) => x.id === q.response);
+  return o ? `${o.id}. ${o.text}` : q.response;
+}
+
+/** Opens IntelliTutor with this question, the student's answer and the checked answer as the starting message. */
+export function ExplainLink({ q }: { q: Q }) {
+  const { tx } = useLearner();
+  const mine = myAnswer(q);
+  const ask = [`${tx("Explain this question", "এই প্রশ্নটি বুঝিয়ে দাও")}: ${q.prompt.replace(/\s+/g, " ").slice(0, 170)}`,
+    mine ? `${tx("My answer", "আমার উত্তর")}: ${mine.slice(0, 50)}` : null,
+    q.result ? `${tx("Correct answer", "সঠিক উত্তর")}: ${String(q.result.correctAnswer).slice(0, 50)}` : null].filter(Boolean).join(" · ").slice(0, 300);
+  return (
+    <Link to="/tutor" search={{ q: ask }} className="inline-flex h-10 items-center gap-1.5 rounded-[14px] border border-line px-4 text-[15px] font-semibold hover:border-line-strong hover:bg-brand-soft" data-testid="explain-in-tutor">
+      <Icon name="tutor" className="h-4 w-4" />{tx("Explain in IntelliTutor", "ইন্টেলিটিউটরে বুঝে নাও")}
+    </Link>
+  );
+}
+
+type ReviewFilter = "revisit" | "all" | "wrong" | "skipped" | "flagged";
+
+function Results({ d, r, N, onRetry, onRetryWrong, onBookmark, err }: { d: Data; r: Result; N: (n: number) => string; onRetry: (mode: "mistakes" | "weakness" | "exam" | "quick", skill: string | null) => void; onRetryWrong: () => void; onBookmark: (q: Q) => void; err: string | null }) {
   const { tx, t } = useLearner();
+  const [filter, setFilter] = useState<ReviewFilter>("revisit");
   const byId = new Map(d.questions.map((q) => [q.id, q]));
   const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
   const NEXT: Record<QuizAnalysis["next"]["why"], L> = {
@@ -276,7 +317,9 @@ function Results({ d, r, N, onRetry, err }: { d: Data; r: Result; N: (n: number)
           <p className="font-semibold">{tx("Recommended next", "এরপর যা করবে")}</p>
           <p className="text-[15px]">{t(NEXT[r.next.why])}</p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => onRetry(nextMode, r.next.skill)}>{t(MODE_INFO[nextMode].title)}</Button>
+            {r.incorrect > 0 && <Button size="sm" onClick={onRetryWrong} data-testid="retry-wrong">{tx(`Retry the ${r.incorrect} I got wrong`, `ভুল ${N(r.incorrect)}টি আবার করো`)}</Button>}
+            <Button size="sm" variant={r.incorrect > 0 ? "secondary" : undefined} onClick={() => onRetry(nextMode, r.next.skill)}>{t(MODE_INFO[nextMode].title)}</Button>
+            <Link to="/quiz/mistake-book" className="inline-flex h-10 items-center rounded-[14px] px-4 text-[15px] font-semibold text-brand-deep hover:bg-brand-soft">{tx("Mistake Book", "ভুলের খাতা")}</Link>
             <Link to="/revision" className="inline-flex h-10 items-center rounded-[14px] px-4 text-[15px] font-semibold text-brand-deep hover:bg-brand-soft">{tx("Open revision", "পুনরালোচনা খোলো")}</Link>
             <Link to="/quiz" className="inline-flex h-10 items-center rounded-[14px] px-4 text-[15px] font-semibold text-brand-deep hover:bg-brand-soft">{tx("All practice modes", "সব অনুশীলন")}</Link>
           </div>
@@ -317,31 +360,52 @@ function Results({ d, r, N, onRetry, err }: { d: Data; r: Result; N: (n: number)
             <Link to="/mistakes" className="text-[15px] font-semibold text-brand-deep hover:underline">{tx("See your Misconception Radar", "ভুল ধারণার রাডার দেখো")}</Link>
           </Panel>
         )}
-        <section aria-labelledby="rev-h" className="space-y-3">
-          <SectionTitle id="rev-h" title={tx("Questions to revisit", "আবার দেখার প্রশ্ন")} />
-          {r.revisit.length === 0 ? <p className="text-ink-mid">{tx("None: every question was answered correctly and none were marked.", "নেই: সব প্রশ্ন ঠিক, কোনোটি চিহ্নিত নয়।")}</p> : (
-            <ul className="space-y-3">
-              {r.revisit.map((qid) => {
-                const q = byId.get(qid);
-                if (!q) return null;
-                return (
-                  <li key={qid}>
-                    <Panel className="p-4">
-                      <div className="flex flex-wrap gap-1.5">
-                        {q.result ? <Badge tone={q.result.correct ? "mint" : "again"}>{q.result.correct ? tx("Right", "ঠিক") : tx("Wrong", "ভুল")}</Badge> : <Badge tone="neutral">{tx("Skipped", "বাদ")}</Badge>}
-                        {q.flagged && <Badge tone="amber">{tx("Marked for review", "চিহ্নিত")}</Badge>}
-                      </div>
-                      <p className="mt-2 text-[16px]" lang={q.language}>{q.prompt}</p>
-                      {q.result && <p className="mt-1 text-[15px]">{tx("Answer: ", "উত্তর: ")}<span className="font-semibold">{q.result.correctAnswer}</span></p>}
-                      {q.result?.explanation && <p className="mt-1 text-[15px] text-ink-mid" lang={q.language}>{q.result.explanation}</p>}
-                      {!q.result && <p className="mt-1 text-[14px] text-ink-low">{tx("Skipped questions aren't marked, so the answer isn't shown here; they'll come back in practice.", "বাদ দেওয়া প্রশ্ন মেলানো হয় না, তাই উত্তর দেখানো হয়নি; অনুশীলনে আবার আসবে।")}</p>}
-                      <p className="mt-1 text-[13px] text-ink-low">{t(ORIGIN[q.origin])}{q.printedPage ? tx(`, page ${q.printedPage}`, `, পৃষ্ঠা ${N(q.printedPage)}`) : ""}</p>
-                    </Panel>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+        <section aria-labelledby="rev-h" className="space-y-3" data-testid="answer-review">
+          <SectionTitle id="rev-h" title={tx("Answer review", "উত্তর পর্যালোচনা")} />
+          <div role="tablist" aria-label={tx("Which questions", "কোন প্রশ্ন")} className="flex flex-wrap gap-1.5">
+            {([["revisit", tx(`Questions to revisit (${r.revisit.length})`, `আবার দেখার প্রশ্ন (${N(r.revisit.length)})`)], ["all", tx(`All (${d.questions.length})`, `সব (${N(d.questions.length)})`)], ["wrong", tx(`Wrong (${r.incorrect})`, `ভুল (${N(r.incorrect)})`)], ["skipped", tx(`Skipped (${r.skipped})`, `বাদ (${N(r.skipped)})`)], ["flagged", tx(`Marked (${d.questions.filter((x) => x.flagged).length})`, `চিহ্নিত (${N(d.questions.filter((x) => x.flagged).length)})`)]] as [ReviewFilter, string][]).map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
+                className={`rounded-full border px-3 py-1.5 text-[14px] font-semibold ${filter === k ? "border-[#f9a8d4] bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>{label}</button>
+            ))}
+          </div>
+          {(() => {
+            const list = d.questions.filter((q) => filter === "all" ? true : filter === "revisit" ? r.revisit.includes(q.id) : filter === "wrong" ? q.result && !q.result.correct : filter === "skipped" ? !q.result : q.flagged);
+            if (!list.length) return <p className="text-ink-mid">{filter === "revisit" ? tx("None: every question was answered correctly and none were marked.", "নেই: সব প্রশ্ন ঠিক, কোনোটি চিহ্নিত নয়।") : tx("No questions here.", "এখানে কোনো প্রশ্ন নেই।")}</p>;
+            return (
+              <ol className="space-y-3">
+                {list.map((q) => {
+                  const n = d.questions.indexOf(q) + 1;
+                  const ch = d.chapters[q.chapterId];
+                  const mine = myAnswer(q);
+                  return (
+                    <li key={q.id}>
+                      <Panel className="space-y-2 p-4" data-testid="review-item">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[14px] font-semibold text-ink-mid">{tx(`Question ${n}`, `প্রশ্ন ${N(n)}`)}</span>
+                          {q.result ? <Badge tone={q.result.correct ? "mint" : "again"}>{q.result.correct ? tx("Right", "ঠিক") : tx("Wrong", "ভুল")}</Badge> : <Badge tone="neutral">{tx("Skipped", "বাদ")}</Badge>}
+                          {q.flagged && <Badge tone="amber">{tx("Marked for review", "চিহ্নিত")}</Badge>}
+                        </div>
+                        <p className="whitespace-pre-line text-[16px]" lang={q.language}>{q.prompt}</p>
+                        {q.result ? (
+                          <dl className="grid gap-1 text-[15px] sm:grid-cols-2">
+                            <div><dt className="text-[13px] text-ink-low">{tx("Your answer", "তোমার উত্তর")}</dt><dd className={`font-semibold ${q.result.correct ? "" : "text-again"}`} lang={q.language}>{mine}</dd></div>
+                            <div><dt className="text-[13px] text-ink-low">{tx("Correct answer", "সঠিক উত্তর")}</dt><dd className="font-semibold" lang={q.language}>{q.result.correctAnswer}</dd></div>
+                          </dl>
+                        ) : <p className="text-[14px] text-ink-low">{tx("Skipped questions aren't marked, so the answer isn't shown here; they'll come back in practice.", "বাদ দেওয়া প্রশ্ন মেলানো হয় না, তাই উত্তর দেখানো হয়নি; অনুশীলনে আবার আসবে।")}</p>}
+                        {q.result?.misconception && MISCONCEPTIONS[q.result.misconception] && <p className="text-[15px]">{tx("This wrong answer often comes from: ", "এই ভুল সাধারণত হয়: ")}{t(MISCONCEPTIONS[q.result.misconception])}</p>}
+                        {q.result?.explanation && <p className="text-[15px] text-ink-mid" lang={q.language}>{q.result.explanation}</p>}
+                        <p className="text-[13px] text-ink-low">{t(ORIGIN[q.origin])}{ch ? ` · ${ch.book}, ${tx("chapter", "অধ্যায়")} ${N(ch.position)}: ${ch.title}` : ""}{q.printedPage ? tx(`, page ${q.printedPage}`, `, পৃষ্ঠা ${N(q.printedPage)}`) : ""}</p>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <Button variant="secondary" size="sm" onClick={() => onBookmark(q)} aria-pressed={q.bookmarked}>{q.bookmarked ? tx("Saved to Mistake Book", "ভুলের খাতায় রাখা") : tx("Save to Mistake Book", "ভুলের খাতায় রাখো")}</Button>
+                          {q.result && <ExplainLink q={q} />}
+                        </div>
+                      </Panel>
+                    </li>
+                  );
+                })}
+              </ol>
+            );
+          })()}
         </section>
       </div>
     </Frame>

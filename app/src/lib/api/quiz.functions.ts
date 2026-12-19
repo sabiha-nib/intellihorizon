@@ -9,12 +9,13 @@ import { afterAnswer } from "../workflows/hooks.server";
 import { currentUser, rateLimit, sameOrigin } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { localDay, recordAttempt, rebrand } from "../learning/engine.server";
-import { EXAM_SECONDS_PER_QUESTION, QUIZ_MODES, analyseQuiz, feedbackFor, pickQuiz, type History, type QuizMode } from "../learning/quiz";
+import { QUESTION_TYPES, QUIZ_MODES, analyseQuiz, examSeconds, feedbackFor, filterPool, mistakeStatus, pickQuiz, questionOrigin, type History, type QuizMode } from "../learning/quiz";
+import { bookGrade } from "../curriculum/registry";
 import { displayAnswer } from "../learning/rules";
 import { pacing } from "../learning/study";
 
-type Fail = { ok: false; code: string };
-const fail = (code: string): Fail => ({ ok: false, code });
+type Fail = { ok: false; code: string; available?: number };
+const fail = (code: string, available?: number): Fail => (available === undefined ? { ok: false, code } : { ok: false, code, available });
 const now = () => new Date().toISOString();
 const GRACE_SEC = 30;
 
@@ -29,19 +30,17 @@ async function guard(mutation: boolean) {
 
 type QRow = { id: string; chapter_id: string; type: "mcq" | "numeric" | "short"; answer_kind: string | null; prompt: string; options: string | null; hint: string | null; unit: string | null; language: string; source: string; provenance: string | null; skill: string | null; difficulty: number | null; answer: string; explanation: string | null; source_page: number | null; misconceptions: string | null };
 
-/** What a question's origin is, said plainly. There are no AI-generated questions in the bank yet; if any are added they carry their own label. */
-function origin(q: QRow): "textbook_exercise" | "intellihorizon_reviewed" | "ai_generated" {
-  if (q.source === "textbook_exercise") return "textbook_exercise";
-  if (q.source === "ai_generated") return "ai_generated";
-  return "intellihorizon_reviewed";
+function prov(q: { provenance: string | null }): Record<string, unknown> {
+  try { return q.provenance ? (JSON.parse(rebrand(q.provenance)) as Record<string, unknown>) : {}; } catch { return {}; }
 }
+/** What a question's origin is, said plainly. AI drafts keep their AI label after a reviewer publishes them. */
+const origin = (q: { source: string; provenance: string | null }) => questionOrigin(q.source, prov(q));
 function toClient(q: QRow) {
-  let prov: Record<string, unknown> = {};
-  try { prov = q.provenance ? JSON.parse(rebrand(q.provenance)) : {}; } catch { prov = {}; }
+  const p = prov(q);
   return {
     id: q.id, type: q.type, answerKind: q.answer_kind, prompt: q.prompt, options: q.options ? (JSON.parse(q.options) as { id: string; text: string }[]) : null,
-    hint: q.hint, unit: q.unit, language: q.language, skill: q.skill, difficulty: q.difficulty, origin: origin(q),
-    printedPage: typeof prov.printedPage === "number" ? prov.printedPage : null, exercise: typeof prov.exercise === "string" ? prov.exercise : null,
+    hint: q.hint, unit: q.unit, language: q.language, skill: q.skill, difficulty: q.difficulty, origin: origin(q), chapterId: q.chapter_id,
+    printedPage: typeof p.printedPage === "number" ? p.printedPage : null, exercise: typeof p.exercise === "string" ? p.exercise : null,
   };
 }
 export type QuizQuestion = ReturnType<typeof toClient>;
@@ -63,65 +62,127 @@ async function history(DB: D1, userId: string): Promise<History> {
 }
 type D1 = NonNullable<ReturnType<typeof bindings>["DB"]>;
 
+/** The book grade a student practises in (Classes 9 and 10 share one book set), or null when the profile has none. */
+async function studentGrade(DB: D1, userId: string): Promise<number | null> {
+  const p = await DB.prepare("SELECT grade FROM profiles WHERE user_id = ?").bind(userId).first<{ grade: number | null }>();
+  return p?.grade ? bookGrade(Number(p.grade)) : null;
+}
+/** Published questions in a book grade (all grades when null), with what the builder and the bank filter on. */
+const POOL_SQL = (grade: number | null) => `SELECT q.id, q.difficulty, q.skill, q.chapter_id, q.type FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id
+  WHERE q.status = 'published' ${grade !== null ? "AND t.grade = ?" : ""}`;
+type PoolRow = { id: string; difficulty: number | null; skill: string | null; chapter_id: string; type: string };
+async function poolFor(DB: D1, grade: number | null): Promise<PoolRow[]> {
+  return (await DB.prepare(POOL_SQL(grade)).bind(...(grade !== null ? [grade] : [])).all<PoolRow>()).results ?? [];
+}
+
 /* ─────────── Home: what each mode can offer right now ─────────── */
 
 export const quizHome = createServerFn({ method: "GET" }).handler(async () => {
   const g = await guard(false);
   if (g.error) return g.error;
-  const [chapters, topics, recent] = await Promise.all([
-    g.DB.prepare(`SELECT c.id, c.position, c.title, t.subject_key, t.title AS book, COUNT(q.id) AS n FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.status = 'published' GROUP BY c.id, t.subject_key, t.title ORDER BY t.subject_key, c.position`).all<{ id: string; position: number; title: string; subject_key: string; book: string; n: number }>(),
-    g.DB.prepare(`SELECT tp.id, tp.title, tp.title_en, tp.skill, tp.chapter_id, (SELECT COUNT(*) FROM questions q WHERE q.status = 'published' AND q.chapter_id = tp.chapter_id AND q.skill = tp.skill) AS n FROM topics tp WHERE tp.review_status IN ('checked', 'teacher_reviewed') ORDER BY tp.chapter_id, tp.position`).all<{ id: string; title: string; title_en: string | null; skill: string | null; chapter_id: string; n: number }>(),
-    g.DB.prepare("SELECT id, mode, status, started_at, submitted_at, result FROM quiz_sets WHERE user_id = ? ORDER BY started_at DESC LIMIT 10").bind(g.me.id).all<{ id: string; mode: string; status: string; started_at: string; submitted_at: string | null; result: string | null }>(),
+  // Practice stays inside the student's own class: no questions from another class's books.
+  const grade = await studentGrade(g.DB, g.me.id);
+  const gradeSql = grade !== null ? "AND t.grade = ?" : "";
+  const gradeArg = grade !== null ? [grade] : [];
+  const [chapters, topics, recent, pool] = await Promise.all([
+    g.DB.prepare(`SELECT c.id, c.position, c.title, t.subject_key, t.title AS book, t.grade, COUNT(q.id) AS n FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.status = 'published' ${gradeSql} GROUP BY c.id, t.subject_key, t.title, t.grade ORDER BY t.subject_key, c.position`).bind(...gradeArg).all<{ id: string; position: number; title: string; subject_key: string; book: string; grade: number; n: number }>(),
+    g.DB.prepare(`SELECT tp.id, tp.title, tp.title_en, tp.skill, tp.chapter_id, (SELECT COUNT(*) FROM questions q WHERE q.status = 'published' AND q.chapter_id = tp.chapter_id AND q.skill = tp.skill) AS n FROM topics tp JOIN chapters c ON c.id = tp.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE tp.review_status IN ('checked', 'teacher_reviewed') ${gradeSql} ORDER BY tp.chapter_id, tp.position`).bind(...gradeArg).all<{ id: string; title: string; title_en: string | null; skill: string | null; chapter_id: string; n: number }>(),
+    g.DB.prepare("SELECT id, mode, status, started_at, submitted_at, result, time_limit_sec FROM quiz_sets WHERE user_id = ? ORDER BY started_at DESC LIMIT 10").bind(g.me.id).all<{ id: string; mode: string; status: string; started_at: string; submitted_at: string | null; result: string | null; time_limit_sec: number | null }>(),
+    poolFor(g.DB, grade),
   ]);
   const h = await history(g.DB, g.me.id);
-  const mistakes = [...h.values()].filter((x) => !x.lastCorrect).length;
+  const inScope = new Set(pool.map((q) => q.id));
+  const mistakes = [...h].filter(([id, x]) => !x.lastCorrect && inScope.has(id)).length;
   const daily = await g.DB.prepare("SELECT id, status FROM quiz_sets WHERE user_id = ? AND mode = 'daily' AND day = ?").bind(g.me.id, localDay()).first<{ id: string; status: string }>();
   return {
     ok: true as const,
+    grade,
     chapters: chapters.results ?? [],
     topics: (topics.results ?? []).filter((t) => t.n > 0),
+    // Compact question metadata so the mock exam builder can say exactly how many questions fit a choice.
+    pool: pool.map((q) => ({ c: q.chapter_id, t: q.type, d: q.difficulty })),
     mistakes,
     daily: daily ?? null,
-    total: (chapters.results ?? []).reduce((n, c) => n + c.n, 0),
+    total: pool.length,
     recent: (recent.results ?? []).map((r) => {
       const res = r.result ? (JSON.parse(r.result) as { correct: number; total: number; attempted: number }) : null;
-      return { id: r.id, mode: r.mode, status: r.status, startedAt: r.started_at, submittedAt: r.submitted_at, correct: res?.correct ?? null, attempted: res?.attempted ?? null, total: res?.total ?? null };
+      return { id: r.id, mode: r.mode, status: r.status, startedAt: r.started_at, submittedAt: r.submitted_at, timed: !!r.time_limit_sec, correct: res?.correct ?? null, attempted: res?.attempted ?? null, total: res?.total ?? null };
     }),
   };
 });
 
 /* ─────────── Start ─────────── */
 
+const StartInput = z.object({
+  mode: z.enum(QUIZ_MODES),
+  chapterId: z.string().uuid().nullable().default(null),
+  topicId: z.string().uuid().nullable().default(null),
+  count: z.number().int().min(1).max(50).default(5),
+  // Mock exam builder: several chapters, question types, one difficulty, and the student's own time limit.
+  chapterIds: z.array(z.string().uuid()).max(60).default([]),
+  types: z.array(z.enum(QUESTION_TYPES)).max(3).default([]),
+  difficulty: z.number().int().min(1).max(3).nullable().default(null),
+  minutes: z.number().int().min(1).max(180).nullable().default(null),
+  // Retry only the questions answered wrong in one of the student's own submitted sets.
+  fromSetId: z.string().uuid().nullable().default(null),
+  // Practise questions picked in the Question Bank or the Mistake Book.
+  questionIds: z.array(z.string().min(1).max(80)).max(30).default([]),
+  // Refuse instead of quietly giving fewer questions than asked (the builder then offers the number that fits).
+  strict: z.boolean().default(false),
+});
+
 export const startQuiz = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ mode: z.enum(QUIZ_MODES), chapterId: z.string().uuid().nullable().default(null), topicId: z.string().uuid().nullable().default(null), count: z.number().int().min(3).max(30).default(5) }))
+  .inputValidator(StartInput)
   .handler(async ({ data }) => {
     const g = await guard(true);
     if (g.error) return g.error;
     if (!(await rateLimit(`quiz:${g.me.id}`, 60, 3600))) return fail("rate_limited");
-    const mode = data.mode as QuizMode;
+    let mode = data.mode as QuizMode;
     const day = localDay();
     if (mode === "daily") {
       const existing = await g.DB.prepare("SELECT id FROM quiz_sets WHERE user_id = ? AND mode = 'daily' AND day = ?").bind(g.me.id, day).first<{ id: string }>();
       if (existing) return { ok: true as const, id: existing.id, resumed: true };
     }
-    let skill: string | null = null;
+    const grade = await studentGrade(g.DB, g.me.id);
+    let ids: string[];
     let chapterId = data.chapterId;
-    if (mode === "topic") {
-      if (!data.topicId) return fail("topic_required");
-      const t = await g.DB.prepare("SELECT chapter_id, skill FROM topics WHERE id = ? AND review_status IN ('checked', 'teacher_reviewed')").bind(data.topicId).first<{ chapter_id: string; skill: string | null }>();
-      if (!t || !t.skill) return fail("no_questions");
-      skill = t.skill;
-      chapterId = t.chapter_id;
+    if (data.fromSetId) {
+      const from = await loadSet(g.DB, g.me.id, data.fromSetId);
+      if (!from) return fail("not_found");
+      const wrong = ((await g.DB.prepare("SELECT question_id FROM attempts WHERE user_id = ? AND client_event_id LIKE ? AND correct = 0").bind(g.me.id, `quiz:${from.id}:%`).all<{ question_id: string }>()).results ?? []).map((r) => r.question_id);
+      const published = new Set((await poolFor(g.DB, null)).map((q) => q.id));
+      ids = (JSON.parse(from.question_ids) as string[]).filter((q) => wrong.includes(q) && published.has(q));
+      if (!ids.length) return fail("no_mistakes");
+      mode = "mistakes";
+      chapterId = null;
+    } else if (data.questionIds.length) {
+      const inScope = new Set((await poolFor(g.DB, grade)).map((q) => q.id));
+      ids = [...new Set(data.questionIds)].filter((q) => inScope.has(q));
+      if (!ids.length) return fail("no_questions");
+      if (mode === "daily" || mode === "topic" || mode === "weakness") mode = "quick";
+    } else {
+      let skill: string | null = null;
+      if (mode === "topic") {
+        if (!data.topicId) return fail("topic_required");
+        const t = await g.DB.prepare("SELECT chapter_id, skill FROM topics WHERE id = ? AND review_status IN ('checked', 'teacher_reviewed')").bind(data.topicId).first<{ chapter_id: string; skill: string | null }>();
+        if (!t || !t.skill) return fail("no_questions");
+        skill = t.skill;
+        chapterId = t.chapter_id;
+      }
+      if (mode === "chapter" && !chapterId && !data.chapterIds.length) return fail("chapter_required");
+      const chapterIds = chapterId ? [chapterId] : data.chapterIds;
+      const pool = filterPool(await poolFor(g.DB, grade), { chapterIds, types: data.types, difficulty: data.difficulty });
+      const count = mode === "daily" ? 5 : Math.min(data.count, mode === "exam" ? 50 : 30);
+      if (data.strict && pool.length < count) return fail("not_enough", pool.length);
+      ids = pickQuiz(mode, pool, await history(g.DB, g.me.id), count, () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32, { skill });
+      if (!ids.length) return fail(mode === "mistakes" ? "no_mistakes" : mode === "weakness" ? "no_weakness" : "no_questions");
+      if (chapterIds.length !== 1) chapterId = null;
     }
-    if (mode === "chapter" && !chapterId) return fail("chapter_required");
-    const pool = (await g.DB.prepare(`SELECT id, difficulty, skill, chapter_id FROM questions WHERE status = 'published' ${chapterId ? "AND chapter_id = ?" : ""}`).bind(...(chapterId ? [chapterId] : [])).all<{ id: string; difficulty: number | null; skill: string | null; chapter_id: string }>()).results ?? [];
-    const count = mode === "daily" ? 5 : data.count;
-    const ids = pickQuiz(mode, pool, await history(g.DB, g.me.id), count, () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32, { skill });
-    if (!ids.length) return fail(mode === "mistakes" ? "no_mistakes" : mode === "weakness" ? "no_weakness" : "no_questions");
     const id = crypto.randomUUID();
+    const limit = mode === "exam" ? examSeconds(ids.length, data.minutes) : null;
     try {
       await g.DB.prepare("INSERT INTO quiz_sets (id, user_id, mode, chapter_id, topic_id, question_ids, feedback, time_limit_sec, status, day, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)")
-        .bind(id, g.me.id, mode, chapterId, data.topicId, JSON.stringify(ids), feedbackFor(mode), mode === "exam" ? ids.length * EXAM_SECONDS_PER_QUESTION : null, mode === "daily" ? day : null, now()).run();
+        .bind(id, g.me.id, mode, chapterId, mode === "topic" ? data.topicId : null, JSON.stringify(ids), feedbackFor(mode), limit, mode === "daily" ? day : null, now()).run();
     } catch {
       // Two Daily Five requests at once: the unique index keeps one; return it.
       const existing = await g.DB.prepare("SELECT id FROM quiz_sets WHERE user_id = ? AND mode = 'daily' AND day = ?").bind(g.me.id, day).first<{ id: string }>();
@@ -155,6 +216,12 @@ export const getQuiz = createServerFn({ method: "POST" })
     const resp = new Map(((await g.DB.prepare("SELECT question_id, response, flagged, graded FROM quiz_responses WHERE set_id = ?").bind(s.id).all<{ question_id: string; response: string | null; flagged: number; graded: number }>()).results ?? []).map((r) => [r.question_id, r]));
     const att = new Map(((await g.DB.prepare("SELECT question_id, correct, misconception FROM attempts WHERE user_id = ? AND client_event_id LIKE ?").bind(g.me.id, `quiz:${s.id}:%`).all<{ question_id: string; correct: number; misconception: string | null }>()).results ?? []).map((r) => [r.question_id, r]));
     const showFeedback = (qid: string) => s.status === "submitted" || (s.feedback === "immediate" && !!resp.get(qid)?.graded);
+    const marks = ids.map(() => "?").join(",");
+    const [bm, chs] = ids.length ? await Promise.all([
+      g.DB.prepare(`SELECT question_id FROM saved_items WHERE user_id = ? AND kind = 'question' AND question_id IN (${marks})`).bind(g.me.id, ...ids).all<{ question_id: string }>(),
+      g.DB.prepare(`SELECT DISTINCT c.id, c.title, c.position, t.title AS book, t.subject_key FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.id IN (${marks})`).bind(...ids).all<{ id: string; title: string; position: number; book: string; subject_key: string }>(),
+    ]) : [{ results: [] }, { results: [] }];
+    const bookmarked = new Set((bm.results ?? []).map((r) => r.question_id));
     return {
       ok: true as const,
       set: { id: s.id, mode: s.mode, feedback: s.feedback, status: s.status, startedAt: s.started_at, submittedAt: s.submitted_at, secondsLeft: s.status === "active" ? secondsLeft(s) : null, timeLimit: s.time_limit_sec },
@@ -162,8 +229,9 @@ export const getQuiz = createServerFn({ method: "POST" })
         const q = qs.get(id)!;
         const r = resp.get(id);
         const a = att.get(id);
-        return { ...toClient(q), response: r?.response ?? null, flagged: !!r?.flagged, result: showFeedback(id) && a ? { correct: !!a.correct, misconception: a.misconception, ...feedbackOf(q) } : null };
+        return { ...toClient(q), bookmarked: bookmarked.has(id), response: r?.response ?? null, flagged: !!r?.flagged, result: showFeedback(id) && a ? { correct: !!a.correct, misconception: a.misconception, ...feedbackOf(q) } : null };
       }),
+      chapters: Object.fromEntries((chs.results ?? []).map((c) => [c.id, { title: c.title, position: c.position, book: c.book, subject: c.subject_key }])),
       result: s.result ? JSON.parse(s.result) : null,
     };
   });
@@ -239,3 +307,131 @@ export const submitQuiz = createServerFn({ method: "POST" })
     const stored = await loadSet(g.DB, g.me.id, s.id);
     return { ok: true as const, result: stored?.result ? JSON.parse(stored.result) : result, already: false };
   });
+
+/* ─────────── Bookmarks (saved questions) ─────────── */
+
+/** Saves or unsaves a question for the student's Mistake Book. Saved questions reuse saved_items (kind 'question'). */
+export const toggleBookmark = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ questionId: z.string().min(1).max(80), on: z.boolean() }))
+  .handler(async ({ data }) => {
+    const g = await guard(true);
+    if (g.error) return g.error;
+    if (!(await rateLimit(`bookmark:${g.me.id}`, 300, 3600))) return fail("rate_limited");
+    if (!data.on) {
+      await g.DB.prepare("DELETE FROM saved_items WHERE user_id = ? AND kind = 'question' AND question_id = ?").bind(g.me.id, data.questionId).run();
+      return { ok: true as const, bookmarked: false };
+    }
+    const q = await g.DB.prepare("SELECT q.id, q.prompt, t.subject_key, t.id AS textbook_id FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.id = ? AND q.status = 'published'").bind(data.questionId).first<{ id: string; prompt: string; subject_key: string; textbook_id: string }>();
+    if (!q) return fail("not_found");
+    const dup = await g.DB.prepare("SELECT id FROM saved_items WHERE user_id = ? AND kind = 'question' AND question_id = ?").bind(g.me.id, q.id).first<{ id: string }>();
+    if (!dup) {
+      const n = await g.DB.prepare("SELECT COUNT(*) AS n FROM saved_items WHERE user_id = ?").bind(g.me.id).first<{ n: number }>();
+      if ((n?.n ?? 0) >= 2000) return fail("too_many");
+      await g.DB.prepare("INSERT INTO saved_items (id, user_id, kind, question_id, excerpt, source, subject_key, textbook_id, created_at) VALUES (?, ?, 'question', ?, ?, 'IntelliQuiz', ?, ?, ?)")
+        .bind(crypto.randomUUID(), g.me.id, q.id, q.prompt.slice(0, 400), q.subject_key, q.textbook_id, now()).run();
+    }
+    return { ok: true as const, bookmarked: true };
+  });
+
+/* ─────────── Question Bank ─────────── */
+
+const BankInput = z.object({
+  chapterIds: z.array(z.string().uuid()).max(60).default([]),
+  subject: z.string().max(40).nullable().default(null),
+  types: z.array(z.enum(QUESTION_TYPES)).max(3).default([]),
+  difficulty: z.number().int().min(1).max(3).nullable().default(null),
+  origin: z.enum(["textbook_exercise", "intellihorizon_reviewed", "ai_generated"]).nullable().default(null),
+  status: z.enum(["any", "new", "wrong", "right", "saved"]).default("any"),
+  text: z.string().max(80).default(""),
+  offset: z.number().int().min(0).max(100000).default(0),
+});
+
+/** Published questions in the student's class, filterable, without answers. Each carries its origin and the student's own record. */
+export const questionBank = createServerFn({ method: "POST" })
+  .inputValidator(BankInput)
+  .handler(async ({ data }) => {
+    const g = await guard(false);
+    if (g.error) return g.error;
+    const grade = await studentGrade(g.DB, g.me.id);
+    const rows = (await g.DB.prepare(`SELECT q.id, q.chapter_id, q.type, q.answer_kind, q.prompt, q.options, q.hint, q.unit, q.language, q.source, q.provenance, q.skill, q.difficulty, q.answer, q.explanation, q.source_page, q.misconceptions
+        FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.status = 'published'
+        ${grade !== null ? "AND t.grade = ?" : ""} ${data.subject ? "AND t.subject_key = ?" : ""} ORDER BY t.subject_key, c.position, q.id`)
+      .bind(...(grade !== null ? [grade] : []), ...(data.subject ? [data.subject] : [])).all<QRow>()).results ?? [];
+    const h = await history(g.DB, g.me.id);
+    const saved = new Set(((await g.DB.prepare("SELECT question_id FROM saved_items WHERE user_id = ? AND kind = 'question'").bind(g.me.id).all<{ question_id: string }>()).results ?? []).map((r) => r.question_id));
+    const needle = data.text.normalize("NFC").trim().toLowerCase();
+    const matched = filterPool(rows, { chapterIds: data.chapterIds, types: data.types, difficulty: data.difficulty }).filter((q) => {
+      if (data.origin && origin(q) !== data.origin) return false;
+      if (needle && !q.prompt.toLowerCase().includes(needle)) return false;
+      const x = h.get(q.id);
+      if (data.status === "new") return !x;
+      if (data.status === "wrong") return !!x && !x.lastCorrect;
+      if (data.status === "right") return !!x && x.lastCorrect;
+      if (data.status === "saved") return saved.has(q.id);
+      return true;
+    });
+    const page = matched.slice(data.offset, data.offset + 30);
+    const chapters = (await g.DB.prepare(`SELECT c.id, c.title, c.position, t.title AS book, t.subject_key, COUNT(q.id) AS n FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.status = 'published' ${grade !== null ? "AND t.grade = ?" : ""} GROUP BY c.id, c.title, c.position, t.title, t.subject_key ORDER BY t.subject_key, c.position`).bind(...(grade !== null ? [grade] : [])).all<{ id: string; title: string; position: number; book: string; subject_key: string; n: number }>()).results ?? [];
+    return {
+      ok: true as const,
+      grade,
+      total: rows.length,
+      matched: matched.length,
+      offset: data.offset,
+      chapters,
+      counts: { textbook_exercise: rows.filter((q) => origin(q) === "textbook_exercise").length, intellihorizon_reviewed: rows.filter((q) => origin(q) === "intellihorizon_reviewed").length, ai_generated: rows.filter((q) => origin(q) === "ai_generated").length },
+      items: page.map((q) => {
+        const x = h.get(q.id);
+        return { ...toClient(q), bookmarked: saved.has(q.id), mine: x ? { right: x.correct, wrong: x.wrong, lastCorrect: x.lastCorrect } : null };
+      }),
+    };
+  });
+
+/** The answer and explanation of one published question, for studying from the bank. Nothing is recorded as an attempt. */
+export const revealAnswer = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ questionId: z.string().min(1).max(80) }))
+  .handler(async ({ data }) => {
+    const g = await guard(false);
+    if (g.error) return g.error;
+    if (!(await rateLimit(`reveal:${g.me.id}`, 300, 3600))) return fail("rate_limited");
+    const q = await g.DB.prepare(`${SELECT_Q} AND id = ?`).bind(data.questionId).first<QRow>();
+    if (!q) return fail("not_found");
+    // Not while the same question sits in one of the student's own unfinished, unexpired mock exams.
+    const exams = (await g.DB.prepare("SELECT question_ids, started_at, time_limit_sec FROM quiz_sets WHERE user_id = ? AND status = 'active' AND feedback = 'deferred'").bind(g.me.id).all<{ question_ids: string; started_at: string; time_limit_sec: number | null }>()).results ?? [];
+    const live = exams.some((x) => (JSON.parse(x.question_ids) as string[]).includes(q.id) && (!x.time_limit_sec || Date.parse(x.started_at) + (x.time_limit_sec + 30) * 1000 > Date.now()));
+    if (live) return fail("in_exam");
+    return { ok: true as const, ...feedbackOf(q) };
+  });
+
+/* ─────────── Mistake Book ─────────── */
+
+/**
+ * Every question the student has answered wrong at least once, plus the questions they saved, with the full answer
+ * history (oldest first, never overwritten by a retry) and a status that needs two right answers in a row to be "steady".
+ */
+export const mistakeBook = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const att = (await g.DB.prepare("SELECT question_id, correct, created_at, response FROM attempts WHERE user_id = ? ORDER BY id").bind(g.me.id).all<{ question_id: string; correct: number; created_at: string; response: string | null }>()).results ?? [];
+  const saved = new Map(((await g.DB.prepare("SELECT question_id, created_at FROM saved_items WHERE user_id = ? AND kind = 'question'").bind(g.me.id).all<{ question_id: string; created_at: string }>()).results ?? []).map((r) => [r.question_id, r.created_at]));
+  const byQ = new Map<string, { correct: boolean; at: string }[]>();
+  for (const a of att) byQ.set(a.question_id, [...(byQ.get(a.question_id) ?? []), { correct: !!a.correct, at: a.created_at }]);
+  const ids = [...new Set([...[...byQ].filter(([, r]) => r.some((x) => !x.correct)).map(([id]) => id), ...saved.keys()])];
+  if (!ids.length) return { ok: true as const, items: [], attempts: att.length };
+  const qs = await loadQuestions(g.DB, ids);
+  const chs = new Map(((await g.DB.prepare(`SELECT DISTINCT c.id, c.title, c.position, t.title AS book, t.subject_key FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE q.id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all<{ id: string; title: string; position: number; book: string; subject_key: string }>()).results ?? []).map((c) => [c.id, c]));
+  const items = ids.filter((id) => qs.has(id)).map((id) => {
+    const q = qs.get(id)!;
+    const hist = byQ.get(id) ?? [];
+    const ch = chs.get(q.chapter_id);
+    return {
+      ...toClient(q),
+      chapter: ch ? { title: ch.title, position: ch.position, book: ch.book, subject: ch.subject_key } : null,
+      bookmarked: saved.has(id), savedAt: saved.get(id) ?? null,
+      history: hist,
+      status: mistakeStatus(hist.map((x) => x.correct)),
+      lastAt: hist.at(-1)?.at ?? saved.get(id) ?? null,
+    };
+  }).sort((a, b) => (b.lastAt ?? "").localeCompare(a.lastAt ?? ""));
+  return { ok: true as const, items, attempts: att.length };
+});

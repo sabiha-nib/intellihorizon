@@ -70,6 +70,8 @@ import { Route as PracticeChapterIdRouteImport } from './routes/practice.$chapte
 import { Route as PracticeReviewRouteImport } from './routes/practice.review'
 import { Route as QuizIndexRouteImport } from './routes/quiz.index'
 import { Route as QuizSetIdRouteImport } from './routes/quiz.$setId'
+import { Route as QuizBankRouteImport } from './routes/quiz.bank'
+import { Route as QuizMistakeBookRouteImport } from './routes/quiz.mistake-book'
 import { Route as SubjectsSubjectIdRouteImport } from './routes/subjects.$subjectId'
 import { Route as TutorIndexRouteImport } from './routes/tutor.index'
 import { Route as TutorThreadIdRouteImport } from './routes/tutor.$threadId'
@@ -384,6 +386,16 @@ const QuizSetIdRoute = QuizSetIdRouteImport.update({
   path: '/quiz/$setId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuizBankRoute = QuizBankRouteImport.update({
+  id: '/quiz/bank',
+  path: '/quiz/bank',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizMistakeBookRoute = QuizMistakeBookRouteImport.update({
+  id: '/quiz/mistake-book',
+  path: '/quiz/mistake-book',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubjectsSubjectIdRoute = SubjectsSubjectIdRouteImport.update({
   id: '/subjects/$subjectId',
   path: '/subjects/$subjectId',
@@ -484,6 +496,8 @@ export interface FileRoutesByFullPath {
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
+  '/quiz/bank': typeof QuizBankRoute
+  '/quiz/mistake-book': typeof QuizMistakeBookRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
   '/tutor/$threadId': typeof TutorThreadIdRoute
   '/docs/': typeof DocsIndexRoute
@@ -555,6 +569,8 @@ export interface FileRoutesByTo {
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
+  '/quiz/bank': typeof QuizBankRoute
+  '/quiz/mistake-book': typeof QuizMistakeBookRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
   '/tutor/$threadId': typeof TutorThreadIdRoute
   '/docs': typeof DocsIndexRoute
@@ -627,6 +643,8 @@ export interface FileRoutesById {
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
   '/quiz/$setId': typeof QuizSetIdRoute
+  '/quiz/bank': typeof QuizBankRoute
+  '/quiz/mistake-book': typeof QuizMistakeBookRoute
   '/subjects/$subjectId': typeof SubjectsSubjectIdRouteWithChildren
   '/tutor/$threadId': typeof TutorThreadIdRoute
   '/docs/': typeof DocsIndexRoute
@@ -700,6 +718,8 @@ export interface FileRouteTypes {
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
+    | '/quiz/bank'
+    | '/quiz/mistake-book'
     | '/subjects/$subjectId'
     | '/tutor/$threadId'
     | '/docs/'
@@ -771,6 +791,8 @@ export interface FileRouteTypes {
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
+    | '/quiz/bank'
+    | '/quiz/mistake-book'
     | '/subjects/$subjectId'
     | '/tutor/$threadId'
     | '/docs'
@@ -842,6 +864,8 @@ export interface FileRouteTypes {
     | '/practice/$chapterId'
     | '/practice/review'
     | '/quiz/$setId'
+    | '/quiz/bank'
+    | '/quiz/mistake-book'
     | '/subjects/$subjectId'
     | '/tutor/$threadId'
     | '/docs/'
@@ -914,6 +938,8 @@ export interface RootRouteChildren {
   PracticeChapterIdRoute: typeof PracticeChapterIdRoute
   PracticeReviewRoute: typeof PracticeReviewRoute
   QuizSetIdRoute: typeof QuizSetIdRoute
+  QuizBankRoute: typeof QuizBankRoute
+  QuizMistakeBookRoute: typeof QuizMistakeBookRoute
   SubjectsSubjectIdRoute: typeof SubjectsSubjectIdRouteWithChildren
   TutorThreadIdRoute: typeof TutorThreadIdRoute
   DocsIndexRoute: typeof DocsIndexRoute
@@ -1357,6 +1383,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizSetIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quiz/bank': {
+      id: '/quiz/bank'
+      path: '/quiz/bank'
+      fullPath: '/quiz/bank'
+      preLoaderRoute: typeof QuizBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz/mistake-book': {
+      id: '/quiz/mistake-book'
+      path: '/quiz/mistake-book'
+      fullPath: '/quiz/mistake-book'
+      preLoaderRoute: typeof QuizMistakeBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subjects/$subjectId': {
       id: '/subjects/$subjectId'
       path: '/subjects/$subjectId'
@@ -1485,6 +1525,8 @@ const rootRouteChildren: RootRouteChildren = {
   PracticeChapterIdRoute: PracticeChapterIdRoute,
   PracticeReviewRoute: PracticeReviewRoute,
   QuizSetIdRoute: QuizSetIdRoute,
+  QuizBankRoute: QuizBankRoute,
+  QuizMistakeBookRoute: QuizMistakeBookRoute,
   SubjectsSubjectIdRoute: SubjectsSubjectIdRouteWithChildren,
   TutorThreadIdRoute: TutorThreadIdRoute,
   DocsIndexRoute: DocsIndexRoute,
