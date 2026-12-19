@@ -1,3 +1,5 @@
+> **Update, 19 Dec 2026:** all five migrations below are now applied in production. A read-only check of `ih_migrations` shows 13 applied, and the latest is `20261210120000_bangla_medium_only.sql`. This plan is kept for the record.
+
 # Production migration plan (preparation only)
 
 **Status: NOT APPLIED. Nothing in this document has been run against production.** Each step needs the owner's

@@ -173,7 +173,7 @@ This list is read from the deployed source code, so it can't go out of date.
   s("roadmap", "tech", "Product roadmap", `
 | Horizon | Focus |
 |---|---|
-| Short term (0–3 months) | Apply pending database migrations, complete Class 6–8 text packs, pilot with judges |
+| Short term (0–3 months) | Complete Class 6–8 text packs, grow the reviewed question bank, pilot with judges |
 | Mid term (3–9 months) | Teacher and class views, school pilot, offline packs per chapter |
 | Long term (9+ months) | Other curricula and languages on the same curriculum layer |
 `),

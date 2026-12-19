@@ -88,7 +88,6 @@ The `/docs` page shows these figures live.
 | **Mistake Replay** | `/mistakes` | Revisit wrong answers with the verified answer and the named misconception. |
 | **KnowledgeMap** | `/knowledge-map` | Six node states, with the evidence and next step for each. |
 | **HorizonPath** | `/path` | A recommended route through chapters. |
-| **TopicWise** | server functions `listTopics` / `getTopic`, and the `knowledge-map` MCP server | Reviewed topics that report five separate signals, never blended. There is no dedicated student page yet. |
 | **FormulaVault** | `/formulas` | Checked formulas with page and provenance. |
 | **MemoryCards** | `/cards` | SM-2 flashcards. Definition cards quote the book verbatim. |
 | **SmartNotes** | `/notes` | Private notes. |
@@ -663,15 +662,16 @@ flowchart LR
 
 **Known limitations**, stated plainly:
 
-- **Pending migrations.** Five production database migrations are written but wait for owner approval. See the migration plan.
-- **Content depth.** The question bank (22 published questions), checked formulas and topics are still small. The OCR text packs for Classes 6–8 are in progress, and Mathematics OCR needs human correction.
+- **Migrations.** All 13 database migrations are applied in production. The latest is `20261210120000_bangla_medium_only.sql`, checked on 19 Dec 2026.
+- **Content depth.** The question bank (22 published questions, all Class 7 Mathematics), checked formulas, topics and concept links are still small. The OCR text packs for Classes 6–8 are in progress, and Mathematics OCR needs human correction.
 - **Load testing.** The app is sized for a pilot of hundreds of concurrent students, but it has not been load-tested beyond local runs.
 - **Rights.** NCTB's written permission to redistribute textbook text has not been received, so the repository stays private.
+- **Removed on purpose (13 Dec 2026):** the TopicWise and ConceptConnect student pages. Their data, the admin review tools and the topic evidence used by Learning Twin and ExamArena are kept.
 - **Not built:** teacher and class views, school licensing and billing, matching and multi-select question types.
 
 | Horizon | Focus |
 |---|---|
-| 0–3 months | Apply the pending migrations, finish the Class 6–8 text packs, pilot with judges |
+| 0–3 months | Finish the Class 6–8 text packs, grow the reviewed question bank beyond Class 7 Mathematics, pilot with judges |
 | 3–9 months | Teacher and class views, a school pilot, offline packs per chapter |
 | 9+ months | Other curricula and languages on the same curriculum layer |
 

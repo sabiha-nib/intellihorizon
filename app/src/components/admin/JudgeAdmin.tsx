@@ -16,7 +16,7 @@ export function JudgeAdmin() {
   return (
     <div className="space-y-4" data-testid="judge-admin">
       <h2 className="font-display text-xl font-bold">Judge demo access</h2>
-      <p className="max-w-prose text-sm text-ink-mid">Judges sign in at /judge (or on the normal sign-in page). The credential never expires. The first sign-in on a browser opens an isolated Class 7 Bangla Version student workspace; signing in again on that browser reopens it, and another browser gets its own. Workspaces are never deleted. Demo workspaces are students: they can't open admin pages or change credentials. Only the password's hash is stored. To revoke access, rotate the password, end judge sessions or turn judge access off.</p>
+      <p className="max-w-prose text-sm text-ink-mid">Judges sign in at /judge (or on the normal sign-in page). The credential never expires. The first sign-in on a browser opens an isolated Class 7 Bangla Medium student workspace; signing in again on that browser reopens it, and another browser gets its own. Workspaces are never deleted. Demo workspaces are students: they can't open admin pages or change credentials. Only the password's hash is stored. To revoke access, rotate the password, end judge sessions or turn judge access off.</p>
       {s.access ? (
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           <div><dt className="font-semibold">Username</dt><dd>{s.access.username}</dd></div>

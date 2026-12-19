@@ -43,7 +43,7 @@ await p.waitForURL(/\/dashboard/, { timeout: 20000 });
 await p.getByTestId("judge-welcome").waitFor({ timeout: 15000 });
 check("judge lands on the dashboard with a welcome", true);
 const chips = await p.getByTestId("judge-curriculum").innerText();
-check("active curriculum shown: Class 7 · NCTB · Bangla Version", /Class 7/.test(chips) && /NCTB/.test(chips) && /Bangla Version/.test(chips), chips);
+check("active curriculum shown: Class 7 · NCTB · Bangla Medium", /Class 7/.test(chips) && /NCTB/.test(chips) && /Bangla Medium/.test(chips), chips);
 const u1 = sql("SELECT u.id, u.role, u.is_demo, p.grade, p.curriculum FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.is_demo = 1 ORDER BY u.created_at DESC LIMIT 1")[0];
 check("the workspace is a student, demo, Class 7, Bangla Version", u1.role === "student" && u1.is_demo === 1 && u1.grade === 7 && u1.curriculum === "nctb-bangla", JSON.stringify(u1));
 check("no onboarding or setup is asked of the judge", !/Choose your class|Owner code|API key/i.test(await p.locator("#main").innerText()));
