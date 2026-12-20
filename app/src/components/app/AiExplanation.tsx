@@ -59,7 +59,6 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
       {ai.situation && ai.situation in SITUATION_LABEL && (
         <p className="ih-tutor-kind" data-testid="tutor-situation" data-situation={ai.situation}>IntelliTutor · {t(SITUATION_LABEL[ai.situation as SituationId])}</p>
       )}
-      <p className="ih-ai-note text-xs font-semibold text-ink-mid">{ai.general ? tx("AI explanation from general knowledge, not from your textbook", "এআই ব্যাখ্যা, সাধারণ জ্ঞান থেকে, তোমার পাঠ্যবই থেকে নয়") : tx("AI explanation, built from the textbook text below", "এআই ব্যাখ্যা, নিচের পাঠ্যবইয়ের লেখা থেকে তৈরি")}</p>
       <ol className="ih-blk-list space-y-3">
         {ai.blocks.map((b, i) => (
           <li key={i} className={`ih-blk ih-blk--${b.role}`} data-role={b.role}>
@@ -69,8 +68,6 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
               {b.title
                 ? <span className={b.role === "direct" && /^(উত্তর|answer)\s*[:：]/i.test(b.title) ? "ih-blk-answer" : "ih-blk-title"}><RichText text={b.title} /></span>
                 : <span className="text-sm font-semibold">{t(ROLE[b.role])}</span>}
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BASIS[b.basis].cls}`}>{t(BASIS[b.basis].label)}{(b.basis === "textbook" || b.basis === "derived") && b.cites.some((c) => { const e = excerpts.find((x) => x.source.passageId === c); return e && !isReviewed(e.source.extraction); }) ? tx(" · unreviewed scanned text", " · যাচাই-না-করা স্ক্যান করা লেখা") : ""}</span>
-              {b.cites.filter((c) => sourceNo(c) > 0).map((c) => <span key={c} className="text-[11px] font-semibold text-ink-mid">{tx(`Source ${sourceNo(c)}`, `উৎস ${sourceNo(c)}`)}</span>)}
             </div>
             {b.role === "part" && <p className="ih-blk-uttor">{/[\u0980-\u09FF]/.test(b.title ?? b.text) ? "উত্তর:" : "Answer:"}</p>}
             <RichText className="text-[15px] leading-relaxed" text={b.text} />
@@ -79,33 +76,18 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
         ))}
       </ol>
       {ai.aids && ai.aids.length > 0 && <StudyAids aids={ai.aids} sourceNo={sourceNo} />}
-      {ai.quotes.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-sm font-semibold">{tx("Exact words from your book", "তোমার বইয়ের হুবহু কথা")}</p>
-          {ai.quotes.map((q, i) => {
-            const e = excerpts.find((x) => x.source.passageId === q.passageId);
-            return (
-              <blockquote key={i} lang={e?.source.language} className="border-l-[3px] border-thread pl-3 text-[15px] leading-relaxed">
-                “{q.text}”
-                {e && <span className="mt-0.5 block text-xs text-ink-mid">{tx(`Source ${sourceNo(q.passageId)}: ${e.source.title}${e.source.printedPage ? `, printed page ${e.source.printedPage}` : ""}`, `উৎস ${sourceNo(q.passageId)}: ${e.source.title}${e.source.printedPage ? `, ছাপা পৃষ্ঠা ${e.source.printedPage}` : ""}`)}</span>}
-              </blockquote>
-            );
-          })}
-        </div>
-      )}
-      <SpeakButton lang={lang === "en" ? "en" : "bn"} parts={ai.blocks.map((b) => `${t(BASIS[b.basis].label)}. ${b.title ?? t(ROLE[b.role])}: ${b.text.replace(/\$|\*\*/g, "")}`)} />
-      {!ai.general && <SourceQualityNote excerpts={excerpts} />}
+      <SpeakButton lang={lang === "en" ? "en" : "bn"} parts={ai.blocks.map((b) => `${b.title ?? t(ROLE[b.role])}: ${b.text.replace(/\$|\*\*/g, "")}`)} />
       {ai.orchestration && <HowChecked o={ai.orchestration} />}
-      {ai.general && <p className="text-xs text-ink-low">{tx("No textbook passage was used. A second AI model checked it for mistakes where one was available; check with your teacher too.", "কোনো পাঠ্যবইয়ের অংশ ব্যবহার হয়নি। সম্ভব হলে আরেকটি এআই মডেল ভুল আছে কি না দেখেছে; শিক্ষকের কাছেও মিলিয়ে নিয়ো।")}</p>}
-      {!ai.general && <p className="text-xs text-ink-low">{tx("Written by an AI model from the sources listed below. Labels show what comes from your book and what doesn't. Check with your teacher if something seems wrong.", "নিচের উৎসগুলো থেকে একটি এআই মডেল লিখেছে। কোনটি বই থেকে আর কোনটি নয়, লেবেলে দেখানো আছে। কিছু ভুল মনে হলে শিক্ষককে জিজ্ঞেস করো।")}</p>}
+      {ai.web && ai.web.length > 0 && <WebResearch links={ai.web} />}
+      <p className="text-xs text-ink-low">{tx("IntelliTutor can make mistakes. If something seems wrong, check with your teacher.", "ইন্টেলিটিউটর ভুল করতে পারে। কিছু ভুল মনে হলে শিক্ষকের কাছে মিলিয়ে নিয়ো।")}</p>
     </section>
   );
 }
 
 const LEVEL: Record<OrchestrationInfo["assurance"]["level"], { label: L; cls: string }> = {
-  checked_twice: { label: { en: "Checked against the textbook text shown below and by a second, independent AI model", bn: "নিচে দেখানো পাঠ্যবইয়ের লেখার সঙ্গে এবং আরেকটি স্বাধীন এআই মডেল দিয়ে যাচাই করা" }, cls: "text-mint" },
-  checked: { label: { en: "Checked against the textbook text shown below", bn: "নিচে দেখানো পাঠ্যবইয়ের লেখার সঙ্গে যাচাই করা" }, cls: "text-brand-deep" },
-  limited: { label: { en: "Checked against the textbook text shown below, with limits (see below)", bn: "নিচে দেখানো পাঠ্যবইয়ের লেখার সঙ্গে যাচাই করা, কিছু সীমাবদ্ধতাসহ (নিচে দেখো)" }, cls: "text-amber" },
+  checked_twice: { label: { en: "Checked against your textbook and by a second, independent AI model", bn: "তোমার পাঠ্যবই এবং আরেকটি স্বাধীন এআই মডেল দিয়ে যাচাই করা" }, cls: "text-mint" },
+  checked: { label: { en: "Checked against your textbook", bn: "তোমার পাঠ্যবইয়ের সঙ্গে যাচাই করা" }, cls: "text-brand-deep" },
+  limited: { label: { en: "How this answer was checked", bn: "উত্তরটি কীভাবে যাচাই করা হয়েছে" }, cls: "text-amber" },
 };
 const ROLE_LINE: Record<OrchestrationInfo["calls"][number]["role"], (n: string, ok: boolean) => L> = {
   author: (n) => ({ en: `Written by ${n}`, bn: `লিখেছে ${n}` }),
@@ -124,13 +106,13 @@ function HowChecked({ o }: { o: OrchestrationInfo }) {
       <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-mid">
         {o.calls.map((c, i) => <li key={i} data-role={c.role} data-provider={c.provider}>{t(ROLE_LINE[c.role](c.label, c.ok))}</li>)}
         {o.assurance.reasons.includes("no_textbook_passage")
-          ? <li>{tx("No textbook passage covered this question, so nothing here is labelled as from your book.", "কোনো পাঠ্যবইয়ের অংশ এই প্রশ্ন ধরে না, তাই এখানে কিছুই বই থেকে বলে দেখানো হয়নি।")}</li>
-          : <li>{tx("Every citation and quotation was matched against the retrieved textbook text.", "প্রতিটি উৎসনির্দেশ ও উদ্ধৃতি খুঁজে পাওয়া পাঠ্যবইয়ের লেখার সঙ্গে মেলানো হয়েছে।")}</li>}
+          ? <li>{tx("Your textbook doesn't cover this question, so the tutor explained it from general knowledge.", "তোমার পাঠ্যবইয়ে এই প্রশ্নটি নেই, তাই টিউটর সাধারণ জ্ঞান থেকে বুঝিয়েছে।")}</li>
+          : <li>{tx("The tutor read the matching part of your textbook and its answer was checked against it.", "টিউটর তোমার পাঠ্যবইয়ের মিলে যাওয়া অংশ পড়েছে, আর উত্তরটি তার সঙ্গে মিলিয়ে দেখা হয়েছে।")}</li>}
         {o.assurance.reasons.includes("corrected") && <li>{tx("The first draft was found to contain a factual mistake, so it was rewritten by the checking model and checked again.", "প্রথম খসড়ায় তথ্যগত ভুল পাওয়া গিয়েছিল, তাই যাচাইকারী মডেল এটি আবার লিখেছে এবং আবার যাচাই করা হয়েছে।")}</li>}
         {o.assurance.reasons.includes("fact_checked") && <li>{tx("A second, independent AI model checked it for factual mistakes; anything it found wrong was removed.", "আরেকটি স্বাধীন এআই মডেল তথ্যগত ভুল আছে কি না দেখেছে; ভুল পাওয়া অংশ বাদ দেওয়া হয়েছে।")}</li>}
         {o.arithmeticChecked && <li>{tx("Every calculation was recalculated exactly by the app, not by a model.", "প্রতিটি হিসাব অ্যাপ নিজে হুবহু আবার কষেছে, কোনো মডেল নয়।")}</li>}
         {o.removed > 0 && <li>{tx(`${o.removed} part(s) were removed because they failed a check.`, `যাচাইয়ে টেকেনি বলে ${o.removed}টি অংশ বাদ দেওয়া হয়েছে।`)}</li>}
-        {o.downgraded > 0 && <li>{tx(`${o.downgraded} part(s) are no longer labelled as from your book.`, `${o.downgraded}টি অংশকে আর বই থেকে বলে দেখানো হচ্ছে না।`)}</li>}
+        {o.downgraded > 0 && <li>{tx(`${o.downgraded} part(s) go beyond your textbook and are general knowledge.`, `${o.downgraded}টি অংশ তোমার পাঠ্যবইয়ের বাইরের সাধারণ জ্ঞান।`)}</li>}
         {o.assurance.reasons.includes("partial_evidence") && <li>{tx("Your textbook text only partly covers this question.", "তোমার বইয়ের লেখা এই প্রশ্নের শুধু একাংশ জুড়ে আছে।")}</li>}
         {o.economy && <li>{tx("The second check was skipped to stay within today's AI budget.", "আজকের এআই বাজেটের মধ্যে থাকতে দ্বিতীয় যাচাই বাদ দেওয়া হয়েছে।")}</li>}
         <li>{tx("Agreement between AI models is never treated as proof; only your textbook is.", "এআই মডেলগুলো একমত হলেই তা প্রমাণ ধরা হয় না; প্রমাণ শুধু তোমার পাঠ্যবই।")}</li>
@@ -150,4 +132,19 @@ function SourceQualityNote({ excerpts }: { excerpts: Excerpt[] }) {
       ? tx(`Textbook text: ${q.total === 1 ? "this passage was" : `all ${q.total} passages were`} read from scanned pages by OCR and haven't been reviewed by a person yet. A letter or word may be misread; check your printed book.`, `পাঠ্যবইয়ের লেখা: ${q.total === 1 ? "অংশটি" : `${q.total}টি অংশই`} স্ক্যান করা পৃষ্ঠা থেকে ওসিআর দিয়ে পড়া, এখনো কোনো মানুষ যাচাই করেননি। কোনো অক্ষর বা শব্দ ভুল পড়া হতে পারে; ছাপা বই দেখে নাও।`)
       : tx(`Textbook text: ${q.reviewed} of ${q.total} passages were checked against the printed page; ${q.unreviewed} ${q.unreviewed === 1 ? "is" : "are"} unreviewed OCR text. Check your printed book.`, `পাঠ্যবইয়ের লেখা: ${q.total}টির মধ্যে ${q.reviewed}টি ছাপা পৃষ্ঠার সঙ্গে মেলানো; ${q.unreviewed}টি যাচাই-না-করা ওসিআর লেখা। ছাপা বই দেখে নাও।`);
   return <p className={`rounded-[12px] px-3 py-2 text-xs ${q.kind === "all_reviewed" ? "bg-mint-soft" : "bg-amber-soft"}`} data-testid="source-quality" data-quality={q.kind}>{text}</p>;
+}
+
+/** The web pages the tutor read while researching this answer. Shown as links; their text is never pasted in. */
+function WebResearch({ links }: { links: { title: string; url: string }[] }) {
+  const { tx } = useLearner();
+  return (
+    <details className="ih-web-research" data-testid="web-research">
+      <summary>{tx(`Also researched on the web (${links.length})`, `ওয়েবেও খোঁজা হয়েছে (${links.length})`)}</summary>
+      <ul>
+        {links.map((l) => (
+          <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer nofollow">{l.title || new URL(l.url).hostname}</a></li>
+        ))}
+      </ul>
+    </details>
+  );
 }

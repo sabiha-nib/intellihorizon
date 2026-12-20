@@ -13,6 +13,7 @@ import { PERSONA_IDS, STYLE_AID, STYLE_IDS, STYLE_PROMPT, guideQuestions, styleT
 import { LESSONS as CHAPTER_LESSONS } from "../learning/lessons";
 import { learnerContext } from "../learning/context.server";
 import { type Understood, explain, explainGeneral, understandQuery } from "../ai/explain.server";
+import { webResearch, webResearchEnabled } from "../ai/web-research.server";
 import { banglishTerms } from "../tutor/banglish";
 import { embedConfig, rrf } from "../ai/provider";
 import { semanticSearch } from "../curriculum/semantic.server";
@@ -285,6 +286,19 @@ export const ask = createServerFn({ method: "POST" })
           }
         }
       }
+      // Weak match: the words found only part of the question. Search by meaning: let the model say what the student is
+      // asking about in textbook terms, then search the whole subject with those terms and keep whichever covers more.
+      if (r.excerpts.length && r.bestCoverage < 0.6 && r.booksInScope > 0 && !understood) {
+        understood = await understandQuery(g.DB, bindings() as unknown as Record<string, string | undefined>, { userId: g.me.id, question, grade: student.grade ?? 7, subject: ctx.subjectId, previous: prev?.question ?? null, deadlineAt });
+        if (understood) {
+          const kw = [...understood.keywordsBn, ...understood.keywordsEn];
+          const t4 = [...new Set(kw.flatMap((x) => queryTerms(x)))].slice(0, 12);
+          if (t4.length) {
+            const r4 = await retrieve(g.DB, { ...scope, chapterId: null }, t4);
+            if (r4.excerpts.length && r4.bestCoverage > r.bestCoverage) { r = r4; terms = t4; broadened = broadened || !!scope.chapterId; rewrite = { from: "understood", matched: [], searched: kw }; }
+          }
+        }
+      }
       base.broadened = broadened;
       // Remember the words that actually found the passages (after Banglish or cross-language rewriting) for follow-ups.
       if (r.excerpts.length) base.terms = terms;
@@ -393,28 +407,36 @@ export const ask = createServerFn({ method: "POST" })
       // the student still gets the retrieved passages; nothing is generated without sources.
       let ai: TutorPayload["ai"];
       if (found && status !== "ambiguous") {
-        const learner = await learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" });
+        const env = bindings() as unknown as Record<string, string | undefined>;
+        const [learner, research] = await Promise.all([
+          learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" }),
+          webResearchEnabled(env) ? webResearch(env, { question: understood?.english || question, grade: student.grade ?? 7, lang: explainLang, deadlineAt }).catch(() => null) : Promise.resolve(null),
+        ]);
         const pa = prev?.payload?.ai;
         const previous = prev ? { question: prev.question, tutorSaid: pa?.blocks.find((b) => b.role === "direct")?.text ?? null, tutorAsked: pa?.blocks.find((b) => b.role === "check")?.text ?? null } : null;
         ai = await explain(g.DB, bindings() as unknown as Record<string, string | undefined>, {
           userId: g.me.id, question, persona: data.persona, lang: explainLang, excerpts: r.excerpts, learner, evidence: status === "partial" ? "partial" : "sufficient",
           style: data.style ? STYLE_PROMPT[data.style] : null, aids: data.style && STYLE_AID[data.style] ? [STYLE_AID[data.style]!] : [], socratic: (data.persona === "socratic" && data.style !== "direct") || data.style === "questions", previous, subjectKey: ctx.subjectId,
-          deadlineAt, understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null,
+          deadlineAt, understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null, research,
         });
         // The passages found don't answer it (e.g. they only mention the topic): teach from general knowledge, labelled.
         if (ai.status === "insufficient") ai = await explainGeneral(g.DB, bindings() as unknown as Record<string, string | undefined>, {
           userId: g.me.id, question, persona: data.persona, lang: explainLang, learner, style: data.style ? STYLE_PROMPT[data.style] : null, previous, subjectKey: ctx.subjectId, deadlineAt,
-          understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null,
+          understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null, research,
         });
       } else if ((status === "not_found" || status === "no_books") && (!understood || understood.academic)) {
         // Case C: nothing in the books (or no books for this class/version yet), but an academic question: teach it from
         // general knowledge, clearly labelled, never presented as textbook content. Retrieval is evidence, not a gate.
-        const learner = await learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" });
+        const env = bindings() as unknown as Record<string, string | undefined>;
+        const [learner, research] = await Promise.all([
+          learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" }),
+          webResearchEnabled(env) ? webResearch(env, { question: understood?.english || question, grade: student.grade ?? 7, lang: explainLang, deadlineAt }).catch(() => null) : Promise.resolve(null),
+        ]);
         const pa = prev?.payload?.ai;
         const previous = prev ? { question: prev.question, tutorSaid: pa?.blocks.find((b) => b.role === "direct")?.text ?? null, tutorAsked: pa?.blocks.find((b) => b.role === "check")?.text ?? null } : null;
         ai = await explainGeneral(g.DB, bindings() as unknown as Record<string, string | undefined>, {
           userId: g.me.id, question, persona: data.persona, lang: explainLang, learner, style: data.style ? STYLE_PROMPT[data.style] : null, previous, subjectKey: ctx.subjectId, deadlineAt,
-          understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null,
+          understood: understood ? (explainLang === "en" ? understood.english : understood.bangla) : null, research,
         });
       }
       payload = {

@@ -25,6 +25,8 @@ export type AiExplanation = {
   status: "ok" | "insufficient" | "not_configured" | "unavailable" | "rejected" | "limit" | "disputed";
   provider?: string;
   model?: string;
+  /** Web pages read while researching (Google Search grounding), shown as links only. */
+  web?: { title: string; url: string }[];
   blocks: AiBlock[];
   quotes: AiQuote[];
   /** True when no textbook passage covered the question and this is a general-knowledge explanation. */

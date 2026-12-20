@@ -100,6 +100,26 @@ function Chip({ children, onClick, to, params, search }: { children: ReactNode; 
 }
 
 /** One line saying exactly which subject and book were searched, and why. */
+/** What the tutor did before answering: read the student's book (by meaning) and, when useful, researched the web. */
+function ResearchLine({ p }: { p: TutorPayload }) {
+  const { t, tx } = useLearner();
+  const sid = p.subject?.subjectId ?? p.scope.subjectKey ?? p.excerpts[0]?.source.subjectKey ?? null;
+  const subj = sid ? subjectById(sid) : null;
+  const chapter = p.excerpts[0]?.source.chapter?.title ?? null;
+  const web = p.ai?.web?.length ?? 0;
+  const read = p.excerpts.length > 0 && !p.ai?.general;
+  return (
+    <p className="ih-research-line" data-testid="research-line">
+      <span className="ih-research-dot" aria-hidden="true" />
+      {read
+        ? tx(`Read your ${subj ? t(subj.label) : "textbook"}${chapter ? ` (${chapter})` : ""}`, `তোমার ${subj ? t(subj.label) : "পাঠ্যবই"}${chapter ? ` (${chapter})` : ""} পড়ে`)
+        : tx("Thought it through", "ভেবে দেখে")}
+      {web > 0 ? tx(` and researched ${web} web source${web > 1 ? "s" : ""}`, ` এবং ওয়েবে ${web}টি উৎস খুঁজে`) : ""}
+      {tx("", " বুঝিয়ে দিচ্ছি")}
+    </p>
+  );
+}
+
 function ScopeLine({ p }: { p: TutorPayload }) {
   const { t, tx } = useLearner();
   const sid = p.subject?.subjectId ?? p.scope.subjectKey ?? null;
@@ -186,6 +206,8 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
     : LEAD[p.status] ?? LEAD.needs_context;
   const teach = p.teach;
   const found = p.status === "grounded" || p.status === "partial";
+  // When the tutor has written its answer, it speaks as a teacher: the book was read, not pasted.
+  const answered = p.ai?.status === "ok" && p.ai.blocks.length > 0;
   const say = (l: L) => (teach?.lang ? l[teach.lang] : t(l));
   const folded = !!teach?.guide && found && !open;
   const bookLang = p.excerpts[0]?.source.language;
@@ -199,29 +221,29 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
     : null;
   return (
     <div className="space-y-4">
-      {p.status !== "needs_context" && <ScopeLine p={p} />}
+      {p.status !== "needs_context" && (answered ? <ResearchLine p={p} /> : <ScopeLine p={p} />)}
       {teach && found && PERSONAS[teach.persona as PersonaId] && (
         <p className="text-xs font-semibold text-ink-mid">{say(PERSONAS[teach.persona as PersonaId].name)}{teach.style && STYLES[teach.style as StyleId] ? `: ${say(STYLES[teach.style as StyleId])}` : ""}</p>
       )}
-      <p className="text-[16px] leading-relaxed">{say(lead)}</p>
-      {teach?.lang && found && bookLang && bookLang !== teach.lang && (
+      {!answered && <p className="text-[16px] leading-relaxed">{say(lead)}</p>}
+      {!answered && teach?.lang && found && bookLang && bookLang !== teach.lang && (
         <p className="text-sm text-ink-mid">{teach.lang === "en" ? "The passage below stays in the book's own language. IntelliHorizon doesn't translate textbook text, because a translation is not the official book." : "নিচের অংশটি বইয়ের নিজের ভাষাতেই আছে। ইন্টেলিহরাইজন পাঠ্যবইয়ের লেখা অনুবাদ করে না, কারণ অনুবাদ মূল বই নয়।"}</p>
       )}
       {teach?.guide && found && (
         <div className="rounded-[14px] bg-thread/10 p-3.5">
           <p className="text-sm font-semibold">{say({ en: "Think first", bn: "আগে ভাবো" })}</p>
           <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-[15px]">{teach.guide.map((q, i) => <li key={i}>{say(q)}</li>)}</ol>
-          {!open && <button type="button" onClick={() => setOpen(true)} className="mt-3 h-10 rounded-full bg-brand px-4 text-sm font-semibold text-sheet">{say({ en: "I've thought about it. Show the passage", bn: "ভেবেছি। অংশটি দেখাও" })}</button>}
+          {!open && <button type="button" onClick={() => setOpen(true)} className="mt-3 h-10 rounded-full bg-brand px-4 text-sm font-semibold text-sheet">{say(answered ? { en: "I've thought about it. Show the answer", bn: "ভেবেছি। উত্তরটি দেখাও" } : { en: "I've thought about it. Show the passage", bn: "ভেবেছি। অংশটি দেখাও" })}</button>}
         </div>
       )}
-      {teach?.steps && (
+      {teach?.steps && !answered && (
         <div className="rounded-[14px] border border-ink-low/15 bg-sheet p-3.5">
           <p className="text-sm font-semibold">{say({ en: "Step by step", bn: "ধাপে ধাপে" })}</p>
           <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-[15px] leading-relaxed">{teach.steps.steps.map((x, i) => <li key={i}>{say(x)}</li>)}</ol>
           <p className="mt-2 text-xs text-ink-low">{say({ en: `IntelliHorizon's explanation, checked against pages ${teach.steps.pages} of your book. It is not the textbook's wording.`, bn: `ইন্টেলিহরাইজনের ব্যাখ্যা, তোমার বইয়ের ${teach.steps.pages} পৃষ্ঠার সঙ্গে মেলানো। এটি পাঠ্যবইয়ের ভাষা নয়।` })}</p>
         </div>
       )}
-      {teach && teach.steps === null && found && (
+      {teach && teach.steps === null && found && !answered && (
         <p className="text-sm text-ink-mid">{say({ en: "A checked step-by-step walkthrough hasn't been written for this chapter yet, so I'm showing the passage only.", bn: "এই অধ্যায়ের জন্য যাচাই করা ধাপে ধাপে ব্যাখ্যা এখনো লেখা হয়নি, তাই শুধু অংশটি দেখাচ্ছি।" })}</p>
       )}
       {noBooksWhy && <p className="text-sm text-ink-mid">{noBooksWhy}</p>}
@@ -230,7 +252,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
           {p.choices.map((c) => <Chip key={c.subjectId} onClick={onAskInSubject ? () => onAskInSubject(c.subjectId) : undefined} to={onAskInSubject ? undefined : "/tutor"} search={onAskInSubject ? undefined : { subject: c.subjectId }}>{t(subjectById(c.subjectId)?.label ?? { en: c.name, bn: c.name })}</Chip>)}
         </div>
       )}
-      {p.rewrite && (
+      {p.rewrite && !answered && (
         <p className="rounded-[12px] bg-lilac px-3 py-2 text-sm" data-testid="rewrite">{p.rewrite.from === "banglish" || p.rewrite.from === "understood" ? tx(`Searched your books for: ${p.rewrite.searched.join(", ")}.`, `বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`) : p.rewrite.from === "en" ? tx(`You asked in English and your book is in Bangla, so I searched it for: ${p.rewrite.searched.join(", ")} (from "${p.rewrite.matched.join(", ")}").`, `তুমি ইংরেজিতে জিজ্ঞেস করেছ আর তোমার বই বাংলায়, তাই বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`) : tx(`I searched the English book for: ${p.rewrite.searched.join(", ")}.`, `ইংরেজি বইয়ে খুঁজেছি: ${p.rewrite.searched.join(", ")}।`)}</p>
       )}
       {p.followUp && <p className="text-xs text-ink-mid">{tx("Continuing from your previous question.", "তোমার আগের প্রশ্নের ধারাবাহিকতায়।")}</p>}
@@ -248,7 +270,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
       )}
       {p.ai && (found || generalAi) && !folded && <AiExplanation ai={p.ai} excerpts={p.excerpts} lang={p.language?.explanation ?? null} />}
       {p.broadened && <p className="text-xs text-ink-mid">{tx("The chapter you chose doesn't cover this, so I looked in the rest of the subject.", "তোমার বাছাই করা অধ্যায়ে এটি নেই, তাই বিষয়ের অন্য অধ্যায়েও খুঁজেছি।")}</p>}
-      {found && !folded && (
+      {found && !folded && !answered && (
         <TrustLine p={p} />
       )}
       {found && !folded && !p.ai?.blocks.length && p.excerpts.length > 0 && !readOnly && (
@@ -260,7 +282,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
           <Link to="/tutor" search={{ subject: mentioned.id }} className="font-semibold underline decoration-dashed underline-offset-4">{tx(`Ask in ${mentioned.label.en}`, `${mentioned.label.bn}-এ জিজ্ঞেস করো`)}</Link>
         </p>
       )}
-      {!folded && p.excerpts.map((e, i) => (
+      {!folded && !answered && p.excerpts.map((e, i) => (
         <figure key={e.source.passageId} className="rounded-[18px] border border-ink-low/15 bg-sheet p-4">
           <blockquote lang={e.source.language} className="border-l-[3px] border-thread pl-3.5 text-[16px] leading-[1.75] text-ink">
             <Highlight text={e.text} terms={p.terms} />
@@ -274,7 +296,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
           </div>}
         </figure>
       ))}
-      {found && !folded ? <p className="text-sm text-ink-mid">{say(INTENT_HINT[p.intent] ?? INTENT_HINT.general)}</p> : null}
+      {found && !folded && !answered ? <p className="text-sm text-ink-mid">{say(INTENT_HINT[p.intent] ?? INTENT_HINT.general)}</p> : null}
       {teach?.exam && found && (
         <div className="rounded-[14px] border border-ink-low/15 bg-sheet p-3.5">
           <p className="text-sm font-semibold">{say({ en: "For your exam preparation", bn: "পরীক্ষার প্রস্তুতির জন্য" })}</p>
@@ -283,8 +305,8 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
               <p className="mt-1 text-sm text-ink-mid">{say({ en: "This chapter's learning outcomes, as printed in your book:", bn: "তোমার বইয়ে ছাপা এই অধ্যায়ের শিখনফল:" })}</p>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[15px]" lang={bookLang}>{teach.exam.objectives.map((o, i) => <li key={i}>{o.text}</li>)}</ul>
             </>
-          ) : <p className="mt-1 text-sm text-ink-mid">{say({ en: "This chapter's learning outcomes haven't been entered and checked yet.", bn: "এই অধ্যায়ের শিখনফল এখনো যোগ ও যাচাই হয়নি।" })}</p>}
-          <p className="mt-2 text-sm text-ink-mid">{teach.exam.exercises > 0 ? say({ en: `${teach.exam.exercises} questions from the textbook's own exercises are ready to practise. These are textbook exercises, not past exam papers.`, bn: `পাঠ্যবইয়ের অনুশীলনী থেকে ${teach.exam.exercises}টি প্রশ্ন অনুশীলনের জন্য প্রস্তুত। এগুলো বইয়ের অনুশীলনী, বিগত পরীক্ষার প্রশ্ন নয়।` }) : say({ en: "No textbook exercise questions have been checked for this chapter yet.", bn: "এই অধ্যায়ের পাঠ্যবইয়ের অনুশীলনী এখনো যাচাই হয়নি।" })}</p>
+          ) : null}
+          <p className="mt-2 text-sm text-ink-mid">{teach.exam.exercises > 0 ? say({ en: `${teach.exam.exercises} questions from the textbook's own exercises are ready to practise. These are textbook exercises, not past exam papers.`, bn: `পাঠ্যবইয়ের অনুশীলনী থেকে ${teach.exam.exercises}টি প্রশ্ন অনুশীলনের জন্য প্রস্তুত। এগুলো বইয়ের অনুশীলনী, বিগত পরীক্ষার প্রশ্ন নয়।` }) : say({ en: "Ask me for practice questions on this chapter and I'll set some for you.", bn: "এই অধ্যায়ের অনুশীলনী প্রশ্ন চাইলে আমাকে বলো, আমি দিয়ে দেব।" })}</p>
         </div>
       )}
       {teach && "challenge" in teach && found && (
@@ -298,7 +320,6 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
       {(p.status === "not_found" || p.status === "partial") && !generalAi && !(p.ai?.status === "ok") && (
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink-mid">
           <li>{tx("Choose the chapter you're studying so I search the right pages.", "যে অধ্যায় পড়ছ সেটি বেছে নাও, যাতে ঠিক পৃষ্ঠাগুলোতে খুঁজি।")}</li>
-          <li>{tx("Use the exact word your textbook uses (Bangla or English, matching your book).", "পাঠ্যবইয়ে যে শব্দ আছে হুবহু সেটি লেখো (তোমার বইয়ের ভাষায়)।")}</li>
           <li>{tx("Ask a narrower question, for example about one word or one step.", "আরও নির্দিষ্ট প্রশ্ন করো, যেমন একটি শব্দ বা একটি ধাপ নিয়ে।")}</li>
           <li>{tx("Ask your teacher: the textbook text available here doesn't cover this yet.", "শিক্ষককে জিজ্ঞেস করো: এখানে থাকা পাঠ্যবইয়ের লেখা এখনো এটি ধরে না।")}</li>
         </ul>

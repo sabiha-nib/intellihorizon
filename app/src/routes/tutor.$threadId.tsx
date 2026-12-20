@@ -134,7 +134,7 @@ function Thread() {
               </div>
             )}
             <Composer onSend={(text) => send(text)} busy={pending !== null} placeholder={tx("Ask a follow-up…", "পরের প্রশ্ন করো…")} />
-            <p className="ih-tutor-disclaimer">{tx("Answers say what comes from your textbook and what is general knowledge. Check important facts with your book or teacher.", "উত্তরে কোনটি পাঠ্যবই থেকে আর কোনটি সাধারণ জ্ঞান তা বলা থাকে। গুরুত্বপূর্ণ তথ্য বই বা শিক্ষকের সঙ্গে মিলিয়ে নাও।")}</p>
+            <p className="ih-tutor-disclaimer">{tx("IntelliTutor can make mistakes. Check important things with your teacher.", "ইন্টেলিটিউটর ভুল করতে পারে। গুরুত্বপূর্ণ বিষয় শিক্ষকের সঙ্গে মিলিয়ে নাও।")}</p>
           </>
         }
       >

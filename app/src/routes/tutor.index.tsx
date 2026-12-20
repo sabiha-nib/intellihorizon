@@ -1,4 +1,4 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { call, msg } from "../components/auth/messages";
@@ -11,15 +11,10 @@ import { ask } from "../lib/api/tutor.functions";
 import { useLearner } from "../lib/store";
 import { TutorWorkspace } from "../components/app/TutorWorkspace";
 import { HeroPic } from "../components/universe/HeroPic";
-import { ModulePic, SubjectPic } from "../components/universe/ModulePics";
+import { ModulePic } from "../components/universe/ModulePics";
 
 /** A suggested question and the subject picture shown beside it. */
-type Starter = [question: string, subjectId: string];
-const SUGGEST_7: Starter[] = [["ধারাবাহিক অনুপাত কাকে বলে?", "mathematics"], ["সমানুপাত কী? একটি উদাহরণ দাও।", "mathematics"], ["বহুরাশিক অনুপাত কীভাবে লিখতে হয়?", "mathematics"], ["What is a ratio? Explain with an example.", "mathematics"], ["৫০০ টাকার ২০% কত?", "mathematics"]];
-const SUGGEST_6: Starter[] = [["গ্রাফিতি কাকে বলে?", "bangla-1st"], ["আঞ্চলিক ভাষা কাকে বলে?", "bangla-2nd"], ["কোষ কাকে বলে?", "science"], ["What are countable nouns?", "english-2nd"], ["সমাজ কাকে বলে?", "bgs"]];
 // Classes 9-10: each answer is in the owner-supplied books (checked against their OCR text: Physics p. 34, ICT p. 23, Bangla grammar p. 9, English For Today p. 199).
-const SUGGEST_910: Starter[] = [["স্থিতি ও গতি কাকে বলে?", "physics"], ["সাইবার জগৎ কাকে বলে?", "ict"], ["বাগ্‌যন্ত্রের প্রত্যঙ্গ কোনগুলো?", "bangla-2nd"], ["What is graffiti?", "english-1st"]];
-const SUGGEST_8: Starter[] = [["মিয়োসিস কোষ বিভাজন কাকে বলে?", "science"], ["বংশগতির জনক কাকে বলা হয়?", "science"], ["গ্রন্থাগার কাকে বলে?", "bangla-1st"], ["What is an intransitive verb?", "english-2nd"], ["সমাস কাকে বলে?", "bangla-2nd"]];
 
 export const Route = createFileRoute("/tutor/")({
   validateSearch: (s: Record<string, unknown>): { subject?: SubjectId; book?: string; chapter?: string; q?: string; settings?: 1 } => ({
@@ -75,7 +70,7 @@ function TutorHome() {
           <>
             {err && <p className="text-sm font-medium text-again" role="alert">{err === "rate_limited" ? tx("You've asked a lot in a short time. Take a short break and try again.", "অল্প সময়ে অনেক প্রশ্ন হয়েছে। একটু বিরতি নিয়ে আবার চেষ্টা করো।") : t(msg(err) ?? msg("unknown")!)}</p>}
             <Composer key={search.q ?? ""} onSend={send} busy={busy} autoFocus initial={search.q ?? ""} />
-            <p className="ih-tutor-disclaimer">{tx("Answers say what comes from your textbook and what is general knowledge.", "উত্তরে কোনটি পাঠ্যবই থেকে আর কোনটি সাধারণ জ্ঞান তা বলা থাকে।")}</p>
+            <p className="ih-tutor-disclaimer">{tx("IntelliTutor can make mistakes. Check important things with your teacher.", "ইন্টেলিটিউটর ভুল করতে পারে। গুরুত্বপূর্ণ বিষয় শিক্ষকের কাছে মিলিয়ে নিয়ো।")}</p>
           </>
         }
       >
@@ -84,24 +79,9 @@ function TutorHome() {
             <HeroPic id="tutor" size={64} />
             <p className="mt-4 font-display text-[18px] font-bold text-brand" data-testid="tutor-hello">{tx(`Hello, ${account.fullName.split(" ")[0]}`, `হ্যালো, ${account.fullName.split(" ")[0]}`)}</p>
             <h1 id="ask-h" className="ih-hello mt-1 text-[26px] text-ink md:text-[34px]">{lang === "bn" ? <>আজ কী <em className="ih-gradient-word">বুঝতে</em> চাও?</> : <>What do you want to <em className="ih-gradient-word">understand</em> today?</>}</h1>
-            <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink-mid">{tx("Explained step by step from your own NCTB textbook, with the page it comes from.", "তোমার নিজের এনসিটিবি পাঠ্যবই থেকে ধাপে ধাপে ব্যাখ্যা, পৃষ্ঠাসহ।")}</p>
+            <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink-mid">{tx("Ask anything from your NCTB lessons. I read your textbook, look things up when it helps, and explain it step by step.", "এনসিটিবি পাঠের যেকোনো কিছু জিজ্ঞেস করো। আমি তোমার পাঠ্যবই পড়ে, দরকার হলে আরও খুঁজে, ধাপে ধাপে বুঝিয়ে দেব।")}</p>
           </div>
           <div className="mt-7 space-y-4">
-            {/* Suggested questions: only topics the student's own class's imported passages actually cover
-                (checked with scripts/content/retrieval-check.ts). */}
-            <div data-testid="tutor-suggestions">
-              <p className="font-display text-[15px] font-bold text-ink">{account.grade === 9 || account.grade === 10 ? tx("Try one from your Class 9-10 books", "তোমার ৯ম-১০ম শ্রেণির বই থেকে একটি চেষ্টা করো") : account.grade === 8 ? tx("Try one from your Class 8 books", "তোমার ৮ম শ্রেণির বই থেকে একটি চেষ্টা করো") : account.grade === 6 ? tx("Try one from your Class 6 books", "তোমার ৬ষ্ঠ শ্রেণির বই থেকে একটি চেষ্টা করো") : tx("Try one from Class 7 Mathematics", "৭ম শ্রেণির গণিত থেকে একটি চেষ্টা করো")}</p>
-              <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                {(account.grade === 9 || account.grade === 10 ? SUGGEST_910 : account.grade === 8 ? SUGGEST_8 : account.grade === 6 ? SUGGEST_6 : SUGGEST_7).map(([q, sid]) => (
-                  <li key={q}>
-                    <Link to="/tutor" search={{ q }} className="ih-starter" lang={/[a-z]/i.test(q) ? "en" : "bn"}>
-                      <span className="ih-pic-tile !h-10 !w-10 !rounded-[13px]"><SubjectPic id={sid} size={28} /></span>
-                      <span className="min-w-0 flex-1">{q}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
             <details className="ih-tutor-panel group" data-testid="tutor-settings" open={search.settings === 1 || undefined}>
               <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-[14px] [&::-webkit-details-marker]:hidden">
                 <span className="ih-pic-tile !h-9 !w-9 !rounded-[12px]"><ModulePic id="persona" size={24} /></span>
@@ -120,9 +100,9 @@ function TutorHome() {
             <details className="ih-tutor-panel group text-sm leading-relaxed text-ink-mid">
               <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 font-semibold text-ink [&::-webkit-details-marker]:hidden"><span className="ih-pic-tile !h-9 !w-9 !rounded-[12px]"><ModulePic id="help" size={24} /></span><span className="flex-1">{tx("How the tutor works", "টিউটর কীভাবে কাজ করে")}</span><span aria-hidden className="text-ink-low transition-transform group-open:rotate-90">›</span></summary>
               <ul className="list-disc space-y-1 border-t border-line px-4 pb-4 pl-9 pt-3">
-                <li>{tx("It searches only your own class and textbook version (today: Classes 6 to 10, Bangla Medium; Classes 9 and 10 share one book set), and only inside the subject or book you choose. Name a book (like Anandapath) and it searches that book.", "শুধু তোমার নিজের শ্রেণি ও পাঠ্যবইয়ের ভার্সনে খোঁজে (আজ: ৬ষ্ঠ থেকে ১০ম শ্রেণি, বাংলা মাধ্যম; ৯ম ও ১০ম শ্রেণি একই বই পড়ে), আর তুমি যে বিষয় বা বই বাছবে শুধু তার ভেতরে। বইয়ের নাম লিখলে (যেমন আনন্দপাঠ) সেই বইয়েই খোঁজে।")}</li>
-                <li>{tx("It shows short passages from your book, each with its chapter and page. When an AI model is switched on, it explains only from those passages, and every part is labelled: from your textbook, worked out from it, general knowledge, or couldn't be checked.", "তোমার বই থেকে ছোট অংশ দেখায়, প্রতিটির অধ্যায় ও পৃষ্ঠাসহ। এআই মডেল চালু থাকলে শুধু ওই অংশ থেকেই ব্যাখ্যা করে, আর প্রতিটি অংশে লেবেল থাকে: পাঠ্যবই থেকে, তা থেকে বের করা, সাধারণ জ্ঞান, বা যাচাই করা যায়নি।")}</li>
-                <li>{tx("It searches words, not meaning, so using your textbook's own words works best.", "এটি অর্থ নয়, শব্দ খোঁজে, তাই বইয়ের শব্দ ব্যবহার করলে ভালো কাজ করে।")}</li>
+                <li>{tx("It reads your own class's NCTB textbooks (Classes 6 to 10, Bangla Medium), inside the subject or book you choose. Name a book (like Anandapath) and it reads that book.", "তোমার নিজের শ্রেণির এনসিটিবি পাঠ্যবই পড়ে (৬ষ্ঠ থেকে ১০ম শ্রেণি, বাংলা মাধ্যম), তুমি যে বিষয় বা বই বাছবে তার ভেতরে। বইয়ের নাম লিখলে (যেমন আনন্দপাঠ) সেই বইটিই পড়ে।")}</li>
+                <li>{tx("It looks for what you mean, not just your exact words, so ask in your own way: Bangla, English or Banglish.", "তুমি কী বোঝাতে চাও সেটাই খোঁজে, শুধু হুবহু শব্দ নয়। তাই নিজের মতো করে জিজ্ঞেস করো: বাংলা, ইংরেজি বা বাংলিশে।")}</li>
+                <li>{tx("It explains in its own words, like a teacher, and looks things up on the web when that helps. The web pages it read are listed under the answer.", "শিক্ষকের মতো নিজের ভাষায় বুঝিয়ে দেয়, আর দরকার হলে ওয়েবেও খোঁজে। যেসব ওয়েব পেজ পড়েছে, উত্তরের নিচে তার তালিকা থাকে।")}</li>
                 <li>{tx("Sums typed like 3/4 + 1/6 are worked out exactly by a calculator.", "৩/৪ + ১/৬ এর মতো হিসাব ক্যালকুলেটরে নির্ভুলভাবে করা হয়।")}</li>
               </ul>
             </details>
