@@ -22,6 +22,9 @@ import { useLearner } from "../lib/store";
 import { MODE_INFO } from "./quiz.index";
 import { Confetti } from "../components/universe/Confetti";
 import { Mascot } from "../components/universe/Mascot";
+import { ModulePic } from "../components/universe/ModulePics";
+
+const MODE_PIC_ID: Record<string, string> = { quick: "quiz", exam: "mock", mistakes: "mistakebook", weakness: "weak", daily: "daily", review: "revision" };
 
 // Answers saved while offline stay on this device (per set) until the server confirms them; grading needs the server.
 type PendingSave = { questionId: string; response: string | null; flagged: boolean };
@@ -317,12 +320,17 @@ function QuizPlayer() {
   const rightSoFar = d.questions.filter((x) => x.result?.correct).length;
   const sheet = immediate && active && !!q.result && !confirm;
 
+  const pctDone = Math.round((answered / d.questions.length) * 100);
+  const last = i === d.questions.length - 1;
   return (
     <Frame>
-      <div className={`mx-auto max-w-3xl space-y-5 ${sheet ? "pb-72" : ""}`}>
-        <div className="flex items-center gap-3" data-testid="quiz-progress">
+      <div className={`ih-quiz${sheet ? " has-sheet" : ""}`} data-mode={d.set.mode}>
+        <header className="ih-quiz-top" data-testid="quiz-progress">
+          <Link to="/quiz" className="ih-quiz-close" aria-label={tx("Leave this set (progress is kept)", "সেট ছেড়ে যাও (অগ্রগতি রাখা থাকবে)")} title={tx("Leave this set (progress is kept)", "সেট ছেড়ে যাও (অগ্রগতি রাখা থাকবে)")}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </Link>
           <div
-            className="ih-qbar min-w-0 flex-1"
+            className="sr-only"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={d.questions.length}
@@ -331,56 +339,71 @@ function QuizPlayer() {
               `${answered} of ${d.questions.length} answered`,
               `${N(d.questions.length)}টির মধ্যে ${N(answered)}টির উত্তর দেওয়া`,
             )}
-          >
-            <i style={{ width: `${Math.round((answered / d.questions.length) * 100)}%` }} />
-          </div>
-          {immediate && combo >= 2 && (
-            <span
-              key={`c${combo}`}
-              className="ih-combo ih-combo-pop"
-              data-testid="combo"
-              aria-label={tx(`${combo} right in a row`, `টানা ${N(combo)}টি ঠিক`)}
-            >
-              🔥 {tx(`×${combo}`, `×${N(combo)}`)}
-            </span>
-          )}
-          {immediate && (
-            <span
-              key={rightSoFar}
-              className={`ih-xp-chip ${rightSoFar ? "ih-xp-pop" : ""}`}
-              aria-label={tx(`${rightSoFar} right so far`, `এখন পর্যন্ত ${N(rightSoFar)}টি ঠিক`)}
-            >
-              <Icon name="spark" size={16} />
-              {tx(`${rightSoFar} right`, `${N(rightSoFar)}টি ঠিক`)}
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-[14px] font-semibold text-ink-mid">
-              {t(MODE_INFO[d.set.mode].title)} ·{" "}
-              {immediate
-                ? tx("feedback after each answer", "প্রতিটি উত্তরের পর ফিডব্যাক")
-                : tx("answers checked when you submit", "জমা দিলে উত্তর মেলানো")}
-            </p>
-            <p className="font-display text-[22px] font-bold">
-              {tx(
-                `Question ${i + 1} of ${d.questions.length}`,
-                `প্রশ্ন ${N(i + 1)} / ${N(d.questions.length)}`,
-              )}
-            </p>
-          </div>
-          {left !== null && (
-            <Badge tone={left < 60 ? "again" : "neutral"} icon="history">
-              <span role="timer" aria-live="off">
-                {timeUp
-                  ? tx("Time's up: submit to see results", "সময় শেষ: ফল দেখতে জমা দাও")
-                  : `${tx("Time left", "বাকি সময়")} ${mmss(left)}`}
+          />
+          <nav aria-label={tx("Questions in this set", "এই সেটের প্রশ্ন")} className="ih-quiz-steps" style={{ ["--done" as string]: `${pctDone}%` }}>
+            {d.questions.map((x, k) => (
+              <button
+                key={x.id}
+                type="button"
+                onClick={() => setI(k)}
+                aria-current={k === i ? "step" : undefined}
+                aria-label={`${k + 1}${x.response ? tx(", answered", ", উত্তর দেওয়া") : tx(", not answered", ", উত্তর নেই")}${x.flagged ? tx(", marked for review", ", পর্যালোচনার জন্য চিহ্নিত") : ""}`}
+                className={`ih-quiz-step${k === i ? " is-here" : ""}${x.result ? (x.result.correct ? " is-right" : " is-wrong") : x.response ? " is-done" : ""}${x.flagged ? " is-flagged" : ""}`}
+              >
+                <span className="sr-only">{N(k + 1)}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {immediate && combo >= 2 && (
+              <span
+                key={`c${combo}`}
+                className="ih-combo ih-combo-pop"
+                data-testid="combo"
+                aria-label={tx(`${combo} right in a row`, `টানা ${N(combo)}টি ঠিক`)}
+              >
+                🔥 {tx(`×${combo}`, `×${N(combo)}`)}
               </span>
-            </Badge>
-          )}
-        </div>
-        {(pending > 0 || syncNote || lost > 0) && (
+            )}
+            {immediate && (
+              <span
+                key={rightSoFar}
+                className={`ih-xp-chip ${rightSoFar ? "ih-xp-pop" : ""}`}
+                aria-label={tx(`${rightSoFar} right so far`, `এখন পর্যন্ত ${N(rightSoFar)}টি ঠিক`)}
+              >
+                <Icon name="spark" size={16} />
+                {N(rightSoFar)}
+              </span>
+            )}
+            {left !== null && (
+              <span className={`ih-quiz-timer${left < 60 ? " is-low" : ""}`}>
+                <Icon name="history" size={16} />
+                <span role="timer" aria-live="off">
+                  {timeUp ? tx("Time's up", "সময় শেষ") : mmss(left)}
+                </span>
+              </span>
+            )}
+          </div>
+        </header>
+        <div className="ih-quiz-body">
+          <div className="ih-quiz-inner">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="ih-quiz-count">
+                {tx(
+                  `Question ${i + 1} of ${d.questions.length}`,
+                  `প্রশ্ন ${N(i + 1)} / ${N(d.questions.length)}`,
+                )}
+              </span>
+              <span className="ih-quiz-pill"><ModulePic id={MODE_PIC_ID[d.set.mode] ?? "quiz"} size={18} />{t(MODE_INFO[d.set.mode].title)}</span>
+              {q.skill && SKILLS[q.skill] && <span className="ih-quiz-pill is-sage">{t(SKILLS[q.skill])}</span>}
+              {q.difficulty && DIFF[q.difficulty] && <span className="ih-quiz-pill is-soft">{t(DIFF[q.difficulty])}</span>}
+            </div>
+            <p className="sr-only">
+              {immediate
+                ? tx("Feedback after each answer.", "প্রতিটি উত্তরের পর ফিডব্যাক।")
+                : tx("Answers are checked when you submit.", "জমা দিলে উত্তর মেলানো হবে।")}
+            </p>
+            {(pending > 0 || syncNote || lost > 0) && (
           <div
             role="status"
             className="rounded-[14px] bg-lilac p-3 text-[15px]"
@@ -407,59 +430,31 @@ function QuizPlayer() {
             )}
           </div>
         )}
-        <nav
-          aria-label={tx("Questions in this set", "এই সেটের প্রশ্ন")}
-          className="flex flex-wrap gap-1.5"
-        >
-          {d.questions.map((x, k) => (
-            <button
-              key={x.id}
-              type="button"
-              onClick={() => setI(k)}
-              aria-current={k === i ? "step" : undefined}
-              aria-label={`${k + 1}${x.response ? tx(", answered", ", উত্তর দেওয়া") : tx(", not answered", ", উত্তর নেই")}${x.flagged ? tx(", marked for review", ", পর্যালোচনার জন্য চিহ্নিত") : ""}`}
-              className={`relative h-9 min-w-9 rounded-full border-2 px-2 text-[14px] font-semibold ${k === i ? "border-brand bg-brand text-ink" : x.result ? (x.result.correct ? "border-mint bg-mint-soft" : "border-again bg-again-soft") : x.response ? "border-brand bg-brand-soft" : "border-line bg-sheet"}`}
-            >
-              {N(k + 1)}
-              {x.flagged && (
-                <span
-                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-fill"
-                  aria-hidden="true"
-                />
+            <article key={q.id} className="ih-quiz-card" aria-labelledby="qtext">
+              <p className="text-[13px] text-ink-low">
+                {t(ORIGIN[q.origin])}
+                {q.exercise ? ` · ${q.exercise}` : ""}
+                {q.printedPage ? tx(`, page ${q.printedPage}`, `, পৃষ্ঠা ${N(q.printedPage)}`) : ""}
+              </p>
+              {q.credit && (
+                <p className="text-[12px] text-ink-low" data-testid="question-credit">
+                  {tx("Source: ", "উৎস: ")}
+                  {q.credit.url ? <a href={q.credit.url} target="_blank" rel="noreferrer" className="underline">{q.credit.dataset}</a> : q.credit.dataset}
+                  {q.credit.licence ? ` (${q.credit.licence}${tx(", adapted", ", পরিমার্জিত")})` : ""}
+                </p>
               )}
-            </button>
-          ))}
-        </nav>
-        <article
-          className="rounded-[24px] border border-line bg-sheet p-5 md:p-7"
-          aria-labelledby="qtext"
-        >
-          <p className="text-[13px] text-ink-low">
-            {t(ORIGIN[q.origin])}
-            {q.exercise ? ` · ${q.exercise}` : ""}
-            {q.printedPage ? tx(`, page ${q.printedPage}`, `, পৃষ্ঠা ${N(q.printedPage)}`) : ""}
-            {q.skill && SKILLS[q.skill] ? ` · ${t(SKILLS[q.skill])}` : ""}
-            {q.difficulty && DIFF[q.difficulty] ? ` · ${t(DIFF[q.difficulty])}` : ""}
-          </p>
-          {q.credit && (
-            <p className="text-[12px] text-ink-low" data-testid="question-credit">
-              {tx("Source: ", "উৎস: ")}
-              {q.credit.url ? <a href={q.credit.url} target="_blank" rel="noreferrer" className="underline">{q.credit.dataset}</a> : q.credit.dataset}
-              {q.credit.licence ? ` (${q.credit.licence}${tx(", adapted", ", পরিমার্জিত")})` : ""}
-            </p>
-          )}
-          <h2
-            id="qtext"
-            className="mt-3 whitespace-pre-line text-[19px] font-semibold leading-relaxed"
-            lang={q.language}
-          >
-            {q.prompt}
-          </h2>
+              <h2
+                id="qtext"
+                className="ih-quiz-prompt mt-3 whitespace-pre-line"
+                lang={q.language}
+              >
+                {q.prompt}
+              </h2>
           {q.type === "mcq" && q.options ? (
             <div
               role="radiogroup"
               aria-labelledby="qtext"
-              className="mt-5 grid gap-2.5"
+              className="mt-6 grid gap-3"
               lang={q.language}
             >
               {q.options.map((o, k) => {
@@ -474,18 +469,18 @@ function QuizPlayer() {
                     aria-checked={chosen}
                     disabled={!active || !!q.result || busy || timeUp}
                     onClick={() => void save(q, o.id, q.flagged, false)}
-                    className={`ih-choice flex min-h-[54px] items-center gap-3 rounded-[14px] border-2 px-4 py-3 text-left text-[17px] font-medium ${right ? "border-mint bg-mint-soft" : wrong ? "border-again bg-again-soft" : chosen ? "border-brand bg-brand-soft" : "border-line hover:border-line-strong"}`}
+                    className={`ih-choice ih-qchoice${right ? " is-right" : wrong ? " is-wrong" : chosen ? " is-chosen" : ""}${q.result && !right && !wrong ? " is-dim" : ""}`}
                   >
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[14px] font-bold ${chosen ? "border-brand bg-brand text-ink" : "border-line-strong text-ink-mid"}`}
+                      className="ih-qchoice-key"
                     >
                       {o.id}
                     </span>
-                    <span>{o.text}</span>
+                    <span className="min-w-0 flex-1">{o.text}</span>
                     <span className="sr-only">{tx(`(key ${k + 1})`, `(কী ${k + 1})`)}</span>
-                    {right && <Icon name="check" className="ml-auto text-mint" />}
+                    {right && <span className="ih-qchoice-mark" aria-hidden="true">✓</span>}
                     {wrong && (
-                      <span className="ml-auto text-[18px] font-bold text-again" aria-hidden="true">
+                      <span className="ih-qchoice-mark" aria-hidden="true">
                         ✕
                       </span>
                     )}
@@ -515,7 +510,7 @@ function QuizPlayer() {
                       if (v) void save(q, v, q.flagged, immediate);
                     }
                   }}
-                  className="h-14 min-w-0 flex-1 rounded-[14px] border-2 border-line bg-sheet px-4 text-[20px] outline-none focus:border-brand"
+                  className={`ih-qinput h-16 min-w-0 flex-1 px-5 text-[21px] outline-none${q.result ? (q.result.correct ? " is-right" : " is-wrong") : ""}`}
                 />
                 {q.unit && (
                   <span className="text-[16px] font-semibold text-ink-mid" lang={q.language}>
@@ -571,42 +566,62 @@ function QuizPlayer() {
                 : t(msg(err) ?? msg("unknown")!)}
             </p>
           )}
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {immediate && active && !q.result && (
-              <Button
-                onClick={() => q.response && void save(q, q.response, q.flagged, true)}
-                disabled={!q.response || busy}
-              >
-                {tx("Check my answer", "উত্তর মেলাও")}
-              </Button>
-            )}
-            {active && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon="saved"
-                onClick={() => void save(q, q.response, !q.flagged, false)}
-                disabled={busy}
-              >
-                {q.flagged
-                  ? tx("Unmark review", "চিহ্ন সরাও")
-                  : tx("Mark for review", "পর্যালোচনার জন্য চিহ্নিত করো")}
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => void bookmark(q)}
-              aria-pressed={q.bookmarked}
-              data-testid="bookmark"
-            >
-              {q.bookmarked
-                ? tx("Saved to Mistake Book", "ভুলের খাতায় রাখা")
-                : tx("Save to Mistake Book", "ভুলের খাতায় রাখো")}
-            </Button>
-            {q.result && !sheet && <ExplainLink q={q} />}
+            </article>
+            <div className="ih-quiz-tools">
+              {active && (
+                <button type="button" onClick={() => void save(q, q.response, !q.flagged, false)} disabled={busy} aria-pressed={q.flagged} className={`ih-quiz-tool${q.flagged ? " is-on" : ""}`}>
+                  <Icon name="saved" size={16} />
+                  {q.flagged
+                    ? tx("Unmark review", "চিহ্ন সরাও")
+                    : tx("Mark for review", "পর্যালোচনার জন্য চিহ্নিত করো")}
+                </button>
+              )}
+              <button type="button" onClick={() => void bookmark(q)} aria-pressed={q.bookmarked} data-testid="bookmark" className={`ih-quiz-tool${q.bookmarked ? " is-on" : ""}`}>
+                <ModulePic id="mistakebook" size={18} />
+                {q.bookmarked
+                  ? tx("Saved to Mistake Book", "ভুলের খাতায় রাখা")
+                  : tx("Save to Mistake Book", "ভুলের খাতায় রাখো")}
+              </button>
+              {q.result && !sheet && <ExplainLink q={q} />}
+            </div>
           </div>
-        </article>
+        </div>
+        {!sheet && (
+          <footer className="ih-quiz-foot">
+            <div className="ih-quiz-foot-row">
+              <button type="button" className="ih-quiz-nav" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label={tx("Previous", "আগের")}>
+                <Icon name="back" size={18} />
+                <span className="hidden sm:inline">{tx("Previous", "আগের")}</span>
+              </button>
+              {!last && (
+                <button type="button" className="ih-quiz-nav" onClick={() => setI(i + 1)}>
+                  {q.response ? tx("Next", "পরের") : tx("Skip", "বাদ দাও")}
+                </button>
+              )}
+              <span className="flex-1" />
+              {active && !(immediate && !q.result) && (
+                <button type="button" className={`ih-quiz-go${last || !immediate ? "" : " is-quiet"}`} onClick={() => setConfirm(true)}>
+                  {tx("Finish and submit", "শেষ করে জমা দাও")}
+                </button>
+              )}
+              {immediate && active && !q.result && (
+                <>
+                  <button type="button" className="ih-quiz-nav is-text" onClick={() => setConfirm(true)}>
+                    {tx("Finish and submit", "শেষ করে জমা দাও")}
+                  </button>
+                  <button
+                    type="button"
+                    className="ih-quiz-go"
+                    onClick={() => q.response && void save(q, q.response, q.flagged, true)}
+                    disabled={!q.response || busy}
+                  >
+                    {tx("Check my answer", "উত্তর মেলাও")}
+                  </button>
+                </>
+              )}
+            </div>
+          </footer>
+        )}
         {sheet && q.result && (
           <div
             className={`ih-sheet ${q.result.correct ? "ih-sheet--right" : "ih-sheet--wrong"}`}
@@ -614,7 +629,7 @@ function QuizPlayer() {
             data-testid="answer-sheet"
           >
             {q.result.correct && <Confetti key={q.id} />}
-            <div className="mx-auto flex max-w-3xl flex-col gap-3 md:flex-row md:items-end">
+            <div className="mx-auto flex max-w-[760px] flex-col gap-3 md:flex-row md:items-end">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-3">
                   <span className="ih-sheet-badge" aria-hidden="true">
@@ -663,31 +678,9 @@ function QuizPlayer() {
             </div>
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="back"
-            onClick={() => setI(Math.max(0, i - 1))}
-            disabled={i === 0}
-          >
-            {tx("Previous", "আগের")}
-          </Button>
-          <div className="flex gap-2">
-            {i < d.questions.length - 1 && (
-              <Button variant="secondary" size="sm" onClick={() => setI(i + 1)}>
-                {q.response ? tx("Next", "পরের") : tx("Skip", "বাদ দাও")}
-              </Button>
-            )}
-            {active && (
-              <Button size="sm" onClick={() => setConfirm(true)}>
-                {tx("Finish and submit", "শেষ করে জমা দাও")}
-              </Button>
-            )}
-          </div>
-        </div>
         {confirm && (
-          <div role="dialog" aria-modal="false" aria-labelledby="confirm-h">
+          <div className="ih-quiz-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-h">
+            <div className="ih-quiz-modal-card">
             <Panel tone="lift" className="space-y-3 p-5">
               <h2 id="confirm-h" className="font-display text-[20px] font-bold">
                 {tx("Submit this set?", "সেটটি জমা দেবে?")}
@@ -707,6 +700,7 @@ function QuizPlayer() {
                 </Button>
               </div>
             </Panel>
+            </div>
           </div>
         )}
       </div>
@@ -807,9 +801,9 @@ function Results({
     <Frame>
       <div className="mx-auto max-w-3xl space-y-6">
         {r.correct > 0 && <Confetti big />}
-        <header className="ih-result-head flex items-center gap-5">
-          <Mascot size={88} mood={r.attempted > 0 && r.correct / r.attempted >= 0.6 ? "cheer" : "happy"} className="ih-pop-in shrink-0" />
-          <div className="min-w-0">
+        <header className="ih-result-head ih-result-hero flex flex-wrap items-center gap-5">
+          <Mascot size={88} mood={r.attempted > 0 && r.correct / r.attempted >= 0.6 ? "cheer" : "happy"} className="ih-pop-in ih-result-mascot shrink-0" />
+          <div className="ih-result-text min-w-0">
           <p className="text-[14px] font-semibold text-ink-mid">
             {t(MODE_INFO[d.set.mode].title)} · {tx("results", "ফলাফল")}
           </p>
@@ -832,18 +826,25 @@ function Results({
             )}
           </p>
         </div>
+          {r.attempted > 0 && (
+            <div className="ih-score-ring" style={{ ["--p" as string]: pct(r.correct, r.attempted) }} aria-hidden="true">
+              <span>{N(pct(r.correct, r.attempted))}%</span>
+            </div>
+          )}
         </header>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="result-tiles">
           {[
-            { c: "ih-c-sun", k: "xp", v: `+${N(r.xp ?? 0)}`, l: tx("XP earned", "অর্জিত XP") },
+            { c: "ih-c-sun", pic: "xp", k: "xp", v: `+${N(r.xp ?? 0)}`, l: tx("XP earned", "অর্জিত XP") },
             {
               c: "ih-c-mint",
+              pic: "mastery",
               k: "acc",
               v: r.accuracy === null ? "–" : `${N(pct(r.correct, r.attempted))}%`,
               l: tx("Accuracy", "নির্ভুলতা"),
             },
             {
               c: "ih-c-sky",
+              pic: "history",
               k: "time",
               v:
                 r.seconds < 60
@@ -858,6 +859,7 @@ function Results({
               ? [
                   {
                     c: "ih-c-coral",
+                    pic: "missions",
                     k: "combo",
                     v: `×${N(bestCombo)}`,
                     l: tx("Best combo", "সেরা কম্বো"),
@@ -865,7 +867,8 @@ function Results({
                 ]
               : []),
           ].map((x) => (
-            <li key={x.k} className={`ih-qt ${x.c} min-h-0 gap-1`} data-testid={`rt-${x.k}`}>
+            <li key={x.k} className={`ih-qt ih-result-tile ${x.c} min-h-0 gap-1`} data-testid={`rt-${x.k}`}>
+              <span className="ih-result-tile-pic" aria-hidden="true"><ModulePic id={x.pic} size={30} /></span>
               <span className="font-display text-[28px] font-extrabold leading-none tnum">
                 {x.v}
               </span>
