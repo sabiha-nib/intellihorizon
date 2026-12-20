@@ -631,7 +631,7 @@ export function ExplainBack({
           </p>
           {res.ai?.status === "ok" && (res.ai.feedback || res.ai.misunderstandings.length > 0 || res.ai.recognised.some((x) => !res.byKeyword.includes(x))) && (
             <div className="rounded-[12px] border border-brand/25 p-3 text-[15px]" data-ai-feedback>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-deep">{tx("AI feedback, a second opinion", "এআই মতামত, দ্বিতীয় মত")}</p>
+              <p className="text-[13px] font-semibold text-brand-deep">{tx("AI feedback, a second opinion", "এআই মতামত, দ্বিতীয় মত")}</p>
               {res.ai.recognised.filter((x) => !res.byKeyword.includes(x)).length > 0 && (
                 <p className="mt-1">{tx("Explained in your own words: ", "নিজের ভাষায় বলেছ: ")}{res.ideas.filter((k) => res.ai.recognised.includes(k.id) && !res.byKeyword.includes(k.id)).map((k) => t(k.label)).join("; ")}</p>
               )}

@@ -166,7 +166,7 @@ export function ProgressBar({
   size?: "sm" | "md";
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  const fill = tone === "mint" ? "bg-mint" : tone === "amber" ? "bg-amber-fill" : "bg-[#f9a8d4]";
+  const fill = tone === "mint" ? "bg-mint" : tone === "amber" ? "bg-amber-fill" : "bg-brand";
   return (
     <div
       role="progressbar"

@@ -421,7 +421,7 @@ function Results({ bestCombo = 0, d, r, N, onRetry, onRetryWrong, onBookmark, er
           <div role="tablist" aria-label={tx("Which questions", "কোন প্রশ্ন")} className="flex flex-wrap gap-1.5">
             {([["revisit", tx(`Questions to revisit (${r.revisit.length})`, `আবার দেখার প্রশ্ন (${N(r.revisit.length)})`)], ["all", tx(`All (${d.questions.length})`, `সব (${N(d.questions.length)})`)], ["wrong", tx(`Wrong (${r.incorrect})`, `ভুল (${N(r.incorrect)})`)], ["skipped", tx(`Skipped (${r.skipped})`, `বাদ (${N(r.skipped)})`)], ["flagged", tx(`Marked (${d.questions.filter((x) => x.flagged).length})`, `চিহ্নিত (${N(d.questions.filter((x) => x.flagged).length)})`)]] as [ReviewFilter, string][]).map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
-                className={`rounded-full border px-3 py-1.5 text-[14px] font-semibold ${filter === k ? "border-[#f9a8d4] bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>{label}</button>
+                className={`rounded-full border px-3 py-1.5 text-[14px] font-semibold ${filter === k ? "border-brand bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>{label}</button>
             ))}
           </div>
           {(() => {

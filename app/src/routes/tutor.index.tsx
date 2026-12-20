@@ -96,7 +96,7 @@ function TutorHome() {
               <ul className="mt-2 flex flex-wrap gap-2">
                 {(account.grade === 9 || account.grade === 10 ? SUGGEST_910 : account.grade === 8 ? SUGGEST_8 : account.grade === 6 ? SUGGEST_6 : SUGGEST_7).map((q) => (
                   <li key={q}>
-                    <Link to="/tutor" search={{ q }} className="inline-flex min-h-[36px] items-center rounded-full border border-line bg-sheet px-3.5 text-[14px] text-ink-mid transition-colors hover:border-[#f9a8d4] hover:text-ink" lang={/[a-z]/i.test(q) ? "en" : "bn"}>{q}</Link>
+                    <Link to="/tutor" search={{ q }} className="inline-flex min-h-[36px] items-center rounded-full border border-line bg-sheet px-3.5 text-[14px] text-ink-mid transition-colors hover:border-brand hover:text-ink" lang={/[a-z]/i.test(q) ? "en" : "bn"}>{q}</Link>
                   </li>
                 ))}
               </ul>
@@ -129,12 +129,12 @@ function TutorHome() {
             <h2 id="hist-h" className="font-display text-[13px] font-bold uppercase tracking-[0.14em] text-ink-low">{tx("Your conversations", "তোমার কথোপকথন")}</h2>
             <div className="mt-3 flex gap-2">
               <label className="sr-only" htmlFor="conv-subject">{tx("Filter by subject", "বিষয় দিয়ে ছাঁকো")}</label>
-              <select id="conv-subject" value={filter ?? ""} onChange={(e) => setFilter((e.target.value || null) as SubjectId | null)} className="h-10 w-full rounded-[12px] border border-line bg-sheet px-3 text-[14px] text-ink outline-none focus:border-[#f9a8d4]">
+              <select id="conv-subject" value={filter ?? ""} onChange={(e) => setFilter((e.target.value || null) as SubjectId | null)} className="h-10 w-full rounded-[12px] border border-line bg-sheet px-3 text-[14px] text-ink outline-none focus:border-brand">
                 <option value="">{tx("All subjects", "সব বিষয়")}</option>
                 {subjectsForGrade(account?.grade ?? null).map((s) => <option key={s.id} value={s.id}>{t(s.short)}</option>)}
               </select>
             </div>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} aria-label={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} className="mt-3 h-10 w-full rounded-[12px] border border-line bg-sheet px-3 text-[14px] text-ink outline-none focus:border-[#f9a8d4]" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} aria-label={tx("Search your questions", "তোমার প্রশ্ন খোঁজো")} className="mt-3 h-10 w-full rounded-[12px] border border-line bg-sheet px-3 text-[14px] text-ink outline-none focus:border-brand" />
             <ul className="mt-3 divide-y divide-line">
               {threads === null && <li className="py-3"><div className="h-4 w-2/3 animate-pulse rounded bg-ink-low/20 motion-reduce:animate-none" /></li>}
               {threads?.length === 0 && <li className="py-3 text-sm text-ink-mid">{q ? tx("Nothing matches that.", "এমন কিছু নেই।") : tx("Your questions will appear here.", "তোমার প্রশ্নগুলো এখানে দেখা যাবে।")}</li>}

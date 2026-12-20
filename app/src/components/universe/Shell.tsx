@@ -28,7 +28,7 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
           aria-pressed={lang === l}
           onClick={() => updatePrefs({ lang: l })}
           lang={l}
-          className={`min-h-[32px] rounded-full font-semibold transition-colors ${compact ? "px-2.5" : "px-3"} ${lang === l ? "bg-[#f9a8d4] text-[#191d23]" : "text-ink-mid hover:text-ink"}`}
+          className={`min-h-[32px] rounded-full font-semibold transition-colors ${compact ? "px-2.5" : "px-3"} ${lang === l ? "bg-brand-soft text-brand" : "text-ink-mid hover:text-ink"}`}
         >
           {l === "bn" ? "বাংলা" : "EN"}
         </button>
@@ -182,7 +182,7 @@ function TopBar() {
           <SyncPill />
           <LangSwitch compact />
           <ThemeToggle />
-          <Link to="/tutor" data-testid="ask-tutor" className="ih-press flex h-10 items-center gap-2 rounded-full bg-[#f9a8d4] px-4 text-[14px] font-bold text-[#191d23] hover:bg-[#fce7f3]">
+          <Link to="/tutor" data-testid="ask-tutor" className="ih-on-brand flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[14px] font-semibold">
             <Icon name="spark" size={16} />
             {tx("Ask IntelliTutor", "ইন্টেলিটিউটরকে জিজ্ঞেস করো")}
           </Link>
@@ -222,7 +222,7 @@ function SectionTabs({ inset = false }: { inset?: boolean }) {
         const on = hit?.item.id === i.id;
         return (
           <Link key={i.id} to={i.to as "/"} search={(i.mode ? { mode: i.mode } : undefined) as never} aria-current={on ? "page" : undefined}
-            className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[14px] font-semibold transition-colors ${on ? "border-transparent bg-[#fce7f3] text-[#191d23]" : "border-line text-ink-mid hover:text-ink"}`}>
+            className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[14px] font-semibold transition-colors ${on ? "border-brand bg-brand-soft text-brand" : "border-line text-ink-mid hover:text-ink"}`}>
             {t(i.name)}
           </Link>
         );

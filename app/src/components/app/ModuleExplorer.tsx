@@ -79,7 +79,7 @@ export function ModuleExplorer() {
                     data-module={m.id}
                     className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-lilac"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid transition-colors group-hover:text-[#f9a8d4]"><Icon name={m.icon} size={18} /></span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid transition-colors group-hover:text-brand"><Icon name={m.icon} size={18} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold leading-tight text-ink">{m.name}</span>
                       <span className="mt-0.5 block truncate text-[13px] text-ink-low">{t(m.blurb)}</span>

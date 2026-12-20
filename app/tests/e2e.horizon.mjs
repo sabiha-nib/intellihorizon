@@ -93,6 +93,7 @@ for (let k = 0; k < qids.length; k++) {
   await p.getByTestId("answer-sheet").waitFor({ timeout: 10000 });
   if (await p.locator(".ih-sheet--right").count()) answeredRight++;
   if (k === 1 && answeredRight === 2) check("two right in a row shows a combo", await p.getByTestId("combo").isVisible());
+  if (k === 1) await p.screenshot({ path: `${SHOTS}/answer-sheet.png` });
   await p.getByTestId("sheet-next").click();
   if (k === qids.length - 1) {
     await p.getByRole("button", { name: "Submit", exact: true }).click().catch(() => {});
@@ -103,6 +104,7 @@ check("results show XP, accuracy and time tiles", (await p.getByTestId("rt-xp").
 check("some answers were checked right", answeredRight >= 1, answeredRight);
 const xpTile = (await p.getByTestId("rt-xp").textContent()) ?? "";
 check("XP tile counts XP earned answer by answer", answeredRight > 0 ? !/\+0\b/.test(xpTile) : true, xpTile);
+await p.waitForTimeout(600);
 await p.screenshot({ path: `${SHOTS}/results.png` });
 
 /* ── Home again: setup progress and streak ── */

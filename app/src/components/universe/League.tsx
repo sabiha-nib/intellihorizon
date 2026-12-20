@@ -45,7 +45,7 @@ export function LeagueCard({ xp, compact = false }: { xp: number; compact?: bool
       <div className="flex items-center gap-3">
         <LeagueBadge id={L.league.id} size={compact ? 48 : 64} />
         <div className="min-w-0">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink-mid">{tx("Your league", "তোমার লীগ")}</p>
+          <p className="text-[13px] font-medium text-ink-mid">{tx("Your league", "তোমার লীগ")}</p>
           <p className="font-display text-[22px] font-extrabold leading-tight text-ink" data-testid="league-name">
             {tx(`${L.league.en} league`, `${L.league.bn} লীগ`)}
           </p>

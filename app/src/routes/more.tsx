@@ -36,7 +36,7 @@ function More() {
           <PageTitle icon="more" title={tx("All learning tools", "সব শেখার টুল")} />
           <label className="block w-full max-w-sm">
             <span className="sr-only">{tx("Filter modules", "মডিউল খোঁজো")}</span>
-            <span className="flex h-11 items-center gap-2 rounded-full border border-line bg-sheet px-4 focus-within:border-[#f9a8d4]">
+            <span className="flex h-11 items-center gap-2 rounded-full border border-line bg-sheet px-4 focus-within:border-brand">
               <Icon name="search" size={17} className="text-ink-low" />
               <input
                 value={q}
@@ -71,7 +71,7 @@ function ToolList({ label, items, empty }: { label: string; items: { id: string;
       {items.map((m) => (
         <li key={m.id} className="border-t border-line first:border-t-0">
           <Link to={m.to as "/"} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-lilac">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid group-hover:text-[#f9a8d4]"><Icon name={m.icon} size={18} /></span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid group-hover:text-brand"><Icon name={m.icon} size={18} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold leading-tight text-ink">{m.title}</span>
               <span className="mt-0.5 block truncate text-[13px] text-ink-low">{m.body}</span>

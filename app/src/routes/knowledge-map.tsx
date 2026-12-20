@@ -235,7 +235,7 @@ function ChapterSteps({ chapters, sel, onSelect }: { chapters: Ch[]; sel: Ch | n
         const dark = c.status === "demonstrated" || c.status === "developing";
         return (
           <li key={c.id}>
-            <button type="button" aria-pressed={on} onClick={() => onSelect(c)} className={`flex w-full items-center gap-3 rounded-[12px] border px-3 py-2.5 text-left ${on ? "border-[#f9a8d4] bg-pink-soft" : "border-line"}`}>
+            <button type="button" aria-pressed={on} onClick={() => onSelect(c)} className={`flex w-full items-center gap-3 rounded-[12px] border px-3 py-2.5 text-left ${on ? "border-brand bg-pink-soft" : "border-line"}`}>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-bold" style={{ background: n.fill, borderColor: n.stroke, color: dark ? "#191D23" : "var(--color-ink)" }}>{c.position}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14.5px] font-semibold text-ink" lang="bn">{c.title}</span>

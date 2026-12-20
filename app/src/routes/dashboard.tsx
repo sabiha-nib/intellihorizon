@@ -97,7 +97,7 @@ function Hero({ d, name }: { d: Data; name: string }) {
       <p className="ih-kicker text-ink-low">
         {[cls, tx("NCTB · Bangla Medium", "এনসিটিবি · বাংলা মাধ্যম")].filter(Boolean).join("  ·  ")}
       </p>
-      <h1 id="hello-h" className="mt-3 font-display text-[30px] font-bold leading-tight tracking-tight text-ink-mid md:text-[38px]" data-testid="greeting">
+      <h1 id="hello-h" className="mt-3 font-display text-[28px] font-bold leading-tight tracking-tight text-ink md:text-[34px]" data-testid="greeting">
         {hello ?? tx("Welcome", "স্বাগতম")}
         {name ? (
           <>
@@ -133,8 +133,8 @@ function QuickTiles() {
                 <Icon name={x.icon} size={24} />
               </span>
               <span>
-                <span className="block font-display text-[17px] font-extrabold leading-tight">{x.title}</span>
-                <span className="mt-0.5 block text-[13px] leading-snug">{x.sub}</span>
+                <span className="block font-display text-[16px] font-semibold leading-tight text-ink">{x.title}</span>
+                <span className="ih-qt-sub mt-0.5 block text-[13px] leading-snug">{x.sub}</span>
               </span>
             </Link>
           </li>
@@ -167,7 +167,7 @@ function SetupCard({ d }: { d: Data }) {
       <CardHead kicker={tx("Get set up", "শুরু করার ধাপ")} title={tx("Finish your setup", "সেটআপ শেষ করো")} />
       <div className="mt-3 flex items-center gap-3">
         <div className="ih-qbar flex-1" role="progressbar" aria-label={tx("Setup progress", "সেটআপের অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <i style={{ width: `${Math.max(4, pct)}%`, background: "#ffc94d" }} />
+          <i style={{ width: `${Math.max(4, pct)}%`, background: "#ff8b6b" }} />
         </div>
         <span className="tnum text-[13px] font-bold text-ink" data-testid="setup-count">{tx(`${done}/${steps.length}`, `${num(done)}/${num(steps.length)}`)}</span>
       </div>

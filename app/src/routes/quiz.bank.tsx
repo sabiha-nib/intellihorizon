@@ -64,7 +64,7 @@ const ORIGINS: [Origin, L][] = [
   ["ai_generated", { en: "AI-drafted, reviewed", bn: "এআই-খসড়া, পর্যালোচিত" }],
 ];
 const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1.5 text-[14px] font-semibold transition-colors ${on ? "border-[#f9a8d4] bg-brand-soft text-ink" : "border-line bg-sheet text-ink-mid hover:border-line-strong"}`;
+  `rounded-full border px-3 py-1.5 text-[14px] font-semibold transition-colors ${on ? "border-brand bg-brand-soft text-ink" : "border-line bg-sheet text-ink-mid hover:border-line-strong"}`;
 
 function QuestionBank() {
   const { tx, t, lang } = useLearner();

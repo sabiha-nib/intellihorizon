@@ -53,31 +53,31 @@ function Profile() {
   return (
     <Frame>
       <div className="mx-auto max-w-[1040px] space-y-6">
-        <section className="ih-banner p-6 md:p-8" style={{ background: L.league.color }} data-testid="profile-banner">
+        <section className="ih-banner p-6 md:p-8" style={{ ["--league" as string]: L.league.color }} data-testid="profile-banner">
           <div className="relative z-[1] flex flex-wrap items-center gap-5">
-            <div className="rounded-full p-1" style={{ background: "#fce7f3" }}>
+            <div className="rounded-full border border-line bg-sheet p-1">
               {account ? <AccountAvatar avatar={account.avatar} name={name} size={96} /> : null}
             </div>
-            <div className="min-w-0 flex-1 text-[#191d23]">
-              <h1 className="font-display text-[30px] font-extrabold leading-tight" data-testid="profile-name">{name}</h1>
-              <p className="text-[15px] font-semibold">
+            <div className="min-w-0 flex-1 text-ink">
+              <h1 className="font-display text-[28px] font-bold leading-tight" data-testid="profile-name">{name}</h1>
+              <p className="text-[15px] font-medium text-ink-mid">
                 {[d.grade ? tx(`Class ${d.grade}`, `${N(d.grade)}ম শ্রেণি`) : null, tx(`${L.league.en} league`, `${L.league.bn} লীগ`)].filter(Boolean).join(" · ")}
               </p>
-              {d.joined && <p className="text-[13px]">{tx(`Learning since ${d.joined.slice(0, 10)}`, `${d.joined.slice(0, 10)} থেকে শিখছে`)}</p>}
+              {d.joined && <p className="text-[13px] text-ink-low">{tx(`Learning since ${d.joined.slice(0, 10)}`, `${d.joined.slice(0, 10)} থেকে শিখছে`)}</p>}
+            </div>
+            <div className="hidden md:block" aria-hidden="true">
+              <LeagueBadge id={L.league.id} size={56} />
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link to="/profile/avatar" className="ih-press inline-flex h-11 items-center gap-2 rounded-full bg-[#191d23] px-5 text-[15px] font-bold text-[#fce7f3]" data-testid="edit-avatar">
+              <Link to="/profile/avatar" className="ih-on-brand inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[14px] font-semibold" data-testid="edit-avatar">
                 <Icon name="user" size={18} />
                 {tx("Edit avatar", "অ্যাভাটার বদলাও")}
               </Link>
-              <Link to="/settings" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#fce7f3] px-5 text-[15px] font-bold text-[#191d23]">
+              <Link to="/settings" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-sheet px-4 text-[14px] font-semibold text-ink hover:bg-lilac">
                 <Icon name="settings" size={18} />
                 {tx("Settings", "সেটিংস")}
               </Link>
             </div>
-          </div>
-          <div className="absolute right-6 top-6 hidden md:block" aria-hidden="true">
-            <LeagueBadge id={L.league.id} size={72} />
           </div>
         </section>
 

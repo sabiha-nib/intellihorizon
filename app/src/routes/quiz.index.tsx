@@ -95,8 +95,8 @@ function QuizHome() {
                   const off = (m === "topic" && !d.topics.length) || (m === "mistakes" && d.mistakes === 0);
                   return (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={off} onClick={() => setMode(m)}
-                      className={`flex items-start gap-3 rounded-[16px] border p-4 text-left transition-colors disabled:opacity-50 ${mode === m ? "border-[#f9a8d4] bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>
-                      <Icon name={MODE_INFO[m].icon} className={`mt-0.5 shrink-0 ${mode === m ? "text-[#f9a8d4]" : "text-ink-low"}`} />
+                      className={`flex items-start gap-3 rounded-[16px] border p-4 text-left transition-colors disabled:opacity-50 ${mode === m ? "border-brand bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>
+                      <Icon name={MODE_INFO[m].icon} className={`mt-0.5 shrink-0 ${mode === m ? "text-brand" : "text-ink-low"}`} />
                       <span>
                         <span className="block font-semibold text-ink">{t(MODE_INFO[m].title)}{m === "daily" && d.daily ? (d.daily.status === "submitted" ? tx(" · done today", " · আজ শেষ") : tx(" · in progress", " · চলছে")) : ""}{m === "mistakes" ? ` · ${N(d.mistakes)}` : ""}</span>
                         <span className="mt-0.5 block text-[14px] text-ink-low">{t(MODE_INFO[m].body)}</span>
@@ -162,7 +162,7 @@ const emptyMock: MockConfig = { chapters: [], types: [], difficulty: null, minut
 const examMinutes = (count: number, minutes: number | null) => minutes ?? Math.max(1, Math.round((count * EXAM_SECONDS_PER_QUESTION) / 60));
 const TYPE_LABEL: Record<string, L> = { mcq: { en: "Multiple choice", bn: "বহুনির্বাচনি" }, numeric: { en: "Numeric answer", bn: "সংখ্যায় উত্তর" }, short: { en: "Short answer", bn: "সংক্ষিপ্ত উত্তর" } };
 const DIFF_LABEL: [number | null, L][] = [[null, { en: "Any", bn: "যেকোনো" }], [1, { en: "Foundation", bn: "ভিত্তি" }], [2, { en: "Developing", bn: "উন্নয়নশীল" }], [3, { en: "Applied", bn: "প্রয়োগ" }]];
-const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-[14px] font-semibold transition-colors ${on ? "border-[#f9a8d4] bg-brand-soft text-ink" : "border-line bg-sheet text-ink-mid hover:border-line-strong"}`;
+const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-[14px] font-semibold transition-colors ${on ? "border-brand bg-brand-soft text-ink" : "border-line bg-sheet text-ink-mid hover:border-line-strong"}`;
 
 function MockBuilder({ d, mock, setMock, count, setCount, fits, N }: { d: Data; mock: MockConfig; setMock: (m: MockConfig) => void; count: number; setCount: (n: number) => void; fits: number; N: (n: number) => string }) {
   const { tx, t } = useLearner();

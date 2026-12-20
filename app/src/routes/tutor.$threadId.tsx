@@ -87,7 +87,7 @@ function Thread() {
             )}
             {!editing && (
               <div className="relative flex shrink-0 items-center gap-1">
-                <Link to="/tutor" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#f9a8d4] px-3.5 text-[14px] font-semibold text-[#191d23] hover:bg-[#fce7f3]" data-testid="new-conversation">
+                <Link to="/tutor" className="inline-flex h-10 items-center gap-1.5 ih-on-brand rounded-xl bg-brand px-3.5 text-[14px] font-semibold" data-testid="new-conversation">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                   <span className="hidden sm:inline">{tx("New conversation", "নতুন কথোপকথন")}</span><span className="sm:hidden">{tx("New", "নতুন")}</span>
                 </Link>
