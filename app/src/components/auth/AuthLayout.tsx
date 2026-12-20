@@ -8,15 +8,14 @@ const STARS: [number, number, number, "holding" | "shapeshifter" | "fragile" | "
   [70, 90, 9, "shapeshifter"], [150, 60, 6, "holding"], [210, 120, 7, "fragile"], [120, 170, 6, "holding"], [260, 70, 5, "glimpsed"], [300, 160, 8, "shapeshifter"], [40, 200, 5, "glimpsed"],
 ];
 
-/** Split layout: a quiet night-sky identity panel and a bright, readable form. Single column on phones. */
+/** Split layout: a calm identity panel (a pale horizon wash with a small constellation) and a white, readable form.
+ * Single column on phones. Colours come from the app tokens, so light and dark both follow the premium calm style. */
 export function AuthLayout({ title, subtitle, children, aside }: { title: string; subtitle?: string; children: ReactNode; aside?: { title: string; body: string } }) {
   const { lang, tx } = useLearner();
   return (
     <div className="ih-app min-h-dvh lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" lang={lang}>
       <aside
-        className="ih-appbar relative hidden overflow-hidden text-ink lg:flex lg:flex-col lg:justify-between lg:p-12"
-        // The homepage hero's night sky: a rose horizon glow over night #191D23 (text on it is white / fog).
-        style={{ background: "linear-gradient(180deg, #191D23 55%, rgba(87,112,122,0.22) 100%), #191D23" }}
+        className="ih-auth-aside relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12"
         aria-hidden="true"
       >
         <Link to="/" className="flex items-center gap-2" tabIndex={-1}>
@@ -24,17 +23,17 @@ export function AuthLayout({ title, subtitle, children, aside }: { title: string
           <span className="font-display text-xl font-bold tracking-tight" lang="en">IntelliHorizon</span>
         </Link>
         <svg viewBox="0 0 340 240" className="w-full max-w-md">
-          <polyline points="70,90 150,60 210,120 120,170 70,90" fill="none" stroke="#DEDCDC" strokeOpacity=".45" strokeWidth="1.4" strokeDasharray="5 5" />
-          <polyline points="210,120 260,70 300,160" fill="none" stroke="#F9A8D4" strokeOpacity=".7" strokeWidth="1.4" strokeDasharray="5 5" />
+          <polyline points="70,90 150,60 210,120 120,170 70,90" fill="none" className="ih-auth-line" strokeWidth="1.4" strokeDasharray="5 5" />
+          <polyline points="210,120 260,70 300,160" fill="none" className="ih-auth-path" strokeWidth="1.4" strokeDasharray="5 5" />
           {STARS.map(([x, y, r, g], i) => (
             <g key={i} transform={`translate(${x} ${y})`}>
-              {g !== "glimpsed" && <circle r={r * 1.9} fill="#F9A8D4" opacity={0.14} />}
-              <path d={`M0 ${-r} L${r * 0.28} ${-r * 0.28} L${r} 0 L${r * 0.28} ${r * 0.28} L0 ${r} L${-r * 0.28} ${r * 0.28} L${-r} 0 L${-r * 0.28} ${-r * 0.28} Z`} fill={g === "glimpsed" ? "#989DAA" : "#F9A8D4"} />
+              {g !== "glimpsed" && <circle r={r * 1.9} className="ih-auth-halo" />}
+              <path d={`M0 ${-r} L${r * 0.28} ${-r * 0.28} L${r} 0 L${r * 0.28} ${r * 0.28} L0 ${r} L${-r * 0.28} ${r * 0.28} L${-r} 0 L${-r * 0.28} ${-r * 0.28} Z`} className={g === "glimpsed" ? "ih-auth-dim" : "ih-auth-star"} />
             </g>
           ))}
         </svg>
         <div>
-          <p className="font-display max-w-sm text-3xl font-bold leading-tight tracking-tight">{aside?.title ?? tx("Your learning universe starts here.", "তোমার শেখার মহাবিশ্ব শুরু এখানেই।")}</p>
+          <p className="font-display max-w-sm text-3xl font-bold leading-tight tracking-tight text-ink">{aside?.title ?? tx("Your learning universe starts here.", "তোমার শেখার মহাবিশ্ব শুরু এখানেই।")}</p>
           <p className="mt-3 max-w-sm leading-relaxed text-ink-mid">{aside?.body ?? tx("One account keeps your progress with you on any phone or computer. Your details stay private by default.", "একটি অ্যাকাউন্টে যেকোনো ফোন বা কম্পিউটারে তোমার অগ্রগতি তোমার সাথে থাকে। তোমার তথ্য শুরু থেকেই গোপন থাকে।")}</p>
         </div>
       </aside>

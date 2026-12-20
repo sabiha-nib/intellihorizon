@@ -8,7 +8,7 @@ import { useLearner } from "../../lib/store";
 import { msg } from "./messages";
 
 const inputBase =
-  "block h-[52px] w-full rounded-[14px] border bg-sheet px-4 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-low/70 focus:border-ink focus:shadow-[0_0_0_4px_rgba(249,168,212,0.35)] disabled:opacity-60";
+  "block h-[52px] w-full rounded-[14px] border bg-sheet px-4 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-low/70 focus:border-brand focus:shadow-[0_0_0_4px_var(--color-brand-soft)] disabled:opacity-60";
 
 export function FieldError({ id, code }: { id: string; code?: string | null }) {
   const { t } = useLearner();
@@ -236,7 +236,7 @@ export function GradePicker({ value, onChange, error }: { value: number | null; 
             aria-checked={value === g.value}
             aria-label={t(g.label)}
             onClick={() => onChange(g.value)}
-            className={`h-11 rounded-[10px] text-[15px] font-bold transition-all duration-150 ${value === g.value ? "bg-sheet text-ink shadow-[0_1px_2px_rgba(87,112,122,0.18),0_4px_12px_-6px_rgba(87,112,122,0.4)]" : "text-ink-mid hover:text-ink"}`}
+            className={`h-11 rounded-[10px] text-[15px] font-bold transition-all duration-150 ${value === g.value ? "bg-sheet text-ink ring-1 ring-line" : "text-ink-mid hover:text-ink"}`}
           >
             {t({ en: String(g.value), bn: ["৬", "৭", "৮", "৯", "১০"][g.value - 6] ?? String(g.value) })}
           </button>
@@ -261,7 +261,7 @@ export function CurriculumPicker({ value, other, otherText, onChange, errors }: 
             role="radio"
             aria-checked={value === c.id}
             onClick={() => onChange({ curriculum: c.id })}
-            className={`flex items-center gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${value === c.id ? "border-ink bg-sheet shadow-[0_0_0_1px_#191D23]" : "border-ink-low/35 bg-sheet hover:border-ink-low/70"}`}
+            className={`flex items-center gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${value === c.id ? "border-brand bg-brand-soft shadow-[0_0_0_1px_var(--color-brand)]" : "border-ink-low/35 bg-sheet hover:border-ink-low/70"}`}
           >
             <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${value === c.id ? "border-ink" : "border-ink-low/50"}`} aria-hidden="true">
               {value === c.id && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
@@ -296,7 +296,7 @@ export function CurriculumPicker({ value, other, otherText, onChange, errors }: 
 export function AuthButton({ children, loading, loadingLabel, disabled, type = "submit", onClick, tone = "primary" }: { children: ReactNode; loading?: boolean; loadingLabel?: string; disabled?: boolean; type?: "submit" | "button"; onClick?: () => void; tone?: "primary" | "quiet" | "danger" }) {
   const styles =
     tone === "primary"
-      ? "bg-brand text-sheet hover:bg-brand-deep shadow-[0_1px_0_rgba(252,231,243,0.12)_inset,0_8px_20px_-12px_rgba(87,112,122,0.8)]"
+      ? "bg-brand text-sheet hover:bg-brand-deep"
       : tone === "danger"
         ? "bg-again text-sheet hover:bg-ink"
         : "border border-ink-low/35 bg-sheet text-ink hover:border-ink";

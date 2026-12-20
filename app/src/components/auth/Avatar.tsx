@@ -134,7 +134,7 @@ function Cropper({ bitmap, onCancel, onDone }: { bitmap: ImageBitmap; onCancel: 
         </div>
         <label className="mt-5 flex items-center gap-3 text-sm font-semibold text-ink-mid">
           {tx("Zoom", "জুম")}
-          <input type="range" min={1} max={3} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1 accent-[#191D23]" />
+          <input type="range" min={1} max={3} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1 accent-brand" />
         </label>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button type="button" onClick={onCancel} className="h-12 rounded-[14px] border border-ink-low/35 font-semibold hover:border-ink">{tx("Cancel", "বাতিল")}</button>

@@ -969,3 +969,15 @@ html[data-appearance="dark"] .ih-app :is(.ih-sidebar, .ih-appbar, .ih-topbar, .i
 html[data-appearance="dark"] .ih-app-hero { background: rgba(87, 112, 122, 0.10); }
 .ih-app .ih-qt > span:last-child:not(.font-display) { font-weight: 500; }
 .ih-app .ih-hello em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; color: inherit; }
+
+/* Sign-in, sign-up and password pages: the identity panel in the calm style. */
+.ih-auth-aside { color: var(--color-ink); background: linear-gradient(180deg, #ffffff 0%, #e6f1f0 100%); border-right: 1px solid #e6e8ec;
+  --auth-star: #13605c; --auth-line: #d5d9df; --auth-dim: #5b6472; }
+html[data-appearance="dark"] .ih-auth-aside { background: linear-gradient(180deg, #191d23 40%, rgba(127, 209, 199, 0.12) 100%), #191d23; border-right-color: rgba(123, 145, 156, 0.24);
+  --auth-star: #7fd1c7; --auth-line: rgba(222, 220, 220, 0.32); --auth-dim: #989daa; }
+.ih-auth-line { stroke: var(--auth-line); }
+.ih-auth-path { stroke: var(--auth-star); stroke-opacity: 0.6; }
+.ih-auth-halo { fill: var(--auth-star); opacity: 0.12; }
+.ih-auth-star { fill: var(--auth-star); }
+.ih-auth-dim { fill: var(--auth-dim); }
+html[data-appearance="dark"] .ih-app { --color-thread: #7fd1c7; --color-thread-deep: #e6f1f0; }
