@@ -1,5 +1,6 @@
 // Server functions for study goals with the weekly plan, and the opt-in weekly leaderboard. Each reads only the
-// signed-in student's own rows (the leaderboard reads opted-in aliases and weekly XP, nothing else). The rules live in
+// signed-in student's own rows (the leaderboard lists every student in the class with name, username, picture,
+// school and weekly XP). The rules live in
 // src/lib/learning/study.ts.
 import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
@@ -10,14 +11,7 @@ import { bindings } from "../bindings.server";
 import { SUBJECT_IDS } from "../curriculum/registry";
 import { catalog, isoDate, studentContext } from "../curriculum/student.server";
 import { localDay } from "../learning/engine.server";
-import {
-  aliasProblem,
-  daysBetween,
-  rankRows,
-  weekPlan,
-  weekStart,
-  type PlanChapter,
-} from "../learning/study";
+import { daysBetween, rankRows, weekPlan, weekStart, type PlanChapter } from "../learning/study";
 
 type Fail = { ok: false; code: string };
 const fail = (code: string): Fail => ({ ok: false, code });
@@ -190,24 +184,22 @@ export const getStudyPlan = createServerFn({ method: "GET" }).handler(async () =
   };
 });
 
-/* ─────────── Weekly leaderboard (opt-in, alias only) ─────────── */
+/* ─────────── Weekly leaderboard (every student in the class) ─────────── */
 
+// Every active student with a profile is on their class's board, shown with name, username, picture and school,
+// like a class feed. Only signed-in students can read it. Internal ids never leave the server.
 export const getLeaderboard = createServerFn({ method: "GET" }).handler(async () => {
   const g = await guard(false);
   if (g.error) return g.error;
-  const me = await g.DB.prepare(
-    "SELECT alias, grade, joined_at FROM leaderboard_members WHERE user_id = ?",
-  )
+  const meP = await g.DB.prepare("SELECT grade FROM profiles WHERE user_id = ?")
     .bind(g.me.id)
-    .first<{ alias: string; grade: number; joined_at: string }>();
-  const ctx = await studentContext(g.DB, g.me.id);
+    .first<{ grade: number }>();
   const today = localDay();
   const start = weekStart(today);
-  if (!me)
+  if (!meP)
     return {
       ok: true as const,
-      member: null,
-      grade: ctx.grade,
+      grade: null,
       week: { start, today },
       rows: [],
       you: null,
@@ -216,63 +208,47 @@ export const getLeaderboard = createServerFn({ method: "GET" }).handler(async ()
   const rows =
     (
       await g.DB.prepare(
-        `SELECT m.user_id, m.alias, COALESCE((SELECT SUM(x.xp) FROM xp_events x WHERE x.user_id = m.user_id AND x.created_at >= ?), 0) AS xp
-       FROM leaderboard_members m WHERE m.grade = ?`,
+        `SELECT p.user_id, p.full_name, p.username, p.school, p.avatar_key, p.avatar_preset,
+                COALESCE((SELECT SUM(x.xp) FROM xp_events x WHERE x.user_id = p.user_id AND x.created_at >= ?), 0) AS xp
+           FROM profiles p JOIN users u ON u.id = p.user_id
+          WHERE p.grade = ? AND u.status = 'active'`,
       )
-        .bind(dayStartUtc(start), me.grade)
-        .all<{ user_id: string; alias: string; xp: number }>()
+        .bind(dayStartUtc(start), meP.grade)
+        .all<{
+          user_id: string;
+          full_name: string;
+          username: string;
+          school: string | null;
+          avatar_key: string | null;
+          avatar_preset: string | null;
+          xp: number;
+        }>()
     ).results ?? [];
-  const ranked = rankRows(rows.map((r) => ({ id: r.user_id, alias: r.alias, xp: Number(r.xp) })));
+  const byId = new Map(rows.map((r) => [r.user_id, r]));
+  const ranked = rankRows(rows.map((r) => ({ id: r.user_id, xp: Number(r.xp) })));
+  const strip = (r: (typeof ranked)[number]) => {
+    const p = byId.get(r.id)!;
+    return {
+      name: p.full_name,
+      username: p.username,
+      school: p.school ?? "",
+      avatar: p.avatar_key
+        ? { type: "upload" as const, v: p.avatar_key.slice(-12), u: p.username }
+        : p.avatar_preset
+          ? { type: "preset" as const, id: p.avatar_preset }
+          : null,
+      xp: r.xp,
+      rank: r.rank,
+      you: r.id === g.me.id,
+    };
+  };
   const mine = ranked.find((r) => r.id === g.me.id) ?? null;
-  // Other students' ids never leave the server; only alias, XP and rank.
-  const strip = (r: (typeof ranked)[number]) => ({
-    alias: r.alias,
-    xp: r.xp,
-    rank: r.rank,
-    you: r.id === g.me.id,
-  });
   return {
     ok: true as const,
-    member: { alias: me.alias, grade: Number(me.grade) },
-    grade: Number(me.grade),
+    grade: Number(meP.grade),
     week: { start, today },
-    rows: ranked.slice(0, 20).map(strip),
+    rows: ranked.slice(0, 50).map(strip),
     you: mine ? strip(mine) : null,
     members: ranked.length,
   };
-});
-
-export const joinLeaderboard = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ alias: z.string().max(40) }))
-  .handler(async ({ data }) => {
-    const g = await guard(true);
-    if (g.error) return g.error;
-    if (!(await rateLimit(`leaderboard:${g.me.id}`, 20, 3600))) return fail("rate_limited");
-    const p = await g.DB.prepare(
-      "SELECT username, full_name, grade FROM profiles WHERE user_id = ?",
-    )
-      .bind(g.me.id)
-      .first<{ username: string; full_name: string; grade: number }>();
-    if (!p) return fail("no_profile");
-    const alias = data.alias.trim();
-    const problem = aliasProblem(alias, p.username, p.full_name);
-    if (problem) return fail(`alias_${problem}`);
-    const taken = await g.DB.prepare("SELECT user_id FROM leaderboard_members WHERE alias_key = ?")
-      .bind(alias.toLowerCase())
-      .first<{ user_id: string }>();
-    if (taken && taken.user_id !== g.me.id) return fail("alias_taken");
-    await g.DB.prepare(
-      `INSERT INTO leaderboard_members (user_id, alias, alias_key, grade, joined_at) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (user_id) DO UPDATE SET alias = excluded.alias, alias_key = excluded.alias_key, grade = excluded.grade`,
-    )
-      .bind(g.me.id, alias, alias.toLowerCase(), p.grade, now())
-      .run();
-    return { ok: true as const };
-  });
-
-export const leaveLeaderboard = createServerFn({ method: "POST" }).handler(async () => {
-  const g = await guard(true);
-  if (g.error) return g.error;
-  await g.DB.prepare("DELETE FROM leaderboard_members WHERE user_id = ?").bind(g.me.id).run();
-  return { ok: true as const };
 });

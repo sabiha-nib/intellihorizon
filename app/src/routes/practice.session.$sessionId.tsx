@@ -502,7 +502,7 @@ function Celebrate({
         </div>
         {s.misconceptions.length > 0 && (
           <div className="border-b border-line px-6 py-4 md:px-8">
-            <p className="text-[14px] font-semibold text-ink-mid">{tx("What your wrong answers pointed to", "তোমার ভুল উত্তর যা ইঙ্গিত দিল")}</p>
+            <p className="text-[14px] font-semibold text-ink-mid">{tx("What to look at next", "এরপর যা দেখবে")}</p>
             <ul className="mt-1 list-disc pl-5 text-[15px]">
               {s.misconceptions.map((m) => (MISCONCEPTIONS[m] ? <li key={m}>{t(MISCONCEPTIONS[m])}</li> : null))}
             </ul>

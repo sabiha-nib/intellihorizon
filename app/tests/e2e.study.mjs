@@ -185,7 +185,7 @@ for (let k = 0; k < 5; k++) {
   await answer(pa, qinfo(q1.ids[k]), wrongs[k]);
   await pa.getByRole("button", { name: "Check my answer" }).click();
   await pa
-    .getByText(wrongs[k] ? /Not yet\. The answer is/ : "That's right.")
+    .getByText(wrongs[k] ? /Here's the answer: / : "That's right.")
     .waitFor({ timeout: 10000 });
 }
 const att = sql(`SELECT correct, confidence FROM attempts WHERE user_id = '${UA}' ORDER BY id`);
@@ -290,20 +290,12 @@ check(
   (await pa.getByText("Today's missions").count()) === 1,
 );
 
-// F. Leaderboard
+// F. Leaderboard: every student in the class is listed with name, username, picture and school.
 group = "F leaderboard";
 await pa.goto(`${BASE}/leaderboard`);
-await pa.getByLabel("Leaderboard name").fill("mitu_mod");
-await pa.getByRole("button", { name: "Join" }).click();
-await pa.getByText(/isn't your username or part of your real name/).waitFor({ timeout: 10000 });
-check(
-  "an alias that identifies the student is refused",
-  sql("SELECT COUNT(*) AS n FROM leaderboard_members")[0].n === 0,
-);
-await pa.getByLabel("Leaderboard name").fill("Comet_42");
-await pa.getByRole("button", { name: "Join" }).click();
 await pa.locator("[data-testid=board]").waitFor({ timeout: 15000 });
 const myXp = sql(`SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = '${UA}'`)[0].n;
+check("a student is on the board without joining", (await pa.locator("[data-testid=my-row]").count()) === 1);
 check(
   "the student's row shows their real weekly XP",
   (await pa.locator("[data-testid=my-row]").innerText()).includes(`${myXp} XP`),
@@ -318,43 +310,24 @@ await register(pb, {
   email: "nadia.mod@example.com",
 });
 await pb.goto(`${BASE}/leaderboard`);
-await pb.locator("[data-testid=join]").waitFor({ timeout: 15000 });
-check(
-  "a student who hasn't joined sees no one's entries",
-  (await pb.getByText("Comet_42").count()) === 0,
-);
-await pb.getByLabel("Leaderboard name").fill("comet_42");
-await pb.getByRole("button", { name: "Join" }).click();
-await pb.getByText(/already uses that leaderboard name/).waitFor({ timeout: 10000 });
-check("aliases are unique regardless of letter case", true);
-await pb.getByLabel("Leaderboard name").fill("Nova_7");
-await pb.getByRole("button", { name: "Join" }).click();
 await pb.locator("[data-testid=board]").waitFor({ timeout: 15000 });
 const htmlB = await pb.content();
-const listB = await pb.locator("[data-testid=board] ol").innerText();
+const listB = await pb.locator("[data-testid=board] ol").last().innerText();
 check(
-  "another student sees the alias and XP only: no name, username or id",
-  listB.includes("Comet_42") &&
-    !htmlB.includes("Mitu") &&
-    !htmlB.includes("mitu_mod") &&
-    !htmlB.includes(UA),
+  "a classmate sees the student's name and username, but never their internal id",
+  listB.includes("Mitu") && listB.includes("@mitu_mod") && !htmlB.includes(UA),
+  listB,
 );
 check(
   "ranks follow XP",
-  myXp > 0 ? listB.indexOf("Comet_42") < listB.indexOf("Nova_7") : true,
+  myXp > 0 ? listB.indexOf("Mitu") < listB.indexOf("Nadia") : true,
   listB,
 );
-await pa.reload();
-await pa.locator("[data-testid=board]").waitFor({ timeout: 15000 });
-await pa.getByRole("button", { name: "Leave the leaderboard" }).click();
-await pa.locator("[data-testid=join]").waitFor({ timeout: 15000 });
-await pb.reload();
-await pb.locator("[data-testid=board]").waitFor({ timeout: 15000 });
-check(
-  "leaving removes the entry at once",
-  (await pb.getByText("Comet_42").count()) === 0 &&
-    sql(`SELECT COUNT(*) AS n FROM leaderboard_members WHERE user_id = '${UA}'`)[0].n === 0,
-);
+const C0 = await browser.newContext();
+const pc0 = await C0.newPage();
+const anon = await pc0.goto(`${BASE}/api/avatar?u=mitu_mod`);
+check("signed-out visitors can't load a student's picture", anon.status() === 401, String(anon.status()));
+await C0.close();
 
 // G. Isolation
 group = "G isolation";

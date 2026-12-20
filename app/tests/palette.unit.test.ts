@@ -10,9 +10,9 @@ export const CORE = ["191d23", "57707a", "7b919c", "989daa", "c5bac4", "dedcdc",
 export const ACCENTS = ["ffc94d", "ff8b6b", "6cb4ff", "a693f6", "52c79b", "8a5a00", "b23a1a", "1d5f9e", "5b3fc4", "17694a"];
 // Skin tones and hair colours for built avatars (src/lib/auth/avatar-builder.ts) and nowhere else.
 export const AVATAR = ["f6d3b5", "e9b48e", "c98c62", "9c6644", "6e4630", "3b2a20", "6b4226"];
-// Premium calm (Dec 2026): white paper, neutral greys for lines and secondary text, the horizon teal primary and the
+// Premium calm (Dec 2026): white paper, neutral greys for lines and secondary text, the horizon raspberry primary and the
 // pale feedback tints.
-export const CALM = ["ffffff", "f6f7f9", "eef0f3", "e6e8ec", "d5d9df", "5b6472", "13605c", "0e4c49", "e6f1f0", "e8f5ee", "cfe9dc", "fdeceb", "f6d4d0", "7fd1c7"];
+export const CALM = ["ffffff", "f6f7f9", "eef0f3", "e6e8ec", "d5d9df", "5b6472", "b0306f", "8f2459", "fbe9f2", "f3f0fe", "e2dcfb", "e8f5ee", "cfe9dc", "fdeceb", "f6d4d0"];
 export const PALETTE = [...CORE, ...ACCENTS, ...AVATAR, ...CALM];
 const RGB = PALETTE.map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","));
 const root = join(import.meta.dir, "..");

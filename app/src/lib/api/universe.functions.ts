@@ -401,16 +401,16 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
             (SELECT COUNT(*) FROM quiz_sets WHERE user_id = ?1 AND status = 'submitted') AS quizzes,
             (SELECT COUNT(*) FROM quiz_sets WHERE user_id = ?1 AND status = 'submitted' AND mode = 'exam') AS exams,
             (SELECT COUNT(*) FROM tutor_threads WHERE user_id = ?1) AS threads,
-            (SELECT COUNT(*) FROM leaderboard_members WHERE user_id = ?1) AS board`,
+            (SELECT CASE WHEN COALESCE(TRIM(school), '') <> '' THEN 1 ELSE 0 END FROM profiles WHERE user_id = ?1) AS school`,
   )
     .bind(me.id)
-    .first<{ avatar: number | null; quizzes: number; exams: number; threads: number; board: number }>();
+    .first<{ avatar: number | null; quizzes: number; exams: number; threads: number; school: number | null }>();
   const setup = {
     avatar: !!setupRow?.avatar,
     practice: Number(setupRow?.quizzes ?? 0) > 0 || stats.attempts > 0,
     exam: Number(setupRow?.exams ?? 0) > 0,
     tutor: Number(setupRow?.threads ?? 0) > 0,
-    board: Number(setupRow?.board ?? 0) > 0,
+    school: !!setupRow?.school,
     xp100: xp.xp >= 100,
     streak3: streak.best >= 3,
   };
@@ -1536,4 +1536,19 @@ export const getProfile = createServerFn({ method: "GET" }).handler(async () => 
     subjects: (bySubject.results ?? []).map((r) => ({ subject: r.subject, attempts: Number(r.n), correct: Number(r.ok ?? 0), questions: Number(r.qs) })),
     totals: { sets: Number(counts?.sets ?? 0), exams: Number(counts?.exams ?? 0), attempts: stats.attempts, correctQuestions: stats.correctQuestions },
   };
+});
+
+/* ─────────── Top bar counters: streak, XP, league ─────────── */
+
+// Small and cheap: two reads, used by the game counters in the top bar on every page.
+export const getTopStats = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const { DB, me } = g;
+  const [xpRow, days] = await Promise.all([
+    DB.prepare("SELECT COALESCE(SUM(xp), 0) AS xp FROM xp_events WHERE user_id = ?").bind(me.id).first<{ xp: number }>(),
+    learningDays(DB, me.id),
+  ]);
+  const streak = streakInfo(days, localDay());
+  return { ok: true as const, xp: Number(xpRow?.xp ?? 0), streak: streak.current, activeToday: streak.activeToday };
 });

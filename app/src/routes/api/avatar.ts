@@ -4,7 +4,8 @@ import { userFromRequest, sameOrigin } from "../../lib/auth/session.server";
 import { AVATAR_MAX_BYTES } from "../../lib/auth/config";
 import { bindings } from "../../lib/bindings.server";
 
-// Profile photos are private: only the signed-in owner can read, replace or delete their own photo.
+// Profile photos: only the owner can replace or delete their photo. Any signed-in student can see a classmate's photo
+// (?u=username), because every student appears on the class leaderboard with their picture. Signed-out visitors see none.
 
 function sniff(b: Uint8Array): { type: string; ext: string } | null {
   if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { type: "image/jpeg", ext: "jpg" };
@@ -23,7 +24,10 @@ export const Route = createFileRoute("/api/avatar")({
         const me = await userFromRequest(request);
         if (!me) return json({ ok: false, code: "signed_out" }, 401);
         if (!DB || !STORAGE) return json({ ok: false, code: "unavailable_now" }, 503);
-        const row = await DB.prepare("SELECT avatar_key, avatar_type FROM profiles WHERE user_id = ?").bind(me.id).first<{ avatar_key: string | null; avatar_type: string | null }>();
+        const other = new URL(request.url).searchParams.get("u");
+        const row = other
+          ? await DB.prepare("SELECT p.avatar_key, p.avatar_type FROM profiles p JOIN users u ON u.id = p.user_id WHERE p.username = ? AND u.status = 'active'").bind(other.slice(0, 40)).first<{ avatar_key: string | null; avatar_type: string | null }>()
+          : await DB.prepare("SELECT avatar_key, avatar_type FROM profiles WHERE user_id = ?").bind(me.id).first<{ avatar_key: string | null; avatar_type: string | null }>();
         if (!row?.avatar_key) return json({ ok: false, code: "none" }, 404);
         // Revalidate on every use so a signed-out or different student never gets the photo from the browser cache.
         const etag = `"${row.avatar_key.slice(-40)}"`;

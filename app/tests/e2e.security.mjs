@@ -98,7 +98,7 @@ const q = sql(`SELECT id, type, answer, answer_kind, options FROM questions WHER
 if (q.type === "mcq") await pa.getByRole("radio").filter({ hasText: JSON.parse(q.options).find((o) => o.id === q.answer).text }).first().click();
 else await pa.getByLabel("Your answer").fill(q.answer_kind === "ratio" ? q.answer.split(":").join(" : ") : q.answer);
 await pa.getByRole("button", { name: "Check my answer" }).click();
-await pa.getByText(/That's right\.|Not yet\. Here's the answer\./).waitFor({ timeout: 10000 });
+await pa.getByText(/That's right\.|Good try! Let's look at it together\./).waitFor({ timeout: 10000 });
 const answerReq = reqA.filter((r) => r.body.includes(qids[0])).at(-1);
 const xpBefore = sql("SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = (SELECT id FROM users WHERE email = 'admin.sec@example.com')")[0].n;
 const r1 = await replay(pa, answerReq);

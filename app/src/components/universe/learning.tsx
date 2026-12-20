@@ -283,25 +283,25 @@ function Feedback({
   const prov = res.provenance as Record<string, string | number | null> | null;
   return (
     <div className="edu-rise mt-6 space-y-4" aria-live="polite">
-      <div className={`rounded-[18px] p-4 ${res.correct ? "bg-mint-soft" : "bg-again-soft"}`}>
+      <div className={`rounded-[18px] p-4 ${res.correct ? "bg-mint-soft" : "ih-t-violet"}`}>
         <p
-          className={`flex items-center gap-2 text-[18px] font-bold ${res.correct ? "text-mint" : "text-again"}`}
+          className={`flex items-center gap-2 text-[18px] font-bold ${res.correct ? "text-mint" : "ih-mentor-ink"}`}
         >
           <Icon name={res.correct ? "check" : "revision"} />
           {res.correct
             ? tx("That's right.", "সঠিক।")
-            : tx("Not yet. Here's the answer.", "এখনো হয়নি। উত্তরটি দেখো।")}
+            : tx("Good try! Let's look at it together.", "ভালো চেষ্টা! চলো একসাথে দেখি।")}
         </p>
         {!res.correct && (
           <p className="mt-2 text-[17px]" lang={q.language}>
-            {tx("Answer: ", "উত্তর: ")}
+            {tx("Here's the answer: ", "উত্তরটা হলো: ")}
             <strong className="math">{res.correctAnswer}</strong>
           </p>
         )}
         {mis && (
           <p className="mt-2 text-[15px] text-ink">
             <span className="font-semibold">
-              {tx("This wrong answer often comes from: ", "এই ভুল উত্তর সাধারণত আসে: ")}
+              {tx("Many students think this way at first: ", "অনেকেই শুরুতে এভাবে ভাবে: ")}
             </span>
             {t(mis)}
           </p>
@@ -629,21 +629,50 @@ export function ExplainBack({
                   "ব্যাখ্যা সম্পূর্ণ করতে বাদ পড়া ধারণাগুলো যোগ করো। অন্তত দুটি ধারণা আর দু-এক বাক্য লাগবে।",
                 )}
           </p>
-          {res.ai?.status === "ok" && (res.ai.feedback || res.ai.misunderstandings.length > 0 || res.ai.recognised.some((x) => !res.byKeyword.includes(x))) && (
-            <div className="rounded-[12px] border border-brand/25 p-3 text-[15px]" data-ai-feedback>
-              <p className="text-[13px] font-semibold text-brand-deep">{tx("AI feedback, a second opinion", "এআই মতামত, দ্বিতীয় মত")}</p>
-              {res.ai.recognised.filter((x) => !res.byKeyword.includes(x)).length > 0 && (
-                <p className="mt-1">{tx("Explained in your own words: ", "নিজের ভাষায় বলেছ: ")}{res.ideas.filter((k) => res.ai.recognised.includes(k.id) && !res.byKeyword.includes(k.id)).map((k) => t(k.label)).join("; ")}</p>
-              )}
-              {res.ai.feedback && <p className="mt-1">{res.ai.feedback}</p>}
-              {res.ai.misunderstandings.length > 0 && <ul className="mt-1 list-disc pl-5">{res.ai.misunderstandings.map((m, i) => <li key={i}>{m}</li>)}</ul>}
-              <p className="mt-1 text-xs text-ink-low">{tx("Written by an AI model; it can be wrong. Ask your teacher if you disagree.", "এআই মডেলের লেখা; ভুল হতে পারে। একমত না হলে শিক্ষককে জিজ্ঞেস করো।")}</p>
-            </div>
-          )}
+          {res.ai?.status === "ok" &&
+            (res.ai.feedback ||
+              res.ai.misunderstandings.length > 0 ||
+              res.ai.recognised.some((x) => !res.byKeyword.includes(x))) && (
+              <div
+                className="rounded-[12px] border border-brand/25 p-3 text-[15px]"
+                data-ai-feedback
+              >
+                <p className="text-[13px] font-semibold text-brand-deep">
+                  {tx("AI feedback, a second opinion", "এআই মতামত, দ্বিতীয় মত")}
+                </p>
+                {res.ai.recognised.filter((x) => !res.byKeyword.includes(x)).length > 0 && (
+                  <p className="mt-1">
+                    {tx("Explained in your own words: ", "নিজের ভাষায় বলেছ: ")}
+                    {res.ideas
+                      .filter(
+                        (k) => res.ai.recognised.includes(k.id) && !res.byKeyword.includes(k.id),
+                      )
+                      .map((k) => t(k.label))
+                      .join("; ")}
+                  </p>
+                )}
+                {res.ai.feedback && <p className="mt-1">{res.ai.feedback}</p>}
+                {res.ai.misunderstandings.length > 0 && (
+                  <ul className="mt-1 list-disc pl-5">
+                    {res.ai.misunderstandings.map((m, i) => (
+                      <li key={i}>{m}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-1 text-xs text-ink-low">
+                  {tx(
+                    "Written by an AI model; it can be wrong. Ask your teacher if you disagree.",
+                    "এআই মডেলের লেখা; ভুল হতে পারে। একমত না হলে শিক্ষককে জিজ্ঞেস করো।",
+                  )}
+                </p>
+              </div>
+            )}
           {res.xpGained > 0 && <RewardNote xp={res.xpGained} kind="explain" />}
           <p className="text-[13px] text-ink-low">
             {tx(
-              res.ai?.status === "ok" ? "IntelliHorizon looks for the words of each key idea, and an AI second opinion looks for the same ideas in your own words. It is a guide, not a grade." : "IntelliHorizon looks for the words of each key idea, so a correct idea in very different words can be missed. It is a guide, not a grade.",
+              res.ai?.status === "ok"
+                ? "IntelliHorizon looks for the words of each key idea, and an AI second opinion looks for the same ideas in your own words. It is a guide, not a grade."
+                : "IntelliHorizon looks for the words of each key idea, so a correct idea in very different words can be missed. It is a guide, not a grade.",
               "ইন্টেলিহরাইজন প্রতিটি মূল ধারণার শব্দ খোঁজে, তাই একদম ভিন্ন শব্দে বলা সঠিক ধারণাও বাদ পড়তে পারে। এটি দিকনির্দেশনা, নম্বর নয়।",
             )}
           </p>

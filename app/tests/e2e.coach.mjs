@@ -44,7 +44,7 @@ for (let i = 0; i < qids.length; i++) {
   if (q.type === "mcq") await p.getByRole("radio").filter({ hasText: JSON.parse(q.options).find((o) => o.id !== q.answer).text }).first().click();
   else await p.getByLabel("Your answer").fill(q.answer_kind === "ratio" ? "1 : 99" : q.answer_kind === "list" ? "98, 99" : "999");
   await p.getByRole("button", { name: "Check my answer" }).click();
-  try { await p.getByText(/That's right\.|Not yet\. Here's the answer\./).waitFor({ timeout: 15000 }); }
+  try { await p.getByText(/That's right\.|Good try! Let's look at it together\./).waitFor({ timeout: 15000 }); }
   catch (e) { await p.screenshot({ path: "/tmp/coach-fail.png", fullPage: true }); console.log("STUCK", q.type, q.answer_kind, (await p.locator("main").innerText()).slice(0, 500)); throw e; }
   await p.getByRole("button", { name: i < qids.length - 1 ? "Next question" : "Continue" }).click();
 }

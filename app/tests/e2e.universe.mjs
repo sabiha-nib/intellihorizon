@@ -111,7 +111,7 @@ for (let i = 0; i < qids.length; i++) {
   }
   if (makeWrong) wrongDone = true;
   await pa.getByRole("button", { name: "Check my answer" }).click();
-  await pa.getByText(/That's right\.|Not yet\. Here's the answer\./).waitFor({ timeout: 10000 });
+  await pa.getByText(/That's right\.|Good try! Let's look at it together\./).waitFor({ timeout: 10000 });
   await pa.getByRole("button", { name: i < qids.length - 1 ? "Next question" : "Continue" }).click();
 }
 check("answers recorded against the session", sql(`SELECT COUNT(*) AS n FROM attempts WHERE session_id = '${sessionId}'`)[0].n === 5);

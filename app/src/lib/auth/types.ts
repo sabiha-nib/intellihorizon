@@ -1,4 +1,4 @@
-export type AvatarRef = { type: "upload"; v: string } | { type: "preset"; id: string } | null;
+export type AvatarRef = { type: "upload"; v: string; u?: string } | { type: "preset"; id: string } | null;
 
 export type AccountSummary = {
   fullName: string;

@@ -43,7 +43,7 @@ export function initials(name: string): string {
 export function AccountAvatar({ avatar, name, size = 40 }: { avatar: AvatarRef; name: string; size?: number }) {
   const [broken, setBroken] = useState(false);
   if (avatar?.type === "upload" && !broken) {
-    return <img src={`/api/avatar?v=${avatar.v}`} alt="" width={size} height={size} onError={() => setBroken(true)} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
+    return <img src={`/api/avatar?v=${avatar.v}${avatar.u ? `&u=${encodeURIComponent(avatar.u)}` : ""}`} alt="" width={size} height={size} onError={() => setBroken(true)} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
   }
   if (avatar?.type === "preset") return <span className="inline-flex shrink-0 overflow-hidden rounded-full"><PresetArt id={avatar.id} size={size} /></span>;
   return (

@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Pic, type PicName } from "../components/universe/Pics";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { call, msg } from "../components/auth/messages";
@@ -41,7 +42,9 @@ function Dashboard() {
           icon="home"
           title={tx("Your dashboard didn't load", "ড্যাশবোর্ড লোড হয়নি")}
           body={t(msg(err)!)}
-          action={<Button onClick={() => location.reload()}>{tx("Try again", "আবার চেষ্টা করো")}</Button>}
+          action={
+            <Button onClick={() => location.reload()}>{tx("Try again", "আবার চেষ্টা করো")}</Button>
+          }
         />
       </Frame>
     );
@@ -65,7 +68,10 @@ function Dashboard() {
             <SubjectProgress d={d} />
           </div>
           {/* One rail, sections divided by rules: no card per number. */}
-          <aside className="space-y-0 lg:border-l lg:border-line lg:pl-8" aria-label={tx("Your week", "তোমার সপ্তাহ")}>
+          <aside
+            className="space-y-0 lg:border-l lg:border-line lg:pl-8"
+            aria-label={tx("Your week", "তোমার সপ্তাহ")}
+          >
             <RailSection testid="league">
               <LeagueCard xp={Number(d.level.xp)} compact />
             </RailSection>
@@ -89,25 +95,41 @@ function Hero({ d, name }: { d: Data; name: string }) {
   useEffect(() => setHello(greetingFor(new Date().getHours(), lang)), [lang]);
   const cls = d.ctx.grade ? tx(`Class ${d.ctx.grade}`, `${bnClass(d.ctx.grade)} শ্রেণি`) : null;
   const due = d.insights.find((x) => x.kind === "due");
-  const todayLine = due && due.kind === "due"
-    ? tx(`${due.n} question${due.n > 1 ? "s" : ""} to revise today.`, `আজ ${bnDigits(due.n)}টি প্রশ্ন পুনরালোচনার আছে।`)
-    : d.streak.activeToday ? tx("You've studied today.", "আজ তুমি পড়েছ।") : tx("Nothing studied yet today.", "আজ এখনো পড়া হয়নি।");
+  const todayLine =
+    due && due.kind === "due"
+      ? tx(
+          `${due.n} question${due.n > 1 ? "s" : ""} to revise today.`,
+          `আজ ${bnDigits(due.n)}টি প্রশ্ন পুনরালোচনার আছে।`,
+        )
+      : d.streak.activeToday
+        ? tx("You've studied today.", "আজ তুমি পড়েছ।")
+        : tx("Nothing studied yet today.", "আজ এখনো পড়া হয়নি।");
   return (
     <header className="pt-1" data-testid="hero">
       <p className="ih-kicker text-ink-low">
         {[cls, tx("NCTB · Bangla Medium", "এনসিটিবি · বাংলা মাধ্যম")].filter(Boolean).join("  ·  ")}
       </p>
-      <h1 id="hello-h" className="mt-3 font-display text-[28px] font-bold leading-tight tracking-tight text-ink md:text-[34px]" data-testid="greeting">
+      <h1
+        id="hello-h"
+        className="mt-3 font-display text-[28px] font-bold leading-tight tracking-tight text-ink md:text-[34px]"
+        data-testid="greeting"
+      >
         {hello ?? tx("Welcome", "স্বাগতম")}
         {name ? (
           <>
-            , <span className="text-ink" data-testid="full-name">{name}</span>.
+            ,{" "}
+            <span className="text-ink" data-testid="full-name">
+              {name}
+            </span>
+            .
           </>
         ) : (
           "."
         )}
       </h1>
-      <p className="mt-2 text-[15px] text-ink-low" data-testid="today">{todayLine}</p>
+      <p className="mt-2 text-[15px] text-ink-low" data-testid="today">
+        {todayLine}
+      </p>
     </header>
   );
 }
@@ -116,24 +138,75 @@ function Hero({ d, name }: { d: Data; name: string }) {
 
 function QuickTiles() {
   const { tx } = useLearner();
-  const tiles: { to: string; search?: Record<string, string>; icon: IconName; c: string; title: string; sub: string; id: string }[] = [
-    { id: "bank", to: "/quiz/bank", icon: "book", c: "ih-c-sky", title: tx("Question Bank", "প্রশ্নব্যাংক"), sub: tx("Every checked question", "সব যাচাই করা প্রশ্ন") },
-    { id: "quick", to: "/quiz", icon: "spark", c: "ih-c-sun", title: tx("Quick practice", "দ্রুত অনুশীলন"), sub: tx("Score and keep a combo", "স্কোর করো, কম্বো ধরে রাখো") },
-    { id: "exam", to: "/quiz", search: { mode: "exam" }, icon: "pen", c: "ih-c-coral", title: tx("Mock exam", "মক পরীক্ষা"), sub: tx("Build your own timed test", "নিজের সময় ধরা পরীক্ষা") },
-    { id: "learn", to: "/learn", icon: "learn", c: "ih-c-mint", title: tx("Lessons", "পাঠ"), sub: tx("Chapters from your books", "তোমার বইয়ের অধ্যায়") },
-    { id: "tutor", to: "/tutor", icon: "tutor", c: "ih-c-violet", title: tx("IntelliTutor", "ইন্টেলিটিউটর"), sub: tx("Ask about any page", "যেকোনো পাতা নিয়ে প্রশ্ন") },
+  const tiles: {
+    to: string;
+    search?: Record<string, string>;
+    pic: PicName;
+    c: string;
+    title: string;
+    sub: string;
+    id: string;
+  }[] = [
+    {
+      id: "bank",
+      to: "/quiz/bank",
+      pic: "bank",
+      c: "ih-c-sky",
+      title: tx("Question Bank", "প্রশ্নব্যাংক"),
+      sub: tx("Every checked question", "সব যাচাই করা প্রশ্ন"),
+    },
+    {
+      id: "quick",
+      to: "/quiz",
+      pic: "quick",
+      c: "ih-c-sun",
+      title: tx("Quick practice", "দ্রুত অনুশীলন"),
+      sub: tx("Score and keep a combo", "স্কোর করো, কম্বো ধরে রাখো"),
+    },
+    {
+      id: "exam",
+      to: "/quiz",
+      search: { mode: "exam" },
+      pic: "exam",
+      c: "ih-c-coral",
+      title: tx("Mock exam", "মক পরীক্ষা"),
+      sub: tx("Build your own timed test", "নিজের সময় ধরা পরীক্ষা"),
+    },
+    {
+      id: "learn",
+      to: "/learn",
+      pic: "lessons",
+      c: "ih-c-mint",
+      title: tx("Lessons", "পাঠ"),
+      sub: tx("Chapters from your books", "তোমার বইয়ের অধ্যায়"),
+    },
+    {
+      id: "tutor",
+      to: "/tutor",
+      pic: "tutor",
+      c: "ih-c-violet",
+      title: tx("IntelliTutor", "ইন্টেলিটিউটর"),
+      sub: tx("Ask about any page", "যেকোনো পাতা নিয়ে প্রশ্ন"),
+    },
   ];
   return (
     <nav aria-label={tx("Quick actions", "দ্রুত কাজ")} data-testid="quick-tiles">
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map((x) => (
           <li key={x.id} className={x.id === "tutor" ? "max-sm:col-span-2" : undefined}>
-            <Link to={x.to as "/"} search={x.search as never} className={`ih-qt ${x.c} h-full`} data-testid={`qt-${x.id}`}>
-              <span className="ih-qt-ico" aria-hidden="true">
-                <Icon name={x.icon} size={24} />
+            <Link
+              to={x.to as "/"}
+              search={x.search as never}
+              className={`ih-qt ${x.c} h-full`}
+              data-testid={`qt-${x.id}`}
+            >
+              <span className="ih-qt-pic" aria-hidden="true">
+                <Pic name={x.pic} size={48} />
               </span>
               <span>
-                <span className="block font-display text-[16px] font-semibold leading-tight text-ink">{x.title}</span>
+                <span className="block font-display text-[16px] font-semibold leading-tight text-ink">
+                  {x.title}
+                </span>
                 <span className="ih-qt-sub mt-0.5 block text-[13px] leading-snug">{x.sub}</span>
               </span>
             </Link>
@@ -150,11 +223,35 @@ function SetupCard({ d }: { d: Data }) {
   const { tx, lang } = useLearner();
   const s = d.setup;
   const steps: { done: boolean; to: string; search?: Record<string, string>; label: string }[] = [
-    { done: s.avatar, to: "/profile/avatar", label: tx("Make your avatar", "তোমার অ্যাভাটার বানাও") },
-    { done: s.practice, to: "/quiz", label: tx("Finish one practice set", "একটি অনুশীলন সেট শেষ করো") },
-    { done: s.exam, to: "/quiz", search: { mode: "exam" }, label: tx("Take one mock exam", "একটি মক পরীক্ষা দাও") },
-    { done: s.tutor, to: "/tutor", label: tx("Ask IntelliTutor a question", "ইন্টেলিটিউটরকে একটি প্রশ্ন করো") },
-    { done: s.board, to: "/leaderboard", label: tx("Join the weekly leaderboard (optional)", "সাপ্তাহিক লিডারবোর্ডে যোগ দাও (ইচ্ছাধীন)") },
+    {
+      done: s.avatar,
+      to: "/profile/avatar",
+      label: tx("Make your avatar", "তোমার অ্যাভাটার বানাও"),
+    },
+    {
+      done: s.practice,
+      to: "/quiz",
+      label: tx("Finish one practice set", "একটি অনুশীলন সেট শেষ করো"),
+    },
+    {
+      done: s.exam,
+      to: "/quiz",
+      search: { mode: "exam" },
+      label: tx("Take one mock exam", "একটি মক পরীক্ষা দাও"),
+    },
+    {
+      done: s.tutor,
+      to: "/tutor",
+      label: tx("Ask IntelliTutor a question", "ইন্টেলিটিউটরকে একটি প্রশ্ন করো"),
+    },
+    {
+      done: s.school,
+      to: "/account",
+      label: tx(
+        "Add your school (it shows on the leaderboard)",
+        "তোমার স্কুল যোগ করো (লিডারবোর্ডে দেখা যায়)",
+      ),
+    },
     { done: s.xp100, to: "/quiz", label: tx("Earn 100 XP", "১০০ XP অর্জন করো") },
     { done: s.streak3, to: "/quiz", label: tx("Study 3 days in a row", "টানা ৩ দিন পড়ো") },
   ];
@@ -164,22 +261,46 @@ function SetupCard({ d }: { d: Data }) {
   const num = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
   return (
     <RailSection testid="setup">
-      <CardHead kicker={tx("Get set up", "শুরু করার ধাপ")} title={tx("Finish your setup", "সেটআপ শেষ করো")} />
+      <CardHead
+        kicker={tx("Get set up", "শুরু করার ধাপ")}
+        title={tx("Finish your setup", "সেটআপ শেষ করো")}
+      />
       <div className="mt-3 flex items-center gap-3">
-        <div className="ih-qbar flex-1" role="progressbar" aria-label={tx("Setup progress", "সেটআপের অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <div
+          className="ih-qbar flex-1"
+          role="progressbar"
+          aria-label={tx("Setup progress", "সেটআপের অগ্রগতি")}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+        >
           <i style={{ width: `${Math.max(4, pct)}%`, background: "#ff8b6b" }} />
         </div>
-        <span className="tnum text-[13px] font-bold text-ink" data-testid="setup-count">{tx(`${done}/${steps.length}`, `${num(done)}/${num(steps.length)}`)}</span>
+        <span className="tnum text-[13px] font-bold text-ink" data-testid="setup-count">
+          {tx(`${done}/${steps.length}`, `${num(done)}/${num(steps.length)}`)}
+        </span>
       </div>
       <ul className="mt-3 space-y-1">
         {steps.map((x) => (
           <li key={x.label}>
-            <Link to={x.to as "/"} search={x.search as never} className="flex items-center gap-2.5 rounded-[10px] px-1.5 py-1.5 text-[14px] hover:bg-lilac" data-done={x.done || undefined}>
-              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${x.done ? "ih-c-mint border-transparent text-[#191d23]" : "border-line-strong"}`} aria-hidden="true">
+            <Link
+              to={x.to as "/"}
+              search={x.search as never}
+              className="flex items-center gap-2.5 rounded-[10px] px-1.5 py-1.5 text-[14px] hover:bg-lilac"
+              data-done={x.done || undefined}
+            >
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${x.done ? "ih-c-mint border-transparent text-[#191d23]" : "border-line-strong"}`}
+                aria-hidden="true"
+              >
                 {x.done && <Icon name="check" size={14} />}
               </span>
-              <span className={x.done ? "text-ink-mid line-through" : "font-semibold text-ink"}>{x.label}</span>
-              <span className="sr-only">{x.done ? tx(" (done)", " (হয়েছে)") : tx(" (to do)", " (বাকি)")}</span>
+              <span className={x.done ? "text-ink-mid line-through" : "font-semibold text-ink"}>
+                {x.label}
+              </span>
+              <span className="sr-only">
+                {x.done ? tx(" (done)", " (হয়েছে)") : tx(" (to do)", " (বাকি)")}
+              </span>
             </Link>
           </li>
         ))}
@@ -203,43 +324,80 @@ function ContinueCard({ d }: { d: Data }) {
       <Card className="ih-app-hero flex flex-col justify-between p-6 md:p-8" testid="continue">
         <div>
           <p className="ih-kicker text-pink-text">{tx("Continue learning", "শেখা চালিয়ে যাও")}</p>
-          <h2 className="mt-3 font-display text-[26px] font-bold leading-tight text-ink md:text-[30px]">{tx("Ready for your next lesson?", "পরের পাঠের জন্য প্রস্তুত?")}</h2>
-          <p className="mt-2 max-w-[46ch] text-[15px] leading-relaxed text-ink-mid" data-testid="next-action">
+          <h2 className="mt-3 font-display text-[26px] font-bold leading-tight text-ink md:text-[30px]">
+            {tx("Ready for your next lesson?", "পরের পাঠের জন্য প্রস্তুত?")}
+          </h2>
+          <p
+            className="mt-2 max-w-[46ch] text-[15px] leading-relaxed text-ink-mid"
+            data-testid="next-action"
+          >
             {d.offering
-              ? tx("Open a subject and pick a chapter. When you start one, it will wait for you here.", "একটি বিষয় খুলে অধ্যায় বেছে নাও। শুরু করলে এখানে সেটি তোমার জন্য অপেক্ষা করবে।")
-              : tx("Your class's books aren't imported yet. The Learning Library shows what's available.", "তোমার শ্রেণির বই এখনো যোগ হয়নি। লার্নিং লাইব্রেরিতে যা আছে দেখো।")}
+              ? tx(
+                  "Open a subject and pick a chapter. When you start one, it will wait for you here.",
+                  "একটি বিষয় খুলে অধ্যায় বেছে নাও। শুরু করলে এখানে সেটি তোমার জন্য অপেক্ষা করবে।",
+                )
+              : tx(
+                  "Your class's books aren't imported yet. The Learning Library shows what's available.",
+                  "তোমার শ্রেণির বই এখনো যোগ হয়নি। লার্নিং লাইব্রেরিতে যা আছে দেখো।",
+                )}
           </p>
         </div>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link to="/learn" className="ih-cta"><Icon name="book" size={18} />{tx("Browse subjects", "বিষয়গুলো দেখো")}</Link>
-          <Link to="/tutor" className="ih-btn-quiet"><Icon name="tutor" size={18} />{tx("Ask IntelliTutor", "ইন্টেলিটিউটরকে জিজ্ঞেস করো")}</Link>
+          <Link to="/learn" className="ih-cta">
+            <Icon name="book" size={18} />
+            {tx("Browse subjects", "বিষয়গুলো দেখো")}
+          </Link>
+          <Link to="/tutor" className="ih-btn-quiet">
+            <Icon name="tutor" size={18} />
+            {tx("Ask IntelliTutor", "ইন্টেলিটিউটরকে জিজ্ঞেস করো")}
+          </Link>
         </div>
       </Card>
     );
 
   const subj = subjectById(r.subject);
-  const pct = r.kind === "session" && r.detail.total ? Math.round(((r.detail.answered ?? 0) / r.detail.total) * 100) : null;
+  const pct =
+    r.kind === "session" && r.detail.total
+      ? Math.round(((r.detail.answered ?? 0) / r.detail.total) * 100)
+      : null;
   const when = d.resumeMeta?.at ? relativeDay(d.resumeMeta.at, d.today.day, lang) : null;
   const completed = d.resumeMeta?.completed ?? false;
   const status = completed
     ? tx("Chapter completed", "অধ্যায় সম্পন্ন")
     : r.kind === "session"
-      ? tx(`${r.detail.answered ?? 0} of ${r.detail.total ?? 0} answered`, `${bnDigits(r.detail.total ?? 0)}টির ${bnDigits(r.detail.answered ?? 0)}টি উত্তর দেওয়া`)
+      ? tx(
+          `${r.detail.answered ?? 0} of ${r.detail.total ?? 0} answered`,
+          `${bnDigits(r.detail.total ?? 0)}টির ${bnDigits(r.detail.answered ?? 0)}টি উত্তর দেওয়া`,
+        )
       : tx("In progress", "চলছে");
   const resumeSession = async () => {
     setStarting(true);
     setFailed(false);
     const res = await call(startLearningSession({ data: { chapterId: r.id } }));
     setStarting(false);
-    if (res.ok) void navigate({ to: "/practice/session/$sessionId", params: { sessionId: (res as { id: string }).id } });
+    if (res.ok)
+      void navigate({
+        to: "/practice/session/$sessionId",
+        params: { sessionId: (res as { id: string }).id },
+      });
     else setFailed(true);
   };
   return (
-    <Card className="ih-app-hero relative flex flex-col justify-between overflow-hidden p-6 md:p-8" testid="continue">
+    <Card
+      className="ih-app-hero relative flex flex-col justify-between overflow-hidden p-6 md:p-8"
+      testid="continue"
+    >
       <div className="relative">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="ih-kicker text-pink-text">{r.kind === "session" ? tx("Your session", "তোমার সেশন") : tx("Continue learning", "শেখা চালিয়ে যাও")}</p>
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${completed ? "bg-sage-soft text-sage" : "bg-lilac text-ink-mid"}`} data-testid="resume-status">
+          <p className="ih-kicker text-pink-text">
+            {r.kind === "session"
+              ? tx("Your session", "তোমার সেশন")
+              : tx("Continue learning", "শেখা চালিয়ে যাও")}
+          </p>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${completed ? "bg-sage-soft text-sage" : "bg-lilac text-ink-mid"}`}
+            data-testid="resume-status"
+          >
             {completed && <Icon name="check" size={13} />}
             {status}
           </span>
@@ -251,41 +409,86 @@ function ContinueCard({ d }: { d: Data }) {
               {t(subj.short)}
             </span>
           )}
-          <span aria-hidden className="text-ink-low">·</span>
+          <span aria-hidden className="text-ink-low">
+            ·
+          </span>
           <span className="truncate">{r.book}</span>
         </p>
-        <h2 className="mt-2 font-display text-[24px] font-bold leading-[1.2] text-ink md:text-[30px]" lang={r.subject.startsWith("english") ? "en" : "bn"} data-testid="resume-title">
+        <h2
+          className="mt-2 font-display text-[24px] font-bold leading-[1.2] text-ink md:text-[30px]"
+          lang={r.subject.startsWith("english") ? "en" : "bn"}
+          data-testid="resume-title"
+        >
           {r.title}
         </h2>
-        {when && <p className="mt-2 text-[13px] text-ink-low" data-testid="resume-when">{r.kind === "session" ? tx(`Started ${when}`, `শুরু: ${when}`) : tx(`Last opened ${when}`, `শেষ খোলা: ${when}`)}</p>}
+        {when && (
+          <p className="mt-2 text-[13px] text-ink-low" data-testid="resume-when">
+            {r.kind === "session"
+              ? tx(`Started ${when}`, `শুরু: ${when}`)
+              : tx(`Last opened ${when}`, `শেষ খোলা: ${when}`)}
+          </p>
+        )}
         {pct !== null && (
           <div className="mt-5 flex max-w-[360px] items-center gap-3">
-            <div role="progressbar" aria-label={tx("Progress in this session", "এই সেশনের অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="ih-track h-1.5 flex-1 overflow-hidden rounded-full">
-              <div className="ih-grow h-full rounded-full bg-rose" style={{ width: `${Math.max(pct, 3)}%` }} />
+            <div
+              role="progressbar"
+              aria-label={tx("Progress in this session", "এই সেশনের অগ্রগতি")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              className="ih-track h-1.5 flex-1 overflow-hidden rounded-full"
+            >
+              <div
+                className="ih-grow h-full rounded-full bg-rose"
+                style={{ width: `${Math.max(pct, 3)}%` }}
+              />
             </div>
-            <span className="shrink-0 text-[13px] tabular-nums text-ink-low">{lang === "bn" ? `${bnDigits(pct)}%` : `${pct}%`}</span>
+            <span className="shrink-0 text-[13px] tabular-nums text-ink-low">
+              {lang === "bn" ? `${bnDigits(pct)}%` : `${pct}%`}
+            </span>
           </div>
         )}
       </div>
       <div className="relative mt-7 flex flex-wrap gap-3">
         {r.kind === "session" ? (
-          <Link to="/practice/session/$sessionId" params={{ sessionId: r.id }} className="ih-cta" data-testid="resume">
-            <Icon name="play" size={18} />{tx("Resume session", "সেশন চালিয়ে যাও")}
+          <Link
+            to="/practice/session/$sessionId"
+            params={{ sessionId: r.id }}
+            className="ih-cta"
+            data-testid="resume"
+          >
+            <Icon name="play" size={18} />
+            {tx("Resume session", "সেশন চালিয়ে যাও")}
           </Link>
         ) : (
           <>
-            <Link to="/chapters/$chapterId" params={{ chapterId: r.id }} className="ih-cta" data-testid="resume">
-              <Icon name="play" size={18} />{tx("Resume chapter", "অধ্যায়ে ফিরে যাও")}
+            <Link
+              to="/chapters/$chapterId"
+              params={{ chapterId: r.id }}
+              className="ih-cta"
+              data-testid="resume"
+            >
+              <Icon name="play" size={18} />
+              {tx("Resume chapter", "অধ্যায়ে ফিরে যাও")}
             </Link>
             {(r.detail.questions ?? 0) > 0 && (
-              <button type="button" disabled={starting} onClick={() => void resumeSession()} className="ih-btn-quiet disabled:opacity-60">
+              <button
+                type="button"
+                disabled={starting}
+                onClick={() => void resumeSession()}
+                className="ih-btn-quiet disabled:opacity-60"
+              >
                 {starting ? tx("Starting…", "শুরু হচ্ছে…") : tx("Practise it", "অনুশীলন করো")}
               </button>
             )}
           </>
         )}
       </div>
-      {failed && <p role="alert" className="relative mt-3 text-[13px] text-again">{tx("Couldn't start the session. Try again.", "সেশন শুরু হয়নি। আবার চেষ্টা করো।")}</p>}
+      {failed && (
+        <p role="alert" className="relative mt-3 text-[13px] text-again">
+          {tx("Couldn't start the session. Try again.", "সেশন শুরু হয়নি। আবার চেষ্টা করো।")}
+        </p>
+      )}
     </Card>
   );
 }
@@ -302,26 +505,51 @@ function SyllabusCard({ d }: { d: Data }) {
       <CardHead kicker={tx("Syllabus", "সিলেবাস")} title={tx("Completion", "সম্পন্ন")} />
       {s.status === "ok" && pct !== null ? (
         <div className="mt-4 flex items-center gap-5">
-          <Ring pct={pct} label={tx(`${pct}% of the syllabus completed`, `সিলেবাসের ${num(pct)}% সম্পন্ন`)} />
+          <Ring
+            pct={pct}
+            label={tx(`${pct}% of the syllabus completed`, `সিলেবাসের ${num(pct)}% সম্পন্ন`)}
+          />
           <div className="min-w-0">
-            <p className="font-display text-[34px] font-extrabold leading-none tabular-nums text-ink" data-testid="syllabus-count">
-              {num(s.done)}<span className="text-[20px] font-bold text-ink-low"> / {num(s.total)}</span>
+            <p
+              className="font-display text-[34px] font-extrabold leading-none tabular-nums text-ink"
+              data-testid="syllabus-count"
+            >
+              {num(s.done)}
+              <span className="text-[20px] font-bold text-ink-low"> / {num(s.total)}</span>
             </p>
-            <p className="mt-1.5 text-[14px] text-ink-mid">{tx("chapters completed", "অধ্যায় সম্পন্ন")}</p>
+            <p className="mt-1.5 text-[14px] text-ink-mid">
+              {tx("chapters completed", "অধ্যায় সম্পন্ন")}
+            </p>
             <p className="mt-3 text-[12.5px] leading-snug text-ink-low">
-              {tx("A chapter counts once you've opened it, answered 5+ questions and scored 60%+ — then marked it done in Learning Coach.", "অধ্যায় খুলে ৫+ প্রশ্নের উত্তর দিয়ে ৬০%+ পেলে, লার্নিং কোচে ‘সম্পন্ন’ চিহ্নিত করলে গণনা হয়।")}
+              {tx(
+                "A chapter counts once you've opened it, answered 5+ questions and scored 60%+ — then marked it done in Learning Coach.",
+                "অধ্যায় খুলে ৫+ প্রশ্নের উত্তর দিয়ে ৬০%+ পেলে, লার্নিং কোচে ‘সম্পন্ন’ চিহ্নিত করলে গণনা হয়।",
+              )}
             </p>
           </div>
         </div>
       ) : (
-        <div className="mt-3 text-[14px] leading-relaxed text-ink-mid" data-testid="syllabus-unavailable">
+        <div
+          className="mt-3 text-[14px] leading-relaxed text-ink-mid"
+          data-testid="syllabus-unavailable"
+        >
           {s.status === "no_books"
-            ? tx("Your class's chapters aren't available yet, so there's nothing to measure.", "তোমার শ্রেণির অধ্যায় এখনো নেই, তাই মাপার কিছু নেই।")
-            : tx(`Completion tracking isn't switched on here yet, so no percentage is shown. Your class has ${s.total} chapters.`, `এখানে সম্পন্ন-হিসাব এখনো চালু হয়নি, তাই কোনো শতাংশ দেখানো হচ্ছে না। তোমার শ্রেণিতে ${num(s.total)}টি অধ্যায়।`)}
+            ? tx(
+                "Your class's chapters aren't available yet, so there's nothing to measure.",
+                "তোমার শ্রেণির অধ্যায় এখনো নেই, তাই মাপার কিছু নেই।",
+              )
+            : tx(
+                `Completion tracking isn't switched on here yet, so no percentage is shown. Your class has ${s.total} chapters.`,
+                `এখানে সম্পন্ন-হিসাব এখনো চালু হয়নি, তাই কোনো শতাংশ দেখানো হচ্ছে না। তোমার শ্রেণিতে ${num(s.total)}টি অধ্যায়।`,
+              )}
         </div>
       )}
-      <Link to="/coach" className="mt-4 inline-flex items-center gap-1 self-start text-[14px] font-semibold text-ink hover:underline">
-        {tx("Mark a chapter done", "অধ্যায় সম্পন্ন চিহ্নিত করো")}<Icon name="arrow" size={14} />
+      <Link
+        to="/coach"
+        className="mt-4 inline-flex items-center gap-1 self-start text-[14px] font-semibold text-ink hover:underline"
+      >
+        {tx("Mark a chapter done", "অধ্যায় সম্পন্ন চিহ্নিত করো")}
+        <Icon name="arrow" size={14} />
       </Link>
     </RailSection>
   );
@@ -331,11 +559,37 @@ function Ring({ pct, label }: { pct: number; label: string }) {
   const r = 42;
   const c = 2 * Math.PI * r;
   return (
-    <svg width="88" height="88" viewBox="0 0 100 100" role="img" aria-label={label} className="shrink-0">
+    <svg
+      width="88"
+      height="88"
+      viewBox="0 0 100 100"
+      role="img"
+      aria-label={label}
+      className="shrink-0"
+    >
       <circle cx="50" cy="50" r={r} fill="none" stroke="var(--ih-track)" strokeWidth="9" />
-      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-sage-fill)" strokeWidth="9" strokeLinecap="round"
-        strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 50 50)" />
-      <text x="50" y="55" textAnchor="middle" className="font-display" fontSize="18" fontWeight="800" fill="var(--color-ink)">{pct}%</text>
+      <circle
+        cx="50"
+        cy="50"
+        r={r}
+        fill="none"
+        stroke="var(--color-sage-fill)"
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeDasharray={`${(c * pct) / 100} ${c}`}
+        transform="rotate(-90 50 50)"
+      />
+      <text
+        x="50"
+        y="55"
+        textAnchor="middle"
+        className="font-display"
+        fontSize="18"
+        fontWeight="800"
+        fill="var(--color-ink)"
+      >
+        {pct}%
+      </text>
     </svg>
   );
 }
@@ -346,19 +600,38 @@ function StreakCard({ d }: { d: Data }) {
   const { tx, lang } = useLearner();
   const st = d.streak;
   const num = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
-  const dayName = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "narrow", timeZone: "UTC" });
+  const dayName = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", {
+      weekday: "narrow",
+      timeZone: "UTC",
+    });
   const fresh = st.current === 0 && st.best === 0;
   return (
     <RailSection testid="streak">
-      <CardHead kicker={tx("Study streak", "পড়ার ধারাবাহিকতা")} title={fresh ? tx("Start today", "আজ শুরু করো") : tx("Keep it going", "চালিয়ে যাও")} />
+      <CardHead
+        kicker={tx("Study streak", "পড়ার ধারাবাহিকতা")}
+        title={fresh ? tx("Start today", "আজ শুরু করো") : tx("Keep it going", "চালিয়ে যাও")}
+      />
       <div className="mt-4 flex items-end gap-6">
         <div>
-          <p className="font-display text-[44px] font-extrabold leading-none tabular-nums text-coral-deep" data-testid="streak-current">{num(st.current)}</p>
-          <p className="mt-1 text-[13px] text-ink-mid">{tx(st.current === 1 ? "day in a row" : "days in a row", "দিন টানা")}</p>
+          <p
+            className="font-display text-[44px] font-extrabold leading-none tabular-nums text-coral-deep"
+            data-testid="streak-current"
+          >
+            {num(st.current)}
+          </p>
+          <p className="mt-1 text-[13px] text-ink-mid">
+            {tx(st.current === 1 ? "day in a row" : "days in a row", "দিন টানা")}
+          </p>
         </div>
         {st.best > 0 && (
           <div className="pb-1">
-            <p className="font-display text-[20px] font-bold leading-none tabular-nums text-ink" data-testid="streak-best">{num(st.best)}</p>
+            <p
+              className="font-display text-[20px] font-bold leading-none tabular-nums text-ink"
+              data-testid="streak-best"
+            >
+              {num(st.best)}
+            </p>
             <p className="mt-1 text-[13px] text-ink-low">{tx("longest", "সর্বোচ্চ")}</p>
           </div>
         )}
@@ -374,7 +647,9 @@ function StreakCard({ d }: { d: Data }) {
               >
                 {w.active ? <Icon name="check" size={14} /> : ""}
               </span>
-              <span className="text-[11px] text-ink-low" aria-hidden>{dayName(w.day)}</span>
+              <span className="text-[11px] text-ink-low" aria-hidden>
+                {dayName(w.day)}
+              </span>
             </li>
           );
         })}
@@ -384,10 +659,16 @@ function StreakCard({ d }: { d: Data }) {
           ? tx("You've studied today.", "আজ তুমি পড়েছ।")
           : st.current > 0
             ? tx("Study today to keep your streak.", "ধারাবাহিকতা ধরে রাখতে আজ পড়ো।")
-            : tx("Answer one question to start a streak.", "একটি প্রশ্নের উত্তর দিলেই ধারাবাহিকতা শুরু।")}
+            : tx(
+                "Answer one question to start a streak.",
+                "একটি প্রশ্নের উত্তর দিলেই ধারাবাহিকতা শুরু।",
+              )}
       </p>
       <p className="mt-auto pt-3 text-[12px] leading-snug text-ink-low">
-        {tx("A study day: you answered a practice question, explained an idea back, or finished a session (Bangladesh time). One missed day in seven is forgiven.", "পড়ার দিন: অনুশীলনের প্রশ্নের উত্তর, নিজের ভাষায় ব্যাখ্যা, বা সেশন শেষ করা (বাংলাদেশ সময়)। প্রতি সাত দিনে একটি বাদ পড়া দিন ক্ষমা।")}
+        {tx(
+          "A study day: you answered a practice question, explained an idea back, or finished a session (Bangladesh time). One missed day in seven is forgiven.",
+          "পড়ার দিন: অনুশীলনের প্রশ্নের উত্তর, নিজের ভাষায় ব্যাখ্যা, বা সেশন শেষ করা (বাংলাদেশ সময়)। প্রতি সাত দিনে একটি বাদ পড়া দিন ক্ষমা।",
+        )}
       </p>
     </RailSection>
   );
@@ -403,11 +684,22 @@ function SubjectProgress({ d }: { d: Data }) {
   return (
     <section data-testid="subjects">
       <div className="flex items-start justify-between gap-3">
-        <CardHead kicker={tx("Subjects", "বিষয়")} title={tx("Progress by subject", "বিষয়ভিত্তিক অগ্রগতি")} />
-        <Link to="/learn" className="inline-flex shrink-0 items-center gap-1 pt-1 text-[14px] font-semibold text-ink hover:underline">{tx("Library", "লাইব্রেরি")}<Icon name="arrow" size={14} /></Link>
+        <CardHead
+          kicker={tx("Subjects", "বিষয়")}
+          title={tx("Progress by subject", "বিষয়ভিত্তিক অগ্রগতি")}
+        />
+        <Link
+          to="/learn"
+          className="inline-flex shrink-0 items-center gap-1 pt-1 text-[14px] font-semibold text-ink hover:underline"
+        >
+          {tx("Library", "লাইব্রেরি")}
+          <Icon name="arrow" size={14} />
+        </Link>
       </div>
       {subjects.length === 0 ? (
-        <p className="mt-4 text-[14px] text-ink-mid">{tx("No books for your class yet.", "তোমার শ্রেণির বই এখনো নেই।")}</p>
+        <p className="mt-4 text-[14px] text-ink-mid">
+          {tx("No books for your class yet.", "তোমার শ্রেণির বই এখনো নেই।")}
+        </p>
       ) : (
         <ul className="ih-panel mt-3 divide-y divide-line px-5">
           {subjects.map((s) => {
@@ -416,17 +708,48 @@ function SubjectProgress({ d }: { d: Data }) {
             const acc = s.attempts >= 5 ? percent(s.correct, s.attempts) : null;
             return (
               <li key={s.id}>
-                <Link to="/subjects/$subjectId" params={{ subjectId: s.id }} search={{ medium: "bangla" }} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-3">
+                <Link
+                  to="/subjects/$subjectId"
+                  params={{ subjectId: s.id }}
+                  search={{ medium: "bangla" }}
+                  className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-3"
+                >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <SubjectDot hue={s.hue} size={9} />
-                    <span className="truncate text-[15px] font-semibold text-ink group-hover:underline">{t(s.short)}</span>
+                    <span className="truncate text-[15px] font-semibold text-ink group-hover:underline">
+                      {t(s.short)}
+                    </span>
                   </span>
                   <span className="text-right text-[12.5px] tabular-nums text-ink-low">
-                    {p ? tx(`${p.done}/${p.total} chapters`, `${num(p.done)}/${num(p.total)} অধ্যায়`) : ""}
-                    {acc !== null && <span className="ml-2 text-ink-mid">{tx(`· ${acc}% right`, `· ${num(acc)}% সঠিক`)}</span>}
+                    {p
+                      ? tx(
+                          `${p.done}/${p.total} chapters`,
+                          `${num(p.done)}/${num(p.total)} অধ্যায়`,
+                        )
+                      : ""}
+                    {acc !== null && (
+                      <span className="ml-2 text-ink-mid">
+                        {tx(`· ${acc}% right`, `· ${num(acc)}% সঠিক`)}
+                      </span>
+                    )}
                   </span>
-                  <span className="ih-track col-span-2 h-1.5 overflow-hidden rounded-full" role="progressbar" aria-label={tx(`${t(s.short)} chapters completed`, `${t(s.short)} অধ্যায় সম্পন্ন`)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? 0}>
-                    {pct !== null && pct > 0 && <span className="block h-full rounded-full bg-sage-fill" style={{ width: `${pct}%` }} />}
+                  <span
+                    className="ih-track col-span-2 h-1.5 overflow-hidden rounded-full"
+                    role="progressbar"
+                    aria-label={tx(
+                      `${t(s.short)} chapters completed`,
+                      `${t(s.short)} অধ্যায় সম্পন্ন`,
+                    )}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={pct ?? 0}
+                  >
+                    {pct !== null && pct > 0 && (
+                      <span
+                        className="block h-full rounded-full bg-sage-fill"
+                        style={{ width: `${pct}%` }}
+                      />
+                    )}
                   </span>
                 </Link>
               </li>
@@ -434,7 +757,12 @@ function SubjectProgress({ d }: { d: Data }) {
           })}
         </ul>
       )}
-      <p className="mt-3 text-[12px] text-ink-low">{tx("“% right” appears after 5 answers in a subject.", "কোনো বিষয়ে ৫টি উত্তরের পর “% সঠিক” দেখা যায়।")}</p>
+      <p className="mt-3 text-[12px] text-ink-low">
+        {tx(
+          "“% right” appears after 5 answers in a subject.",
+          "কোনো বিষয়ে ৫টি উত্তরের পর “% সঠিক” দেখা যায়।",
+        )}
+      </p>
     </section>
   );
 }
@@ -449,33 +777,69 @@ function AssessmentCard({ d }: { d: Data }) {
   const trend = assessmentTrend(a);
   return (
     <RailSection testid="assessment">
-      <CardHead kicker={tx("Assessment", "মূল্যায়ন")} title={tx("Recent results", "সাম্প্রতিক ফলাফল")} />
+      <CardHead
+        kicker={tx("Assessment", "মূল্যায়ন")}
+        title={tx("Recent results", "সাম্প্রতিক ফলাফল")}
+      />
       {!latest ? (
         <div className="mt-4 flex flex-1 flex-col justify-between gap-4">
-          <p className="text-[14px] leading-relaxed text-ink-mid">{tx("No quiz or session finished yet. Your scores will appear here.", "এখনো কোনো কুইজ বা সেশন শেষ হয়নি। তোমার নম্বর এখানে দেখা যাবে।")}</p>
-          <Link to="/quiz" className="ih-btn-quiet self-start"><Icon name="practice" size={18} />{tx("Take a quick quiz", "একটি দ্রুত কুইজ দাও")}</Link>
+          <p className="text-[14px] leading-relaxed text-ink-mid">
+            {tx(
+              "No quiz or session finished yet. Your scores will appear here.",
+              "এখনো কোনো কুইজ বা সেশন শেষ হয়নি। তোমার নম্বর এখানে দেখা যাবে।",
+            )}
+          </p>
+          <Link to="/quiz" className="ih-btn-quiet self-start">
+            <Icon name="practice" size={18} />
+            {tx("Take a quick quiz", "একটি দ্রুত কুইজ দাও")}
+          </Link>
         </div>
       ) : (
         <>
           <div className="mt-4 flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="font-display text-[34px] font-extrabold leading-none tabular-nums text-ink" data-testid="assessment-latest">
-                {num(latest.correct)}<span className="text-[20px] font-bold text-ink-low"> / {num(latest.answered)}</span>
+              <p
+                className="font-display text-[34px] font-extrabold leading-none tabular-nums text-ink"
+                data-testid="assessment-latest"
+              >
+                {num(latest.correct)}
+                <span className="text-[20px] font-bold text-ink-low">
+                  {" "}
+                  / {num(latest.answered)}
+                </span>
               </p>
               <p className="mt-1.5 truncate text-[13px] text-ink-mid" lang="bn">
-                {latest.kind === "session" ? tx("Learning Session", "লার্নিং সেশন") : tx("Quiz", "কুইজ")}
-                {latest.chapter ? ` · ${latest.chapter}` : ""} · {relativeDay(latest.at, d.today.day, lang)}
+                {latest.kind === "session"
+                  ? tx("Learning Session", "লার্নিং সেশন")
+                  : tx("Quiz", "কুইজ")}
+                {latest.chapter ? ` · ${latest.chapter}` : ""} ·{" "}
+                {relativeDay(latest.at, d.today.day, lang)}
               </p>
             </div>
-            {trend && <Spark points={trend} label={tx("Scores of your recent assessments, oldest to newest", "সাম্প্রতিক মূল্যায়নের নম্বর, পুরনো থেকে নতুন")} />}
+            {trend && (
+              <Spark
+                points={trend}
+                label={tx(
+                  "Scores of your recent assessments, oldest to newest",
+                  "সাম্প্রতিক মূল্যায়নের নম্বর, পুরনো থেকে নতুন",
+                )}
+              />
+            )}
           </div>
           <p className="mt-4 text-[12.5px] text-ink-low" data-testid="assessment-trend-note">
             {trend
-              ? tx(`Your last ${trend.length} results, as % correct. Different quizzes cover different chapters, so read this as a rough picture.`, `শেষ ${num(trend.length)}টি ফলাফল, সঠিকের % হিসেবে। ভিন্ন কুইজে ভিন্ন অধ্যায়, তাই এটি মোটামুটি ছবি।`)
+              ? tx(
+                  `Your last ${trend.length} results, as % correct. Different quizzes cover different chapters, so read this as a rough picture.`,
+                  `শেষ ${num(trend.length)}টি ফলাফল, সঠিকের % হিসেবে। ভিন্ন কুইজে ভিন্ন অধ্যায়, তাই এটি মোটামুটি ছবি।`,
+                )
               : tx("A trend appears after 3 results.", "৩টি ফলাফলের পর প্রবণতা দেখা যাবে।")}
           </p>
-          <Link to="/progress" className="mt-auto inline-flex items-center gap-1 self-start pt-4 text-[14px] font-semibold text-ink hover:underline">
-            {tx("Learning analytics", "শেখার বিশ্লেষণ")}<Icon name="arrow" size={14} />
+          <Link
+            to="/progress"
+            className="mt-auto inline-flex items-center gap-1 self-start pt-4 text-[14px] font-semibold text-ink hover:underline"
+          >
+            {tx("Learning analytics", "শেখার বিশ্লেষণ")}
+            <Icon name="arrow" size={14} />
           </Link>
         </>
       )}
@@ -484,15 +848,48 @@ function AssessmentCard({ d }: { d: Data }) {
 }
 
 function Spark({ points, label }: { points: number[]; label: string }) {
-  const w = 132, h = 48, pad = 4;
+  const w = 132,
+    h = 48,
+    pad = 4;
   const x = (i: number) => pad + (i * (w - 2 * pad)) / Math.max(points.length - 1, 1);
   const y = (v: number) => h - pad - (v / 100) * (h - 2 * pad);
-  const path = points.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const path = points
+    .map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`)
+    .join(" ");
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${label}: ${points.join("%, ")}%`} className="shrink-0">
-      <line x1={pad} x2={w - pad} y1={y(50)} y2={y(50)} stroke="var(--color-line)" strokeDasharray="3 3" />
-      <path d={path} fill="none" stroke="var(--color-pink-text)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      {points.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === points.length - 1 ? 3.5 : 2.2} fill="var(--color-pink-text)" />)}
+    <svg
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      role="img"
+      aria-label={`${label}: ${points.join("%, ")}%`}
+      className="shrink-0"
+    >
+      <line
+        x1={pad}
+        x2={w - pad}
+        y1={y(50)}
+        y2={y(50)}
+        stroke="var(--color-line)"
+        strokeDasharray="3 3"
+      />
+      <path
+        d={path}
+        fill="none"
+        stroke="var(--color-pink-text)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      {points.map((v, i) => (
+        <circle
+          key={i}
+          cx={x(i)}
+          cy={y(v)}
+          r={i === points.length - 1 ? 3.5 : 2.2}
+          fill="var(--color-pink-text)"
+        />
+      ))}
     </svg>
   );
 }
@@ -508,11 +905,21 @@ function FocusCard({ d }: { d: Data }) {
       {items.length === 0 ? (
         <p className="mt-4 text-[14px] leading-relaxed text-ink-mid" data-testid="focus-empty">
           {d.progress.attempts === 0
-            ? tx("Nothing to flag yet. After you answer some questions, weak chapters and repeated mistakes show up here.", "এখনো কিছু চিহ্নিত নেই। কিছু প্রশ্নের উত্তর দিলে দুর্বল অধ্যায় আর বারবার হওয়া ভুল এখানে দেখা যাবে।")
-            : tx("Nothing needs attention right now. Keep practising.", "এই মুহূর্তে বিশেষ মনোযোগের কিছু নেই। অনুশীলন চালিয়ে যাও।")}
+            ? tx(
+                "Nothing to flag yet. After you answer some questions, weak chapters and repeated mistakes show up here.",
+                "এখনো কিছু চিহ্নিত নেই। কিছু প্রশ্নের উত্তর দিলে দুর্বল অধ্যায় আর বারবার হওয়া ভুল এখানে দেখা যাবে।",
+              )
+            : tx(
+                "Nothing needs attention right now. Keep practising.",
+                "এই মুহূর্তে বিশেষ মনোযোগের কিছু নেই। অনুশীলন চালিয়ে যাও।",
+              )}
         </p>
       ) : (
-        <ul className="mt-3 space-y-2.5">{items.map((x) => <InsightRow key={x.id} x={x} />)}</ul>
+        <ul className="mt-3 space-y-2.5">
+          {items.map((x) => (
+            <InsightRow key={x.id} x={x} />
+          ))}
+        </ul>
       )}
     </RailSection>
   );
@@ -524,29 +931,65 @@ function InsightRow({ x }: { x: Data["insights"][number] }) {
   let text = "";
   let link: ReactNode = null;
   let good = false;
-  const go = "inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-ink hover:underline";
+  const go =
+    "inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-ink hover:underline";
   if (x.kind === "due") {
     icon = "revision";
-    text = tx(`${x.n} question${x.n > 1 ? "s are" : " is"} ready to revise today.`, `আজ ${bnDigits(x.n)}টি প্রশ্ন পুনরালোচনার জন্য প্রস্তুত।`);
-    link = <Link to="/revision" className={go}>{tx("Revise", "পুনরালোচনা")}<Icon name="arrow" size={13} /></Link>;
+    text = tx(
+      `${x.n} question${x.n > 1 ? "s are" : " is"} ready to revise today.`,
+      `আজ ${bnDigits(x.n)}টি প্রশ্ন পুনরালোচনার জন্য প্রস্তুত।`,
+    );
+    link = (
+      <Link to="/revision" className={go}>
+        {tx("Revise", "পুনরালোচনা")}
+        <Icon name="arrow" size={13} />
+      </Link>
+    );
   } else if (x.kind === "weak") {
     icon = "practice";
-    text = tx(`“${x.title}”: ${x.n} of your last ${x.m} answers were right.`, `“${x.title}”: শেষ ${bnDigits(x.m)}টির ${bnDigits(x.n)}টি সঠিক।`);
-    link = x.chapterId ? <Link to="/chapters/$chapterId" params={{ chapterId: x.chapterId }} className={go}>{tx("Open", "খোলো")}<Icon name="arrow" size={13} /></Link> : null;
+    text = tx(
+      `“${x.title}”: ${x.n} of your last ${x.m} answers were right.`,
+      `“${x.title}”: শেষ ${bnDigits(x.m)}টির ${bnDigits(x.n)}টি সঠিক।`,
+    );
+    link = x.chapterId ? (
+      <Link to="/chapters/$chapterId" params={{ chapterId: x.chapterId }} className={go}>
+        {tx("Open", "খোলো")}
+        <Icon name="arrow" size={13} />
+      </Link>
+    ) : null;
   } else if (x.kind === "pattern") {
     const m: L | undefined = x.tag ? MISCONCEPTIONS[x.tag] : undefined;
     icon = "radar";
-    text = tx(`The same mistake on ${x.n} questions`, `${bnDigits(x.n)}টি প্রশ্নে একই ভুল`) + (m ? `: ${t(m)}` : ".");
-    link = <Link to="/mistakes" className={go}>{tx("See it", "দেখো")}<Icon name="arrow" size={13} /></Link>;
+    text =
+      tx(`The same mistake on ${x.n} questions`, `${bnDigits(x.n)}টি প্রশ্নে একই ভুল`) +
+      (m ? `: ${t(m)}` : ".");
+    link = (
+      <Link to="/mistakes" className={go}>
+        {tx("See it", "দেখো")}
+        <Icon name="arrow" size={13} />
+      </Link>
+    );
   } else if (x.kind === "improving") {
     icon = "check";
     good = true;
-    text = tx(`You've fixed ${x.n} earlier mistake${x.n > 1 ? "s" : ""}.`, `আগের ${bnDigits(x.n)}টি ভুল শুধরেছ।`);
+    text = tx(
+      `You've fixed ${x.n} earlier mistake${x.n > 1 ? "s" : ""}.`,
+      `আগের ${bnDigits(x.n)}টি ভুল শুধরেছ।`,
+    );
   }
   return (
-    <li data-testid="insight" className="flex items-center gap-3 rounded-[12px] border border-line px-3 py-2.5">
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${good ? "bg-sage-soft text-sage" : "bg-pink-soft text-pink-text"}`}><Icon name={icon} size={16} /></span>
-      <p className="min-w-0 flex-1 text-[14px] leading-snug text-ink-mid" lang="bn">{text}</p>
+    <li
+      data-testid="insight"
+      className="flex items-center gap-3 rounded-[12px] border border-line px-3 py-2.5"
+    >
+      <span
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${good ? "bg-sage-soft text-sage" : "bg-pink-soft text-pink-text"}`}
+      >
+        <Icon name={icon} size={16} />
+      </span>
+      <p className="min-w-0 flex-1 text-[14px] leading-snug text-ink-mid" lang="bn">
+        {text}
+      </p>
       {link}
     </li>
   );
@@ -556,15 +999,29 @@ function InsightRow({ x }: { x: Data["insights"][number] }) {
 
 function RailSection({ children, testid }: { children: ReactNode; testid: string }) {
   return (
-    <section className="flex flex-col border-b border-line py-6 first:pt-0 last:border-b-0 max-lg:first:pt-6 max-lg:border-t-0" data-testid={testid}>
+    <section
+      className="flex flex-col border-b border-line py-6 first:pt-0 last:border-b-0 max-lg:first:pt-6 max-lg:border-t-0"
+      data-testid={testid}
+    >
       {children}
     </section>
   );
 }
 
-function Card({ children, className = "", testid }: { children: ReactNode; className?: string; testid?: string }) {
+function Card({
+  children,
+  className = "",
+  testid,
+}: {
+  children: ReactNode;
+  className?: string;
+  testid?: string;
+}) {
   return (
-    <section className={`${className.includes("ih-app-hero") ? "rounded-[20px]" : "ih-panel"} ${className}`} data-testid={testid}>
+    <section
+      className={`${className.includes("ih-app-hero") ? "rounded-[20px]" : "ih-panel"} ${className}`}
+      data-testid={testid}
+    >
       {children}
     </section>
   );
@@ -578,4 +1035,3 @@ function CardHead({ kicker, title }: { kicker: string; title: string }) {
     </div>
   );
 }
-

@@ -127,14 +127,14 @@ await pa.getByRole("button", { name: "Next" }).click();
 q = qinfo(ids1[1]);
 await answer(pa, q, true);
 await pa.getByRole("button", { name: "Check my answer" }).click();
-await pa.getByText(/Not yet\. The answer is/).waitFor({ timeout: 10000 }).catch(async (e) => { console.log("DEBUG", JSON.stringify(q), await pa.locator("[role=alert]").allInnerTexts(), (await pa.locator("article").innerText()).slice(0, 600)); throw e; });
+await pa.getByText(/Here's the answer: /).waitFor({ timeout: 10000 }).catch(async (e) => { console.log("DEBUG", JSON.stringify(q), await pa.locator("[role=alert]").allInnerTexts(), (await pa.locator("article").innerText()).slice(0, 600)); throw e; });
 check("a wrong answer shows the right answer", true);
 // Q3 wrong as well, Q4 skipped and flagged, Q5 via keyboard where possible
 await pa.getByRole("button", { name: "Next" }).click();
 q = qinfo(ids1[2]);
 await answer(pa, q, true);
 await pa.getByRole("button", { name: "Check my answer" }).click();
-await pa.getByText(/Not yet\. The answer is/).waitFor({ timeout: 10000 });
+await pa.getByText(/Here's the answer: /).waitFor({ timeout: 10000 });
 await pa.getByRole("button", { name: "Next" }).click();
 await pa.getByRole("button", { name: "Mark for review" }).click();
 await pa.waitForTimeout(500);

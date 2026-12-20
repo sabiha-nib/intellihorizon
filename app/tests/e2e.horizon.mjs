@@ -127,6 +127,43 @@ await p.screenshot({ path: `${SHOTS}/profile-desktop-light.png`, fullPage: true 
 await p.goto(`${BASE}/leaderboard`);
 await p.getByTestId("league-panel").waitFor({ timeout: 15000 });
 check("leaderboard shows all six leagues", (await p.getByTestId("league-panel").locator("li[aria-current], li").count()) >= 6);
+await p.getByTestId("board").waitFor({ timeout: 15000 });
+const mine = (await p.getByTestId("my-row").innerText().catch(() => "")) ?? "";
+check("every student is on the class board without joining", mine.includes("Tanvir Hasan") && mine.includes(`@${u}`), mine);
+{
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p2 = await c2.newPage();
+  const u2 = "hy" + Date.now().toString().slice(-7);
+  await p2.goto(`${BASE}/signup`);
+  await p2.getByLabel("Full name").fill("Nusrat Jahan");
+  await p2.getByLabel("Username").fill(u2);
+  await p2.getByLabel("Email", { exact: true }).fill(`${u2}@example.test`);
+  await p2.getByLabel("Password", { exact: true }).fill(PW);
+  await p2.getByLabel("Confirm password").fill(PW);
+  await p2.getByText("Available").waitFor({ timeout: 10000 });
+  await p2.getByRole("button", { name: "Continue" }).click();
+  await p2.waitForTimeout(300);
+  await p2.getByRole("combobox").fill("Dhak");
+  await p2.getByRole("option", { name: /^Dhaka ঢাকা/ }).click();
+  await p2.getByRole("radio", { name: "Class 7" }).click();
+  await p2.getByRole("radio", { name: /NCTB, Bangla Medium/ }).click();
+  await p2.getByRole("button", { name: "Continue" }).click();
+  await p2.getByRole("checkbox").check();
+  await p2.getByRole("button", { name: "Create account" }).click();
+  await p2.getByText(/^Welcome, /).waitFor({ timeout: 15000 });
+  await p2.goto(`${BASE}/leaderboard`);
+  await p2.getByTestId("board").waitFor({ timeout: 15000 });
+  const list = await p2.getByTestId("board").innerText();
+  const html = await p2.content();
+  const uid = sql(`SELECT id FROM users WHERE id = (SELECT user_id FROM profiles WHERE username = '${u}')`);
+  check("a classmate sees the student's name, username and XP, never the internal id", list.includes("Tanvir Hasan") && list.includes(`@${u}`) && !html.includes(uid), list.slice(0, 200));
+  check("Tanvir ranks above a classmate with no XP", list.indexOf("Tanvir Hasan") < list.indexOf("Nusrat Jahan"));
+  const c3 = await b.newContext();
+  const anon = await (await c3.newPage()).goto(`${BASE}/api/avatar?u=${u}`);
+  check("signed-out visitors can't load a student's picture", anon.status() === 401, String(anon.status()));
+  await c3.close();
+  await c2.close();
+}
 
 /* ── History tabs ── */
 for (const [path, cur] of [["/quiz/mistake-book", 0], ["/saved", 1], ["/history", 2]]) {
