@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { HeroPic } from "../components/universe/HeroPic";
 
 import { call } from "../components/auth/messages";
 import { BookStatus, EmptyState } from "../components/app/kit";
@@ -49,11 +50,11 @@ function Learn() {
   return (
     <PaperPage>
       <main className="mx-auto w-full max-w-[1120px] space-y-8 px-4 pt-4 md:px-8 md:pt-10">
-        <header className="max-w-[62ch]">
+        <header className="flex items-center gap-4"><HeroPic id="library" /><div className="max-w-[62ch]">
           <p className="ih-kicker text-ink-low">{data ? tx(`Class ${data.grade} · NCTB 2026 · Bangla Medium`, `${bnClass(data.grade)} শ্রেণি · এনসিটিবি ২০২৬ · বাংলা মাধ্যম`) : tx("NCTB 2026 · Bangla Medium", "এনসিটিবি ২০২৬ · বাংলা মাধ্যম")}</p>
           <h1 className="mt-2 font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink md:text-[40px]">{tx("Learning Library", "লার্নিং লাইব্রেরি")}</h1>
           <p className="mt-3 text-[16px] leading-relaxed text-ink-mid">{tx("Your textbooks, chapter by chapter. Open a subject to see its real chapters and what you've completed.", "তোমার পাঠ্যবই, অধ্যায় ধরে ধরে। বিষয় খুলে আসল অধ্যায়গুলো আর তুমি কী শেষ করেছ দেখো।")}</p>
-        </header>
+        </div></header>
 
         {data && data.profileGrade !== null && data.profileGrade !== data.grade && (
           <p className="rounded-[14px] border border-line bg-sheet p-4 text-[15px] text-ink-mid">{tx(`Your profile says Class ${data.profileGrade}. Only Classes ${gradesText("en")} have textbooks so far, so these are the Class ${data.grade} books.`, `তোমার প্রোফাইলে ${data.profileGrade} শ্রেণি। এখন পর্যন্ত শুধু ${gradesText("bn")} শ্রেণির পাঠ্যবই আছে, তাই এগুলো ${bnClass(data.grade)} শ্রেণির বই।`)}</p>

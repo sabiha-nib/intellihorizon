@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
+import { HeroPic } from "../universe/HeroPic";
 
 import type { L } from "../../content/types";
 import { subjectLabel } from "../../lib/curriculum/config";
@@ -21,13 +22,16 @@ export function PageHeader({
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="font-display text-[28px] font-bold leading-[1.12] tracking-[-0.02em] text-ink md:text-[36px]">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="mt-2 max-w-[58ch] text-[16px] leading-relaxed text-ink-low">{subtitle}</p>
-        )}
+      <div className="flex min-w-0 items-center gap-4">
+        <HeroPic />
+        <div className="min-w-0">
+          <h1 className="font-display text-[28px] font-bold leading-[1.12] tracking-[-0.02em] text-ink md:text-[36px]">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="mt-2 max-w-[58ch] text-[16px] leading-relaxed text-ink-low">{subtitle}</p>
+          )}
+        </div>
       </div>
       {children}
     </header>

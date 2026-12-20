@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { Frame } from "../components/universe/Shell";
 import { Icon, type IconName } from "../components/universe/icons";
+import { ModulePic } from "../components/universe/ModulePics";
 import { ModuleExplorer } from "../components/app/ModuleExplorer";
 import { MODULES } from "../components/universe/modules";
 import { PageTitle } from "../components/universe/ui";
@@ -71,7 +72,7 @@ function ToolList({ label, items, empty }: { label: string; items: { id: string;
       {items.map((m) => (
         <li key={m.id} className="border-t border-line first:border-t-0">
           <Link to={m.to as "/"} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-lilac">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid group-hover:text-brand"><Icon name={m.icon} size={18} /></span>
+            <span className="ih-pic-tile"><ModulePic id={m.id} size={34} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold leading-tight text-ink">{m.title}</span>
               <span className="mt-0.5 block truncate text-[13px] text-ink-low">{m.body}</span>

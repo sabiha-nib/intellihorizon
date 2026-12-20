@@ -1,5 +1,6 @@
 // IntelliHorizon navigation. Signed-in students get the app shell (top bar on wide screens, bottom bar on phones,
 // and a labelled More menu). Visitors get the public header. Both use the same mark, type and colours.
+import { ModulePic } from "./ModulePics";
 import { Pic } from "./Pics";
 import { GameStats } from "./GameStats";
 import { useAppearance } from "../../lib/appearance";
@@ -186,6 +187,7 @@ function Sidebar() {
                           className="ih-nav-sub"
                           data-sub={i.id}
                         >
+                          <ModulePic id={i.id} size={20} />
                           <span className="truncate">{t(i.name)}</span>
                         </Link>
                       </li>
@@ -297,7 +299,7 @@ function TopBar() {
           <Link
             to="/tutor"
             data-testid="ask-tutor"
-            className="ih-on-brand flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[14px] font-semibold"
+            className="ih-on-brand flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-4 text-[14px] font-semibold"
           >
             <Icon name="spark" size={16} />
             {tx("Ask IntelliTutor", "ইন্টেলিটিউটরকে জিজ্ঞেস করো")}
@@ -350,8 +352,9 @@ function SectionTabs({ inset = false }: { inset?: boolean }) {
             to={i.to as "/"}
             search={(i.mode ? { mode: i.mode } : undefined) as never}
             aria-current={on ? "page" : undefined}
-            className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[14px] font-semibold transition-colors ${on ? "border-brand bg-brand-soft text-brand" : "border-line text-ink-mid hover:text-ink"}`}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border pl-2 pr-3.5 text-[14px] font-semibold transition-colors ${on ? "border-brand bg-brand-soft text-brand" : "border-line text-ink-mid hover:text-ink"}`}
           >
+            <ModulePic id={i.id} size={20} />
             {t(i.name)}
           </Link>
         );

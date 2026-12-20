@@ -3,6 +3,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { Icon, type IconName } from "../universe/icons";
+import { ModulePic } from "../universe/ModulePics";
 import { useLearner } from "../../lib/store";
 import type { L } from "../../content/types";
 
@@ -79,7 +80,7 @@ export function ModuleExplorer() {
                     data-module={m.id}
                     className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-lilac"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-lilac text-ink-mid transition-colors group-hover:text-brand"><Icon name={m.icon} size={18} /></span>
+                    <span className="ih-pic-tile"><ModulePic id={m.id} size={34} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold leading-tight text-ink">{m.name}</span>
                       <span className="mt-0.5 block truncate text-[13px] text-ink-low">{t(m.blurb)}</span>

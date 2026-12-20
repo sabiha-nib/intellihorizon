@@ -13,7 +13,9 @@ export const AVATAR = ["f6d3b5", "e9b48e", "c98c62", "9c6644", "6e4630", "3b2a20
 // Premium calm (Dec 2026): white paper, neutral greys for lines and secondary text, the horizon raspberry primary and the
 // pale feedback tints.
 export const CALM = ["ffffff", "f6f7f9", "eef0f3", "e6e8ec", "d5d9df", "5b6472", "b0306f", "8f2459", "fbe9f2", "f3f0fe", "e2dcfb", "e8f5ee", "cfe9dc", "fdeceb", "f6d4d0"];
-export const PALETTE = [...CORE, ...ACCENTS, ...AVATAR, ...CALM];
+// Bloom (Dec 2026): a brighter pink for picture fills and the sage accent (deep sage for text, fill, soft tint, line).
+export const BLOOM = ["f472b6", "fbcfe8", "9cb8a0", "5f7f66", "3f5e47", "e8f0e9", "cddfd0", "b9d3bd"];
+export const PALETTE = [...CORE, ...ACCENTS, ...AVATAR, ...CALM, ...BLOOM];
 const RGB = PALETTE.map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","));
 const root = join(import.meta.dir, "..");
 const LANDING = ["src/components/home/", "src/routes/index.tsx", "src/routeTree.gen.ts"];

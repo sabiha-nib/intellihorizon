@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { HeroPic } from "../components/universe/HeroPic";
 
 import { DISGUISE_LABEL } from "../components/edu/StarPanel";
 import { GLOW_HINT, GLOW_LABEL, NightPage, StarGlyph, StitchLink } from "../components/edu/ui";
@@ -66,7 +67,7 @@ function Mirror() {
   return (
     <NightPage>
       <main className="mx-auto w-full max-w-4xl px-4 pt-4 md:px-6">
-        <h1 className="font-display text-4xl font-bold tracking-tighter md:text-5xl">{tx("Your Mirror", "তোমার আয়না")}</h1>
+        <div className="flex items-center gap-4"><HeroPic id="reflect" /><h1 className="font-display text-4xl font-bold tracking-tighter md:text-5xl">{tx("Your Mirror", "তোমার আয়না")}</h1></div>
         <p className="mt-3 max-w-[60ch] text-cloth-mid">{tx("Everything IntelliHorizon believes about your learning, the evidence behind it, and the switches you control. These are estimates, not judgements, and you can correct them.", "তোমার শেখা নিয়ে ইন্টেলিহরাইজন যা ভাবে, তার পেছনের প্রমাণ, আর তোমার হাতের নিয়ন্ত্রণ। এগুলো অনুমান, রায় নয়, আর তুমি সংশোধন করতে পারো।")}</p>
 
         <section className="mt-10" aria-labelledby="sees">

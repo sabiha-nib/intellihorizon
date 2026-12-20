@@ -1,5 +1,7 @@
+import { useId } from "react";
 // IntelliHorizon component kit: buttons, panels, progress, badges. Built on the design tokens in styles.css.
 import { Link } from "@tanstack/react-router";
+import { HeroPic } from "./HeroPic";
 import type { ReactNode } from "react";
 
 import { Icon, type IconName } from "./icons";
@@ -198,15 +200,22 @@ export function LevelRing({
 }) {
   const r = 26,
     c = 2 * Math.PI * r;
+  const gid = `ring${useId().replace(/:/g, "")}`;
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#57707A" strokeWidth="6" />
+    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label} className="ih-ring">
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f472b6" />
+          <stop offset="1" stopColor="#9cb8a0" />
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="32" r={r} fill="none" className="ih-ring-track" strokeWidth="6" />
       <circle
         cx="32"
         cy="32"
         r={r}
         fill="none"
-        stroke="#F9A8D4"
+        stroke={`url(#${gid})`}
         strokeWidth="6"
         strokeLinecap="round"
         strokeDasharray={c}
@@ -221,7 +230,8 @@ export function LevelRing({
         fontFamily="Montserrat, system-ui"
         fontWeight="800"
         fontSize="20"
-        fill="#DEDCDC"
+        fill="currentColor"
+        className="text-ink"
       >
         {level}
       </text>
@@ -266,7 +276,8 @@ export function PageTitle({
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 items-start gap-3">
+      <div className="flex min-w-0 items-center gap-4">
+        <HeroPic />
         <div className="min-w-0">
           <h1 className="font-display text-[28px] font-bold leading-[1.12] tracking-[-0.02em] text-ink md:text-[36px]">
             {title}
