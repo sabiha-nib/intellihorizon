@@ -189,6 +189,28 @@ for (const [name, vp] of [["tablet", { width: 820, height: 1180 }], ["mobile", {
   }
 }
 
+// Open-dataset questions (Class 9 science) carry their source credit
+{
+  const n9 = Number(sql("SELECT count(*) FROM questions WHERE status='published' AND provenance LIKE '%open-dataset%'"));
+  if (n9 > 0) {
+    const N = await ctx(); const np = N.p;
+    await register(np, "Class 9");
+    await np.goto(`${BASE}/quiz/bank`);
+    await np.getByTestId("question-card").first().waitFor({ timeout: 15000 });
+    await np.getByRole("button", { name: /More filters/ }).click();
+    await np.getByRole("button", { name: /Open datasets/ }).click();
+    await np.waitForTimeout(800);
+    const card = np.getByTestId("question-card").first();
+    check("open-dataset filter lists credited questions", (await np.getByTestId("question-credit").count()) > 0, await np.getByTestId("question-credit").count());
+    const credit = await np.getByTestId("question-credit").first().innerText().catch(() => "");
+    check("credit names the dataset and licence", /SSC-BanglaTutor/.test(credit) && /CC BY 4\.0/.test(credit), credit);
+    check("open-dataset card says it is not an NCTB question", /not an NCTB question/.test(await card.innerText()), "");
+    check("credit link opens the dataset record", ((await np.getByTestId("question-credit").first().locator("a").getAttribute("href")) || "").includes("krn9bzypsn"));
+    await np.screenshot({ path: `${SHOTS}/bank-open-dataset.png`, fullPage: false });
+    await N.c.close();
+  }
+}
+
 check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
 await b.close();
 const passed = out.filter(Boolean).length;

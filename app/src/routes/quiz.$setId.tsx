@@ -61,6 +61,10 @@ const ORIGIN: Record<string, L> = {
     en: "IntelliHorizon question, reviewed before publishing (not an NCTB question)",
     bn: "ইন্টেলিহরাইজনের প্রশ্ন, প্রকাশের আগে পর্যালোচিত (এনসিটিবির প্রশ্ন নয়)",
   },
+  open_dataset: {
+    en: "From an open dataset, reviewed before publishing (not an NCTB question)",
+    bn: "উন্মুক্ত ডেটাসেট থেকে, প্রকাশের আগে পর্যালোচিত (এনসিটিবির প্রশ্ন নয়)",
+  },
   ai_generated: {
     en: "AI-generated practice (not an official question)",
     bn: "এআই-তৈরি অনুশীলন (আনুষ্ঠানিক প্রশ্ন নয়)",
@@ -437,6 +441,13 @@ function QuizPlayer() {
             {q.skill && SKILLS[q.skill] ? ` · ${t(SKILLS[q.skill])}` : ""}
             {q.difficulty && DIFF[q.difficulty] ? ` · ${t(DIFF[q.difficulty])}` : ""}
           </p>
+          {q.credit && (
+            <p className="text-[12px] text-ink-low" data-testid="question-credit">
+              {tx("Source: ", "উৎস: ")}
+              {q.credit.url ? <a href={q.credit.url} target="_blank" rel="noreferrer" className="underline">{q.credit.dataset}</a> : q.credit.dataset}
+              {q.credit.licence ? ` (${q.credit.licence}${tx(", adapted", ", পরিমার্জিত")})` : ""}
+            </p>
+          )}
           <h2
             id="qtext"
             className="mt-3 whitespace-pre-line text-[19px] font-semibold leading-relaxed"

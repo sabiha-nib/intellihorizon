@@ -155,8 +155,10 @@ export function examSeconds(count: number, minutes: number | null | undefined): 
  * Where a question came from, said plainly. AI drafts are stored as IntelliHorizon-authored with
  * provenance.origin = "ai_generated", so the provenance decides before the source column does.
  */
-export function questionOrigin(source: string, provenance: Record<string, unknown> | null): "textbook_exercise" | "intellihorizon_reviewed" | "ai_generated" {
+export function questionOrigin(source: string, provenance: Record<string, unknown> | null): "textbook_exercise" | "intellihorizon_reviewed" | "ai_generated" | "open_dataset" {
   if (provenance && provenance.origin === "ai_generated") return "ai_generated";
+  // From an openly licensed dataset (CC BY): credited to its authors, never presented as IntelliHorizon's own.
+  if (provenance && provenance.origin === "open-dataset") return "open_dataset";
   if (source === "ai_generated") return "ai_generated";
   if (source === "textbook_exercise") return "textbook_exercise";
   return "intellihorizon_reviewed";

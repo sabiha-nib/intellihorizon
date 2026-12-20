@@ -15,6 +15,10 @@ export const ORIGIN_LABEL: Record<string, L> = {
     en: "IntelliHorizon question, reviewed (not an NCTB question)",
     bn: "ইন্টেলিহরাইজনের প্রশ্ন, পর্যালোচিত (এনসিটিবির প্রশ্ন নয়)",
   },
+  open_dataset: {
+    en: "From an open dataset, reviewed before publishing (not an NCTB question)",
+    bn: "উন্মুক্ত ডেটাসেট থেকে, প্রকাশের আগে পর্যালোচিত (এনসিটিবির প্রশ্ন নয়)",
+  },
   ai_generated: {
     en: "AI-drafted, reviewed before publishing (not an official question)",
     bn: "এআই-খসড়া, প্রকাশের আগে পর্যালোচিত (আনুষ্ঠানিক প্রশ্ন নয়)",
@@ -37,6 +41,7 @@ export type CardQuestion = {
   exercise: string | null;
   printedPage: number | null;
   bookmarked: boolean;
+  credit?: { dataset: string; licence: string; url: string | null } | null;
 };
 
 /** Sends the question, and what the student knows about it, to IntelliTutor as a ready question. */
@@ -135,6 +140,13 @@ export function QuestionCard({
         {q.difficulty && DIFF_LABEL[q.difficulty] ? ` · ${t(DIFF_LABEL[q.difficulty])}` : ""}
         {meta ? ` · ${meta}` : ""}
       </p>
+      {q.credit && (
+        <p className="text-[12px] text-ink-low" data-testid="question-credit">
+          {tx("Source: ", "উৎস: ")}
+          {q.credit.url ? <a href={q.credit.url} target="_blank" rel="noreferrer" className="underline">{q.credit.dataset}</a> : q.credit.dataset}
+          {q.credit.licence ? ` (${q.credit.licence}${tx(", adapted", ", পরিমার্জিত")})` : ""}
+        </p>
+      )}
       <h3
         className="mt-2 whitespace-pre-line text-[17px] font-semibold leading-relaxed"
         lang={q.language ?? "bn"}

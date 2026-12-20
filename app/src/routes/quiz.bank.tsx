@@ -22,7 +22,7 @@ export const Route = createFileRoute("/quiz/bank")({
 type Data = Extract<Awaited<ReturnType<typeof questionBank>>, { ok: true }>;
 type QType = "mcq" | "numeric" | "short";
 type Status = "any" | "new" | "wrong" | "right" | "saved";
-type Origin = "textbook_exercise" | "intellihorizon_reviewed" | "ai_generated";
+type Origin = "textbook_exercise" | "intellihorizon_reviewed" | "ai_generated" | "open_dataset";
 type Filters = {
   chapterIds: string[];
   types: QType[];
@@ -62,6 +62,7 @@ const ORIGINS: [Origin, L][] = [
   ["textbook_exercise", { en: "Textbook exercises", bn: "পাঠ্যবইয়ের অনুশীলনী" }],
   ["intellihorizon_reviewed", { en: "IntelliHorizon questions", bn: "ইন্টেলিহরাইজনের প্রশ্ন" }],
   ["ai_generated", { en: "AI-drafted, reviewed", bn: "এআই-খসড়া, পর্যালোচিত" }],
+  ["open_dataset", { en: "Open datasets (credited)", bn: "উন্মুক্ত ডেটাসেট (কৃতজ্ঞতাসহ)" }],
 ];
 const chip = (on: boolean) =>
   `rounded-full border px-3 py-1.5 text-[14px] font-semibold transition-colors ${on ? "border-brand bg-brand-soft text-ink" : "border-line bg-sheet text-ink-mid hover:border-line-strong"}`;

@@ -35,12 +35,15 @@ function prov(q: { provenance: string | null }): Record<string, unknown> {
 }
 /** What a question's origin is, said plainly. AI drafts keep their AI label after a reviewer publishes them. */
 const origin = (q: { source: string; provenance: string | null }) => questionOrigin(q.source, prov(q));
+/** Attribution an open dataset's licence requires: its name, licence and link (never the answer). */
+const creditOf = (p: Record<string, unknown>) => (p.origin === "open-dataset" && typeof p.dataset === "string" ? { dataset: p.dataset, licence: typeof p.licence === "string" ? p.licence : "", url: typeof p.url === "string" ? p.url : null } : null);
 function toClient(q: QRow) {
   const p = prov(q);
   return {
     id: q.id, type: q.type, answerKind: q.answer_kind, prompt: q.prompt, options: q.options ? (JSON.parse(q.options) as { id: string; text: string }[]) : null,
     hint: q.hint, unit: q.unit, language: q.language, skill: q.skill, difficulty: q.difficulty, origin: origin(q), chapterId: q.chapter_id,
     printedPage: typeof p.printedPage === "number" ? p.printedPage : null, exercise: typeof p.exercise === "string" ? p.exercise : null,
+    credit: creditOf(p),
   };
 }
 export type QuizQuestion = ReturnType<typeof toClient>;
@@ -347,7 +350,7 @@ const BankInput = z.object({
   subject: z.string().max(40).nullable().default(null),
   types: z.array(z.enum(QUESTION_TYPES)).max(3).default([]),
   difficulty: z.number().int().min(1).max(3).nullable().default(null),
-  origin: z.enum(["textbook_exercise", "intellihorizon_reviewed", "ai_generated"]).nullable().default(null),
+  origin: z.enum(["textbook_exercise", "intellihorizon_reviewed", "ai_generated", "open_dataset"]).nullable().default(null),
   status: z.enum(["any", "new", "wrong", "right", "saved"]).default("any"),
   text: z.string().max(80).default(""),
   offset: z.number().int().min(0).max(100000).default(0),
@@ -386,7 +389,7 @@ export const questionBank = createServerFn({ method: "POST" })
       matched: matched.length,
       offset: data.offset,
       chapters,
-      counts: { textbook_exercise: rows.filter((q) => origin(q) === "textbook_exercise").length, intellihorizon_reviewed: rows.filter((q) => origin(q) === "intellihorizon_reviewed").length, ai_generated: rows.filter((q) => origin(q) === "ai_generated").length },
+      counts: { textbook_exercise: rows.filter((q) => origin(q) === "textbook_exercise").length, intellihorizon_reviewed: rows.filter((q) => origin(q) === "intellihorizon_reviewed").length, ai_generated: rows.filter((q) => origin(q) === "ai_generated").length, open_dataset: rows.filter((q) => origin(q) === "open_dataset").length },
       items: page.map((q) => {
         const x = h.get(q.id);
         return { ...toClient(q), bookmarked: saved.has(q.id), mine: x ? { right: x.correct, wrong: x.wrong, lastCorrect: x.lastCorrect } : null };
