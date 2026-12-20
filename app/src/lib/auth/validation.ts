@@ -1,6 +1,7 @@
 // Shared validation. The client uses it for instant feedback; the server re-runs every rule.
 import { districtByCode } from "../../content/districts";
 import { AVATAR_PRESETS, CURRICULA, GRADES, OTHER_CURRICULA } from "./config";
+import { isBuiltAvatar } from "./avatar-builder";
 
 export type FieldErrors = Partial<Record<string, string>>;
 
@@ -132,8 +133,9 @@ export function validateProfile(p: ProfileInput): FieldErrors {
   return e;
 }
 
+/** A picture preset, or a built avatar ("b-" and seven part digits; see avatar-builder.ts). */
 export function isAvatarPreset(v: unknown): v is (typeof AVATAR_PRESETS)[number] {
-  return typeof v === "string" && (AVATAR_PRESETS as readonly string[]).includes(v);
+  return typeof v === "string" && ((AVATAR_PRESETS as readonly string[]).includes(v) || isBuiltAvatar(v));
 }
 
 /** Only allow same-site relative paths for post-login redirects. */

@@ -101,6 +101,9 @@ function QuizPlayer() {
   }, [left === null, d?.set.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const q: Q | undefined = d?.questions[i];
+  // Combo: right answers in a row in this sitting (immediate-feedback sets only). Shown, never scored.
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
   const patch = (qid: string, p: Partial<Q>) => setD((x) => (x ? { ...x, questions: x.questions.map((y) => (y.id === qid ? { ...y, ...p } : y)) } : x));
   const save = async (qq: Q, response: string | null, flagged: boolean, check: boolean) => {
     if (inFlight.current) return;
@@ -115,7 +118,15 @@ function QuizPlayer() {
       return;
     }
     if (!r.ok) return setErr(r.code);
-    if (r.result) patch(qq.id, { result: { ...r.result, correctAnswer: r.result.correctAnswer, explanation: r.result.explanation } as Q["result"] });
+    if (r.result) {
+      patch(qq.id, { result: { ...r.result, correctAnswer: r.result.correctAnswer, explanation: r.result.explanation } as Q["result"] });
+      const right = !!r.result.correct;
+      setCombo((c) => {
+        const n = right ? c + 1 : 0;
+        setBestCombo((b) => Math.max(b, n));
+        return n;
+      });
+    }
   };
   const submit = async () => {
     if (inFlight.current) return;
@@ -162,7 +173,7 @@ function QuizPlayer() {
   const answered = d.questions.filter((x) => x.response).length;
   const flagged = d.questions.filter((x) => x.flagged).length;
 
-  if (result && !active) return <Results d={d} r={result} N={N} onRetry={async (mode, skill) => {
+  if (result && !active) return <Results bestCombo={bestCombo} d={d} r={result} N={N} onRetry={async (mode, skill) => {
     const r = await call(startQuiz({ data: { mode, chapterId: null, topicId: null, count: 5 } }));
     if (r.ok) void nav({ to: "/quiz/$setId", params: { setId: r.id } }); else setErr(r.code);
     void skill;
@@ -182,6 +193,7 @@ function QuizPlayer() {
           <div className="ih-qbar min-w-0 flex-1" role="progressbar" aria-valuemin={0} aria-valuemax={d.questions.length} aria-valuenow={answered} aria-label={tx(`${answered} of ${d.questions.length} answered`, `${N(d.questions.length)}টির মধ্যে ${N(answered)}টির উত্তর দেওয়া`)}>
             <i style={{ width: `${Math.round((answered / d.questions.length) * 100)}%` }} />
           </div>
+          {immediate && combo >= 2 && <span key={`c${combo}`} className="ih-combo ih-combo-pop" data-testid="combo" aria-label={tx(`${combo} right in a row`, `টানা ${N(combo)}টি ঠিক`)}>🔥 {tx(`×${combo}`, `×${N(combo)}`)}</span>}
           {immediate && <span key={rightSoFar} className={`ih-xp-chip ${rightSoFar ? "ih-xp-pop" : ""}`} aria-label={tx(`${rightSoFar} right so far`, `এখন পর্যন্ত ${N(rightSoFar)}টি ঠিক`)}><Icon name="spark" size={16} />{tx(`${rightSoFar} right`, `${N(rightSoFar)}টি ঠিক`)}</span>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -322,7 +334,7 @@ export function ExplainLink({ q }: { q: Q }) {
 
 type ReviewFilter = "revisit" | "all" | "wrong" | "skipped" | "flagged";
 
-function Results({ d, r, N, onRetry, onRetryWrong, onBookmark, err }: { d: Data; r: Result; N: (n: number) => string; onRetry: (mode: "mistakes" | "weakness" | "exam" | "quick", skill: string | null) => void; onRetryWrong: () => void; onBookmark: (q: Q) => void; err: string | null }) {
+function Results({ bestCombo = 0, d, r, N, onRetry, onRetryWrong, onBookmark, err }: { bestCombo?: number; d: Data; r: Result; N: (n: number) => string; onRetry: (mode: "mistakes" | "weakness" | "exam" | "quick", skill: string | null) => void; onRetryWrong: () => void; onBookmark: (q: Q) => void; err: string | null }) {
   const { tx, t } = useLearner();
   const [filter, setFilter] = useState<ReviewFilter>("revisit");
   const byId = new Map(d.questions.map((q) => [q.id, q]));
@@ -344,6 +356,19 @@ function Results({ d, r, N, onRetry, onRetryWrong, onBookmark, err }: { d: Data;
           <p className="mt-1 text-[15px] text-ink-mid">{tx(`${r.total} questions · ${r.incorrect} wrong · ${r.skipped} skipped · accuracy ${r.accuracy === null ? "–" : `${pct(r.correct, r.attempted)}% of answered`} · ${Math.round(r.seconds / 60)} min from start to submit${r.xp ? ` · +${r.xp} XP` : ""}`, `${N(r.total)}টি প্রশ্ন · ${N(r.incorrect)}টি ভুল · ${N(r.skipped)}টি বাদ · নির্ভুলতা ${r.accuracy === null ? "–" : `উত্তর দেওয়াগুলোর ${N(pct(r.correct, r.attempted))}%`} · শুরু থেকে জমা ${N(Math.round(r.seconds / 60))} মিনিট${r.xp ? ` · +${N(r.xp)} XP` : ""}`)}</p>
           <p className="mt-1 text-[13px] text-ink-low">{tx("A practice result, not a grade or a prediction of your exam.", "এটি অনুশীলনের ফল, নম্বর বা পরীক্ষার পূর্বাভাস নয়।")}</p>
         </header>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="result-tiles">
+          {[
+            { c: "ih-c-sun", k: "xp", v: `+${N(r.xp ?? 0)}`, l: tx("XP earned", "অর্জিত XP") },
+            { c: "ih-c-mint", k: "acc", v: r.accuracy === null ? "–" : `${N(pct(r.correct, r.attempted))}%`, l: tx("Accuracy", "নির্ভুলতা") },
+            { c: "ih-c-sky", k: "time", v: r.seconds < 60 ? tx(`${r.seconds}s`, `${N(r.seconds)} সে.`) : tx(`${Math.round(r.seconds / 60)} min`, `${N(Math.round(r.seconds / 60))} মিনিট`), l: tx("Time taken", "সময় লেগেছে") },
+            ...(bestCombo >= 2 ? [{ c: "ih-c-coral", k: "combo", v: `×${N(bestCombo)}`, l: tx("Best combo", "সেরা কম্বো") }] : []),
+          ].map((x) => (
+            <li key={x.k} className={`ih-qt ${x.c} min-h-0 gap-1`} data-testid={`rt-${x.k}`}>
+              <span className="font-display text-[28px] font-extrabold leading-none tnum">{x.v}</span>
+              <span className="text-[13px] font-semibold">{x.l}</span>
+            </li>
+          ))}
+        </ul>
         <Panel tone="lilac" className="space-y-3 p-5">
           <p className="font-semibold">{tx("Recommended next", "এরপর যা করবে")}</p>
           <p className="text-[15px]">{t(NEXT[r.next.why])}</p>

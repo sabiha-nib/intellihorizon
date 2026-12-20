@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { HistoryTabs } from "../components/universe/ui";
 
 import { call } from "../components/auth/messages";
 import { EmptyState, PageHeader, SignInPrompt, SourceCard, SubjectFilter, card } from "../components/app/kit";
@@ -24,6 +25,7 @@ function Saved() {
   return (
     <PaperPage>
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-6 md:px-6">
+        <HistoryTabs current="notes" />
         <PageHeader title={tx("Saved notes", "সংরক্ষিত নোট")} subtitle={tx("Textbook passages you saved from the tutor, each with its source.", "টিউটর থেকে রাখা পাঠ্যবইয়ের অংশ, প্রতিটির উৎসসহ।")} />
         {account && <SubjectFilter value={subject} onChange={setSubject} />}
         {!account ? <SignInPrompt next="/saved" why={{ en: "Saved notes belong to your account.", bn: "সংরক্ষিত নোট তোমার অ্যাকাউন্টের।" }} /> : items === null ? <div className={`${card} h-32 animate-pulse motion-reduce:animate-none`} /> : items.length === 0 ? (

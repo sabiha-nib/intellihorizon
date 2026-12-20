@@ -302,7 +302,14 @@ export const submitQuiz = createServerFn({ method: "POST" })
     const saves = ((await g.DB.prepare("SELECT question_id, response, updated_at FROM quiz_responses WHERE set_id = ?").bind(s.id).all<{ question_id: string; response: string | null; updated_at: string }>()).results ?? [])
       .map((r) => ({ questionId: r.question_id, savedAt: r.updated_at, answered: !!r.response }));
     const pace = s.time_limit_sec ? pacing({ startedAt: s.started_at, submittedAt: ts, limitSeconds: Number(s.time_limit_sec), order: ids, saves }) : null;
-    const result = { ...analysis, seconds: Math.round((Date.parse(ts) - Date.parse(s.started_at)) / 1000), xp, mode: s.mode, pacing: pace };
+    // XP for this set: everything these questions earned since the set started, whether checked one by one
+    // (instant feedback) or at submission. XP for a question is only ever earned once, so nothing is double-counted.
+    const marks = ids.map(() => "?").join(",");
+    const earned = ids.length
+      ? await g.DB.prepare(`SELECT COALESCE(SUM(xp), 0) AS xp FROM xp_events WHERE user_id = ? AND created_at >= ? AND substr(ref, 1, 36) IN (${marks})`).bind(g.me.id, s.started_at, ...ids).first<{ xp: number }>()
+      : null;
+    const setXp = Math.max(xp, Number(earned?.xp ?? 0));
+    const result = { ...analysis, seconds: Math.round((Date.parse(ts) - Date.parse(s.started_at)) / 1000), xp: setXp, mode: s.mode, pacing: pace };
     await g.DB.prepare("UPDATE quiz_sets SET status = 'submitted', submitted_at = ?, result = ? WHERE id = ? AND user_id = ? AND status = 'active'").bind(ts, JSON.stringify(result), s.id, g.me.id).run();
     const stored = await loadSet(g.DB, g.me.id, s.id);
     return { ok: true as const, result: stored?.result ? JSON.parse(stored.result) : result, already: false };

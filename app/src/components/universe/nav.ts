@@ -38,8 +38,10 @@ export const SECTIONS: NavSection[] = [
   },
   {
     id: "progress", to: "/progress", icon: "progress", label: n("Progress", "অগ্রগতি"),
-    match: ["/progress", "/mastery", "/achievements", "/missions", "/path", "/history", "/revision", "/mistakes", "/insights", "/mirror"],
+    match: ["/progress", "/profile", "/leaderboard", "/mastery", "/achievements", "/missions", "/path", "/history", "/revision", "/mistakes", "/insights", "/mirror"],
     items: [
+      { id: "profile", to: "/profile", name: n("My profile", "আমার প্রোফাইল"), also: ["/profile/avatar"] },
+      { id: "leaderboard", to: "/leaderboard", name: n("Leagues & leaderboard", "লীগ ও লিডারবোর্ড") },
       { id: "analytics", to: "/progress", name: brand("Learning Analytics"), also: ["/insights", "/mirror"] },
       { id: "weak", to: "/quiz", mode: "weakness", name: brand("Weak Spots") },
       { id: "replay", to: "/quiz", mode: "mistakes", name: brand("Mistake Replay") },

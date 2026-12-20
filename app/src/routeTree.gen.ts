@@ -68,6 +68,8 @@ import { Route as ModelTestExamIdRouteImport } from './routes/model-test.$examId
 import { Route as PracticeIndexRouteImport } from './routes/practice.index'
 import { Route as PracticeChapterIdRouteImport } from './routes/practice.$chapterId'
 import { Route as PracticeReviewRouteImport } from './routes/practice.review'
+import { Route as ProfileIndexRouteImport } from './routes/profile.index'
+import { Route as ProfileAvatarRouteImport } from './routes/profile.avatar'
 import { Route as QuizIndexRouteImport } from './routes/quiz.index'
 import { Route as QuizSetIdRouteImport } from './routes/quiz.$setId'
 import { Route as QuizBankRouteImport } from './routes/quiz.bank'
@@ -376,6 +378,16 @@ const PracticeReviewRoute = PracticeReviewRouteImport.update({
   path: '/practice/review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileIndexRoute = ProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileAvatarRoute = ProfileAvatarRouteImport.update({
+  id: '/profile/avatar',
+  path: '/profile/avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuizIndexRoute = QuizIndexRouteImport.update({
   id: '/quiz/',
   path: '/quiz/',
@@ -495,6 +507,7 @@ export interface FileRoutesByFullPath {
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
+  '/profile/avatar': typeof ProfileAvatarRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/quiz/bank': typeof QuizBankRoute
   '/quiz/mistake-book': typeof QuizMistakeBookRoute
@@ -504,6 +517,7 @@ export interface FileRoutesByFullPath {
   '/learn/': typeof LearnIndexRoute
   '/model-test/': typeof ModelTestIndexRoute
   '/practice/': typeof PracticeIndexRoute
+  '/profile/': typeof ProfileIndexRoute
   '/quiz/': typeof QuizIndexRoute
   '/tutor/': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
@@ -568,6 +582,7 @@ export interface FileRoutesByTo {
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
+  '/profile/avatar': typeof ProfileAvatarRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/quiz/bank': typeof QuizBankRoute
   '/quiz/mistake-book': typeof QuizMistakeBookRoute
@@ -577,6 +592,7 @@ export interface FileRoutesByTo {
   '/learn': typeof LearnIndexRoute
   '/model-test': typeof ModelTestIndexRoute
   '/practice': typeof PracticeIndexRoute
+  '/profile': typeof ProfileIndexRoute
   '/quiz': typeof QuizIndexRoute
   '/tutor': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
@@ -642,6 +658,7 @@ export interface FileRoutesById {
   '/model-test/$examId': typeof ModelTestExamIdRoute
   '/practice/$chapterId': typeof PracticeChapterIdRoute
   '/practice/review': typeof PracticeReviewRoute
+  '/profile/avatar': typeof ProfileAvatarRoute
   '/quiz/$setId': typeof QuizSetIdRoute
   '/quiz/bank': typeof QuizBankRoute
   '/quiz/mistake-book': typeof QuizMistakeBookRoute
@@ -651,6 +668,7 @@ export interface FileRoutesById {
   '/learn/': typeof LearnIndexRoute
   '/model-test/': typeof ModelTestIndexRoute
   '/practice/': typeof PracticeIndexRoute
+  '/profile/': typeof ProfileIndexRoute
   '/quiz/': typeof QuizIndexRoute
   '/tutor/': typeof TutorIndexRoute
   '/api/cron/workflows': typeof ApiCronWorkflowsRoute
@@ -717,6 +735,7 @@ export interface FileRouteTypes {
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
+    | '/profile/avatar'
     | '/quiz/$setId'
     | '/quiz/bank'
     | '/quiz/mistake-book'
@@ -726,6 +745,7 @@ export interface FileRouteTypes {
     | '/learn/'
     | '/model-test/'
     | '/practice/'
+    | '/profile/'
     | '/quiz/'
     | '/tutor/'
     | '/api/cron/workflows'
@@ -790,6 +810,7 @@ export interface FileRouteTypes {
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
+    | '/profile/avatar'
     | '/quiz/$setId'
     | '/quiz/bank'
     | '/quiz/mistake-book'
@@ -799,6 +820,7 @@ export interface FileRouteTypes {
     | '/learn'
     | '/model-test'
     | '/practice'
+    | '/profile'
     | '/quiz'
     | '/tutor'
     | '/api/cron/workflows'
@@ -863,6 +885,7 @@ export interface FileRouteTypes {
     | '/model-test/$examId'
     | '/practice/$chapterId'
     | '/practice/review'
+    | '/profile/avatar'
     | '/quiz/$setId'
     | '/quiz/bank'
     | '/quiz/mistake-book'
@@ -872,6 +895,7 @@ export interface FileRouteTypes {
     | '/learn/'
     | '/model-test/'
     | '/practice/'
+    | '/profile/'
     | '/quiz/'
     | '/tutor/'
     | '/api/cron/workflows'
@@ -937,6 +961,7 @@ export interface RootRouteChildren {
   ModelTestExamIdRoute: typeof ModelTestExamIdRoute
   PracticeChapterIdRoute: typeof PracticeChapterIdRoute
   PracticeReviewRoute: typeof PracticeReviewRoute
+  ProfileAvatarRoute: typeof ProfileAvatarRoute
   QuizSetIdRoute: typeof QuizSetIdRoute
   QuizBankRoute: typeof QuizBankRoute
   QuizMistakeBookRoute: typeof QuizMistakeBookRoute
@@ -946,6 +971,7 @@ export interface RootRouteChildren {
   LearnIndexRoute: typeof LearnIndexRoute
   ModelTestIndexRoute: typeof ModelTestIndexRoute
   PracticeIndexRoute: typeof PracticeIndexRoute
+  ProfileIndexRoute: typeof ProfileIndexRoute
   QuizIndexRoute: typeof QuizIndexRoute
   TutorIndexRoute: typeof TutorIndexRoute
   ApiCronWorkflowsRoute: typeof ApiCronWorkflowsRoute
@@ -1369,6 +1395,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/': {
+      id: '/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof ProfileIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/avatar': {
+      id: '/profile/avatar'
+      path: '/profile/avatar'
+      fullPath: '/profile/avatar'
+      preLoaderRoute: typeof ProfileAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quiz/': {
       id: '/quiz/'
       path: '/quiz'
@@ -1524,6 +1564,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModelTestExamIdRoute: ModelTestExamIdRoute,
   PracticeChapterIdRoute: PracticeChapterIdRoute,
   PracticeReviewRoute: PracticeReviewRoute,
+  ProfileAvatarRoute: ProfileAvatarRoute,
   QuizSetIdRoute: QuizSetIdRoute,
   QuizBankRoute: QuizBankRoute,
   QuizMistakeBookRoute: QuizMistakeBookRoute,
@@ -1533,6 +1574,7 @@ const rootRouteChildren: RootRouteChildren = {
   LearnIndexRoute: LearnIndexRoute,
   ModelTestIndexRoute: ModelTestIndexRoute,
   PracticeIndexRoute: PracticeIndexRoute,
+  ProfileIndexRoute: ProfileIndexRoute,
   QuizIndexRoute: QuizIndexRoute,
   TutorIndexRoute: TutorIndexRoute,
   ApiCronWorkflowsRoute: ApiCronWorkflowsRoute,

@@ -7,6 +7,7 @@ import { JudgeWelcome } from "../components/app/JudgeWelcome";
 import { Icon, SubjectDot, type IconName } from "../components/universe/icons";
 import { bnDigits } from "../components/universe/learning";
 import { Button, Empty, Loading } from "../components/universe/ui";
+import { LeagueCard } from "../components/universe/League";
 import type { L } from "../content/types";
 import { getDashboard, startLearningSession } from "../lib/api/universe.functions";
 import { bnClass, subjectById } from "../lib/curriculum/registry";
@@ -57,6 +58,7 @@ function Dashboard() {
       <div className="mx-auto max-w-[1120px] space-y-6 md:space-y-8">
         {account?.demo && <JudgeWelcome />}
         <Hero d={d} name={name} />
+        <QuickTiles />
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
           <div className="min-w-0 space-y-8">
             <ContinueCard d={d} />
@@ -64,6 +66,10 @@ function Dashboard() {
           </div>
           {/* One rail, sections divided by rules: no card per number. */}
           <aside className="space-y-0 lg:border-l lg:border-line lg:pl-8" aria-label={tx("Your week", "তোমার সপ্তাহ")}>
+            <RailSection testid="league">
+              <LeagueCard xp={Number(d.level.xp)} compact />
+            </RailSection>
+            <SetupCard d={d} />
             <SyllabusCard d={d} />
             <StreakCard d={d} />
             <AssessmentCard d={d} />
@@ -103,6 +109,82 @@ function Hero({ d, name }: { d: Data; name: string }) {
       </h1>
       <p className="mt-2 text-[15px] text-ink-low" data-testid="today">{todayLine}</p>
     </header>
+  );
+}
+
+/* ───────────── Quick actions ───────────── */
+
+function QuickTiles() {
+  const { tx } = useLearner();
+  const tiles: { to: string; search?: Record<string, string>; icon: IconName; c: string; title: string; sub: string; id: string }[] = [
+    { id: "bank", to: "/quiz/bank", icon: "book", c: "ih-c-sky", title: tx("Question Bank", "প্রশ্নব্যাংক"), sub: tx("Every checked question", "সব যাচাই করা প্রশ্ন") },
+    { id: "quick", to: "/quiz", icon: "spark", c: "ih-c-sun", title: tx("Quick practice", "দ্রুত অনুশীলন"), sub: tx("Score and keep a combo", "স্কোর করো, কম্বো ধরে রাখো") },
+    { id: "exam", to: "/quiz", search: { mode: "exam" }, icon: "pen", c: "ih-c-coral", title: tx("Mock exam", "মক পরীক্ষা"), sub: tx("Build your own timed test", "নিজের সময় ধরা পরীক্ষা") },
+    { id: "learn", to: "/learn", icon: "learn", c: "ih-c-mint", title: tx("Lessons", "পাঠ"), sub: tx("Chapters from your books", "তোমার বইয়ের অধ্যায়") },
+    { id: "tutor", to: "/tutor", icon: "tutor", c: "ih-c-violet", title: tx("IntelliTutor", "ইন্টেলিটিউটর"), sub: tx("Ask about any page", "যেকোনো পাতা নিয়ে প্রশ্ন") },
+  ];
+  return (
+    <nav aria-label={tx("Quick actions", "দ্রুত কাজ")} data-testid="quick-tiles">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {tiles.map((x) => (
+          <li key={x.id} className={x.id === "tutor" ? "max-sm:col-span-2" : undefined}>
+            <Link to={x.to as "/"} search={x.search as never} className={`ih-qt ${x.c} h-full`} data-testid={`qt-${x.id}`}>
+              <span className="ih-qt-ico" aria-hidden="true">
+                <Icon name={x.icon} size={24} />
+              </span>
+              <span>
+                <span className="block font-display text-[17px] font-extrabold leading-tight">{x.title}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug">{x.sub}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/* ───────────── Get set up ───────────── */
+
+function SetupCard({ d }: { d: Data }) {
+  const { tx, lang } = useLearner();
+  const s = d.setup;
+  const steps: { done: boolean; to: string; search?: Record<string, string>; label: string }[] = [
+    { done: s.avatar, to: "/profile/avatar", label: tx("Make your avatar", "তোমার অ্যাভাটার বানাও") },
+    { done: s.practice, to: "/quiz", label: tx("Finish one practice set", "একটি অনুশীলন সেট শেষ করো") },
+    { done: s.exam, to: "/quiz", search: { mode: "exam" }, label: tx("Take one mock exam", "একটি মক পরীক্ষা দাও") },
+    { done: s.tutor, to: "/tutor", label: tx("Ask IntelliTutor a question", "ইন্টেলিটিউটরকে একটি প্রশ্ন করো") },
+    { done: s.board, to: "/leaderboard", label: tx("Join the weekly leaderboard (optional)", "সাপ্তাহিক লিডারবোর্ডে যোগ দাও (ইচ্ছাধীন)") },
+    { done: s.xp100, to: "/quiz", label: tx("Earn 100 XP", "১০০ XP অর্জন করো") },
+    { done: s.streak3, to: "/quiz", label: tx("Study 3 days in a row", "টানা ৩ দিন পড়ো") },
+  ];
+  const done = steps.filter((x) => x.done).length;
+  if (done === steps.length) return null;
+  const pct = Math.round((done / steps.length) * 100);
+  const num = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
+  return (
+    <RailSection testid="setup">
+      <CardHead kicker={tx("Get set up", "শুরু করার ধাপ")} title={tx("Finish your setup", "সেটআপ শেষ করো")} />
+      <div className="mt-3 flex items-center gap-3">
+        <div className="ih-qbar flex-1" role="progressbar" aria-label={tx("Setup progress", "সেটআপের অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <i style={{ width: `${Math.max(4, pct)}%`, background: "#ffc94d" }} />
+        </div>
+        <span className="tnum text-[13px] font-bold text-ink" data-testid="setup-count">{tx(`${done}/${steps.length}`, `${num(done)}/${num(steps.length)}`)}</span>
+      </div>
+      <ul className="mt-3 space-y-1">
+        {steps.map((x) => (
+          <li key={x.label}>
+            <Link to={x.to as "/"} search={x.search as never} className="flex items-center gap-2.5 rounded-[10px] px-1.5 py-1.5 text-[14px] hover:bg-lilac" data-done={x.done || undefined}>
+              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${x.done ? "ih-c-mint border-transparent text-[#191d23]" : "border-line-strong"}`} aria-hidden="true">
+                {x.done && <Icon name="check" size={14} />}
+              </span>
+              <span className={x.done ? "text-ink-mid line-through" : "font-semibold text-ink"}>{x.label}</span>
+              <span className="sr-only">{x.done ? tx(" (done)", " (হয়েছে)") : tx(" (to do)", " (বাকি)")}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </RailSection>
   );
 }
 
@@ -271,7 +353,7 @@ function StreakCard({ d }: { d: Data }) {
       <CardHead kicker={tx("Study streak", "পড়ার ধারাবাহিকতা")} title={fresh ? tx("Start today", "আজ শুরু করো") : tx("Keep it going", "চালিয়ে যাও")} />
       <div className="mt-4 flex items-end gap-6">
         <div>
-          <p className="font-display text-[44px] font-extrabold leading-none tabular-nums text-sage" data-testid="streak-current">{num(st.current)}</p>
+          <p className="font-display text-[44px] font-extrabold leading-none tabular-nums text-coral-deep" data-testid="streak-current">{num(st.current)}</p>
           <p className="mt-1 text-[13px] text-ink-mid">{tx(st.current === 1 ? "day in a row" : "days in a row", "দিন টানা")}</p>
         </div>
         {st.best > 0 && (
@@ -287,7 +369,7 @@ function StreakCard({ d }: { d: Data }) {
           return (
             <li key={w.day} className="flex flex-col items-center gap-1.5">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-[12px] ${w.active ? "bg-sage-fill text-[#191d23]" : "ih-track text-ink-low"} ${isToday ? "ring-2 ring-rose ring-offset-2 ring-offset-sheet" : ""}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-[12px] ${w.active ? "ih-c-mint text-[#191d23]" : "ih-track text-ink-low"} ${isToday ? "ring-2 ring-rose ring-offset-2 ring-offset-sheet" : ""}`}
                 aria-label={`${w.day}: ${w.active ? tx("studied", "পড়েছ") : tx("no study", "পড়া হয়নি")}${isToday ? tx(" (today)", " (আজ)") : ""}`}
               >
                 {w.active ? <Icon name="check" size={14} /> : ""}

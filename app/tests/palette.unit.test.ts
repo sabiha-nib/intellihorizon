@@ -1,10 +1,16 @@
-// The app's colour rule: only the eight IntelliHorizon colours (or one of them at a tint step) anywhere outside the
-// landing page, which is frozen and keeps its own styles (src/components/home, src/routes/index.tsx).
+// The app's colour rule: only IntelliHorizon colours (or one of them at a tint step) anywhere outside the landing page,
+// which is frozen and keeps its own styles (src/components/home, src/routes/index.tsx). The eight core colours carry
+// text and surfaces; the Horizon accents (sun, coral, sky, violet, mint and their deep tones) add colour to tiles,
+// feedback, charts and badges.
 import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-export const PALETTE = ["191d23", "57707a", "7b919c", "989daa", "c5bac4", "dedcdc", "fce7f3", "f9a8d4"];
+export const CORE = ["191d23", "57707a", "7b919c", "989daa", "c5bac4", "dedcdc", "fce7f3", "f9a8d4"];
+export const ACCENTS = ["ffc94d", "ff8b6b", "6cb4ff", "a693f6", "52c79b", "8a5a00", "b23a1a", "1d5f9e", "5b3fc4", "17694a"];
+// Skin tones and hair colours for built avatars (src/lib/auth/avatar-builder.ts) and nowhere else.
+export const AVATAR = ["f6d3b5", "e9b48e", "c98c62", "9c6644", "6e4630", "3b2a20", "6b4226"];
+export const PALETTE = [...CORE, ...ACCENTS, ...AVATAR];
 const RGB = PALETTE.map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","));
 const root = join(import.meta.dir, "..");
 const LANDING = ["src/components/home/", "src/routes/index.tsx", "src/routeTree.gen.ts"];
@@ -33,7 +39,7 @@ export function offPalette(text: string, isCss = false): string[] {
   return bad;
 }
 
-describe("eight-colour palette outside the landing page", () => {
+describe("IntelliHorizon palette outside the landing page", () => {
   test("the app stylesheet section uses only palette colours", () => {
     expect(offPalette(appCss, true)).toEqual([]);
   });

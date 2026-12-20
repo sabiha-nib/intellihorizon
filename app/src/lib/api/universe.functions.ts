@@ -395,6 +395,25 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
   const assessments = await recentAssessments(DB, me.id);
   const resumeChapter = resume?.kind === "session" ? (activeSession?.chapter_id ?? null) : resume?.kind === "chapter" ? resume.id : null;
 
+  // "Get set up" checklist: each step is read from the student's own record, never assumed.
+  const setupRow = await DB.prepare(
+    `SELECT (SELECT CASE WHEN avatar_key IS NOT NULL OR avatar_preset IS NOT NULL THEN 1 ELSE 0 END FROM profiles WHERE user_id = ?1) AS avatar,
+            (SELECT COUNT(*) FROM quiz_sets WHERE user_id = ?1 AND status = 'submitted') AS quizzes,
+            (SELECT COUNT(*) FROM quiz_sets WHERE user_id = ?1 AND status = 'submitted' AND mode = 'exam') AS exams,
+            (SELECT COUNT(*) FROM tutor_threads WHERE user_id = ?1) AS threads,
+            (SELECT COUNT(*) FROM leaderboard_members WHERE user_id = ?1) AS board`,
+  )
+    .bind(me.id)
+    .first<{ avatar: number | null; quizzes: number; exams: number; threads: number; board: number }>();
+  const setup = {
+    avatar: !!setupRow?.avatar,
+    practice: Number(setupRow?.quizzes ?? 0) > 0 || stats.attempts > 0,
+    exam: Number(setupRow?.exams ?? 0) > 0,
+    tutor: Number(setupRow?.threads ?? 0) > 0,
+    board: Number(setupRow?.board ?? 0) > 0,
+    xp100: xp.xp >= 100,
+    streak3: streak.best >= 3,
+  };
   return {
     ok: true as const,
     name: ctx.fullName.split(/\s+/)[0] || "",
@@ -419,6 +438,7 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
     plan: planRows,
     subjects,
     insights: insights.slice(0, 3),
+    setup,
     progress: {
       learningDays: stats.learningDays,
       attempts: stats.attempts,
@@ -1462,5 +1482,58 @@ export const getHorizonPath = createServerFn({ method: "GET" }).handler(async ()
     checkpoints: upcoming.results ?? [],
     nextAchievements,
     totals: { sessions: stats.sessionsCompleted, demonstrated: stats.demonstratedChapters },
+  };
+});
+
+/** Profile: the student's own numbers for the profile page. Nothing here is visible to anyone else. */
+export const getProfile = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const { DB, me } = g;
+  const ctx = await studentContext(DB, me.id);
+  const today = localDay();
+  const since = new Date(Date.now() - 14 * 86400000).toISOString();
+  const [stats, days, daily, bySubject, counts] = await Promise.all([
+    computeStats(DB, me.id),
+    learningDays(DB, me.id),
+    DB.prepare(
+      `SELECT date(created_at, '${DAY_SHIFT}') AS d, COUNT(*) AS n, SUM(correct) AS ok FROM attempts WHERE user_id = ? AND created_at >= ? GROUP BY d ORDER BY d`,
+    )
+      .bind(me.id, since)
+      .all<{ d: string; n: number; ok: number | null }>(),
+    DB.prepare(
+      `SELECT t.subject_key AS subject, COUNT(*) AS n, SUM(a.correct) AS ok, COUNT(DISTINCT a.question_id) AS qs
+         FROM attempts a JOIN chapters c ON c.id = a.chapter_id JOIN textbooks t ON t.id = c.textbook_id
+        WHERE a.user_id = ? GROUP BY t.subject_key ORDER BY n DESC`,
+    )
+      .bind(me.id)
+      .all<{ subject: string; n: number; ok: number | null; qs: number }>(),
+    DB.prepare(
+      `SELECT (SELECT COUNT(*) FROM quiz_sets WHERE user_id = ?1 AND status = 'submitted') AS sets,
+              (SELECT COUNT(*) FROM quiz_sets WHERE user_id = ?1 AND status = 'submitted' AND mode = 'exam') AS exams,
+              (SELECT created_at FROM users WHERE id = ?1) AS joined`,
+    )
+      .bind(me.id)
+      .first<{ sets: number; exams: number; joined: string | null }>(),
+  ]);
+  const by = new Map((daily.results ?? []).map((r) => [r.d, r]));
+  const last7: { day: string; answered: number; correct: number }[] = [];
+  for (let k = 6; k >= 0; k--) {
+    const day = new Date(Date.parse(`${today}T00:00:00Z`) - k * 86400000).toISOString().slice(0, 10);
+    const r = by.get(day);
+    last7.push({ day, answered: Number(r?.n ?? 0), correct: Number(r?.ok ?? 0) });
+  }
+  return {
+    ok: true as const,
+    fullName: ctx.fullName.trim(),
+    grade: ctx.grade,
+    joined: counts?.joined ?? null,
+    today,
+    level: levelInfo(stats.xp),
+    streak: streakInfo(days, today),
+    studyDays: days.filter((d) => d >= new Date(Date.parse(`${today}T00:00:00Z`) - 120 * 86400000).toISOString().slice(0, 10)),
+    last7,
+    subjects: (bySubject.results ?? []).map((r) => ({ subject: r.subject, attempts: Number(r.n), correct: Number(r.ok ?? 0), questions: Number(r.qs) })),
+    totals: { sets: Number(counts?.sets ?? 0), exams: Number(counts?.exams ?? 0), attempts: stats.attempts, correctQuestions: stats.correctQuestions },
   };
 });

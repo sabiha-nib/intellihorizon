@@ -5,7 +5,7 @@ import { call, msg } from "../components/auth/messages";
 import { QuestionCard } from "../components/app/QuestionCard";
 import { Frame } from "../components/universe/Shell";
 import { bnDigits } from "../components/universe/learning";
-import { Badge, Button, Empty, Loading, PageTitle, Panel } from "../components/universe/ui";
+import { Badge, Button, Empty, HistoryTabs, Loading, PageTitle, Panel } from "../components/universe/ui";
 import type { L } from "../content/types";
 import { mistakeBook, startQuiz } from "../lib/api/quiz.functions";
 import { requireAccount } from "../lib/guard";
@@ -118,6 +118,7 @@ function MistakeBook() {
   return (
     <Frame>
       <div className="space-y-6">
+        <HistoryTabs current="mistakes" />
         <PageTitle
           title={tx("Mistake Book", "ভুলের খাতা")}
           sub={tx(

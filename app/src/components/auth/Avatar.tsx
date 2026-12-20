@@ -4,10 +4,14 @@ import { AVATAR_PICK_MAX_BYTES, AVATAR_PRESETS } from "../../lib/auth/config";
 import type { AvatarRef } from "../../lib/auth/types";
 import { useLearner } from "../../lib/store";
 import { msg } from "./messages";
+import { BuiltAvatar } from "./BuiltAvatar";
+import { decodeBuilt } from "../../lib/auth/avatar-builder";
 
 const PRESET_BG: Record<string, string> = { comet: "#F9A8D4", ringed: "#C5BAC4", moon: "#7B919C", star: "#191D23", galaxy: "#FCE7F3", leaf: "#989DAA", atom: "#DEDCDC", kite: "#57707A" };
 
 export function PresetArt({ id, size }: { id: string; size: number }) {
+  const built = decodeBuilt(id);
+  if (built) return <BuiltAvatar b={built} size={size} />;
   const ink = "#191D23";
   const cloth = "#191D23";
   const glyph: Record<string, ReactNode> = {

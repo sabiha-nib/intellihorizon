@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { Icon, type IconName } from "./icons";
 import { Mascot } from "./Mascot";
+import { useLearner } from "../../lib/store";
 
 type Tone = "brand" | "mint" | "amber" | "pink" | "again" | "neutral";
 const TONE: Record<Tone, string> = {
@@ -53,6 +54,7 @@ export function Button({
   icon?: IconName;
   className?: string;
   "aria-describedby"?: string;
+  "data-testid"?: string;
 }) {
   return (
     <button
@@ -328,5 +330,26 @@ export function Loading({ label }: { label: string }) {
       <Skeleton h={120} />
       <Skeleton h={220} />
     </div>
+  );
+}
+
+/** One place for everything you looked back on: mistakes and saved questions, saved notes, and history. */
+export function HistoryTabs({ current }: { current: "mistakes" | "notes" | "history" }) {
+  const { tx } = useLearner();
+  const tabs = [
+    { id: "mistakes", to: "/quiz/mistake-book", label: tx("Mistakes & saved questions", "ভুল ও রাখা প্রশ্ন") },
+    { id: "notes", to: "/saved", label: tx("Saved notes", "রাখা নোট") },
+    { id: "history", to: "/history", label: tx("Past sessions & exams", "আগের সেশন ও পরীক্ষা") },
+  ] as const;
+  return (
+    <nav aria-label={tx("Your history", "তোমার ইতিহাস")} className="overflow-x-auto" data-testid="history-tabs">
+      <div className="ih-tabs">
+        {tabs.map((x) => (
+          <Link key={x.id} to={x.to} aria-current={current === x.id ? "page" : undefined} className="whitespace-nowrap">
+            {x.label}
+          </Link>
+        ))}
+      </div>
+    </nav>
   );
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { call } from "../components/auth/messages";
 import { Frame } from "../components/universe/Shell";
 import { Icon } from "../components/universe/icons";
-import { Empty, LinkButton, Loading, PageTitle } from "../components/universe/ui";
+import { Empty, HistoryTabs, LinkButton, Loading, PageTitle } from "../components/universe/ui";
 import { getHistory } from "../lib/api/universe.functions";
 import { requireAccount } from "../lib/guard";
 import { useLearner } from "../lib/store";
@@ -57,6 +57,7 @@ function History() {
   return (
     <Frame>
       <div className="mx-auto max-w-3xl space-y-6">
+        <HistoryTabs current="history" />
         <PageTitle
           icon="history"
           title={tx("Learning history", "শেখার ইতিহাস")}
