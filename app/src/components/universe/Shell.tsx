@@ -115,7 +115,7 @@ function Sidebar() {
             return (
               <li key={s.id}>
                 <Link to={s.to as "/"} aria-current={on && path === s.to && !mode ? "page" : on ? "true" : undefined} className="ih-nav-item" data-nav={s.id}>
-                  <Icon name={s.icon} size={19} className="ih-nav-ico shrink-0" />
+                  <span className={`ih-tile ih-tile--${s.id}`} aria-hidden="true"><Icon name={s.icon} size={18} className="ih-nav-ico" /></span>
                   <span className="truncate">{t(s.label)}</span>
                 </Link>
                 {on && items.length > 0 && (
@@ -182,7 +182,7 @@ function TopBar() {
           <SyncPill />
           <LangSwitch compact />
           <ThemeToggle />
-          <Link to="/tutor" data-testid="ask-tutor" className="flex h-10 items-center gap-2 rounded-full bg-[#f9a8d4] px-4 text-[14px] font-bold text-[#191d23] transition-[background-color,transform] duration-150 hover:bg-[#fce7f3] active:scale-[0.98]">
+          <Link to="/tutor" data-testid="ask-tutor" className="ih-press flex h-10 items-center gap-2 rounded-full bg-[#f9a8d4] px-4 text-[14px] font-bold text-[#191d23] hover:bg-[#fce7f3]">
             <Icon name="spark" size={16} />
             {tx("Ask IntelliTutor", "ইন্টেলিটিউটরকে জিজ্ঞেস করো")}
           </Link>
@@ -275,8 +275,8 @@ function BottomNav() {
         return (
           <Link key={s.id} to={s.to as "/"} aria-current={on ? "page" : undefined}
             className={`flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] text-[12px] font-semibold transition-colors ${on ? "text-ink" : "text-ink-low hover:text-ink-mid"}`}>
-            <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-lilac text-[#f9a8d4]" : ""}`}>
-              <Icon name={s.icon} size={20} />
+            <span className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-lilac" : ""}`}>
+              <span className={`ih-tile ${on ? `ih-tile--${s.id}` : ""}`} style={{ width: 28, height: 28 }} aria-hidden="true"><Icon name={s.icon} size={18} /></span>
             </span>
             <span className="max-w-full truncate px-0.5">{t(s.label)}</span>
           </Link>

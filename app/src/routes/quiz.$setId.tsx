@@ -172,10 +172,18 @@ function QuizPlayer() {
   }} onBookmark={(qq) => void bookmark(qq)} err={err} />;
   if (!q) return null;
   const timeUp = left !== null && left <= 0;
+  const rightSoFar = d.questions.filter((x) => x.result?.correct).length;
+  const sheet = immediate && active && !!q.result && !confirm;
 
   return (
     <Frame>
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className={`mx-auto max-w-3xl space-y-5 ${sheet ? "pb-72" : ""}`}>
+        <div className="flex items-center gap-3" data-testid="quiz-progress">
+          <div className="ih-qbar min-w-0 flex-1" role="progressbar" aria-valuemin={0} aria-valuemax={d.questions.length} aria-valuenow={answered} aria-label={tx(`${answered} of ${d.questions.length} answered`, `${N(d.questions.length)}টির মধ্যে ${N(answered)}টির উত্তর দেওয়া`)}>
+            <i style={{ width: `${Math.round((answered / d.questions.length) * 100)}%` }} />
+          </div>
+          {immediate && <span key={rightSoFar} className={`ih-xp-chip ${rightSoFar ? "ih-xp-pop" : ""}`} aria-label={tx(`${rightSoFar} right so far`, `এখন পর্যন্ত ${N(rightSoFar)}টি ঠিক`)}><Icon name="spark" size={16} />{tx(`${rightSoFar} right`, `${N(rightSoFar)}টি ঠিক`)}</span>}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[14px] font-semibold text-ink-mid">{t(MODE_INFO[d.set.mode].title)} · {immediate ? tx("feedback after each answer", "প্রতিটি উত্তরের পর ফিডব্যাক") : tx("answers checked when you submit", "জমা দিলে উত্তর মেলানো")}</p>
@@ -210,11 +218,12 @@ function QuizPlayer() {
                 const wrong = q.result && chosen && !q.result.correct;
                 return (
                   <button key={o.id} type="button" role="radio" aria-checked={chosen} disabled={!active || !!q.result || busy || timeUp} onClick={() => void save(q, o.id, q.flagged, false)}
-                    className={`flex min-h-[54px] items-center gap-3 rounded-[14px] border-2 px-4 py-3 text-left text-[17px] font-medium ${right ? "border-mint bg-mint-soft" : wrong ? "border-again bg-again-soft" : chosen ? "border-brand bg-brand-soft" : "border-line hover:border-line-strong"}`}>
+                    className={`ih-choice flex min-h-[54px] items-center gap-3 rounded-[14px] border-2 px-4 py-3 text-left text-[17px] font-medium ${right ? "border-mint bg-mint-soft" : wrong ? "border-again bg-again-soft" : chosen ? "border-brand bg-brand-soft" : "border-line hover:border-line-strong"}`}>
                     <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[14px] font-bold ${chosen ? "border-brand bg-brand text-ink" : "border-line-strong text-ink-mid"}`}>{o.id}</span>
                     <span>{o.text}</span>
                     <span className="sr-only">{tx(`(key ${k + 1})`, `(কী ${k + 1})`)}</span>
                     {right && <Icon name="check" className="ml-auto text-mint" />}
+                    {wrong && <span className="ml-auto text-[18px] font-bold text-again" aria-hidden="true">✕</span>}
                   </button>
                 );
               })}
@@ -231,7 +240,7 @@ function QuizPlayer() {
               <span className="mt-1 block text-[13px] font-normal text-ink-low">{q.type === "numeric" ? tx("A number. Fractions like 3/4 are fine.", "একটি সংখ্যা। ৩/৪-এর মতো ভগ্নাংশ চলবে।") : tx("A short answer.", "ছোট উত্তর।")}</span>
             </label>
           )}
-          {q.result && (
+          {q.result && !sheet && (
             <div className={`mt-5 rounded-[16px] p-4 ${q.result.correct ? "bg-mint-soft" : "bg-again-soft"}`} role="status">
               <p className="font-semibold">{q.result.correct ? tx("That's right.", "ঠিক হয়েছে।") : tx(`Not yet. The answer is ${q.result.correctAnswer}.`, `হয়নি। উত্তর ${q.result.correctAnswer}।`)}</p>
               {q.result.misconception && MISCONCEPTIONS[q.result.misconception] && <p className="mt-1 text-[15px]">{tx("This wrong answer often comes from: ", "এই ভুল সাধারণত হয়: ")}{t(MISCONCEPTIONS[q.result.misconception])}</p>}
@@ -243,9 +252,31 @@ function QuizPlayer() {
             {immediate && active && !q.result && <Button onClick={() => q.response && void save(q, q.response, q.flagged, true)} disabled={!q.response || busy}>{tx("Check my answer", "উত্তর মেলাও")}</Button>}
             {active && <Button variant="secondary" size="sm" icon="saved" onClick={() => void save(q, q.response, !q.flagged, false)} disabled={busy}>{q.flagged ? tx("Unmark review", "চিহ্ন সরাও") : tx("Mark for review", "পর্যালোচনার জন্য চিহ্নিত করো")}</Button>}
             <Button variant="secondary" size="sm" onClick={() => void bookmark(q)} aria-pressed={q.bookmarked} data-testid="bookmark">{q.bookmarked ? tx("Saved to Mistake Book", "ভুলের খাতায় রাখা") : tx("Save to Mistake Book", "ভুলের খাতায় রাখো")}</Button>
-            {q.result && <ExplainLink q={q} />}
+            {q.result && !sheet && <ExplainLink q={q} />}
           </div>
         </article>
+        {sheet && q.result && (
+          <div className={`ih-sheet ${q.result.correct ? "ih-sheet--right" : "ih-sheet--wrong"}`} role="status" data-testid="answer-sheet">
+            <div className="mx-auto flex max-w-3xl flex-col gap-3 md:flex-row md:items-end">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-3">
+                  <span className="ih-sheet-badge" aria-hidden="true">{q.result.correct ? "✓" : "✕"}</span>
+                  <p className="font-display text-[22px] font-bold">{q.result.correct ? tx("That's right.", "ঠিক হয়েছে।") : tx(`Not yet. The answer is ${q.result.correctAnswer}.`, `হয়নি। উত্তর ${q.result.correctAnswer}।`)}</p>
+                </div>
+                <div className="mt-2 max-h-[30vh] overflow-y-auto pr-1 text-[15px] leading-relaxed">
+                  {q.result.misconception && MISCONCEPTIONS[q.result.misconception] && <p>{tx("This wrong answer often comes from: ", "এই ভুল সাধারণত হয়: ")}{t(MISCONCEPTIONS[q.result.misconception])}</p>}
+                  {q.result.explanation && <p className="mt-1" lang={q.language}>{q.result.explanation}</p>}
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <ExplainLink q={q} />
+                {i < d.questions.length - 1
+                  ? <Button onClick={() => setI(i + 1)} data-testid="sheet-next">{tx("Next question", "পরের প্রশ্ন")}</Button>
+                  : <Button onClick={() => setConfirm(true)} data-testid="sheet-next">{tx("Finish and see results", "শেষ করে ফল দেখো")}</Button>}
+              </div>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button variant="secondary" size="sm" icon="back" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>{tx("Previous", "আগের")}</Button>
           <div className="flex gap-2">

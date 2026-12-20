@@ -62,7 +62,7 @@ async function sweep(page, label, paths) {
     const a = await audit(page);
     check(`${label} ${path}: no old violet colours`, a.old.length === 0, a.old.join(" | "));
     check(`${label} ${path}: text contrast meets WCAG AA`, a.lowContrast.length === 0, a.lowContrast.join(" | "));
-    check(`${label} ${path}: Montserrat headings and Open Sans text`, /^"?Open Sans/.test(a.body) && (!a.heading || /^"?Montserrat/.test(a.heading) || a.headingLang === "bn"), `${a.heading} / ${a.body}`);
+    check(`${label} ${path}: Baloo Da 2 headings and Open Sans text`, /^"?Open Sans/.test(a.body) && (!a.heading || /^"?Baloo Da 2/.test(a.heading) || a.headingLang === "bn"), `${a.heading} / ${a.body}`);
     check(`${label} ${path}: no sideways scroll`, a.overflow <= 0, a.overflow);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}${path.replace(/[/?=&]/g, "_") || "_root"}.jpg`, type: "jpeg", quality: 50 });
   }

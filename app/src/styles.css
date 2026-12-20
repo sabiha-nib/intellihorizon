@@ -515,7 +515,7 @@ html[data-appearance="light"] .ih-gradient-word { color: #57707a; }
 
 /* Motion: short and interruptible; nothing waits on it. */
 @keyframes ih-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.ih-enter { animation: ih-enter 240ms var(--ih-ease) both; }
+.ih-enter { animation: ih-enter 240ms var(--ih-ease) backwards; } /* backwards, not both: a finished transform animation would trap fixed children */
 @keyframes ih-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .ih-grow { transform-origin: left; animation: ih-grow 600ms var(--ih-ease) 100ms both; }
 @media (prefers-reduced-motion: reduce) { .ih-enter, .ih-grow { animation: none !important; } }
@@ -601,3 +601,116 @@ html[data-appearance="light"] .ih-dock { background: linear-gradient(180deg, rgb
   .ih-docs details > :not(summary) { display: block; }
   .ih-docs a { text-decoration: none; }
 }
+
+/* ═════════════ IntelliHorizon app refresh: "Bright Horizon" (Dec 2026) ═════════════
+ * Same eight colours, a friendlier voice.
+ * TYPE: Baloo Da 2 for headings in both scripts (rounded, made for Bengali and Latin together); Open Sans and
+ *   Hind Siliguri stay for reading text.
+ * LIGHT: a soft mist-on-pale-pink ground with brighter pale-pink cards, and light navigation instead of the
+ *   charcoal frame. DARK: unchanged ground, same navigation shapes.
+ * NAVIGATION: every section has its own colour tile (rose, slate, charcoal, sage-slate, mauve) so it can be found
+ *   by colour as well as by word; the tile lifts slightly on hover and stays filled when selected.
+ * MOTION: quick, springy and short (180-320ms); reduced motion removes all of it. */
+.ih-app {
+  --font-display: "Baloo Da 2", "Hind Siliguri", system-ui, sans-serif;
+  --ih-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ih-app .font-display, .ih-app [lang="bn"] .font-display, .ih-app .font-display:lang(bn), .ih-app .ih-hello, .ih-app .ih-empty > h2 {
+  font-family: "Baloo Da 2", "Hind Siliguri", system-ui, sans-serif; letter-spacing: -0.01em;
+}
+.ih-app h1.font-display, .ih-app h2.font-display { font-weight: 800; }
+
+/* Light ground: mist over pale pink; cards are the brighter pale pink and carry a soft shadow. */
+html[data-appearance="light"] .ih-app {
+  background: linear-gradient(rgba(222, 220, 220, 0.32), rgba(222, 220, 220, 0.32)), #fce7f3;
+  --shadow-card: 0 1px 0 rgba(197, 186, 196, 0.40), 0 10px 24px -18px rgba(87, 112, 122, 0.40);
+}
+html[data-appearance="light"] body:has(.ih-app) { background: #fce7f3; }
+html[data-appearance="light"] .ih-app :is(section, article, div).bg-sheet { box-shadow: var(--shadow-card); }
+
+/* Light navigation (light mode only): the frame becomes paper, not charcoal. */
+html[data-appearance="light"] .ih-app :is(.ih-sidebar, .ih-topbar, .ih-tabbar) {
+  --color-canvas: #fce7f3; --color-sheet: #fce7f3; --color-ink: #191d23; --color-ink-mid: #57707a; --color-ink-low: #57707a;
+  --color-lilac: rgba(197, 186, 196, 0.24); --color-line: rgba(87, 112, 122, 0.24); --color-line-strong: rgba(87, 112, 122, 0.40);
+  --color-brand: #191d23; --color-brand-soft: rgba(249, 168, 212, 0.40); --color-brand-deep: #191d23; --ih-surface-2: rgba(197, 186, 196, 0.24);
+  --ih-raised: #fce7f3; --ih-focus: #191d23; color: #191d23; color-scheme: light;
+}
+html[data-appearance="light"] .ih-sidebar { background: #fce7f3; border-right-color: rgba(87, 112, 122, 0.24); color: #191d23; }
+html[data-appearance="light"] .ih-topbar { background: rgba(252, 231, 243, 0.92); border-bottom-color: rgba(87, 112, 122, 0.16); backdrop-filter: blur(10px); }
+html[data-appearance="light"] .ih-tabbar { background: rgba(252, 231, 243, 0.96); border-top-color: rgba(87, 112, 122, 0.16); backdrop-filter: blur(10px); }
+html[data-appearance="light"] .ih-nav-item { color: #57707a; }
+html[data-appearance="light"] .ih-nav-item:hover { background: rgba(197, 186, 196, 0.24); color: #191d23; }
+html[data-appearance="light"] .ih-nav-item[aria-current] { background: rgba(249, 168, 212, 0.40); color: #191d23; }
+html[data-appearance="light"] .ih-nav-sub { color: #57707a; }
+html[data-appearance="light"] .ih-nav-sub:hover { color: #191d23; background: rgba(197, 186, 196, 0.24); }
+html[data-appearance="light"] .ih-nav-sub[aria-current="page"] { color: #191d23; background: rgba(249, 168, 212, 0.24); }
+html[data-appearance="light"] .ih-nav-sub[aria-current="page"]::before { background: #191d23; }
+html[data-appearance="light"] .ih-theme-toggle { color: #57707a; }
+html[data-appearance="light"] .ih-theme-toggle:hover { background: rgba(197, 186, 196, 0.24); color: #191d23; }
+html[data-appearance="light"] .ih-sidebar :focus-visible, html[data-appearance="light"] .ih-topbar :focus-visible, html[data-appearance="light"] .ih-tabbar :focus-visible { outline-color: #191d23; }
+
+/* Section tiles. */
+.ih-nav-item { min-height: 46px; gap: 12px; font-size: 15px; border-radius: 12px; }
+.ih-tile { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px;
+  transition: transform 180ms var(--ih-spring); }
+.ih-nav-item:hover .ih-tile, a:hover > span > .ih-tile { transform: translateY(-1px) rotate(-4deg) scale(1.06); }
+.ih-tile--home { background: #f9a8d4; color: #191d23; }
+.ih-tile--learn { background: #57707a; color: #fce7f3; }
+.ih-tile--practice { background: #191d23; color: #f9a8d4; box-shadow: inset 0 0 0 1px rgba(222, 220, 220, 0.24); }
+.ih-tile--progress { background: #7b919c; color: #191d23; }
+.ih-tile--more { background: #c5bac4; color: #191d23; }
+.ih-nav-item[aria-current] .ih-nav-ico { color: inherit; }
+
+/* Primary buttons press like a key: a small base edge that the button sinks into. */
+.ih-app .ih-press { box-shadow: 0 3px 0 rgba(25, 29, 35, 0.40); transition: transform 120ms var(--ih-ease), box-shadow 120ms var(--ih-ease), background-color 150ms; }
+.ih-app .ih-press:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(25, 29, 35, 0.40); }
+html[data-appearance="light"] .ih-app .ih-press { box-shadow: 0 3px 0 rgba(87, 112, 122, 0.60); }
+html[data-appearance="light"] .ih-app .ih-press:not(:disabled):active { box-shadow: 0 1px 0 rgba(87, 112, 122, 0.60); }
+
+/* Cards that are links rise a little on hover. */
+.ih-app a.ih-card-link, .ih-app a.ih-lift { transition: transform 200ms var(--ih-spring), border-color 150ms, background-color 150ms, box-shadow 200ms; }
+.ih-app a.ih-card-link:hover, .ih-app a.ih-lift:hover { transform: translateY(-2px); }
+
+/* ───────────── Practice: progress head and the answer sheet ───────────── */
+.ih-qbar { height: 12px; border-radius: 999px; background: var(--ih-track); overflow: hidden; }
+.ih-qbar > i { display: block; height: 100%; border-radius: 999px; background: #f9a8d4; transition: width 420ms var(--ih-spring); }
+html[data-appearance="light"] .ih-qbar > i { background: #57707a; }
+.ih-xp-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-weight: 700; font-size: 14px;
+  background: rgba(249, 168, 212, 0.24); color: var(--color-ink); }
+.ih-xp-pop { animation: ih-xp-pop 520ms var(--ih-spring) both; }
+@keyframes ih-xp-pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+.ih-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 16px 16px max(env(safe-area-inset-bottom), 16px);
+  border-top: 2px solid; animation: ih-sheet-up 320ms var(--ih-spring) both; }
+@media (min-width: 1024px) { body:has(.ih-sidebar) .ih-sheet { left: 248px; } }
+@media (max-width: 1023px) { body:has(.ih-sheet) .ih-tabbar { display: none; } }
+@keyframes ih-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+.ih-sheet--right { background: #191d23; border-color: #7b919c; color: #dedcdc; }
+.ih-sheet--wrong { background: #191d23; border-color: #c5bac4; color: #dedcdc; }
+html[data-appearance="light"] .ih-sheet--right { background: #dedcdc; border-color: #57707a; color: #191d23; }
+html[data-appearance="light"] .ih-sheet--wrong { background: #fce7f3; border-color: #191d23; color: #191d23; }
+.ih-sheet-badge { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; font-weight: 800; font-size: 18px; }
+.ih-sheet--right .ih-sheet-badge { background: #7b919c; color: #191d23; animation: ih-xp-pop 520ms var(--ih-spring) 120ms both; }
+.ih-sheet--wrong .ih-sheet-badge { background: #c5bac4; color: #191d23; animation: ih-shake 360ms ease-in-out 80ms both; }
+html[data-appearance="light"] .ih-sheet--right .ih-sheet-badge { background: #57707a; color: #fce7f3; }
+html[data-appearance="light"] .ih-sheet--wrong .ih-sheet-badge { background: #191d23; color: #fce7f3; }
+@keyframes ih-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.ih-choice { transition: transform 160ms var(--ih-spring), border-color 150ms, background-color 150ms; }
+.ih-choice:not(:disabled):hover { transform: translateY(-1px); }
+.ih-choice:not(:disabled):active { transform: scale(0.99); }
+
+/* Mascot: Hori, a small horizon creature made from the IntelliHorizon mark. */
+.ih-mascot { display: block; }
+.ih-mascot .ih-m-blink { transform-box: fill-box; transform-origin: center; animation: ih-blink 4.8s infinite; }
+.ih-mascot .ih-m-bob { animation: ih-bob 3.2s ease-in-out infinite; }
+.ih-mascot .ih-m-spark { transform-box: fill-box; transform-origin: center; animation: ih-twinkle 2.4s ease-in-out infinite; }
+@keyframes ih-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes ih-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes ih-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+.ih-app .ih-empty { align-items: center; text-align: center; border-style: solid; background: var(--color-sheet); }
+.ih-app .ih-empty > p { margin-inline: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-sheet, .ih-sheet-badge, .ih-xp-pop, .ih-mascot *, .ih-tile, .ih-choice { animation: none !important; transition: none !important; }
+}
+html[data-motion="reduce"] :is(.ih-sheet, .ih-sheet-badge, .ih-xp-pop, .ih-tile, .ih-choice), html[data-motion="reduce"] .ih-mascot * { animation: none !important; transition: none !important; }

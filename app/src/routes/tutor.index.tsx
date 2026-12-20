@@ -82,6 +82,7 @@ function TutorHome() {
               <TutorMark size={44} />
               <div>
                 <p className="ih-kicker text-ink-low">IntelliTutor</p>
+                <p className="mt-1 font-display text-[18px] font-bold text-ink-mid" data-testid="tutor-hello">{tx(`Hello, ${account.fullName.split(" ")[0]}`, `হ্যালো, ${account.fullName.split(" ")[0]}`)}</p>
                 <h1 id="ask-h" className="ih-hello mt-1.5 text-[30px] text-ink md:text-[40px]">{lang === "bn" ? <>আজ কী <em className="ih-gradient-word">বুঝতে</em> চাও?</> : <>What do you want to <em className="ih-gradient-word">understand</em> today?</>}</h1>
                 <p className="mt-2 max-w-[56ch] text-[15.5px] leading-relaxed text-ink-mid">{tx("Explained step by step from your own NCTB textbook, with the page it comes from. When the book is silent, it still teaches, and says so.", "তোমার নিজের এনসিটিবি পাঠ্যবই থেকে ধাপে ধাপে ব্যাখ্যা, পৃষ্ঠাসহ। বইয়ে না থাকলেও শেখায়, এবং তা জানিয়ে দেয়।")}</p>
               </div>

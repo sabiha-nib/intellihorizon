@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { Icon, type IconName } from "./icons";
+import { Mascot } from "./Mascot";
 
 type Tone = "brand" | "mint" | "amber" | "pink" | "again" | "neutral";
 const TONE: Record<Tone, string> = {
@@ -16,7 +17,7 @@ const TONE: Record<Tone, string> = {
 
 const BTN = {
   primary:
-    "bg-brand text-ink hover:bg-brand-deep",
+    "ih-press bg-brand text-ink hover:bg-brand-deep",
   secondary: "border border-line-strong bg-transparent text-ink hover:border-line-strong hover:bg-lilac",
   quiet: "text-ink hover:bg-lilac",
 } as const;
@@ -302,6 +303,7 @@ export function Empty({
 }) {
   return (
     <div className="ih-empty">
+      <Mascot size={96} mood="happy" />
       <h2 className="font-display text-[19px] font-bold leading-tight text-ink">{title}</h2>
       <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-low">{body}</p>
       {action}
