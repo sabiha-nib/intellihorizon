@@ -480,7 +480,7 @@ export function Composer({ onSend, busy, autoFocus, initial = "", placeholder }:
   const { tx } = useLearner();
   const [text, setText] = useState(initial);
   const ref = useRef<HTMLTextAreaElement>(null);
-  const grow = (el: HTMLTextAreaElement) => { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 200) + "px"; };
+  const grow = (el: HTMLTextAreaElement) => { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 360) + "px"; };
   useEffect(() => { if (autoFocus) ref.current?.focus(); if (ref.current && initial) grow(ref.current); }, [autoFocus, initial]);
   const submit = async () => {
     const v = text.trim();
@@ -504,7 +504,7 @@ export function Composer({ onSend, busy, autoFocus, initial = "", placeholder }:
           onChange={(e) => { setText(e.target.value); grow(e.target); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }}
           placeholder={placeholder ?? tx("Ask in Bangla, English or Banglish — or try 3/4 + 1/6", "বাংলা, ইংরেজি বা বাংলিশে প্রশ্ন করো — বা লেখো ৩/৪ + ১/৬")}
-          className="max-h-[200px] min-h-[48px] flex-1 resize-none bg-transparent px-2 py-3 text-[16px] leading-relaxed text-ink outline-none"
+          className="max-h-[360px] min-h-[64px] flex-1 resize-none bg-transparent px-2 py-3 text-[17px] leading-relaxed text-ink outline-none"
         />
         <button type="submit" disabled={busy || !text.trim()} aria-label={tx("Send", "পাঠাও")} className="ih-send mb-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[transform,opacity] active:scale-95 disabled:opacity-35">
           {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>}

@@ -1380,9 +1380,15 @@ html[data-motion="reduce"] .ih-app :is(.ih-starter, .ih-tchip, .ih-send) { trans
 html[data-motion="reduce"] .ih-app .ih-tutor-mark.is-thinking > .ih-pic { animation: none !important; }
 @media (max-width: 639px) {
   .ih-app .ih-tutor-hero { padding: 16px 14px 14px; border-radius: 24px; }
-  .ih-app .ih-tutor-hero .ih-composer textarea { min-height: 76px; }
+  .ih-app .ih-tutor-hero .ih-composer textarea { min-height: 112px; }
   .ih-app .ih-turn-tutor > .ih-answer { padding: 14px 12px 12px; }
   .ih-app .ih-ai-card { padding: 10px; }
   .ih-app .ih-blk-list > .ih-blk { gap: 9px; }
   .ih-app .ih-blk-badge { width: 32px; height: 32px; border-radius: 10px; }
 }
+
+/* The question box is the main thing on the tutor: roomy on the start page, comfortable in a conversation. */
+.ih-app .ih-tutor-hero .ih-composer { padding: 12px 12px 8px 16px; border-radius: 24px; }
+.ih-app .ih-tutor-hero .ih-composer textarea { min-height: 136px; font-size: 18px; }
+.ih-app .ih-dock .ih-composer textarea { min-height: 64px; }
+@media (max-width: 639px) { .ih-app .ih-tutor-hero .ih-composer textarea { min-height: 112px; font-size: 17px; } .ih-app .ih-tutor-hero .ih-composer { padding: 10px 10px 6px 12px; } }
