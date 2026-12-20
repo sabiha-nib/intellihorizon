@@ -1254,3 +1254,135 @@ html[data-appearance="dark"] .ih-app a.ih-qt:hover { transform: translateY(-3px)
 @media (prefers-reduced-motion: reduce) { .ih-app a.ih-qt, .ih-app a.ih-qt:hover, .ih-app a.ih-qt:hover .ih-pic { transition: none; transform: none; } }
 html[data-motion="reduce"] .ih-app a.ih-qt:hover, html[data-motion="reduce"] .ih-app a.ih-qt:hover .ih-pic { transform: none; }
 .ih-app .ih-qbar > i { background-image: linear-gradient(90deg, #f472b6 0%, #b0306f 60%, #9cb8a0 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+
+/* ───────────── IntelliTutor, Bloom ─────────────
+ * The tutor has a face (its picture in a glossy bubble), answers sit in a white speech card that points at it,
+ * student turns are soft pink candy, and each part of an answer carries its own picture or ক/খ/গ/ঘ letter. */
+.ih-app .ih-tutor-hero { position: relative; overflow: hidden; border-radius: 28px; padding: 22px 22px 20px;
+  background: radial-gradient(120% 90% at 0% 0%, #fbcfe8 0%, rgba(251, 207, 232, 0) 55%), radial-gradient(90% 80% at 100% 100%, #e8f0e9 0%, rgba(232, 240, 233, 0) 60%), #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px #fbe9f2, 0 22px 44px -30px rgba(176, 48, 111, 0.55); }
+@media (min-width: 768px) { .ih-app .ih-tutor-hero { padding: 30px 30px 26px; } }
+html[data-appearance="dark"] .ih-app .ih-tutor-hero { background: radial-gradient(120% 90% at 0% 0%, rgba(244, 114, 182, 0.22) 0%, rgba(244, 114, 182, 0) 55%), radial-gradient(90% 80% at 100% 100%, rgba(156, 184, 160, 0.16) 0%, rgba(156, 184, 160, 0) 60%), var(--color-sheet);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(244, 114, 182, 0.18); }
+
+/* The composer: one glossy white surface with a pink glow when you type, and a candy send button. */
+.ih-app .ih-composer { border: 1px solid #fbcfe8; background: #ffffff; border-radius: 20px; padding: 8px 8px 6px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 30px -20px rgba(176, 48, 111, 0.55); transition: border-color 160ms ease, box-shadow 200ms ease; }
+.ih-app .ih-composer:focus-within { border-color: #f472b6; box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.18), 0 16px 34px -20px rgba(176, 48, 111, 0.6); }
+.ih-app .ih-composer > div { border-color: #fbe9f2; }
+html[data-appearance="dark"] .ih-app .ih-composer { background: var(--color-sheet); border-color: rgba(244, 114, 182, 0.30); box-shadow: 0 14px 30px -20px rgba(25, 29, 35, 0.8); }
+html[data-appearance="dark"] .ih-app .ih-composer > div { border-color: rgba(244, 114, 182, 0.16); }
+.ih-app .ih-send, html[data-appearance="light"] .ih-app .ih-send { width: 44px; height: 44px; border-radius: 14px; color: #ffffff;
+  background: linear-gradient(160deg, #f472b6 0%, #b0306f 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #8f2459, 0 8px 16px -8px rgba(176, 48, 111, 0.7); }
+.ih-app .ih-send:not(:disabled):hover, html[data-appearance="light"] .ih-app .ih-send:not(:disabled):hover { background: linear-gradient(160deg, #f472b6 0%, #8f2459 100%); transform: translateY(-1px); }
+.ih-app .ih-send:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 0 #8f2459; }
+.ih-app .ih-send:disabled, html[data-appearance="light"] .ih-app .ih-send:disabled { opacity: 1; color: #ffffff; background: #fbcfe8; box-shadow: none; }
+html[data-appearance="dark"] .ih-app .ih-send:disabled { background: rgba(244, 114, 182, 0.22); color: rgba(255, 255, 255, 0.6); }
+
+/* Starter questions: little picture cards. */
+.ih-app .ih-starter { display: flex; min-height: 60px; align-items: center; gap: 12px; border-radius: 18px; padding: 10px 14px 10px 10px; font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--color-ink);
+  background: #ffffff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px #e6e8ec, 0 3px 0 #e8f0e9, 0 10px 20px -16px rgba(176, 48, 111, 0.5);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease; }
+.ih-app .ih-starter:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px #fbcfe8, 0 4px 0 #cddfd0, 0 14px 24px -16px rgba(176, 48, 111, 0.6); }
+.ih-app .ih-starter:hover .ih-pic { transform: rotate(-6deg) scale(1.08); }
+.ih-app .ih-starter:active { transform: translateY(2px); }
+html[data-appearance="dark"] .ih-app .ih-starter { background: var(--color-sheet); box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.18), 0 3px 0 rgba(156, 184, 160, 0.25); }
+
+/* Settings, how-it-works and the conversations list: soft glossy panels. */
+.ih-app .ih-tutor-panel { border-radius: 20px; background: #ffffff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px #e6e8ec, 0 10px 22px -18px rgba(176, 48, 111, 0.45); }
+.ih-app .ih-tutor-panel[open] { box-shadow: 0 0 0 1px #fbcfe8, 0 14px 28px -20px rgba(176, 48, 111, 0.55); }
+.ih-app .ih-tutor-panel > summary + * { border-color: #fbe9f2; }
+.ih-app .ih-tutor-history { border-radius: 24px; padding: 18px; background: linear-gradient(180deg, #fbe9f2 0%, #ffffff 38%, #e8f0e9 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px #fbe9f2, 0 18px 36px -28px rgba(176, 48, 111, 0.5); }
+.ih-app .ih-tutor-history :is(select, input) { border-radius: 14px; background: #ffffff; }
+.ih-app .ih-thread-row { border-radius: 14px; padding: 4px 6px 4px 8px; transition: background-color 140ms ease; }
+.ih-app .ih-thread-row:hover { background: rgba(255, 255, 255, 0.85); }
+html[data-appearance="dark"] .ih-app :is(.ih-tutor-panel, .ih-tutor-history) { background: var(--color-sheet); box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.16); }
+html[data-appearance="dark"] .ih-app .ih-tutor-history :is(select, input) { background: var(--color-canvas); }
+html[data-appearance="dark"] .ih-app .ih-thread-row:hover { background: rgba(244, 114, 182, 0.10); }
+html[data-appearance="dark"] .ih-app .ih-tutor-panel > summary + * { border-color: rgba(244, 114, 182, 0.16); }
+
+/* Conversation bar. */
+.ih-app .ih-chatbar { background: rgba(255, 255, 255, 0.86); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid #fbe9f2; }
+html[data-appearance="dark"] .ih-app .ih-chatbar { background: rgba(25, 29, 35, 0.86); border-bottom-color: rgba(244, 114, 182, 0.16); }
+.ih-app .ih-scope-pill { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 12px; color: var(--color-ink-mid); background: #e8f0e9; box-shadow: inset 0 0 0 1px #cddfd0; }
+.ih-app .ih-scope-pill:hover { color: var(--color-ink); box-shadow: inset 0 0 0 1px #9cb8a0; }
+.ih-app .ih-persona-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 11px 3px 5px; font-weight: 600; color: #b0306f; background: #fbe9f2; }
+html[data-appearance="dark"] .ih-app .ih-scope-pill { background: rgba(156, 184, 160, 0.16); box-shadow: inset 0 0 0 1px rgba(156, 184, 160, 0.40); }
+html[data-appearance="dark"] .ih-app .ih-persona-pill { background: rgba(244, 114, 182, 0.16); color: #fbcfe8; }
+
+/* The tutor's face. */
+.ih-app .ih-tutor-mark, html[data-appearance="light"] .ih-app .ih-tutor-mark { display: inline-grid; place-items: center; flex-shrink: 0; margin-top: 2px; border-radius: 15px; color: inherit;
+  background: linear-gradient(150deg, #fbcfe8 0%, #fbe9f2 50%, #e8f0e9 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 16px -10px rgba(176, 48, 111, 0.6); }
+html[data-appearance="dark"] .ih-app .ih-tutor-mark { background: linear-gradient(150deg, rgba(244, 114, 182, 0.30), rgba(156, 184, 160, 0.18)); }
+.ih-app .ih-tutor-mark.is-thinking > .ih-pic { animation: ih-tutor-bob 900ms ease-in-out infinite; }
+@keyframes ih-tutor-bob { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-3px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
+
+/* Student turn: soft pink candy, tail toward the student. */
+.ih-app .ih-student-bubble { color: var(--color-ink); border-radius: 20px 20px 6px 20px; background: linear-gradient(140deg, #fbcfe8 0%, #fbe9f2 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(244, 114, 182, 0.30), 0 10px 20px -16px rgba(176, 48, 111, 0.6); }
+html[data-appearance="dark"] .ih-app .ih-student-bubble { background: linear-gradient(140deg, rgba(244, 114, 182, 0.34), rgba(244, 114, 182, 0.18)); box-shadow: none; }
+
+/* Tutor turn: a white speech card pointing at the tutor's face. */
+.ih-app .ih-turn-tutor > .ih-answer { position: relative; border-radius: 6px 22px 22px 22px; padding: 16px 16px 14px; background: #ffffff;
+  box-shadow: 0 0 0 1px #e6e8ec, 0 4px 0 #e8f0e9, 0 18px 34px -26px rgba(176, 48, 111, 0.55); }
+@media (min-width: 768px) { .ih-app .ih-turn-tutor > .ih-answer { padding: 20px 22px 16px; } }
+html[data-appearance="dark"] .ih-app .ih-turn-tutor > .ih-answer { background: var(--color-sheet); box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.16); }
+.ih-app .ih-thinking { border-radius: 6px 22px 22px 22px; padding: 14px 16px; background: #ffffff; box-shadow: 0 0 0 1px #fbe9f2; }
+html[data-appearance="dark"] .ih-app .ih-thinking { background: var(--color-sheet); box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.16); }
+
+/* The AI explanation inside the answer: a blush-to-sage panel, each part a row with its picture. */
+.ih-app .ih-ai-card { border-radius: 18px; padding: 14px; background: linear-gradient(170deg, #fbe9f2 0%, #ffffff 30%, #ffffff 75%, #e8f0e9 100%); box-shadow: inset 0 0 0 1px #fbe9f2; }
+@media (min-width: 768px) { .ih-app .ih-ai-card { padding: 18px; } }
+html[data-appearance="dark"] .ih-app .ih-ai-card { background: linear-gradient(170deg, rgba(244, 114, 182, 0.12), rgba(156, 184, 160, 0.08)); box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.18); }
+.ih-app .ih-tutor-kind { gap: 6px; padding: 5px 12px; font-size: 13px; color: #ffffff; background: linear-gradient(160deg, #f472b6, #b0306f); box-shadow: 0 2px 0 #8f2459; }
+.ih-app .ih-blk-list > .ih-blk { display: flex; gap: 12px; align-items: flex-start; }
+.ih-app .ih-blk-badge { display: inline-grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; background: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px #e6e8ec, 0 3px 0 #e8f0e9; }
+html[data-appearance="dark"] .ih-app .ih-blk-badge { background: var(--color-canvas); box-shadow: 0 0 0 1px rgba(156, 184, 160, 0.3); }
+.ih-app .ih-blk--direct { padding: 12px; border-radius: 16px; background: #ffffff; box-shadow: 0 0 0 1px #fbcfe8, 0 3px 0 #fbe9f2; }
+html[data-appearance="dark"] .ih-app .ih-blk--direct { background: rgba(244, 114, 182, 0.10); box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.3); }
+.ih-app .ih-blk--direct .ih-blk-badge { background: linear-gradient(150deg, #fbcfe8, #fbe9f2); box-shadow: none; }
+.ih-app .ih-blk--check .ih-blk-badge { background: #e8f0e9; box-shadow: inset 0 0 0 1px #cddfd0; }
+
+/* Creative-question parts ক খ গ ঘ: one colour each, so the four parts read as four steps up. */
+.ih-app .ih-blk-list { counter-reset: ih-part; }
+.ih-app .ih-blk--part { --part: #f472b6; --part-soft: #fbe9f2; padding: 12px; border: 0; border-radius: 16px; background: #ffffff; box-shadow: 0 0 0 1px var(--part-soft), 0 3px 0 var(--part-soft); }
+.ih-app .ih-blk--part ~ .ih-blk--part { --part: #5f7f66; --part-soft: #e8f0e9; }
+.ih-app .ih-blk--part ~ .ih-blk--part ~ .ih-blk--part { --part: #b0306f; --part-soft: #fbcfe8; }
+.ih-app .ih-blk--part ~ .ih-blk--part ~ .ih-blk--part ~ .ih-blk--part { --part: #3f5e47; --part-soft: #cddfd0; }
+.ih-app .ih-blk--part .ih-blk-badge--letter { color: #ffffff; font-family: var(--font-display); font-size: 19px; font-weight: 800; background: var(--part); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 rgba(25, 29, 35, 0.18); }
+.ih-app .ih-blk--part .ih-blk-uttor { color: var(--part); }
+html[data-appearance="dark"] .ih-app .ih-blk--part { background: rgba(255, 255, 255, 0.03); }
+html[data-appearance="dark"] .ih-app .ih-blk--part .ih-blk-uttor { color: #fbcfe8; }
+
+/* Follow-up chips: candy pills. */
+.ih-app .ih-tchip { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 15px; font-size: 14px; font-weight: 650; color: var(--color-ink);
+  background: #ffffff; box-shadow: inset 0 0 0 1px #fbcfe8, 0 3px 0 #fbe9f2; transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
+.ih-app .ih-tchip:hover { background: #fbe9f2; color: #8f2459; box-shadow: inset 0 0 0 1px #f472b6, 0 3px 0 #fbcfe8; transform: translateY(-1px); }
+.ih-app .ih-tchip:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #f472b6, 0 1px 0 #fbcfe8; }
+.ih-app .ih-tchip--sm { min-height: 36px; padding: 4px 13px; font-size: 13.5px; background: #e8f0e9; box-shadow: inset 0 0 0 1px #cddfd0, 0 3px 0 #cddfd0; }
+.ih-app .ih-tchip--sm:hover { background: #ffffff; color: #3f5e47; box-shadow: inset 0 0 0 1px #9cb8a0, 0 3px 0 #cddfd0; }
+html[data-appearance="dark"] .ih-app .ih-tchip { background: var(--color-sheet); color: var(--color-ink); box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.35); }
+html[data-appearance="dark"] .ih-app .ih-tchip--sm { background: rgba(156, 184, 160, 0.12); box-shadow: inset 0 0 0 1px rgba(156, 184, 160, 0.40); }
+html[data-appearance="dark"] .ih-app .ih-tchip:hover { color: #fbcfe8; background: rgba(244, 114, 182, 0.14); }
+
+/* The dock under the conversation fades into the page instead of a pink band. */
+.ih-app .ih-dock, html[data-appearance="light"] .ih-app .ih-dock { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 40%, #ffffff 100%); }
+html[data-appearance="dark"] .ih-app .ih-dock { background: linear-gradient(180deg, rgba(25, 29, 35, 0) 0%, rgba(25, 29, 35, 0.94) 40%, #191d23 100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-app :is(.ih-starter, .ih-tchip, .ih-send) { transition: none; }
+  .ih-app :is(.ih-starter, .ih-tchip, .ih-send):is(:hover, :active) { transform: none; }
+  .ih-app .ih-tutor-mark.is-thinking > .ih-pic { animation: none; }
+}
+html[data-motion="reduce"] .ih-app :is(.ih-starter, .ih-tchip, .ih-send) { transition: none; transform: none !important; }
+html[data-motion="reduce"] .ih-app .ih-tutor-mark.is-thinking > .ih-pic { animation: none !important; }
+@media (max-width: 639px) {
+  .ih-app .ih-tutor-hero { padding: 16px 14px 14px; border-radius: 24px; }
+  .ih-app .ih-tutor-hero .ih-composer textarea { min-height: 76px; }
+  .ih-app .ih-turn-tutor > .ih-answer { padding: 14px 12px 12px; }
+  .ih-app .ih-ai-card { padding: 10px; }
+  .ih-app .ih-blk-list > .ih-blk { gap: 9px; }
+  .ih-app .ih-blk-badge { width: 32px; height: 32px; border-radius: 10px; }
+}

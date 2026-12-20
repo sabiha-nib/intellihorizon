@@ -3,6 +3,7 @@ import type { AiBlock, AiExplanation as Ai, OrchestrationInfo } from "../../lib/
 import type { Excerpt } from "../../lib/tutor/types";
 import { useLearner } from "../../lib/store";
 import { RichText } from "./RichText";
+import { ModulePic } from "../universe/ModulePics";
 import { SITUATION_LABEL, type SituationId } from "../../lib/tutor/situation";
 import { SpeakButton } from "./Speak";
 import { StudyAids } from "./StudyAids";
@@ -34,6 +35,18 @@ const STATUS: Partial<Record<Ai["status"], L>> = {
   limit: { en: "You've used today's AI explanations. The textbook text still works, and more explanations are available tomorrow.", bn: "আজকের এআই ব্যাখ্যা শেষ। পাঠ্যবইয়ের লেখা দেখা যাবে, কাল আবার ব্যাখ্যা পাবে।" },
 };
 
+const ROLE_PIC: Record<AiBlock["role"], string> = { direct: "explain", explanation: "learn", step: "path", example: "sessions", connection: "library", check: "quiz", part: "cq" };
+
+/** A picture for each part of the answer; a creative-question part shows its own letter (ক, খ, গ, ঘ). Decorative. */
+function BlockBadge({ role, title }: { role: AiBlock["role"]; title?: string | null }) {
+  const letter = role === "part" ? (title ?? "").trim().match(/^\(?([কখগঘ]|[a-d])[).]/i)?.[1] : undefined;
+  return (
+    <span className={`ih-blk-badge${letter ? " ih-blk-badge--letter" : ""}`} aria-hidden="true">
+      {letter ? letter : <ModulePic id={ROLE_PIC[role]} size={24} />}
+    </span>
+  );
+}
+
 export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts: Excerpt[]; lang?: "bn" | "en" | "mixed" | null }) {
   const { t, tx } = useLearner();
   const sourceNo = (id: number) => excerpts.findIndex((e) => e.source.passageId === id) + 1;
@@ -42,14 +55,16 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
     return msg ? <p className="rounded-[12px] bg-paper px-3 py-2 text-sm text-ink-mid" data-ai-status={ai.status}>{t(msg)}</p> : null;
   }
   return (
-    <section className="space-y-3 rounded-[18px] border border-brand/25 bg-sheet p-4" aria-label={tx("AI explanation", "এআই ব্যাখ্যা")} data-ai-status="ok">
+    <section className="ih-ai-card space-y-3" aria-label={tx("AI explanation", "এআই ব্যাখ্যা")} data-ai-status="ok">
       {ai.situation && ai.situation in SITUATION_LABEL && (
         <p className="ih-tutor-kind" data-testid="tutor-situation" data-situation={ai.situation}>IntelliTutor · {t(SITUATION_LABEL[ai.situation as SituationId])}</p>
       )}
-      <p className="text-xs font-semibold text-ink-mid">{ai.general ? tx("AI explanation from general knowledge, not from your textbook", "এআই ব্যাখ্যা, সাধারণ জ্ঞান থেকে, তোমার পাঠ্যবই থেকে নয়") : tx("AI explanation, built from the textbook text below", "এআই ব্যাখ্যা, নিচের পাঠ্যবইয়ের লেখা থেকে তৈরি")}</p>
+      <p className="ih-ai-note text-xs font-semibold text-ink-mid">{ai.general ? tx("AI explanation from general knowledge, not from your textbook", "এআই ব্যাখ্যা, সাধারণ জ্ঞান থেকে, তোমার পাঠ্যবই থেকে নয়") : tx("AI explanation, built from the textbook text below", "এআই ব্যাখ্যা, নিচের পাঠ্যবইয়ের লেখা থেকে তৈরি")}</p>
       <ol className="ih-blk-list space-y-3">
         {ai.blocks.map((b, i) => (
-          <li key={i} className={`space-y-1 ih-blk ih-blk--${b.role}`} data-role={b.role}>
+          <li key={i} className={`ih-blk ih-blk--${b.role}`} data-role={b.role}>
+            <BlockBadge role={b.role} title={b.title} />
+            <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               {b.title
                 ? <span className={b.role === "direct" && /^(উত্তর|answer)\s*[:：]/i.test(b.title) ? "ih-blk-answer" : "ih-blk-title"}><RichText text={b.title} /></span>
@@ -59,6 +74,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
             </div>
             {b.role === "part" && <p className="ih-blk-uttor">{/[\u0980-\u09FF]/.test(b.title ?? b.text) ? "উত্তর:" : "Answer:"}</p>}
             <RichText className="text-[15px] leading-relaxed" text={b.text} />
+            </div>
           </li>
         ))}
       </ol>

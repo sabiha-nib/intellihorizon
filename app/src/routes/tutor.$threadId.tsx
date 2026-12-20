@@ -10,6 +10,7 @@ import { PaperPage } from "../components/edu/ui";
 import { ask, deleteThread, getThread, renameThread } from "../lib/api/tutor.functions";
 import type { TutorMessage } from "../lib/tutor/types";
 import { useLearner } from "../lib/store";
+import { ModulePic, SubjectPic } from "../components/universe/ModulePics";
 import { gradeLabel } from "../lib/curriculum/scope";
 
 export const Route = createFileRoute("/tutor/$threadId")({
@@ -83,7 +84,8 @@ function Thread() {
                 <button type="button" onClick={() => { setTitle(th.title); setEditing(false); }} className="ih-btn-quiet !min-h-10 !px-3 !text-[14px]">{tx("Cancel", "বাতিল")}</button>
               </form>
             ) : (
-              <h1 className="min-w-0 flex-1 truncate font-display text-[17px] font-bold text-ink md:text-[19px]" title={title}>{title}</h1>
+              <><span className="ih-pic-tile hidden !h-10 !w-10 !rounded-[13px] sm:flex" aria-hidden="true">{subj ? <SubjectPic id={subj.id} size={28} /> : <ModulePic id="tutor" size={28} />}</span>
+              <h1 className="min-w-0 flex-1 truncate font-display text-[17px] font-bold text-ink md:text-[19px]" title={title}>{title}</h1></>
             )}
             {!editing && (
               <div className="relative flex shrink-0 items-center gap-1">
@@ -103,15 +105,15 @@ function Thread() {
               </div>
             )}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2 pl-12 text-[13px]">
-            <button type="button" onClick={() => setShowCtx((v) => !v)} aria-expanded={showCtx} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line px-3 py-1 text-ink-mid hover:border-line-strong hover:text-ink">
+          <div className="mt-2 flex flex-wrap items-center gap-2 pl-12 text-[13px] sm:pl-[100px]">
+            <button type="button" onClick={() => setShowCtx((v) => !v)} aria-expanded={showCtx} className="ih-scope-pill">
               <span className="truncate">{tx("Searching in: ", "খোঁজা হচ্ছে: ")}<span className="font-semibold text-ink" data-testid="tutor-scope">{learnerScope ? `${learnerScope} · ` : ""}{ctxLabel}</span></span>
               <span aria-hidden className="text-ink-low">{showCtx ? "▴" : "▾"}</span>
             </button>
-            <span className="rounded-full bg-lilac px-2.5 py-1 text-ink-mid">{t(PERSONAS[persona].name)}</span>
+            <span className="ih-persona-pill"><ModulePic id="persona" size={18} />{t(PERSONAS[persona].name)}</span>
           </div>
           {showCtx && (
-            <div className="edu-rise mt-3 space-y-4 rounded-[16px] border border-line bg-sheet p-4">
+            <div className="ih-tutor-panel edu-rise mt-3 space-y-4 p-4">
               <ContextPicker value={ctx} onChange={setCtx} />
               <PersonaPicker value={persona} onChange={setPersona} />
               <LangPicker value={tutorLang} onChange={setTutorLang} />

@@ -10,6 +10,7 @@ import { call } from "../auth/messages";
 import { SourceCard } from "./kit";
 import { AiExplanation } from "./AiExplanation";
 import { SpeakButton } from "./Speak";
+import { ModulePic } from "../universe/ModulePics";
 import { SUBJECTS, gradesText, subjectById, subjectsForGrade, type SubjectId } from "../../lib/curriculum/registry";
 import { PERSONAS, PERSONA_IDS, STYLES, STYLE_IDS, type PersonaId, type StyleId } from "../../lib/tutor/teach";
 
@@ -93,7 +94,7 @@ const INTENT_HINT: Record<string, L> = {
 };
 
 function Chip({ children, onClick, to, params, search }: { children: ReactNode; onClick?: () => void; to?: string; params?: Record<string, string>; search?: Record<string, unknown> }) {
-  const cls = "inline-flex items-center gap-1.5 rounded-full border border-ink-low/30 bg-sheet px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink active:scale-[0.98]";
+  const cls = "ih-tchip";
   if (to) return <Link to={to as "/"} params={params as never} search={search as never} className={cls}>{children}</Link>;
   return <button type="button" onClick={onClick} className={cls}>{children}</button>;
 }
@@ -340,7 +341,7 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
             const ids = STYLE_IDS.filter((id) => id !== teach?.style && !(id === "bangla" && (teach?.lang ?? uiLang) === "bn") && !(id === "english" && (teach?.lang ?? uiLang) === "en"));
             const first: readonly string[] = ["beginner", "example", "steps", "bangla", "english", "questions"];
             const btn = (id: (typeof ids)[number]) => (
-              <button key={id} type="button" onClick={() => onAskDifferently(id)} className="inline-flex min-h-9 items-center rounded-full border border-ink-low/30 bg-sheet px-3 py-1 text-sm font-semibold hover:border-ink">{t(STYLES[id])}</button>
+              <button key={id} type="button" onClick={() => onAskDifferently(id)} className="ih-tchip ih-tchip--sm">{t(STYLES[id])}</button>
             );
             const aidIds: readonly string[] = ["flashcards", "table", "mnemonic", "chart", "flow"];
             const rest = ids.filter((id) => !first.includes(id) && !aidIds.includes(id));
@@ -393,11 +394,11 @@ export function MessageList({ messages, onAppend, pending, readOnly, onAskDiffer
     <ol className="space-y-8" aria-live="polite" data-testid="messages">
       {messages.map((m, i) =>
         m.role === "student" ? (
-          <li key={m.id} className="flex justify-end" data-role="student">
+          <li key={m.id} className="ih-turn-student flex justify-end" data-role="student">
             <p className="ih-student-bubble max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-[16px] leading-relaxed">{m.text}</p>
           </li>
         ) : (
-          <li key={m.id} className="edu-rise flex gap-3 md:gap-4" data-role="tutor">
+          <li key={m.id} className="ih-turn-tutor edu-rise flex gap-3 md:gap-4" data-role="tutor">
             <TutorMark />
             <div className="ih-answer min-w-0 flex-1 pt-0.5">{m.payload ? <TutorBubble m={m} onAppend={onAppend} readOnly={readOnly} onAskDifferently={onAskDifferently && !pending && questionFor(i) ? (style) => onAskDifferently(questionFor(i)!, style) : undefined} onAskInSubject={onAskInSubject && !pending && questionFor(i) ? (sid) => onAskInSubject(questionFor(i)!, sid) : undefined} /> : null}</div>
           </li>
@@ -406,9 +407,9 @@ export function MessageList({ messages, onAppend, pending, readOnly, onAskDiffer
       {pending && (
         <>
           <li className="flex justify-end"><p className="ih-student-bubble max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-[16px] leading-relaxed opacity-80">{pending}</p></li>
-          <li className="flex gap-3 md:gap-4" role="status" data-testid="tutor-thinking">
-            <TutorMark />
-            <div className="flex-1 space-y-2.5 pt-1.5">
+          <li className="ih-turn-tutor flex gap-3 md:gap-4" role="status" data-testid="tutor-thinking">
+            <TutorMark thinking />
+            <div className="ih-thinking flex-1 space-y-2.5">
               <p className="flex items-center gap-2 text-[14px] text-ink-mid"><span className="ih-dots" aria-hidden="true"><i /><i /><i /></span>{tx("Searching your textbooks and preparing an explanation…", "তোমার পাঠ্যবইয়ে খুঁজে ব্যাখ্যা তৈরি করছি…")}</p>
               <div className="h-3 w-3/4 animate-pulse rounded bg-lilac motion-reduce:animate-none" />
               <div className="h-3 w-1/2 animate-pulse rounded bg-lilac motion-reduce:animate-none" />
@@ -517,11 +518,11 @@ export function Composer({ onSend, busy, autoFocus, initial = "", placeholder }:
   );
 }
 
-/** The tutor's mark: the horizon arc of the app icon. */
-export function TutorMark({ size = 30 }: { size?: number }) {
+/** The tutor's face: the IntelliTutor picture in a glossy bubble. It bobs while an answer is being prepared. */
+export function TutorMark({ size = 40, thinking = false }: { size?: number; thinking?: boolean }) {
   return (
-    <span className="ih-tutor-mark flex shrink-0 items-center justify-center rounded-full" style={{ width: size, height: size }} aria-hidden="true">
-      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 32 32"><path d="M5 21c3.5-4 7.2-6 11-6s7.5 2 11 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /><circle cx="16" cy="9" r="3.2" fill="currentColor" /></svg>
+    <span className={`ih-tutor-mark${thinking ? " is-thinking" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
+      <ModulePic id="tutor" size={Math.round(size * 0.74)} />
     </span>
   );
 }
