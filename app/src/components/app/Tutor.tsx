@@ -410,7 +410,7 @@ export function MessageList({ messages, onAppend, pending, readOnly, onAskDiffer
           <li className="ih-turn-tutor flex gap-3 md:gap-4" role="status" data-testid="tutor-thinking">
             <TutorMark thinking />
             <div className="ih-thinking flex-1 space-y-2.5">
-              <p className="flex items-center gap-2 text-[14px] text-ink-mid"><span className="ih-dots" aria-hidden="true"><i /><i /><i /></span>{tx("Searching your textbooks and preparing an explanation…", "তোমার পাঠ্যবইয়ে খুঁজে ব্যাখ্যা তৈরি করছি…")}</p>
+              <ThinkingSteps />
               <div className="h-3 w-3/4 animate-pulse rounded bg-lilac motion-reduce:animate-none" />
               <div className="h-3 w-1/2 animate-pulse rounded bg-lilac motion-reduce:animate-none" />
             </div>
@@ -515,6 +515,30 @@ export function Composer({ onSend, busy, autoFocus, initial = "", placeholder }:
         <span className="hidden pr-1 text-[11.5px] text-ink-low sm:block">{tx("Enter to send · Shift+Enter for a new line", "Enter চাপলে পাঠাবে · নতুন লাইনে Shift+Enter")}</span>
       </div>
     </div>
+  );
+}
+
+const THINKING: L[] = [
+  { en: "Searching your textbooks…", bn: "তোমার পাঠ্যবইয়ে খুঁজছি…" },
+  { en: "Reading the pages it found…", bn: "পাওয়া পৃষ্ঠাগুলো পড়ছি…" },
+  { en: "Checking it against your book…", bn: "বইয়ের সঙ্গে মিলিয়ে দেখছি…" },
+  { en: "Writing your explanation…", bn: "তোমার জন্য ব্যাখ্যা লিখছি…" },
+];
+
+/** What the tutor is doing while an answer is prepared, one step at a time; earlier steps stay ticked. */
+function ThinkingSteps() {
+  const { t } = useLearner();
+  const [n, setN] = useState(0);
+  useEffect(() => { const id = setInterval(() => setN((x) => Math.min(x + 1, THINKING.length - 1)), 2200); return () => clearInterval(id); }, []);
+  return (
+    <ol className="ih-thinking-steps space-y-1.5 text-[14px]">
+      {THINKING.slice(0, n + 1).map((s, i) => (
+        <li key={i} className={`flex items-center gap-2 ${i === n ? "font-semibold text-ink" : "text-ink-low"}`}>
+          {i === n ? <span className="ih-dots" aria-hidden="true"><i /><i /><i /></span> : <span className="ih-step-tick" aria-hidden="true">✓</span>}
+          {t(s)}
+        </li>
+      ))}
+    </ol>
   );
 }
 

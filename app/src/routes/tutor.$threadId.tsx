@@ -10,6 +10,7 @@ import { PaperPage } from "../components/edu/ui";
 import { ask, deleteThread, getThread, renameThread } from "../lib/api/tutor.functions";
 import type { TutorMessage } from "../lib/tutor/types";
 import { useLearner } from "../lib/store";
+import { TutorWorkspace } from "../components/app/TutorWorkspace";
 import { ModulePic, SubjectPic } from "../components/universe/ModulePics";
 import { gradeLabel } from "../lib/curriculum/scope";
 
@@ -69,9 +70,11 @@ function Thread() {
 
   return (
     <PaperPage>
-      <main className="mx-auto flex w-full max-w-[820px] flex-col px-4 md:px-6" data-testid="tutor-thread">
-        {/* Conversation bar: back, title, context, actions. Sticky so the context is always visible. */}
-        <div className="ih-chatbar sticky top-14 z-20 -mx-4 px-4 py-3 md:-mx-6 md:px-6 lg:top-16">
+      <TutorWorkspace
+        testId="tutor-thread"
+        activeId={threadId}
+        header={
+        <div className="ih-chatbar">
           <div className="flex items-center gap-2">
             <Link to="/tutor" aria-label={tx("All conversations", "সব কথোপকথন")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-mid hover:bg-lilac hover:text-ink">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -89,7 +92,7 @@ function Thread() {
             )}
             {!editing && (
               <div className="relative flex shrink-0 items-center gap-1">
-                <Link to="/tutor" className="inline-flex h-10 items-center gap-1.5 ih-on-brand rounded-xl bg-brand px-3.5 text-[14px] font-semibold" data-testid="new-conversation">
+                <Link to="/tutor" className="inline-flex h-10 items-center gap-1.5 ih-on-brand rounded-xl bg-brand px-3.5 text-[14px] font-semibold lg:hidden" data-testid="new-conversation">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                   <span className="hidden sm:inline">{tx("New conversation", "নতুন কথোপকথন")}</span><span className="sm:hidden">{tx("New", "নতুন")}</span>
                 </Link>
@@ -113,7 +116,7 @@ function Thread() {
             <span className="ih-persona-pill"><ModulePic id="persona" size={18} />{t(PERSONAS[persona].name)}</span>
           </div>
           {showCtx && (
-            <div className="ih-tutor-panel edu-rise mt-3 space-y-4 p-4">
+            <div className="ih-tutor-panel edu-rise mt-3 max-h-[50vh] space-y-4 overflow-y-auto p-4">
               <ContextPicker value={ctx} onChange={setCtx} />
               <PersonaPicker value={persona} onChange={setPersona} />
               <LangPicker value={tutorLang} onChange={setTutorLang} />
@@ -121,11 +124,9 @@ function Thread() {
             </div>
           )}
         </div>
-        <div className="flex-1 pb-56 pt-6">
-          <MessageList messages={messages} pending={pending} onAppend={(ms) => setMessages((m) => [...m, ...ms])} onAskDifferently={(q, style) => void send(q, style)} onAskInSubject={(q, sid) => { if (isSubjectId(sid)) void send(q, null, sid); }} />
-        </div>
-        <div className="ih-dock fixed inset-x-0 bottom-[68px] z-20 px-4 pb-3 pt-8 lg:bottom-0 lg:left-[248px] lg:pb-5">
-          <div className="mx-auto max-w-[780px] space-y-2">
+        }
+        foot={
+          <>
             {err && (
               <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-sheet px-3.5 py-2.5 text-[14px] shadow-[var(--shadow-lift)]" role="alert" data-testid="tutor-error">
                 <span className="min-w-0 flex-1 font-medium text-again">{err === "rate_limited" ? tx("You've asked a lot in a short time. Take a short break and try again.", "অল্প সময়ে অনেক প্রশ্ন হয়েছে। একটু বিরতি নিয়ে আবার চেষ্টা করো।") : t(msg(err) ?? msg("unknown")!)}</span>
@@ -133,10 +134,14 @@ function Thread() {
               </div>
             )}
             <Composer onSend={(text) => send(text)} busy={pending !== null} placeholder={tx("Ask a follow-up…", "পরের প্রশ্ন করো…")} />
-            <p className="text-center text-[11.5px] text-ink-low">{tx("Answers say what comes from your textbook and what is general knowledge. Check important facts with your book or teacher.", "উত্তরে কোনটি পাঠ্যবই থেকে আর কোনটি সাধারণ জ্ঞান তা বলা থাকে। গুরুত্বপূর্ণ তথ্য বই বা শিক্ষকের সঙ্গে মিলিয়ে নাও।")}</p>
-          </div>
+            <p className="ih-tutor-disclaimer">{tx("Answers say what comes from your textbook and what is general knowledge. Check important facts with your book or teacher.", "উত্তরে কোনটি পাঠ্যবই থেকে আর কোনটি সাধারণ জ্ঞান তা বলা থাকে। গুরুত্বপূর্ণ তথ্য বই বা শিক্ষকের সঙ্গে মিলিয়ে নাও।")}</p>
+          </>
+        }
+      >
+        <div className="ih-tutor-thread">
+          <MessageList messages={messages} pending={pending} onAppend={(ms) => setMessages((m) => [...m, ...ms])} onAskDifferently={(q, style) => void send(q, style)} onAskInSubject={(q, sid) => { if (isSubjectId(sid)) void send(q, null, sid); }} />
         </div>
-      </main>
+      </TutorWorkspace>
     </PaperPage>
   );
 }
