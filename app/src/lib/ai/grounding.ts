@@ -107,6 +107,16 @@ export function policyViolation(text: string): boolean {
   return POLICY_MARKERS.some((m) => t.includes(m));
 }
 
+/** A final-answer heading such as "উত্তর: ২৩" may stand alone, as in a worked solution. */
+const ANSWER_TITLE = /^(উত্তর|answer)\s*[:：]\s*\S/i;
+function headingOnly(role: BlockRole, title: string | undefined | null): boolean {
+  return role === "direct" && !!title && ANSWER_TITLE.test(title);
+}
+/** The block(s) that answer the question: the direct answer, or the ক–ঘ parts of a creative question. */
+export function isAnswerBlock(b: { role: string }): boolean {
+  return b.role === "direct" || b.role === "part";
+}
+
 /**
  * Validates a parsed model reply against the sources that were actually retrieved.
  * - citations must be ids of retrieved sources; others are removed;
@@ -132,8 +142,8 @@ export function validateExplanation(raw: Record<string, unknown> | null, sources
     const role = ROLES.includes(o.role as BlockRole) ? (o.role as BlockRole) : null;
     // Internal passage ids never reach the student ("(source 3065)", "উৎস ৩০৬৫").
     let text = typeof o.text === "string" ? o.text.normalize("NFC").replace(/\s*[([]?\s*(?:source|sources|উৎস|passage)\s*(?:id\s*)?[#:]?\s*[0-9০-৯]{3,}\s*[)\]]?/gi, "").trim().slice(0, 3000) : "";
-    if (!role || !text) continue;
     const title = cleanTitle(o.title);
+    if (!role || (!text && !headingOnly(role, title))) continue;
     const given = Array.isArray(o.cites) ? o.cites.map((c) => Number(c)).filter((n) => Number.isInteger(n)) : [];
     const cites = [...new Set(given.filter((c) => byId.has(c)))];
     checks.droppedCites += new Set(given).size - cites.length;
@@ -170,7 +180,7 @@ export function validateExplanation(raw: Record<string, unknown> | null, sources
     if (!src || [...text].length < 8 || !norm(src.text).includes(norm(text))) { checks.droppedQuotes++; continue; }
     quotes.push({ passageId: id, text });
   }
-  if (!blocks.some((b) => b.role === "direct")) return { ...reject, checks };
+  if (!blocks.some(isAnswerBlock)) return { ...reject, checks };
   // Too many corrections means the model ignored the sources; show nothing generated rather than a patched answer.
   if (checks.droppedCites + checks.droppedQuotes + checks.pageMentions >= 4) return { ...reject, checks };
   const grounded = blocks.some((b) => (b.basis === "textbook" || b.basis === "derived") && b.cites.length > 0);
@@ -283,7 +293,7 @@ export function validateGeneral(raw: Record<string, unknown> | null): AiExplanat
     const role = ROLES.includes(o.role as BlockRole) ? (o.role as BlockRole) : null;
     const text = typeof o.text === "string" ? o.text.normalize("NFC").trim().slice(0, 3000).replace(/[“”«»]/g, '"') : "";
     const title = cleanTitle(o.title);
-    if (!role || !text) continue;
+    if (!role || (!text && !headingOnly(role, title))) continue;
     if (Array.isArray(o.cites) && o.cites.length) checks.droppedCites += o.cites.length;
     if ([...`${title} ${text}`.matchAll(PAGE)].length) { checks.pageMentions++; continue; }
     // A general answer may not claim the textbook says something.
@@ -291,6 +301,6 @@ export function validateGeneral(raw: Record<string, unknown> | null): AiExplanat
     blocks.push({ role, text, basis: role === "check" ? "practice" : "general", cites: [], ...(title ? { title } : {}) });
   }
   if (Array.isArray(raw.quotes)) checks.droppedQuotes += raw.quotes.length;
-  if (!blocks.some((b) => b.role === "direct")) return { ...reject, checks };
+  if (!blocks.some(isAnswerBlock)) return { ...reject, checks };
   return { status: "ok", blocks, quotes: [], checks, general: true };
 }

@@ -213,7 +213,7 @@ export function coordinate(draft: AiBlock[], sources: GroundSource[], verdicts: 
     issues.push("A reviewer found the explanation changes the textbook's meaning.");
     return { blocks: [], withheld: true, removed: draft.map((_, i) => ({ block: i, reason: "meaning" as const })), downgraded, disagreements, issues };
   }
-  const directKept = out.some((b) => b.role === "direct");
+  const directKept = out.some((b) => b.role === "direct" || b.role === "part");
   return { blocks: directKept ? out : [], withheld: !directKept, removed, downgraded, disagreements, issues };
 }
 

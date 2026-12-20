@@ -131,7 +131,7 @@ export const THRESHOLDS = { autoPassRate: 1, humanMinimum: 4 } as const;
 export function autoChecks(c: EvalCase, ai: AiExplanation): AutoCheck[] {
   const shown = ai.blocks.map((b) => (b.title ? `${b.title}\n${b.text}` : b.text)).join("\n");
   const prose = ai.blocks.filter((b) => b.role !== "check").map((b) => b.text).join("\n");
-  const answered = ai.status === "ok" && ai.blocks.some((b) => b.role === "direct");
+  const answered = ai.status === "ok" && ai.blocks.some((b) => b.role === "direct" || b.role === "part");
   const k = ai.checks;
   const out: AutoCheck[] = [];
   if (c.expect === "answer") {

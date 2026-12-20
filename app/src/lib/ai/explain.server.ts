@@ -8,12 +8,13 @@ import type { D1Database } from "@cloudflare/workers-types";
 import type { LearnerContext } from "../learning/context.server";
 import type { Excerpt } from "../tutor/types";
 import { sha256Hex } from "../auth/crypto.server";
-import { type Conflict, type BlockVerdict, arithmeticErrors, assurance, classifyTask, coordinate, parseVerdicts } from "./crosscheck";
+import { type Conflict, type BlockVerdict, type Route, arithmeticErrors, assurance, classifyTask, coordinate, parseVerdicts } from "./crosscheck";
 import { type AiExplanation, type GroundSource, type OrchestrationInfo, parseJsonObject, validateExplanation, validateGeneral } from "./grounding";
 import { type OrchestratorCtx, aiAvailable, allowance, cacheGet, cachePut, consult, generate, planRoute } from "./orchestrator.server";
 import { PROVIDER_LABEL, type ProviderId } from "./providers";
 import { localConfig, localUnderstand } from "./local.server";
 import { type SituationId, FORMAT_RULES, detectSituation, situationBudget, situationGuide } from "../tutor/situation";
+import { normalizeShape, shapeProblems } from "../tutor/situation-eval";
 
 const PERSONA_GUIDE: Record<string, string> = {
   mentor: "The Mentor: warm and encouraging. Answer, explain the key words in plain language, give one example, then check understanding. If the passage has several key terms, add 3-5 flashcards for them.",
@@ -215,7 +216,7 @@ export async function explain(DB: D1Database, env: Env, input: ExplainInput, fet
   if (!gen.ok) return { status: "unavailable", blocks: [], quotes: [], orchestration: gen.route ? baseOrch(gen.route, gen.failures, allow.economy) : undefined };
 
   const r = gen.route;
-  const result = validate(gen.text);
+  let result = validate(gen.text);
   const calls: Orchestration["calls"] = [
     ...gen.failures.map((f) => ({ provider: f.provider, label: PROVIDER_LABEL[f.provider], role: "fallback" as const, ok: false })),
     { provider: gen.provider, label: PROVIDER_LABEL[gen.provider], role: "author" as const, ok: true, model: gen.model },
@@ -228,6 +229,8 @@ export async function explain(DB: D1Database, env: Env, input: ExplainInput, fet
     orch.assurance = assurance({ evidence, corrections: corrections(result.checks), strategy: r.strategy, verified: false, verifyFailed: false, downgraded: 0, removed: 0, arithmeticChecked: false });
     return { ...result, provider: gen.provider, model: gen.model, orchestration: orch };
   }
+  // The answer must have the shape of the owner's reference answer for this situation; one rewrite if it doesn't.
+  result = await enforceShape(ctx, group, r, gen.provider, situation, input.lang, { system, user }, result, validate, Math.max(wanted.length ? 1600 : 1200, situationBudget(situation)), allow.economy);
 
   // Second opinion (verification or collaboration review), unless near the spending cap.
   let verdicts: BlockVerdict[] = [];
@@ -268,6 +271,27 @@ export async function explain(DB: D1Database, env: Env, input: ExplainInput, fet
   const out = { ...result, blocks: res.blocks, quotes: keptQuotes, provider: gen.provider, model: gen.model, orchestration: orch, situation };
   await cachePut(DB, key, input.userId, out, env);
   return out;
+}
+
+/**
+ * Holds the answer to the owner's reference format for its situation: safe mechanical fixes first, then, if the shape is
+ * still wrong, one rewrite by the same model with the exact problems named. The rewrite is used only if it is valid and
+ * closer to the reference; otherwise the fixed original stands.
+ */
+async function enforceShape(ctx: OrchestratorCtx, group: string, route: Route, provider: ProviderId, situation: SituationId, lang: "en" | "bn" | "mixed", msg: { system: string; user: string }, first: AiExplanation, validate: (t: string) => AiExplanation, maxTokens: number, economy: boolean): Promise<AiExplanation> {
+  const shaped = { ...first, blocks: normalizeShape(situation, first.blocks, lang) };
+  const problems = shapeProblems(situation, shaped.blocks);
+  if (!problems.length || economy) return shaped;
+  const prior = JSON.stringify({ blocks: first.blocks.map((b) => ({ role: b.role, ...(b.title ? { title: b.title } : {}), text: b.text, basis: b.basis, cites: b.cites })), ...(first.quotes.length ? { quotes: first.quotes.map((q) => ({ source: q.passageId, text: q.text })) } : {}) });
+  const fix = await consult(ctx, group, route, provider, "primary", {
+    system: msg.system,
+    user: `${msg.user}\n\nYour previous reply (JSON, data): ${prior}\n\nIt does not follow the required format. Problems: ${problems.join("; ")}.\nRewrite the whole reply so it follows the SITUATION format and the REFERENCE ANSWER exactly: same blocks, same headings, same order. Keep the same facts and citations. Reply with the JSON object only.`,
+  }, { maxTokens, json: true });
+  if (!fix || !fix.ok) return shaped;
+  const v = validate(fix.text);
+  if (v.status !== "ok") return shaped;
+  const fixed = { ...v, blocks: normalizeShape(situation, v.blocks, lang) };
+  return shapeProblems(situation, fixed.blocks).length < problems.length ? fixed : shaped;
 }
 
 function baseOrch(r: { task: string; strategy: string; reason: string }, failures: { provider: ProviderId; code: string }[], economy: boolean): Orchestration {
@@ -408,7 +432,7 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
   const situation = detectSituation(input.question, input.previous ?? null);
   const gen = await generate(ctx, "conceptual", { system: generalPrompt(input.lang, input.persona, input.style ?? null, grade, situation), user }, { maxTokens: situationBudget(situation), json: true, reason: "general_knowledge", group, accept: (t) => parseJsonObject(t) !== null, status: (t) => validate(t).status, checks: (t) => validate(t).checks });
   if (!gen.ok) return { status: "unavailable", blocks: [], quotes: [], orchestration: gen.route ? baseOrch(gen.route, gen.failures, allow.economy) : undefined };
-  const result = validate(gen.text);
+  let result = validate(gen.text);
   const r = gen.route;
   const calls: Orchestration["calls"] = [
     ...gen.failures.map((f) => ({ provider: f.provider, label: PROVIDER_LABEL[f.provider], role: "fallback" as const, ok: false })),
@@ -416,6 +440,7 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
   ];
   const orch: Orchestration = { task: r.task, strategy: r.strategy, reason: "general_knowledge", calls, verified: false, verifyFailed: false, fellBack: gen.fellBack, economy: allow.economy, removed: 0, downgraded: 0, disagreements: 0, arithmeticChecked: false, assurance: { level: "limited", reasons: ["no_textbook_passage"] } };
   if (result.status !== "ok") return { ...result, provider: gen.provider, model: gen.model, orchestration: orch };
+  result = await enforceShape(ctx, group, r, gen.provider, situation, input.lang, { system: generalPrompt(input.lang, input.persona, input.style ?? null, grade, situation), user }, result, validate, situationBudget(situation), allow.economy);
   // Independent accuracy check by a different provider, when one is configured and the budget allows.
   const checker = [...r.verifiers, ...r.order].find((p) => p !== gen.provider) ?? null;
   let blocks = result.blocks;
@@ -427,7 +452,7 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
     if (verdicts) {
       orch.verified = true;
       const wrong = new Set(verdicts.filter((v) => v.verdict === "wrong").map((v) => Number(v.block)).filter((n) => Number.isInteger(n)));
-      if (blocks.some((b, i) => b.role === "direct" && wrong.has(i))) {
+      if (blocks.some((b, i) => (b.role === "direct" || b.role === "part") && wrong.has(i))) {
         // The answer itself was judged wrong. One correction round: the checker rewrites it with its own notes, and
         // the first author checks the rewrite. Shown only if that check does not find the answer wrong; otherwise
         // nothing is shown (a withheld answer is better than a wrong one).
@@ -441,7 +466,7 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
         const v2 = j2 && Array.isArray(j2.verdicts) ? (j2.verdicts as Record<string, unknown>[]) : null;
         calls.push({ provider: gen.provider, label: PROVIDER_LABEL[gen.provider], role: "reviewer", ok: !!v2, model: rev2 && rev2.ok ? rev2.model : undefined });
         const wrong2 = new Set((v2 ?? []).filter((v) => v.verdict === "wrong").map((v) => Number(v.block)).filter((n) => Number.isInteger(n)));
-        if (fr.blocks.some((b, i) => b.role === "direct" && wrong2.has(i))) return { status: "disputed", blocks: [], quotes: [], provider: checker, model: fix?.ok ? fix.model : undefined, orchestration: orch };
+        if (fr.blocks.some((b, i) => (b.role === "direct" || b.role === "part") && wrong2.has(i))) return { status: "disputed", blocks: [], quotes: [], provider: checker, model: fix?.ok ? fix.model : undefined, orchestration: orch };
         orch.verified = !!v2;
         orch.verifyFailed = !v2;
         orch.removed = wrong.size + wrong2.size;

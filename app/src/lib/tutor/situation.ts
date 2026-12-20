@@ -3,6 +3,7 @@
 // teaching format to the model's instructions, and the app shows the situation as a small heading on the answer.
 // The formats follow the reference answers in tests/fixtures/tutor-reference.md, which are also used for evaluation.
 import type { L } from "../../content/types";
+import { exemplarPrompt } from "./exemplars";
 
 export const SITUATION_IDS = [
   "concept", "creative", "math", "numerical", "misconception", "plan", "writing", "compare",
@@ -70,9 +71,9 @@ const GUIDE: Record<SituationId, string> = {
     "End with one check block titled 'এবার নিজেকে যাচাই করো:' asking one short question.",
   ].join("\n"),
   creative: [
-    "SITUATION: সৃজনশীল প্রশ্ন (creative question, NCTB board style). Follow this format EXACTLY.",
-    "Block 1 (direct): one or two sentences naming the theme of the উদ্দীপক and the textbook story/lesson it links to. No title.",
-    "Then ONE block per part, in order ক, খ, গ, ঘ, each with role \"part\":",
+    "SITUATION: সৃজনশীল প্রশ্ন (creative question, NCTB board style). Follow this format EXACTLY, like the reference answer.",
+    "The answer is ONLY the four part blocks. No introduction, no theme sentence, no summary, no heading, no check question, no other block.",
+    "ONE block per part, in order ক, খ, গ, ঘ, each with role \"part\":",
     "  - \"title\" = the part letter, a full stop and the full question exactly as the student wrote it, e.g. \"ক. শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?\". If the student gave no questions, write standard board-style questions for ক (জ্ঞান), খ (অনুধাবন), গ (প্রয়োগ) and ঘ (উচ্চতর দক্ষতা).",
     "  - \"text\" = the answer only (the app prints 'উত্তর:' before it). Do not repeat the question.",
     "ক (জ্ঞান, 1 mark): ONE complete sentence that restates the question's words and gives the fact. Nothing more.",
@@ -86,7 +87,7 @@ const GUIDE: Record<SituationId, string> = {
     "Block 1 (explanation, title 'প্রদত্ত:'): the given information in $...$.",
     "Block 2 (explanation, title 'নির্ণেয়:'): what must be found, in $...$.",
     "Then one step block per step, title 'ধাপ ১: <what we do>।', 'ধাপ ২: …' and so on; the text holds the working, one equation per line inside $...$. Name any identity you use ('আমরা জানি, $(a+b)^2=a^2+2ab+b^2$').",
-    "Then the direct block, title 'উত্তর: <answer in Bangla digits>' and text one sentence stating the result.",
+    "Then the direct block: title 'উত্তর: <answer in Bangla digits>' and empty text \"\" (the heading alone is the final answer).",
     "Then one explanation block whose title is a 'কেন …?' question about the step students most often get wrong, answering it in one or two sentences.",
     "End with a check block titled 'এবার তুমি চেষ্টা করো:' with one similar problem (do not solve it).",
     "Every arithmetic step must be exactly right.",
@@ -97,7 +98,7 @@ const GUIDE: Record<SituationId, string> = {
     "Block (explanation, title 'নির্ণেয়:'): the unknown with its symbol.",
     "Block (step, title 'সূত্র:'): the formula in $...$ and what each symbol means if needed.",
     "Block (step, title 'মান বসিয়ে পাই:'): substitution and calculation, one line per equation inside $...$, units carried.",
-    "Direct block, title 'উত্তর: <value with unit>'.",
+    "Direct block: title 'উত্তর: <value with unit, Bangla digits>' and empty text \"\".",
     "Explanation block titled 'ব্যাখ্যা:' saying in one sentence what the number means physically.",
   ].join("\n"),
   misconception: [
@@ -168,11 +169,14 @@ const GUIDE: Record<SituationId, string> = {
 export const FORMAT_RULES = [
   "Each block may have an optional \"title\": a short heading shown in bold above its text (for example 'প্রদত্ত:', 'ধাপ ১: উভয় পাশে বর্গ করি।', 'মনে রাখবে:'). Use titles as the situation format says; otherwise leave them out.",
   "Inside \"text\" you may use **bold**, line breaks, bulleted lines starting with '- ', and simple Markdown tables (| a | b |). Write maths inside $...$ using ^{ }, _{ }, \\frac{}{}, \\sqrt{}, \\times, \\rightarrow; put each displayed equation on its own line.",
+  "PRIORITY: the SITUATION format and its REFERENCE ANSWER below override every other instruction about the shape of the answer (the default shape, the teaching approach, extra connection or check blocks). Copy the reference's structure exactly; do not add or drop blocks.",
+  "Headings are in Bangla exactly as in the reference. Only if the answer is in English, use the plain English equivalents of the same headings.",
   "Behave like a capable Bangla-medium teacher: understand what is really being asked, pitch it at the student's class, show the reasoning, correct without discouraging, and when the student is stuck give a different example instead of repeating yourself. Encourage the student to think: end with a question when the format asks for one.",
 ].join("\n");
 
 export function situationGuide(id: SituationId): string {
-  return GUIDE[id];
+  const ex = exemplarPrompt(id);
+  return ex ? `${GUIDE[id]}\n\n${ex}` : GUIDE[id];
 }
 
 /** Longer formats need more room; the server sizes the model call with this. */

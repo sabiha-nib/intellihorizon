@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { detectSituation, situationGuide, SITUATION_IDS, SITUATION_LABEL, situationBudget } from "../src/lib/tutor/situation";
-import { SCENARIOS, shapeChecks } from "../src/lib/tutor/situation-eval";
+import { SCENARIOS, normalizeShape, shapeChecks, shapeProblems } from "../src/lib/tutor/situation-eval";
+import { EXEMPLARS } from "../src/lib/tutor/exemplars";
 import { validateExplanation, validateGeneral } from "../src/lib/ai/grounding";
 
 describe("situation detection", () => {
@@ -31,7 +32,6 @@ describe("situation detection", () => {
 
 const cq = {
   blocks: [
-    { role: "direct", text: "উদ্দীপকটি 'অতিথির স্মৃতি' গল্পের প্রাণীর প্রতি মমত্ববোধের দিকটি তুলে ধরে।" },
     { role: "part", title: "ক. শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?", text: "শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ বায়ু পরিবর্তন।" },
     { role: "part", title: "খ. অতিথি কিছুতে ভিতরে ঢোকার ভরসা পেল না কেন? ব্যাখ্যা করো।", text: "অচেনা পরিবেশে ভয় ও সংকোচ থেকে অতিথি ভিতরে ঢোকার ভরসা পেল না। লেখক তাকে ডাকলে কুকুরটি সাহস পায় না। মূলত, অচেনা পরিবেশের ভয় ও সংকোচ থেকেই অতিথি ভিতরে ঢোকার সাহস পায় না।" },
     { role: "part", title: "গ. উদ্দীপকে … ব্যাখ্যা করো।", text: "উদ্দীপকে মহেশের প্রতি গফুরের আচরণে প্রাণীর প্রতি ভালোবাসার দিকটি প্রকাশ পেয়েছে। সে বিবেচনায় দিকটি একই।" },
@@ -44,11 +44,11 @@ describe("teacher-style answers survive validation", () => {
     const ai = validateGeneral(cq);
     expect(ai.status).toBe("ok");
     expect(ai.blocks.filter((b) => b.role === "part").length).toBe(4);
-    expect(ai.blocks[1].title).toBe("ক. শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?");
+    expect(ai.blocks[0].title).toBe("ক. শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?");
     expect(shapeChecks("creative", ai.blocks).every((c) => c.ok)).toBe(true);
   });
   test("a CQ answer in the wrong order or with bullets fails the shape checks", () => {
-    const bad = validateGeneral({ blocks: [cq.blocks[0], cq.blocks[2], cq.blocks[1], { role: "part", title: "গ. x", text: "- বুলেট" }] });
+    const bad = validateGeneral({ blocks: [cq.blocks[1], cq.blocks[0], { role: "part", title: "গ. x", text: "- বুলেট" }] });
     const failed = shapeChecks("creative", bad.blocks).filter((c) => !c.ok).map((c) => c.name);
     expect(failed).toContain("four parts in order ক খ গ ঘ");
     expect(failed).toContain("no bullet points in part answers");
@@ -67,7 +67,8 @@ describe("teacher-style answers survive validation", () => {
       { role: "explanation", title: "নির্ণেয়:", text: "$x^2+\\frac{1}{x^2}=?$" },
       { role: "step", title: "ধাপ ১: উভয় পাশে বর্গ করি।", text: "$(x+\\frac{1}{x})^2=5^2$" },
       { role: "step", title: "ধাপ ২: সূত্র প্রয়োগ করি।", text: "$x^2+2+\\frac{1}{x^2}=25$" },
-      { role: "direct", title: "উত্তর: ২৩", text: "নির্ণেয় মান ২৩।" },
+      { role: "direct", title: "উত্তর: ২৩", text: "" },
+      { role: "explanation", title: "কেন ২ বিয়োগ করলাম?", text: "কারণ $2ab=2$।" },
       { role: "check", title: "এবার তুমি চেষ্টা করো:", text: "যদি $x-\\frac{1}{x}=3$ হয়, তাহলে $x^2+\\frac{1}{x^2}$ কত?" },
     ] }).blocks;
     expect(shapeChecks("math", blocks).every((c) => c.ok)).toBe(true);
@@ -78,5 +79,35 @@ import { EVAL_CASES } from "../src/lib/ai/eval-cases";
 describe("teaching cases in the provider evaluation", () => {
   test("each teaching case is detected as the situation it is graded on", () => {
     for (const c of EVAL_CASES.filter((x) => x.situation)) expect(`${c.id}:${detectSituation(c.question, c.previous ?? null)}`).toBe(`${c.id}:${c.situation}`);
+  });
+});
+
+describe("the owner's reference answers are the standard", () => {
+  for (const [id, ex] of Object.entries(EXEMPLARS)) {
+    test(`reference answer for ${id} passes every format check and survives validation`, () => {
+      const v = validateGeneral({ blocks: ex!.blocks });
+      expect(v.status).toBe("ok");
+      expect(v.blocks.length).toBe(ex!.blocks.length);
+      expect(shapeProblems(id as never, v.blocks)).toEqual([]);
+    });
+  }
+  test("every situation's guide carries its reference answer", () => {
+    for (const id of Object.keys(EXEMPLARS)) expect(situationGuide(id as never)).toContain("REFERENCE ANSWER");
+  });
+  test("a creative answer loses an added introduction and gets board-style titles", () => {
+    const raw = validateGeneral({ blocks: [{ role: "direct", text: "ভূমিকা বাক্য।" }, ...EXEMPLARS.creative!.blocks.map((b, i) => (i === 0 ? { ...b, title: "(ক) শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?", text: "উত্তর: শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ বায়ু পরিবর্তন।" } : b)), { role: "check", text: "প্রশ্ন?" }] });
+    expect(shapeProblems("creative", raw.blocks).length).toBeGreaterThan(0);
+    const fixed = normalizeShape("creative", raw.blocks);
+    expect(fixed.length).toBe(4);
+    expect(fixed[0].title).toBe("ক. শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?");
+    expect(shapeProblems("creative", fixed)).toEqual([]);
+  });
+  test("answer headings use Bangla digits", () => {
+    const fixed = normalizeShape("math", [{ role: "direct", title: "উত্তর: 23", text: "", basis: "general", cites: [] }]);
+    expect(fixed[0].title).toBe("উত্তর: ২৩");
+  });
+  test("a concept answer without the reference's closing check is flagged", () => {
+    const v = validateGeneral({ blocks: EXEMPLARS.concept!.blocks.filter((b) => b.role !== "check") });
+    expect(shapeProblems("concept", v.blocks)).toContain("ends with a self-check question");
   });
 });
