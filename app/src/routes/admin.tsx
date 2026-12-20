@@ -20,6 +20,7 @@ import { StudioAdmin } from "../components/admin/StudioAdmin";
 import { AiUsage } from "../components/admin/AiUsage";
 import { JudgeAdmin } from "../components/admin/JudgeAdmin";
 import { ProviderEval } from "../components/admin/ProviderEval";
+import { OpenDatasets } from "../components/admin/OpenDatasets";
 import { ProviderConnections } from "../components/admin/ProviderConnections";
 import { aiAdminStatus } from "../lib/api/review.functions";
 import { SUPPORTED_GRADES } from "../lib/curriculum/registry";
@@ -37,7 +38,7 @@ const empty: Form = { grade: 7, medium: "bangla", subjectKey: "mathematics", sub
 
 function Admin() {
   const [status, setStatus] = useState<{ signedIn: boolean; admin: boolean; configured: boolean; codeAvailable: boolean } | null>(null);
-  const [tab, setTab] = useState<"coverage" | "passages" | "topics" | "studio" | "books" | "review" | "cq" | "ocr" | "audit" | "ai" | "judge">("books");
+  const [tab, setTab] = useState<"coverage" | "passages" | "topics" | "studio" | "books" | "review" | "datasets" | "cq" | "ocr" | "audit" | "ai" | "judge">("books");
   const [reviewBook, setReviewBook] = useState<string | null>(null);
   const [ai, setAi] = useState<{ ai: { configured: boolean; provider: string | null; model: string | null; vision: boolean }; providers: { id: string; label: string; configured: boolean; model: string | null }[]; today: { status: string; n: number }[]; email: { configured: boolean } } | null>(null);
   const [token, setToken] = useState("");
@@ -113,7 +114,7 @@ function Admin() {
       <main className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-6 md:px-6">
         <PageHeader title="Content Studio" subtitle="Import and check textbook text, review practice questions, and see every administrative action. Students only ever see text and questions that have been approved here." />
         <div role="tablist" aria-label="Content Studio" className="flex flex-wrap gap-2">
-          {([["books", "Books and import"], ["coverage", "Coverage"], ["passages", "Passage review"], ["topics", "Topics"], ["studio", "Formulas, links and AI drafts"], ["review", "Question review"], ["cq", "Creative questions"], ["ocr", "OCR quality"], ["ai", "AI providers"], ["judge", "Judge demo"], ["audit", "Audit log"]] as const).map(([k, l]) => (
+          {([["books", "Books and import"], ["coverage", "Coverage"], ["passages", "Passage review"], ["topics", "Topics"], ["studio", "Formulas, links and AI drafts"], ["review", "Question review"], ["datasets", "Open datasets"], ["cq", "Creative questions"], ["ocr", "OCR quality"], ["ai", "AI providers"], ["judge", "Judge demo"], ["audit", "Audit log"]] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`h-11 rounded-[12px] border-2 px-4 font-semibold ${tab === k ? "border-brand bg-brand-soft text-brand-deep" : "border-line bg-sheet"}`}>{l}</button>
           ))}
         </div>
@@ -132,6 +133,7 @@ function Admin() {
         {tab === "topics" && <section className={`${card} p-5`}><TopicAdmin books={books.map((b) => ({ id: b.id, title: b.title, subject_name: b.subject_name }))} /></section>}
         {tab === "studio" && <section className={`${card} p-5`}><StudioAdmin /></section>}
         {tab === "review" && <section className={`${card} p-5`}><Review /></section>}
+        {tab === "datasets" && <section className={`${card} p-5`}><OpenDatasets onReview={() => setTab("review")} /></section>}
         {tab === "cq" && <section className={`${card} p-5`}><CqAdmin books={books.map((b) => ({ id: b.id, title: b.title, subject_name: b.subject_name }))} /></section>}
         {tab === "audit" && <section className={`${card} p-5`}><Audit /></section>}
         {tab === "ai" && <><section className={`${card} mb-4 p-5`}><Monitoring /></section><section className={`${card} mb-4 p-5`}><ProviderConnections /></section><section className={`${card} p-5`}><AiUsage /></section><section className={`${card} mt-4 p-5`}><ProviderEval /></section><section className={`${card} mt-4 p-5`}><AgentOps /></section></>}

@@ -41,7 +41,11 @@ const qinfo = (id) => JSON.parse(sql(`SELECT row_to_json(x) FROM (SELECT id, typ
 // Answer the current question wrongly in the player.
 async function answerWrong(p, q) {
   if (q.type === "mcq") { const o = JSON.parse(q.options); await p.getByRole("radio").nth(o.findIndex((x) => x.id !== q.answer)).click(); }
-  else { const box = p.getByLabel("Your answer"); await box.fill(q.type === "numeric" ? "999999" : "একটি ভুল উত্তর"); await box.blur(); }
+  else {
+    // A wrong answer the checker can read: an unreadable one (words for a ratio) is sent back, not marked wrong.
+    const wrong = q.type === "numeric" ? "999999" : /[:：]/.test(q.answer) ? (q.answer.trim() === "1:2:3" ? "3:2:1" : "1:2:3") : "একটি ভুল উত্তর";
+    const box = p.getByLabel("Your answer"); await box.fill(wrong); await box.blur();
+  }
   await p.waitForTimeout(500);
 }
 const setOf = (url) => url.split("/quiz/")[1];

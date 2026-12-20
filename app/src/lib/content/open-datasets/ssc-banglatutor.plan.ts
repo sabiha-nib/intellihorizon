@@ -89,6 +89,11 @@ const sq = (s: string | null) => (s === null ? "NULL" : `'${s.replace(/'/g, "''"
 
 export type Planned = { id: string; subject: Subject; chapter: number; prompt: string; options: { id: string; text: string }[]; answer: string; hint: string | null; difficulty: 1 | 2 | 3; line: number; tags: string[] };
 
+/** The credit and history stored with every imported question (shown to students and reviewers). */
+export function provenanceOf(q: Planned): string {
+  return JSON.stringify({ origin: "open-dataset", dataset: DATASET.name, doi: DATASET.doi, url: DATASET.url, licence: DATASET.licence, licenceUrl: DATASET.licenceUrl, changes: DATASET.changes, line: q.line, subject: q.subject, topicTags: q.tags.slice(0, 4), chapterBy: "keyword match; check during review", checkedBy: "Not yet reviewed by a teacher" });
+}
+
 export function planItems(raw: RawItem[], createdAt: string) {
   const held: Record<string, number> = {};
   const hold = (why: string) => { held[why] = (held[why] ?? 0) + 1; };
@@ -136,7 +141,7 @@ export function planItems(raw: RawItem[], createdAt: string) {
     `-- Changes: ${DATASET.changes}`,
     "-- Every row is a draft: nothing is shown to students until an admin reviews and publishes it.",
     ...items.map((q) => {
-      const prov = JSON.stringify({ origin: "open-dataset", dataset: DATASET.name, doi: DATASET.doi, url: DATASET.url, licence: DATASET.licence, licenceUrl: DATASET.licenceUrl, changes: DATASET.changes, line: q.line, subject: q.subject, topicTags: q.tags.slice(0, 4), chapterBy: "keyword match; check during review", checkedBy: "Not yet reviewed by a teacher" });
+      const prov = provenanceOf(q);
       return `INSERT INTO questions (id, chapter_id, type, answer_kind, prompt, options, answer, hint, explanation, source, difficulty, language, status, review_status, provenance, created_at, updated_at) SELECT ${sq(q.id)}, c.id, 'mcq', 'choice', ${sq(q.prompt)}, ${sq(JSON.stringify(q.options))}, ${sq(q.answer)}, ${sq(q.hint)}, NULL, 'educerro_authored', ${q.difficulty}, 'bn', 'draft', 'draft', ${sq(prov)}, ${sq(createdAt)}, ${sq(createdAt)} FROM chapters c JOIN textbooks t ON t.id = c.textbook_id WHERE t.grade = 9 AND t.subject_key = '${q.subject}' AND c.position = ${q.chapter} ON CONFLICT (id) DO NOTHING;`;
     }),
   ].join("\n") + "\n";

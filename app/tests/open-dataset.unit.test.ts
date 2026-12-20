@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CHAPTER_KEYWORDS, DATASET, type RawItem, chapterFor, planItems } from "../scripts/content/open-datasets/ssc-banglatutor.plan";
+import { CHAPTER_KEYWORDS, DATASET, type RawItem, chapterFor, planItems } from "../src/lib/content/open-datasets/ssc-banglatutor.plan";
 import { questionOrigin } from "../src/lib/learning/quiz";
 
 const row = (o: Partial<Record<string, unknown>>, subject: "physics" | "chemistry" | "biology" = "physics", line = 1): RawItem =>
