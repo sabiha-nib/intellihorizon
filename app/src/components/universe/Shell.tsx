@@ -454,7 +454,7 @@ export function AppShell({ children, bare = false }: { children: ReactNode; bare
   const { account, lang } = useLearner();
   const path = usePath();
   return (
-    <div className={account ? "ih-app" : "ih-app pb-28 lg:pb-12"} lang={lang}>
+    <div className={account ? "ih-app" : "ih-app pb-28 lg:pb-12"} lang={lang} data-page={path.split("/").filter(Boolean)[0] ?? "home"}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[#fce7f3] focus:px-4 focus:py-2 focus:text-[#191d23]"

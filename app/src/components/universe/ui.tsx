@@ -19,10 +19,9 @@ const TONE: Record<Tone, string> = {
 };
 
 const BTN = {
-  primary:
-    "ih-press bg-brand text-ink hover:bg-brand-deep",
-  secondary: "border border-line-strong bg-transparent text-ink hover:border-line-strong hover:bg-lilac",
-  quiet: "text-ink hover:bg-lilac",
+  primary: "ih-kbtn ih-kbtn--primary",
+  secondary: "ih-kbtn ih-kbtn--secondary",
+  quiet: "ih-kbtn ih-kbtn--quiet",
 } as const;
 const SIZE = {
   md: "h-12 px-5 text-[16px]",
@@ -122,14 +121,8 @@ export function Panel({
   "data-testid"?: string;
   id?: string;
 }) {
-  const t =
-    tone === "lilac"
-      ? "bg-lilac border-transparent"
-      : tone === "lift"
-        ? "bg-sheet border-line shadow-[var(--shadow-lift)]"
-        : "bg-sheet border-line";
   return (
-    <As className={`rounded-[20px] border ${t} ${className}`} {...rest}>
+    <As className={`ih-pcard ih-pcard--${tone} ${className}`} {...rest}>
       {children}
     </As>
   );
@@ -176,10 +169,10 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={`w-full overflow-hidden rounded-full bg-lilac-2 ${size === "sm" ? "h-1.5" : "h-2.5"}`}
+      className={`ih-bar w-full overflow-hidden rounded-full ${size === "sm" ? "h-1.5" : "h-2.5"}`}
     >
       <div
-        className={`h-full rounded-full ${fill} transition-[width] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]`}
+        className={`ih-bar-fill ih-bar-fill--${tone} h-full rounded-full ${fill} transition-[width] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]`}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -251,7 +244,7 @@ export function SectionTitle({
   sub?: string;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+    <div className="ih-sect mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
       <div className="min-w-0">
         <h2 id={id} className="font-display text-[22px] font-bold leading-tight tracking-tight">
           {title}
@@ -271,23 +264,20 @@ export function PageTitle({
   title: string;
   sub?: string;
   children?: ReactNode;
-  /** Kept for existing call sites; titles are type only now. */
+  /** Kept for existing call sites; the picture comes from the page's module. */
   icon?: IconName;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-4">
+    <header className="ih-stage">
+      <span className="ih-stage-bloom" aria-hidden="true" />
+      <div className="ih-stage-main">
         <HeroPic />
         <div className="min-w-0">
-          <h1 className="font-display text-[28px] font-bold leading-[1.12] tracking-[-0.02em] text-ink md:text-[36px]">
-            {title}
-          </h1>
-          {sub && (
-            <p className="mt-2 max-w-[58ch] text-[16px] leading-relaxed text-ink-low">{sub}</p>
-          )}
+          <h1 className="ih-stage-title font-display">{title}</h1>
+          {sub && <p className="ih-stage-sub">{sub}</p>}
         </div>
       </div>
-      {children}
+      {children && <div className="ih-stage-actions">{children}</div>}
     </header>
   );
 }
@@ -316,7 +306,7 @@ export function Empty({
 }) {
   return (
     <div className="ih-empty">
-      <Mascot size={96} mood="happy" />
+      <span className="ih-empty-mascot"><Mascot size={96} mood="happy" /></span>
       <h2 className="font-display text-[19px] font-bold leading-tight text-ink">{title}</h2>
       <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-low">{body}</p>
       {action}
