@@ -1,5 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ModulePic } from "../components/universe/ModulePics";
 
 import { call, msg } from "../components/auth/messages";
 import { Frame } from "../components/universe/Shell";
@@ -22,6 +23,9 @@ export const Route = createFileRoute("/quiz/")({
 });
 
 type Data = Extract<Awaited<ReturnType<typeof quizHome>>, { ok: true }>;
+
+/** The picture for each mode, from the module picture set. */
+const MODE_PIC: Record<QuizMode, string> = { daily: "daily", quick: "quiz", chapter: "library", topic: "map", mistakes: "replay", weakness: "weak", exam: "mock" };
 
 export const MODE_INFO: Record<QuizMode, { icon: IconName; title: L; body: L }> = {
   daily: { icon: "sun", title: { en: "Daily Five", bn: "দৈনিক পাঁচ" }, body: { en: "Five questions a day: due revision first, then past mistakes, then new ones.", bn: "দিনে পাঁচটি প্রশ্ন: আগে পুনরালোচনা, তারপর পুরোনো ভুল, তারপর নতুন।" } },
@@ -79,11 +83,11 @@ function QuizHome() {
             {d.total === 0 && <p className="text-ink-mid">{d.grade !== null ? tx("No checked questions have been published for your class yet. The tutor still works with your textbooks.", "তোমার শ্রেণির জন্য এখনো যাচাই করা প্রশ্ন প্রকাশিত হয়নি। টিউটর তবুও তোমার পাঠ্যবই দিয়ে কাজ করে।") : tx("No checked questions have been published yet.", "এখনো কোনো যাচাই করা প্রশ্ন প্রকাশিত হয়নি।")}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
               <Link to="/quiz/bank" className="flex items-start gap-3 rounded-[16px] border border-line bg-sheet p-4 hover:border-line-strong" data-testid="link-bank">
-                <Icon name="book" className="mt-0.5 shrink-0 text-ink-low" />
+                <span className="ih-pic-tile"><ModulePic id="bank" size={34} /></span>
                 <span><span className="block font-semibold">{tx("Question Bank", "প্রশ্ন ব্যাংক")}</span><span className="block text-[14px] text-ink-low">{tx("Browse every checked question by chapter, type and difficulty; see where each one comes from.", "অধ্যায়, ধরন ও কাঠিন্য ধরে প্রতিটি যাচাই করা প্রশ্ন দেখো; কোনটি কোথা থেকে, তাও।")}</span></span>
               </Link>
               <Link to="/quiz/mistake-book" className="flex items-start gap-3 rounded-[16px] border border-line bg-sheet p-4 hover:border-line-strong" data-testid="link-mistake-book">
-                <Icon name="revision" className="mt-0.5 shrink-0 text-ink-low" />
+                <span className="ih-pic-tile"><ModulePic id="mistakebook" size={34} /></span>
                 <span><span className="block font-semibold">{tx("Mistake Book", "ভুলের খাতা")}{d.mistakes ? ` · ${N(d.mistakes)}` : ""}</span><span className="block text-[14px] text-ink-low">{tx("Questions you got wrong or saved, with every attempt, until you get them right twice in a row.", "যেসব প্রশ্ন ভুল করেছ বা রেখেছ, প্রতিটি চেষ্টাসহ, যতক্ষণ না পরপর দুবার ঠিক হয়।")}</span></span>
               </Link>
             </div>
@@ -96,7 +100,7 @@ function QuizHome() {
                   return (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={off} onClick={() => setMode(m)}
                       className={`flex items-start gap-3 rounded-[16px] border p-4 text-left transition-colors disabled:opacity-50 ${mode === m ? "border-brand bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>
-                      <Icon name={MODE_INFO[m].icon} className={`mt-0.5 shrink-0 ${mode === m ? "text-brand" : "text-ink-low"}`} />
+                      <span className="ih-pic-tile"><ModulePic id={MODE_PIC[m]} size={34} /></span>
                       <span>
                         <span className="block font-semibold text-ink">{t(MODE_INFO[m].title)}{m === "daily" && d.daily ? (d.daily.status === "submitted" ? tx(" · done today", " · আজ শেষ") : tx(" · in progress", " · চলছে")) : ""}{m === "mistakes" ? ` · ${N(d.mistakes)}` : ""}</span>
                         <span className="mt-0.5 block text-[14px] text-ink-low">{t(MODE_INFO[m].body)}</span>

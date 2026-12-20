@@ -1,11 +1,13 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Pic, type PicName } from "../components/universe/Pics";
+import { HeroPic } from "../components/universe/HeroPic";
+import { SubjectPic } from "../components/universe/ModulePics";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { call, msg } from "../components/auth/messages";
 import { Frame } from "../components/universe/Shell";
 import { JudgeWelcome } from "../components/app/JudgeWelcome";
-import { Icon, SubjectDot, type IconName } from "../components/universe/icons";
+import { Icon, type IconName } from "../components/universe/icons";
 import { bnDigits } from "../components/universe/learning";
 import { Button, Empty, Loading } from "../components/universe/ui";
 import { LeagueCard } from "../components/universe/League";
@@ -405,7 +407,7 @@ function ContinueCard({ d }: { d: Data }) {
         <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-ink-mid">
           {subj && (
             <span className="inline-flex items-center gap-2 font-semibold text-ink">
-              <SubjectDot hue={subj.hue} size={8} />
+              <SubjectPic id={subj.id} size={26} />
               {t(subj.short)}
             </span>
           )}
@@ -715,7 +717,7 @@ function SubjectProgress({ d }: { d: Data }) {
                   className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-3"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <SubjectDot hue={s.hue} size={9} />
+                    <SubjectPic id={s.id} size={32} />
                     <span className="truncate text-[15px] font-semibold text-ink group-hover:underline">
                       {t(s.short)}
                     </span>
@@ -1019,9 +1021,14 @@ function Card({
 }) {
   return (
     <section
-      className={`${className.includes("ih-app-hero") ? "rounded-[20px]" : "ih-panel"} ${className}`}
+      className={`${className.includes("ih-app-hero") ? "relative rounded-[20px]" : "ih-panel"} ${className}`}
       data-testid={testid}
     >
+      {className.includes("ih-app-hero") && (
+        <span className="ih-hero-float max-sm:hidden">
+          <HeroPic id="sessions" size={58} />
+        </span>
+      )}
       {children}
     </section>
   );

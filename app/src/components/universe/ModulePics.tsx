@@ -41,7 +41,19 @@ export type ArtName =
   | "cq"
   | "explain"
   | "persona"
-  | "desk";
+  | "desk"
+  | "bangla1"
+  | "bangla2"
+  | "english1"
+  | "english2"
+  | "maths"
+  | "science"
+  | "bgs"
+  | "ict"
+  | "physics"
+  | "chemistry"
+  | "biology"
+  | "highermath";
 
 const W = "#ffffff";
 const INK = "#191d23";
@@ -74,6 +86,16 @@ export function picFor(id: string): ArtName | PicName {
 }
 
 const SECTION_PICS = new Set<string>(["home", "learn", "practice", "progress", "more", "bank", "quick", "exam", "lessons", "tutor"]);
+
+const SUBJECT_ART: Record<string, ArtName> = {
+  "bangla-1st": "bangla1", "bangla-2nd": "bangla2", "english-1st": "english1", "english-2nd": "english2", mathematics: "maths",
+  science: "science", bgs: "bgs", ict: "ict", physics: "physics", chemistry: "chemistry", biology: "biology", "higher-math": "highermath",
+};
+
+/** The picture for a school subject (registry subject id). Unknown subjects get the library picture. */
+export function SubjectPic({ id, size = 28 }: { id: string; size?: number }) {
+  return <Art name={SUBJECT_ART[id] ?? "library"} size={size} />;
+}
 
 /** The picture for a module, nav item or explorer entry. */
 export function ModulePic({ id, size = 32, className = "" }: { id: string; size?: number; className?: string }) {
@@ -473,6 +495,130 @@ export function Art({ name, size = 32, className = "" }: { name: ArtName; size?:
         <rect x="32" y="16" width="10" height="17" rx="5" fill={g("c")} />
         <path d="M30 28 a7 7 0 0 0 14 0 M37 35 v5 M33 41 h8" stroke={S3} strokeWidth="2.2" fill="none" strokeLinecap="round" />
         {shine("M8 16 q2-2 5-2")}
+      </>
+    ),
+    bangla1: (
+      <>
+        <defs>{[grad("a", P2, P3), grad("b", P1, P2)]}</defs>
+        <path d="M24 10 C18 6 10 6 5 8 V40 C10 38 18 38 24 42 C30 38 38 38 43 40 V8 C38 6 30 6 24 10 Z" fill={g("a")} />
+        <path d="M8 12 C13 11 18 11 21 13 V36 C18 34 13 34 8 35 Z" fill={W} />
+        <path d="M27 13 C30 11 35 11 40 12 V35 C35 34 30 34 27 36 Z" fill={W} fillOpacity=".92" />
+        <text x="14.5" y="28" textAnchor="middle" fontSize="10" fontWeight="800" fill={P3}>অ</text>
+        <text x="33.5" y="28" textAnchor="middle" fontSize="9" fontWeight="800" fill={S3}>আ</text>
+      </>
+    ),
+    bangla2: (
+      <>
+        <defs>{[grad("a", P1, P2), grad("b", S2, S3)]}</defs>
+        <rect x="5" y="6" width="30" height="38" rx="5" fill={g("a")} />
+        <rect x="9" y="10" width="22" height="30" rx="3" fill={W} />
+        <text x="20" y="31" textAnchor="middle" fontSize="16" fontWeight="800" fill={P3}>ক</text>
+        <path d="M30 40 L44 16 l3 2 l-13 24 l-5 2 z" fill={g("b")} />
+        <path d="M44 16 l3 2" stroke={W} strokeWidth="1.5" />
+      </>
+    ),
+    english1: (
+      <>
+        <defs>{[grad("a", SKY, SKYD)]}</defs>
+        <path d="M24 10 C18 6 10 6 5 8 V40 C10 38 18 38 24 42 C30 38 38 38 43 40 V8 C38 6 30 6 24 10 Z" fill={g("a")} />
+        <path d="M8 12 C13 11 18 11 21 13 V36 C18 34 13 34 8 35 Z" fill={W} />
+        <path d="M27 13 C30 11 35 11 40 12 V35 C35 34 30 34 27 36 Z" fill={W} fillOpacity=".92" />
+        <text x="14.5" y="29" textAnchor="middle" fontSize="13" fontWeight="800" fill={SKYD}>A</text>
+        <text x="33.5" y="29" textAnchor="middle" fontSize="13" fontWeight="800" fill={P3}>a</text>
+      </>
+    ),
+    english2: (
+      <>
+        <defs>{[grad("a", SKY, SKYD), grad("b", P2, P3)]}</defs>
+        <rect x="5" y="6" width="30" height="38" rx="5" fill={g("a")} />
+        <rect x="9" y="10" width="22" height="30" rx="3" fill={W} />
+        <text x="20" y="30" textAnchor="middle" fontSize="13" fontWeight="800" fill={SKYD}>Ab</text>
+        <path d="M30 40 L44 16 l3 2 l-13 24 l-5 2 z" fill={g("b")} />
+        <path d="M44 16 l3 2" stroke={W} strokeWidth="1.5" />
+      </>
+    ),
+    maths: (
+      <>
+        <defs>{[grad("a", SUN, CORAL), grad("b", P2, P3), grad("c", S2, S3), grad("d", VIO, VIOD)]}</defs>
+        <rect x="4" y="4" width="19" height="19" rx="6" fill={g("a")} />
+        <rect x="25" y="4" width="19" height="19" rx="6" fill={g("b")} />
+        <rect x="4" y="25" width="19" height="19" rx="6" fill={g("c")} />
+        <rect x="25" y="25" width="19" height="19" rx="6" fill={g("d")} />
+        <path d="M13.5 9 v9 M9 13.5 h9 M30 13.5 h9 M10 30 l7 7 M17 30 l-7 7 M30 32 h9 M30 37 h9" stroke={W} strokeWidth="2.6" strokeLinecap="round" />
+      </>
+    ),
+    science: (
+      <>
+        <defs>{[grad("a", S1, S2), grad("b", P2, P3)]}</defs>
+        <path d="M18 4 h12 v4 h-2 v10 l12 18 a5 5 0 0 1-4 8 H12 a5 5 0 0 1-4-8 l12-18 V8 h-2 z" fill={W} stroke={S3} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M13 30 h22 l4.5 7 a4 4 0 0 1-3.5 5 H12 a4 4 0 0 1-3.5-5 z" fill={g("b")} />
+        <circle cx="20" cy="36" r="2" fill={W} fillOpacity=".8" />
+        <circle cx="27" cy="34" r="1.4" fill={W} fillOpacity=".8" />
+        <circle cx="38" cy="10" r="4" fill={SUN} />
+        <circle cx="9" cy="16" r="2.6" fill={g("a")} />
+      </>
+    ),
+    bgs: (
+      <>
+        <defs>{[grad("a", SKY, SKYD), grad("b", S2, S3)]}</defs>
+        <circle cx="24" cy="24" r="20" fill={g("a")} />
+        <path d="M10 14 c5 0 7 4 11 3 s4 6 0 8 s-5 6-9 3 s-5-9-2-14 z M28 9 c4 1 8 4 10 8 c-3 1-5-1-7 2 s1 6-2 8 s-5-2-4-6 s3-4 1-6 s-1-5 2-6 z M30 34 c3-1 6 0 7 2 c-2 3-5 4-8 4 c-1-2-1-5 1-6 z" fill={g("b")} />
+        {shine("M12 12 q3-4 8-5")}
+      </>
+    ),
+    ict: (
+      <>
+        <defs>{[grad("a", VIO, VIOD), grad("b", P1, P2)]}</defs>
+        <rect x="7" y="8" width="34" height="23" rx="4" fill={g("a")} />
+        <rect x="10" y="11" width="28" height="17" rx="2" fill={W} fillOpacity=".2" />
+        <path d="M17 16 l-4 3.5 l4 3.5 M31 16 l4 3.5 l-4 3.5 M26 15 l-4 9" stroke={W} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M3 35 h42 l-3 6 H6 z" fill={g("b")} />
+        <rect x="19" y="35" width="10" height="2.5" rx="1.2" fill={P3} />
+      </>
+    ),
+    physics: (
+      <>
+        <defs>{[grad("a", P2, P3)]}</defs>
+        <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke={SKY} strokeWidth="3" />
+        <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke={S2} strokeWidth="3" transform="rotate(60 24 24)" />
+        <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke={VIO} strokeWidth="3" transform="rotate(-60 24 24)" />
+        <circle cx="24" cy="24" r="6" fill={g("a")} />
+        <circle cx="22.5" cy="22.5" r="1.8" fill={W} fillOpacity=".8" />
+        <circle cx="44" cy="24" r="2.6" fill={SUN} />
+      </>
+    ),
+    chemistry: (
+      <>
+        <defs>{[grad("a", P2, P3), grad("b", S2, S3), grad("c", SKY, SKYD)]}</defs>
+        <rect x="3" y="38" width="42" height="5" rx="2.5" fill={INK} fillOpacity=".8" />
+        {[[8, "a"], [21, "b"], [34, "c"]].map(([x, k]) => (
+          <g key={k as string}>
+            <rect x={x as number} y="6" width="8" height="32" rx="4" fill={W} stroke="#c5bac4" strokeWidth="1.5" />
+            <rect x={(x as number) + 1.2} y={k === "a" ? 18 : k === "b" ? 24 : 14} width="5.6" height={k === "a" ? 18.5 : k === "b" ? 12.5 : 22.5} rx="2.8" fill={g(k as string)} />
+          </g>
+        ))}
+        <circle cx="13" cy="13" r="1.6" fill={P2} />
+        <circle cx="25" cy="18" r="1.4" fill={S2} />
+      </>
+    ),
+    biology: (
+      <>
+        <defs>{[grad("a", S2, S3), grad("b", P1, P2)]}</defs>
+        <path d="M8 40 C8 20 20 6 42 6 C42 28 28 40 8 40 Z" fill={g("a")} />
+        <path d="M10 38 C18 28 26 20 38 10" stroke={W} strokeOpacity=".8" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M18 29 l-2-8 M24 23 l-1-8 M28 19 l6 1 M22 26 l7 2" stroke={W} strokeOpacity=".6" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="6" fill={g("b")} />
+        <circle cx="12" cy="12" r="2.2" fill={W} />
+      </>
+    ),
+    highermath: (
+      <>
+        <defs>{[grad("a", S1, S2), grad("b", P2, P3)]}</defs>
+        <rect x="4" y="4" width="40" height="40" rx="8" fill={g("a")} />
+        <path d="M10 38 V10 M10 38 H40" stroke={S3} strokeWidth="2" strokeLinecap="round" />
+        <path d="M12 12 C18 40 28 40 38 12" stroke={g("b")} strokeWidth="3.4" fill="none" strokeLinecap="round" />
+        <text x="36" y="40" textAnchor="middle" fontSize="11" fontWeight="800" fill={P3}>∫</text>
+        <circle cx="25" cy="33" r="2.6" fill={SUN} stroke={W} strokeWidth="1" />
       </>
     ),
   };

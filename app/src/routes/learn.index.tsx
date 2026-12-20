@@ -1,11 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { SubjectPic } from "../components/universe/ModulePics";
 import { HeroPic } from "../components/universe/HeroPic";
 
 import { call } from "../components/auth/messages";
 import { BookStatus, EmptyState } from "../components/app/kit";
 import { PaperPage } from "../components/edu/ui";
-import { Icon, SubjectDot } from "../components/universe/icons";
+import { Icon } from "../components/universe/icons";
 import { bnDigits } from "../components/universe/learning";
 import { getCatalog } from "../lib/api/learning.functions";
 import { bnClass, gradesText } from "../lib/curriculum/registry";
@@ -112,7 +113,7 @@ function Learn() {
                             <li key={s.id}>
                               <Link to="/subjects/$subjectId" params={{ subjectId: s.id }} search={{ medium }} className="group grid items-center gap-x-6 gap-y-2 px-5 py-4 hover:bg-lilac md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_11rem_1rem]" data-testid="library-subject">
                                 <span className="flex min-w-0 items-center gap-3">
-                                  <SubjectDot hue={s.hue} size={10} />
+                                  <SubjectPic id={s.id} size={40} />
                                   <span className="min-w-0">
                                     <span className="block font-display text-[16px] font-bold leading-snug text-ink">{t(s.label)}</span>
                                     <span className="block truncate text-[13px] text-ink-low">{t({ en: s.label.bn, bn: s.label.en })}</span>

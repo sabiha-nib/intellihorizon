@@ -1,9 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { SubjectPic } from "../components/universe/ModulePics";
 
 import { call } from "../components/auth/messages";
 import { Frame } from "../components/universe/Shell";
-import { SubjectDot } from "../components/universe/icons";
 import { bnDigits } from "../components/universe/learning";
 import {
   Badge,
@@ -107,7 +107,7 @@ function Mastery() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-mid">
-                          {s && <SubjectDot hue={s.hue} size={8} />}
+                          {s && <SubjectPic id={s.id} size={24} />}
                           {s ? t(s.label) : ""}
                         </p>
                         <Link

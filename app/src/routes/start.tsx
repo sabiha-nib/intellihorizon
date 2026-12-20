@@ -1,8 +1,8 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { SubjectPic } from "../components/universe/ModulePics";
 
 import { Frame } from "../components/universe/Shell";
-import { SubjectDot } from "../components/universe/icons";
 import { Button } from "../components/universe/ui";
 import { curriculumMatrix, setCurriculum } from "../lib/api/learning.functions";
 import { SUBJECTS } from "../lib/curriculum/registry";
@@ -102,7 +102,7 @@ function Start() {
                 {SUBJECTS.map((s) => (
                   <button key={s.id} type="button" role="radio" aria-checked={subject === s.id} onClick={() => setSubject(s.id)}
                     className={`flex items-center gap-3 rounded-[14px] border px-3 py-2.5 text-left ${subject === s.id ? "border-brand bg-brand-soft" : "border-line bg-sheet hover:border-line-strong"}`}>
-                    <SubjectDot hue={s.hue} />
+                    <SubjectPic id={s.id} size={28} />
                     <span className="font-semibold">{t(s.label)}</span>
                   </button>
                 ))}

@@ -1,9 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { SubjectPic } from "../components/universe/ModulePics";
 
 import { call } from "../components/auth/messages";
 import { Frame } from "../components/universe/Shell";
-import { Icon, SubjectDot } from "../components/universe/icons";
+import { Icon } from "../components/universe/icons";
 import { bnDigits } from "../components/universe/learning";
 import { Badge, LinkButton, Loading, PageTitle, Panel } from "../components/universe/ui";
 import type { L } from "../content/types";
@@ -110,7 +111,7 @@ function KnowledgeMap() {
                   }}
                   className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-3.5 py-2 text-[15px] font-semibold ${subject === s.id ? "border-brand bg-brand-soft text-brand-deep" : "border-line bg-sheet text-ink-mid"}`}
                 >
-                  <SubjectDot hue={s.hue} />
+                  <SubjectPic id={s.id} size={30} />
                   {t(s.short)}
                 </button>
               ))}

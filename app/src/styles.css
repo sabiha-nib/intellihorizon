@@ -1143,3 +1143,114 @@ html[data-motion="reduce"] .ih-app .ih-hero-pic > .ih-pic, html[data-motion="red
 html[data-motion="reduce"] .ih-app a:hover .ih-pic, html[data-motion="reduce"] .ih-app button:hover .ih-pic { transform: none; }
 .ih-app .ih-ring-track { stroke: #e8f0e9; }
 html[data-appearance="dark"] .ih-app .ih-ring-track { stroke: rgba(156, 184, 160, 0.22); }
+
+/* ═════ Bloom surfaces (Dec 2026): the rest of the interface in the pictures' style — soft glossy surfaces, candy
+   buttons with a pressable edge, pink-to-sage progress, and pink pills for what is chosen. ═════ */
+
+/* Cards: rounder, with a soft pink-tinted depth and a faint sheen across the top. */
+html[data-appearance="light"] .ih-app :is(section, article, div, a, button, li, aside).bg-sheet.border {
+  border-color: #eef0f3;
+  background-image: linear-gradient(180deg, rgba(251, 233, 242, 0.45) 0%, rgba(255, 255, 255, 0) 70px);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(25, 29, 35, 0.04), 0 14px 30px -22px rgba(176, 48, 111, 0.45);
+}
+html[data-appearance="dark"] .ih-app :is(section, article, div, a, button, li, aside).bg-sheet.border {
+  background-image: linear-gradient(180deg, rgba(244, 114, 182, 0.06) 0%, rgba(244, 114, 182, 0) 70px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px -22px rgba(25, 29, 35, 0.9);
+}
+.ih-app :is(section, article, div, a, button, li, aside).bg-sheet.border:is(.rounded-\[16px\], .rounded-2xl, .rounded-\[18px\]) { border-radius: 20px; }
+.ih-app :is(a, button).bg-sheet.border:not(:disabled) { transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 220ms, border-color 160ms; }
+html[data-appearance="light"] .ih-app :is(a, button).bg-sheet.border:not(:disabled):hover {
+  transform: translateY(-2px); border-color: #fbcfe8;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(25, 29, 35, 0.04), 0 18px 34px -20px rgba(176, 48, 111, 0.55);
+}
+html[data-appearance="dark"] .ih-app :is(a, button).bg-sheet.border:not(:disabled):hover { transform: translateY(-2px); border-color: rgba(244, 114, 182, 0.40); }
+
+/* Choosable cards (modes, options): the chosen one glows pink. */
+html[data-appearance="light"] .ih-app :is(button, a, label)[aria-checked="true"].border, html[data-appearance="light"] .ih-app :is(button, a, label)[aria-pressed="true"].border.rounded-\[16px\] {
+  border-color: #f472b6; background-image: linear-gradient(160deg, #fbe9f2 0%, #ffffff 60%, #e8f0e9 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 3px rgba(244, 114, 182, 0.16), 0 16px 30px -20px rgba(176, 48, 111, 0.55);
+}
+html[data-appearance="dark"] .ih-app :is(button, a, label)[aria-checked="true"].border { border-color: #f472b6; background-image: linear-gradient(160deg, rgba(244, 114, 182, 0.16), rgba(156, 184, 160, 0.08)); }
+
+/* Primary buttons: a glossy pink candy with a pressable edge. */
+.ih-app :is(a, button).bg-brand, .ih-app .ih-cta {
+  background-image: linear-gradient(180deg, rgba(249, 168, 212, 0.38) 0%, rgba(249, 168, 212, 0) 48%), linear-gradient(180deg, #b0306f 0%, #8f2459 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 rgba(143, 36, 89, 0.55), 0 10px 20px -10px rgba(176, 48, 111, 0.70);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+.ih-app :is(a, button).bg-brand:not(:disabled):hover, .ih-app .ih-cta:not(:disabled):hover { filter: brightness(1.07); transform: translateY(-1px); }
+.ih-app :is(a, button).bg-brand:not(:disabled):active, .ih-app .ih-cta:not(:disabled):active {
+  transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 0 rgba(143, 36, 89, 0.55), 0 4px 10px -6px rgba(176, 48, 111, 0.6);
+}
+html[data-appearance="dark"] .ih-app :is(a, button).bg-brand, html[data-appearance="dark"] .ih-app .ih-cta {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(180deg, #fbcfe8 0%, #f9a8d4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 rgba(176, 48, 111, 0.55), 0 10px 20px -10px rgba(244, 114, 182, 0.5);
+}
+
+/* Secondary buttons (outlined, with a fixed height): white pills with a sage edge. */
+html[data-appearance="light"] .ih-app :is(a, button).border:is([class*="h-9 "], [class*="h-10 "], [class*="h-11 "], [class*="h-12 "]):not(.bg-brand), html[data-appearance="light"] .ih-app .ih-btn-quiet {
+  border-color: #cddfd0; background-color: #ffffff; box-shadow: 0 2px 0 #cddfd0;
+}
+html[data-appearance="light"] .ih-app :is(a, button).border:is([class*="h-9 "], [class*="h-10 "], [class*="h-11 "], [class*="h-12 "]):not(.bg-brand):not(:disabled):hover, html[data-appearance="light"] .ih-app .ih-btn-quiet:hover {
+  background-color: #e8f0e9; border-color: #9cb8a0; color: #3f5e47;
+}
+html[data-appearance="light"] .ih-app :is(a, button).border:is([class*="h-9 "], [class*="h-10 "], [class*="h-11 "], [class*="h-12 "]):not(.bg-brand):not(:disabled):active { transform: translateY(2px); box-shadow: 0 0 0 #cddfd0; }
+
+/* Progress: a soft sage track that fills pink to sage. */
+html[data-appearance="light"] .ih-app { --ih-track: #e8f0e9; }
+html[data-appearance="dark"] .ih-app { --ih-track: rgba(156, 184, 160, 0.18); }
+.ih-app .ih-track > span[class*="bg-"], .ih-app .ih-track > div[class*="bg-"], .ih-app .ih-track > i {
+  background-image: linear-gradient(90deg, #f472b6 0%, #9cb8a0 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.ih-app progress { accent-color: #f472b6; }
+
+/* Chips and segmented tabs: the chosen one is a pink pill. */
+html[data-appearance="light"] .ih-app .ih-pick { border-color: #e6e8ec; box-shadow: 0 1px 0 #eef0f3; }
+html[data-appearance="light"] .ih-app .ih-pick:hover { border-color: #9cb8a0; background: #e8f0e9; color: #3f5e47; }
+html[data-appearance="light"] .ih-app .ih-pick[aria-checked="true"], html[data-appearance="light"] .ih-app .ih-pick[aria-pressed="true"], html[data-appearance="light"] .ih-app .ih-pick[aria-current="page"] {
+  background: linear-gradient(180deg, #fbe9f2 0%, #fbcfe8 100%); border-color: #f472b6; color: #8f2459; box-shadow: 0 2px 0 rgba(244, 114, 182, 0.35);
+}
+html[data-appearance="light"] .ih-app .ih-tabs { background: #e8f0e9; }
+html[data-appearance="light"] .ih-app .ih-tabs > :is(a, button) { color: #3f5e47; }
+html[data-appearance="light"] .ih-app .ih-tabs > :is([aria-current="page"], [aria-selected="true"]) { background: #ffffff; color: #b0306f; box-shadow: 0 2px 0 rgba(176, 48, 111, 0.18), 0 6px 14px -8px rgba(176, 48, 111, 0.5); }
+
+/* Inputs: rounded, with a pink glow when focused. */
+.ih-app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):focus-visible { box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.18); }
+html[data-appearance="light"] .ih-app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):focus { border-color: #f472b6; }
+
+/* Answer choices in the quiz player: chunky tiles with an edge that presses down. */
+html[data-appearance="light"] .ih-app .ih-choice { box-shadow: 0 3px 0 #e6e8ec; border-radius: 16px; }
+html[data-appearance="light"] .ih-app .ih-choice:not(:disabled):hover { border-color: #f472b6; box-shadow: 0 3px 0 #fbcfe8; }
+html[data-appearance="light"] .ih-app .ih-choice:is([aria-checked="true"], [aria-pressed="true"]) { border-color: #f472b6; background: linear-gradient(180deg, #fbe9f2, #ffffff); box-shadow: 0 3px 0 #f472b6; }
+.ih-app .ih-choice:not(:disabled):active { transform: translateY(2px); }
+
+/* Top bar: frosted glass over the colourful wash. */
+html[data-appearance="light"] .ih-app .ih-topbar { background: rgba(255, 255, 255, 0.72); backdrop-filter: saturate(1.4) blur(14px); border-bottom-color: rgba(251, 207, 232, 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-app :is(a, button).bg-sheet.border, .ih-app :is(a, button).bg-brand, .ih-app .ih-cta, .ih-app .ih-choice { transition: none; }
+  .ih-app :is(a, button).bg-sheet.border:hover, .ih-app :is(a, button).bg-brand:hover, .ih-app .ih-cta:hover, .ih-app .ih-choice:active { transform: none !important; }
+}
+html[data-motion="reduce"] .ih-app :is(a, button).bg-sheet.border:hover, html[data-motion="reduce"] .ih-app :is(a, button).bg-brand:hover { transform: none !important; }
+
+/* Home: panels, the continue card and quick tiles share the glossy card surface; quick tiles lift on hover. */
+html[data-appearance="light"] .ih-app :is(.ih-panel, .ih-app-hero, .ih-qt) {
+  border: 1px solid #eef0f3; background-color: #ffffff;
+  background-image: linear-gradient(180deg, rgba(251, 233, 242, 0.45) 0%, rgba(255, 255, 255, 0) 70px);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(25, 29, 35, 0.04), 0 14px 30px -22px rgba(176, 48, 111, 0.45);
+}
+html[data-appearance="light"] .ih-app .ih-app-hero { background-image: linear-gradient(135deg, #fbe9f2 0%, #ffffff 45%, #e8f0e9 100%); }
+html[data-appearance="dark"] .ih-app :is(.ih-panel, .ih-app-hero, .ih-qt) {
+  background-image: linear-gradient(180deg, rgba(244, 114, 182, 0.06) 0%, rgba(244, 114, 182, 0) 70px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px -22px rgba(25, 29, 35, 0.9);
+}
+.ih-app .ih-panel { border-radius: 20px; }
+.ih-app a.ih-qt { border-radius: 20px; transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 220ms, border-color 160ms; }
+html[data-appearance="light"] .ih-app a.ih-qt:hover { transform: translateY(-3px); background-color: #ffffff; border-color: #fbcfe8;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(25, 29, 35, 0.04), 0 20px 34px -20px rgba(176, 48, 111, 0.6); }
+html[data-appearance="dark"] .ih-app a.ih-qt:hover { transform: translateY(-3px); }
+.ih-app a.ih-qt:hover .ih-pic { transform: translateY(-2px) rotate(-6deg) scale(1.1); }
+.ih-app .ih-hero-float { position: absolute; top: 22px; right: 22px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ih-app a.ih-qt, .ih-app a.ih-qt:hover, .ih-app a.ih-qt:hover .ih-pic { transition: none; transform: none; } }
+html[data-motion="reduce"] .ih-app a.ih-qt:hover, html[data-motion="reduce"] .ih-app a.ih-qt:hover .ih-pic { transform: none; }
+.ih-app .ih-qbar > i { background-image: linear-gradient(90deg, #f472b6 0%, #b0306f 60%, #9cb8a0 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
