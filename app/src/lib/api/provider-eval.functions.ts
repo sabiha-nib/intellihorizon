@@ -9,7 +9,7 @@ import { sameOrigin } from "../auth/session.server";
 import { bindings } from "../bindings.server";
 import { requireAdmin } from "../curriculum/admin.server";
 import { retrieve } from "../curriculum/retrieval.server";
-import { explain } from "../ai/explain.server";
+import { explain, explainGeneral } from "../ai/explain.server";
 import { callsToday } from "../ai/orchestrator.server";
 import { EVAL_CASES, THRESHOLDS, autoChecks, envForConfig, evalConfigs, isRealRun, needsHuman, passed } from "../ai/eval-cases";
 import { PROVIDER_IDS, callProvider, configuredProviders, providerStatus } from "../ai/providers";
@@ -78,11 +78,14 @@ export const runProviderEvalJob = createServerFn({ method: "POST" })
     if (dup) return fail("already_run");
 
     // Same evidence for every provider: the checked Class 7 Bangla Version Mathematics passages for the case's terms.
-    const r = await retrieve(g.DB, { grade: 7, medium: "bangla", subjectKey: "mathematics", textbookId: null, chapterId: null }, c.search);
+    const r = c.general ? { excerpts: [] as Awaited<ReturnType<typeof retrieve>>["excerpts"] } : await retrieve(g.DB, { grade: 7, medium: "bangla", subjectKey: "mathematics", textbookId: null, chapterId: null }, c.search);
     const t0 = now();
     const started = Date.now();
     let ai: Awaited<ReturnType<typeof explain>>;
-    if (!r.excerpts.length) ai = { status: "insufficient", blocks: [], quotes: [] };
+    if (c.general) {
+      const learner = await learnerContext(g.DB, g.admin.id, { chapterId: null, grade: 7, medium: "bangla", lang: c.lang === "en" ? "en" : "bn" });
+      ai = await explainGeneral(g.DB, envForConfig(g.env, cfg), { userId: g.admin.id, question: c.question, persona: c.persona, lang: c.lang, learner, style: null, socratic: false, subjectKey: null, previous: c.previous ?? null });
+    } else if (!r.excerpts.length) ai = { status: "insufficient", blocks: [], quotes: [] };
     else {
       const learner = await learnerContext(g.DB, g.admin.id, { chapterId: r.excerpts[0].source.chapter?.id ?? null, grade: 7, medium: "bangla", lang: c.lang === "en" ? "en" : "bn" });
       ai = await explain(g.DB, envForConfig(g.env, cfg), {
@@ -91,9 +94,9 @@ export const runProviderEvalJob = createServerFn({ method: "POST" })
       });
     }
     const ms = Date.now() - started;
-    const usage = await g.DB.prepare("SELECT COUNT(*) AS calls, SUM(cost_usd) AS cost, SUM(input_tokens) AS tin, SUM(output_tokens) AS tout FROM ai_requests WHERE user_id = ? AND created_at >= ? AND purpose = 'explain'")
+    const usage = await g.DB.prepare("SELECT COUNT(*) AS calls, SUM(cost_usd) AS cost, SUM(input_tokens) AS tin, SUM(output_tokens) AS tout FROM ai_requests WHERE user_id = ? AND created_at >= ? AND purpose IN ('explain', 'explain_general')")
       .bind(g.admin.id, t0).first<{ calls: number; cost: number | null; tin: number | null; tout: number | null }>();
-    const checks = r.excerpts.length ? autoChecks(c, ai) : [{ name: "evidence found for the case", ok: false, detail: "no checked passage matched; import or publish the Class 7 Mathematics passages" }];
+    const checks = c.general || r.excerpts.length ? autoChecks(c, ai) : [{ name: "evidence found for the case", ok: false, detail: "no checked passage matched; import or publish the Class 7 Mathematics passages" }];
     const id = crypto.randomUUID();
     await g.DB.prepare(
       `INSERT INTO ai_eval_results (id, run_id, config, case_id, status, provider, model, latency_ms, calls, cost_usd, input_tokens, output_tokens, checks, passed, needs_human, answer, orchestration, created_at)

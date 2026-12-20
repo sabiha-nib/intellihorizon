@@ -55,7 +55,7 @@ export function detectSituation(question: string, previous?: { question: string 
   const numbers = (raw.match(/[0-9০-৯]+(?:[.,][0-9০-৯]+)?/g) ?? []).length;
   const units = /\b(m\/s|km|kg|ms|n|j|w|hz|pa|°c|cm|mm|g|s)\b|মিটার|সেকেন্ড|কেজি|নিউটন|জুল|ওয়াট|বেগ|ত্বরণ|বল|ভর|তাপমাত্রা|velocity|acceleration|force|mass|current|resistance|ভোল্ট|অ্যাম্পিয়ার|মোল|ঘনত্ব/;
   if (numbers >= 2 && units.test(q)) return "numerical";
-  if (/[=+\-×÷^√]|\\frac|x\s*\^|\bsolve\b|সমাধান কর|মান কত|নির্ণয় কর|প্রমাণ কর|সরল কর|উৎপাদকে বিশ্লেষণ|prove|simplify|factori[sz]e|find the value|koto\b/.test(q) && (numbers >= 1 || /[a-z]\s*[=+^]/.test(q))) return "math";
+  if (/[=+\-×÷^√]|\\frac|x\s*\^|\bsolve\b|সমাধান কর|মান কত|নির্ণয় কর|প্রমাণ কর|সরল কর|উৎপাদকে বিশ্লেষণ|প্রকাশ কর|বের কর|হিসাব কর|[0-9০-৯]\s*:\s*[0-9০-৯]|prove|simplify|factori[sz]e|find the value|koto\b/.test(q) && (numbers >= 1 || /[a-z]\s*[=+^]/.test(q))) return "math";
   return "concept";
 }
 

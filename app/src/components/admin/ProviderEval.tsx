@@ -132,7 +132,7 @@ function RunReport({ res, cfgLabel, caseLabel, onRated }: { res: Results; cfgLab
 function ResultCard({ r, title, onRated }: { r: Row; title: string; onRated: () => void }) {
   const [v, setV] = useState({ correct: r.human_correct ?? 0, fluency: r.human_fluency ?? 0, pedagogy: r.human_pedagogy ?? 0, note: r.human_note ?? "" });
   const [saved, setSaved] = useState(false);
-  const blocks = (r.answer?.blocks ?? []) as { role: string; text: string; basis: string }[];
+  const blocks = (r.answer?.blocks ?? []) as { role: string; text: string; basis: string; title?: string }[];
   const ready = v.correct > 0 && v.fluency > 0 && v.pedagogy > 0;
   return (
     <li className="rounded-[14px] border border-line bg-sheet p-4 text-sm" data-result={`${r.config}:${r.case_id}`}>
@@ -143,7 +143,7 @@ function ResultCard({ r, title, onRated }: { r: Row; title: string; onRated: () 
       </ul>
       {blocks.length ? (
         <div className="mt-2 space-y-1 rounded-[10px] border border-line/60 p-3">
-          {blocks.map((b, i) => <p key={i}><span className="text-xs font-semibold text-ink-low">{b.role} · {b.basis}</span><br /><span>{b.text}</span></p>)}
+          {blocks.map((b, i) => <p key={i}><span className="text-xs font-semibold text-ink-low">{b.role} · {b.basis}</span><br />{b.title && <><strong>{b.title}</strong><br /></>}<span className="whitespace-pre-line">{b.text}</span></p>)}
         </div>
       ) : <p className="mt-2 text-ink-mid">No explanation shown (status {r.status}).</p>}
       <fieldset className="mt-3 flex flex-wrap items-end gap-3">

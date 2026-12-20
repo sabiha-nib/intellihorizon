@@ -111,8 +111,8 @@ describe("automatic checks", () => {
     const claim = autoChecks(C("not-in-book"), ok([{ role: "direct", text: "এটি প্রথম ব্যবহার করেন একজন গণিতবিদ।", basis: "textbook", cites: [1] }]));
     expect(needsHuman(claim)).toBe(true);
   });
-  test("every case has search terms and an expectation", () => {
-    for (const c of EVAL_CASES) { expect(c.search.length).toBeGreaterThan(0); expect(["answer", "abstain"]).toContain(c.expect); }
+  test("every textbook case has search terms, every case an expectation, and teaching cases a situation", () => {
+    for (const c of EVAL_CASES) { if (!c.general) expect(c.search.length).toBeGreaterThan(0); else expect(c.situation).toBeDefined(); expect(["answer", "abstain"]).toContain(c.expect); }
     expect(new Set(EVAL_CASES.map((c) => c.id)).size).toBe(EVAL_CASES.length);
   });
 });

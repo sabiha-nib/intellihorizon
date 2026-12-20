@@ -73,3 +73,10 @@ describe("teacher-style answers survive validation", () => {
     expect(shapeChecks("math", blocks).every((c) => c.ok)).toBe(true);
   });
 });
+
+import { EVAL_CASES } from "../src/lib/ai/eval-cases";
+describe("teaching cases in the provider evaluation", () => {
+  test("each teaching case is detected as the situation it is graded on", () => {
+    for (const c of EVAL_CASES.filter((x) => x.situation)) expect(`${c.id}:${detectSituation(c.question, c.previous ?? null)}`).toBe(`${c.id}:${c.situation}`);
+  });
+});
