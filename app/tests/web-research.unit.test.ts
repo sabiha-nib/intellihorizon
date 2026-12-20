@@ -34,3 +34,34 @@ describe("web research", () => {
     expect(await webResearch(env, { question: "q", grade: 7, lang: "en", deadlineAt: Date.now() + 5000 }, reply({}))).toBeNull();
   });
 });
+
+import { researchModel } from "../src/lib/ai/web-research.server";
+import { failingLately, rankByHealth } from "../src/lib/ai/health";
+
+describe("routing around a slow model", () => {
+  test("web research uses a lite Gemini model unless one is named", () => {
+    expect(researchModel({}, "gemini-3.6-flash", ["gemini-3.5-flash-lite", "gemini-3.8-flash"])).toBe("gemini-3.5-flash-lite");
+    expect(researchModel({}, "gemini-3.6-flash", [])).toBe("gemini-3.6-flash");
+    expect(researchModel({ TUTOR_WEB_RESEARCH_MODEL: "gemini-x" }, "gemini-3.6-flash", ["a-lite"])).toBe("gemini-x");
+  });
+
+  test("a model that hung on its last two calls, an hour apart, is tried after the others", () => {
+    const now = Date.parse("2026-12-20T12:00:00Z");
+    const at = (min: number) => new Date(now - min * 60_000).toISOString();
+    const rows = [
+      { provider: "gemini", model: "main", status: "timeout", latency_ms: 12000, created_at: at(50) },
+      { provider: "gemini", model: "main", status: "timeout", latency_ms: 12000, created_at: at(120) },
+      { provider: "gemini", model: "lite", status: "ok", latency_ms: 2500, created_at: at(50) },
+    ];
+    expect(failingLately(rows, "gemini", "main", now)).toBe(true);
+    expect(failingLately(rows, "gemini", "lite", now)).toBe(false);
+    const tries = [{ id: "gemini", model: "main" }, { id: "gemini", model: "lite" }];
+    expect(rankByHealth(tries, rows, now).map((t) => t.model)).toEqual(["lite", "main"]);
+    // One success puts it back in front.
+    const healed = [{ provider: "gemini", model: "main", status: "ok", latency_ms: 9000, created_at: at(10) }, ...rows];
+    expect(rankByHealth(tries, healed, now).map((t) => t.model)).toEqual(["main", "lite"]);
+    // Failures older than six hours are forgotten.
+    const old = rows.map((r) => ({ ...r, created_at: new Date(Date.parse(r.created_at) - 7 * 3600_000).toISOString() }));
+    expect(failingLately(old, "gemini", "main", now)).toBe(false);
+  });
+});

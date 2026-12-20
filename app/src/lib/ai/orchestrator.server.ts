@@ -7,7 +7,7 @@
 // Cost and abuse controls live here: per-student and judge-demo daily limits, optional daily/monthly spending caps,
 // a short-lived cache of validated answers, retries within limits, and per-call metadata logging (never the prompt,
 // the answer text or a key).
-import { RATE_LIMIT_COOLDOWN_MS, WINDOW_MS, rankByHealth, type CallRow } from "./health";
+import { MEMORY_MS, RATE_LIMIT_COOLDOWN_MS, rankByHealth, type CallRow } from "./health";
 import type { D1Database } from "@cloudflare/workers-types";
 
 import { type Route, type Task, classifyTask, route as pickRoute, routingPolicy } from "./crosscheck";
@@ -184,7 +184,7 @@ export async function consult(ctx: OrchestratorCtx, group: string, r: Route, id:
 /** This app's AI calls in the last 30 minutes (all users): the evidence for provider health. */
 export async function recentCalls(DB: D1Database): Promise<CallRow[]> {
   try {
-    return (await DB.prepare("SELECT provider, model, status, latency_ms, created_at FROM ai_requests WHERE created_at >= ? ORDER BY id DESC LIMIT 300").bind(new Date(Date.now() - WINDOW_MS).toISOString()).all<CallRow>()).results ?? [];
+    return (await DB.prepare("SELECT provider, model, status, latency_ms, created_at FROM ai_requests WHERE created_at >= ? ORDER BY id DESC LIMIT 500").bind(new Date(Date.now() - MEMORY_MS).toISOString()).all<CallRow>()).results ?? [];
   } catch {
     return [];
   }

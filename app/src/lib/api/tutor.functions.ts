@@ -202,6 +202,11 @@ export const ask = createServerFn({ method: "POST" })
     const teachMode = teachingMode(data.persona, data.style);
     const explainLang = explanationLanguage(question, data.langMode as "auto", teachMode.lang);
     base.language = { question: langInfo.primary, mixed: langInfo.mixed, explanation: explainLang };
+    // Web research starts now, alongside the textbook search, so it adds no waiting of its own.
+    const aiEnv = bindings() as unknown as Record<string, string | undefined>;
+    const researchP = webResearchEnabled(aiEnv) && !isArithmetic(question) && !looksLikeWorking(question)
+      ? webResearch(aiEnv, { question, grade: student.grade ?? 7, lang: explainLang, deadlineAt }).catch(() => null)
+      : Promise.resolve(null);
     // A follow-up with few words of its own ("why?", "explain more simply") continues the previous topic.
     let followUp = false;
     // So does a short question that points back ("why does it need sunlight?", "eta keno hoy?", "এটা কেন হয়?").
@@ -407,10 +412,9 @@ export const ask = createServerFn({ method: "POST" })
       // the student still gets the retrieved passages; nothing is generated without sources.
       let ai: TutorPayload["ai"];
       if (found && status !== "ambiguous") {
-        const env = bindings() as unknown as Record<string, string | undefined>;
         const [learner, research] = await Promise.all([
           learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" }),
-          webResearchEnabled(env) ? webResearch(env, { question: understood?.english || question, grade: student.grade ?? 7, lang: explainLang, deadlineAt }).catch(() => null) : Promise.resolve(null),
+          researchP,
         ]);
         const pa = prev?.payload?.ai;
         const previous = prev ? { question: prev.question, tutorSaid: pa?.blocks.find((b) => b.role === "direct")?.text ?? null, tutorAsked: pa?.blocks.find((b) => b.role === "check")?.text ?? null } : null;
@@ -427,10 +431,9 @@ export const ask = createServerFn({ method: "POST" })
       } else if ((status === "not_found" || status === "no_books") && (!understood || understood.academic)) {
         // Case C: nothing in the books (or no books for this class/version yet), but an academic question: teach it from
         // general knowledge, clearly labelled, never presented as textbook content. Retrieval is evidence, not a gate.
-        const env = bindings() as unknown as Record<string, string | undefined>;
         const [learner, research] = await Promise.all([
           learnerContext(g.DB, g.me.id, { chapterId, grade: student.grade, medium: student.medium, lang: explainLang === "en" ? "en" : "bn" }),
-          webResearchEnabled(env) ? webResearch(env, { question: understood?.english || question, grade: student.grade ?? 7, lang: explainLang, deadlineAt }).catch(() => null) : Promise.resolve(null),
+          researchP,
         ]);
         const pa = prev?.payload?.ai;
         const previous = prev ? { question: prev.question, tutorSaid: pa?.blocks.find((b) => b.role === "direct")?.text ?? null, tutorAsked: pa?.blocks.find((b) => b.role === "check")?.text ?? null } : null;

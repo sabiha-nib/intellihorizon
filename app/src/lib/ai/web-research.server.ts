@@ -17,13 +17,24 @@ export function webResearchEnabled(env: Env): boolean {
   return (env.GEMINI_TIER ?? "free").trim().toLowerCase() === "free";
 }
 
+/**
+ * The model for the search: TUTOR_WEB_RESEARCH_MODEL if set, else a "lite" model from the Gemini list (fast, and the
+ * search does the work), else the main Gemini model. A heavy thinking model often needs longer than the time there is.
+ */
+export function researchModel(env: Env, main: string, fallbacks: string[]): string {
+  const set = (env.TUTOR_WEB_RESEARCH_MODEL ?? "").trim();
+  if (set) return set;
+  return [main, ...fallbacks].find((m) => /lite/i.test(m)) ?? main;
+}
+
 /** Asks Gemini, with Google Search, for brief school-level notes on the question. Null when off, slow or failed. */
 export async function webResearch(env: Env, input: { question: string; grade: number; lang: "en" | "bn" | "mixed"; deadlineAt?: number }, fetcher: typeof fetch = fetch): Promise<WebResearch | null> {
   if (!webResearchEnabled(env)) return null;
-  const c = configuredProviders(env).find((p) => p.id === "gemini");
-  if (!c) return null;
-  const left = input.deadlineAt ? input.deadlineAt - Date.now() - 12_000 : 10_000;
-  const budget = Math.min(10_000, left);
+  const g = configuredProviders(env).find((p) => p.id === "gemini");
+  if (!g) return null;
+  const c = { ...g, model: researchModel(env, g.model, g.fallbackModels ?? []) };
+  const left = input.deadlineAt ? input.deadlineAt - Date.now() - 20_000 : 9_000;
+  const budget = Math.min(9_000, left);
   if (budget < 2500) return null;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), budget);
