@@ -3,8 +3,9 @@
 
 /** What a block of the explanation rests on. "unverified" is assigned by validation, never accepted from the model. */
 export type Basis = "textbook" | "derived" | "general" | "practice" | "unverified";
-export type BlockRole = "direct" | "explanation" | "step" | "example" | "connection" | "check";
-export type AiBlock = { role: BlockRole; text: string; basis: Basis; cites: number[] };
+export type BlockRole = "direct" | "explanation" | "step" | "example" | "connection" | "check" | "part";
+/** `title` is a short heading the teaching format asks for ("প্রদত্ত:", "ধাপ ১: …", "ক. <question>"). */
+export type AiBlock = { role: BlockRole; text: string; basis: Basis; cites: number[]; title?: string };
 export type AiQuote = { passageId: number; text: string };
 
 /**
@@ -28,6 +29,8 @@ export type AiExplanation = {
   quotes: AiQuote[];
   /** True when no textbook passage covered the question and this is a general-knowledge explanation. */
   general?: boolean;
+  /** The teaching situation the answer was shaped for (absent on older messages). */
+  situation?: string;
   /** Study aids that passed validation (absent on older messages). */
   aids?: AiAid[];
   /** What validation removed or relabelled, so the record shows how much the model was corrected. */
@@ -48,7 +51,10 @@ export type OrchestrationInfo = {
 /** A retrieved, student-visible source the model was allowed to use. */
 export type GroundSource = { id: number; text: string; printedPage: number | null };
 
-const ROLES: BlockRole[] = ["direct", "explanation", "step", "example", "connection", "check"];
+const ROLES: BlockRole[] = ["direct", "explanation", "step", "example", "connection", "check", "part"];
+const SOURCE_IDS = /\s*[([]?\s*(?:source|sources|উৎস|passage)\s*(?:id\s*)?[#:]?\s*[0-9০-৯]{3,}\s*[)\]]?/gi;
+/** A block heading: one line, no internal ids, at most 300 characters. */
+const cleanTitle = (v: unknown) => (typeof v === "string" ? v.normalize("NFC").replace(SOURCE_IDS, "").replace(/\s+/g, " ").trim().slice(0, 300) : "");
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 const ascii = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
 export const norm = (s: string) => s.normalize("NFC").replace(/[‌‍]/g, "").replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
@@ -125,8 +131,9 @@ export function validateExplanation(raw: Record<string, unknown> | null, sources
     const o = b as Record<string, unknown>;
     const role = ROLES.includes(o.role as BlockRole) ? (o.role as BlockRole) : null;
     // Internal passage ids never reach the student ("(source 3065)", "উৎস ৩০৬৫").
-    let text = typeof o.text === "string" ? o.text.normalize("NFC").replace(/\s*[([]?\s*(?:source|sources|উৎস|passage)\s*(?:id\s*)?[#:]?\s*[0-9০-৯]{3,}\s*[)\]]?/gi, "").trim().slice(0, 1500) : "";
+    let text = typeof o.text === "string" ? o.text.normalize("NFC").replace(/\s*[([]?\s*(?:source|sources|উৎস|passage)\s*(?:id\s*)?[#:]?\s*[0-9০-৯]{3,}\s*[)\]]?/gi, "").trim().slice(0, 3000) : "";
     if (!role || !text) continue;
+    const title = cleanTitle(o.title);
     const given = Array.isArray(o.cites) ? o.cites.map((c) => Number(c)).filter((n) => Number.isInteger(n)) : [];
     const cites = [...new Set(given.filter((c) => byId.has(c)))];
     checks.droppedCites += new Set(given).size - cites.length;
@@ -141,7 +148,7 @@ export function validateExplanation(raw: Record<string, unknown> | null, sources
     // Page numbers may only be the printed pages of the sources this block cites.
     const allowed = new Set(cites.map((c) => byId.get(c)?.printedPage).filter((p): p is number => p !== null && p !== undefined));
     let badPage = false;
-    for (const m of text.matchAll(PAGE)) if (!allowed.has(Number(ascii(m[1])))) badPage = true;
+    for (const m of `${title} ${text}`.matchAll(PAGE)) if (!allowed.has(Number(ascii(m[1])))) badPage = true;
     if (badPage) checks.pageMentions++;
     if ((basis === "textbook" || basis === "derived") && (!cites.length || badPage)) basis = "unverified";
     else if (badPage) basis = "unverified";
@@ -152,7 +159,7 @@ export function validateExplanation(raw: Record<string, unknown> | null, sources
       else if (r !== null && basis === "derived" && r < SUPPORT_DERIVED) { basis = "unverified"; checks.weakSupport++; }
     }
     if (basis === "unverified") checks.unverifiedBlocks++;
-    blocks.push({ role, text, basis, cites: role === "check" ? [] : cites });
+    blocks.push({ role, text, basis, cites: role === "check" ? [] : cites, ...(title ? { title } : {}) });
   }
   const quotes: AiQuote[] = [];
   for (const q of Array.isArray(raw.quotes) ? raw.quotes.slice(0, 6) : []) {
@@ -274,13 +281,14 @@ export function validateGeneral(raw: Record<string, unknown> | null): AiExplanat
   for (const b of Array.isArray(raw.blocks) ? raw.blocks.slice(0, 14) : []) {
     const o = (b ?? {}) as Record<string, unknown>;
     const role = ROLES.includes(o.role as BlockRole) ? (o.role as BlockRole) : null;
-    const text = typeof o.text === "string" ? o.text.normalize("NFC").trim().slice(0, 1500).replace(/[“”«»]/g, '"') : "";
+    const text = typeof o.text === "string" ? o.text.normalize("NFC").trim().slice(0, 3000).replace(/[“”«»]/g, '"') : "";
+    const title = cleanTitle(o.title);
     if (!role || !text) continue;
     if (Array.isArray(o.cites) && o.cites.length) checks.droppedCites += o.cites.length;
-    if ([...text.matchAll(PAGE)].length) { checks.pageMentions++; continue; }
+    if ([...`${title} ${text}`.matchAll(PAGE)].length) { checks.pageMentions++; continue; }
     // A general answer may not claim the textbook says something.
     if (/(textbook|পাঠ্যবই|তোমার বই|your book)[^.।]{0,40}(says|states|বলা হয়েছে|লেখা আছে|অনুযায়ী)/i.test(text)) { checks.unverifiedBlocks++; continue; }
-    blocks.push({ role, text, basis: role === "check" ? "practice" : "general", cites: [] });
+    blocks.push({ role, text, basis: role === "check" ? "practice" : "general", cites: [], ...(title ? { title } : {}) });
   }
   if (Array.isArray(raw.quotes)) checks.droppedQuotes += raw.quotes.length;
   if (!blocks.some((b) => b.role === "direct")) return { ...reject, checks };

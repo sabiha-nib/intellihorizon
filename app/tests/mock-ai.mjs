@@ -64,6 +64,14 @@ function handle(req, res, raw) {
     if (sys.includes("do not contain a passage about this question")) {
       if (mode === "outage") return send(res, 503, { error: "down" });
       if (mode === "insufficient") return reply1({ declined: true, blocks: [] });
+      // Teacher formats: the situation guide in the instructions decides the shape (see src/lib/tutor/situation.ts).
+      if (sys.includes("SITUATION: সৃজনশীল")) return reply1({ blocks: [
+        { role: "direct", text: "MOCK-CQ: উদ্দীপকটি 'অতিথির স্মৃতি' গল্পের প্রাণীর প্রতি মমত্ববোধের দিকটি তুলে ধরে।" },
+        { role: "part", title: "ক. শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?", text: "শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ বায়ু পরিবর্তন।" },
+        { role: "part", title: "খ. অতিথি কিছুতে ভিতরে ঢোকার ভরসা পেল না কেন? ব্যাখ্যা করো।", text: "অচেনা পরিবেশে ভয় ও সংকোচ থেকে অতিথি ভিতরে ঢোকার ভরসা পেল না। লেখক তাকে ডাকলে কুকুরটি ভিতরে ঢুকতে সাহস পায় না। মূলত, অচেনা পরিবেশের ভয় ও সংকোচ থেকেই অতিথি ভিতরে ঢোকার সাহস পায় না।" },
+        { role: "part", title: "গ. উদ্দীপকে মহেশের প্রতি গফুরের আচরণে 'অতিথির স্মৃতি' গল্পের যে দিকটি প্রকাশ পেয়েছে তা ব্যাখ্যা করো।", text: "উদ্দীপকে মহেশের প্রতি গফুরের আচরণে অবলা প্রাণীর প্রতি অকৃত্রিম ভালোবাসার দিকটি প্রকাশ পেয়েছে। সে বিবেচনায় দিকটি একই।" },
+        { role: "part", title: "ঘ. 'উদ্দীপকের গফুরের সঙ্গে লেখকের চেতনাগত মিল থাকলেও প্রেক্ষাপট ভিন্ন।' — মন্তব্যটির যথার্থতা বিচার করো।", text: "প্রাণীর প্রতি মমতার দিক দিয়ে মিল থাকলেও প্রেক্ষাপট ভিন্ন।\n\nএদিক বিচারে চেতনাগত মিল স্পষ্ট। সেদিক বিবেচনায় প্রযোজ্য উক্তিটি যথার্থ।" },
+      ] });
       const pluto = text.toLowerCase().includes("pluto") || text.includes("প্লুটো");
       return reply1({ blocks: [
         { role: "direct", text: pluto ? "MOCK-GENERAL: প্লুটো এখনো সৌরজগতের সদস্য; ২০০৬ সাল থেকে একে বামন গ্রহ বলা হয়, কারণ এটি নিজের কক্ষপথের আশপাশ পরিষ্কার করতে পারেনি।" : "MOCK-GENERAL: A general explanation.", cites: [12345] },

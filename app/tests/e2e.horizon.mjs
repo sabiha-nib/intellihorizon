@@ -165,6 +165,25 @@ check("every student is on the class board without joining", mine.includes("Tanv
   await c2.close();
 }
 
+/* ── IntelliTutor: a creative question comes back in the board format (ক, খ, গ, ঘ, each with "উত্তর:") ── */
+{
+  await p.goto(`${BASE}/tutor`);
+  const box = p.getByPlaceholder(/Ask in Bangla/).first();
+  await box.waitFor({ timeout: 15000 });
+  await box.fill("এই সৃজনশীল প্রশ্নটির উত্তর দাও।\nউদ্দীপক: দরিদ্র বর্গাচাষি গফুরের অতি আদরের একমাত্র ষাঁড় মহেশ।\nক. শরৎচন্দ্র চট্টোপাধ্যায়ের দেওঘরে যাওয়ার কারণ কী?\nখ. অতিথি কিছুতে ভিতরে ঢোকার ভরসা পেল না কেন?\nগ. উদ্দীপকে মহেশের প্রতি গফুরের আচরণ ব্যাখ্যা করো।\nঘ. মন্তব্যটির যথার্থতা বিচার করো।");
+  await p.getByRole("button", { name: "Send" }).click();
+  const kind = p.getByTestId("tutor-situation").last();
+  await kind.waitFor({ timeout: 30000 }).catch(() => {});
+  check("tutor labels the answer as a creative question", (await kind.getAttribute("data-situation").catch(() => null)) === "creative");
+  const parts = p.locator("[data-role=part]");
+  const titles = await parts.evaluateAll((els) => els.map((e) => e.querySelector(".ih-blk-title")?.textContent?.trim() ?? ""));
+  check("four parts in order ক খ গ ঘ, each titled with its question", titles.length === 4 && titles.map((t) => t[0]).join("") === "কখগঘ" && titles.every((t) => /^[কখগঘ]\.\s/.test(t)), JSON.stringify(titles));
+  const uttor = await parts.evaluateAll((els) => els.every((e) => /উত্তর:|Answer:/.test(e.querySelector(".ih-blk-uttor")?.textContent ?? "")));
+  check("every part shows 'উত্তর:' before its answer", uttor);
+  await parts.first().scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${SHOTS}/tutor-creative.png`, fullPage: false });
+}
+
 /* ── History tabs ── */
 for (const [path, cur] of [["/quiz/mistake-book", 0], ["/saved", 1], ["/history", 2]]) {
   await p.goto(`${BASE}${path}`);

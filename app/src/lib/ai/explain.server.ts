@@ -13,6 +13,7 @@ import { type AiExplanation, type GroundSource, type OrchestrationInfo, parseJso
 import { type OrchestratorCtx, aiAvailable, allowance, cacheGet, cachePut, consult, generate, planRoute } from "./orchestrator.server";
 import { PROVIDER_LABEL, type ProviderId } from "./providers";
 import { localConfig, localUnderstand } from "./local.server";
+import { type SituationId, FORMAT_RULES, detectSituation, situationBudget, situationGuide } from "../tutor/situation";
 
 const PERSONA_GUIDE: Record<string, string> = {
   mentor: "The Mentor: warm and encouraging. Answer, explain the key words in plain language, give one example, then check understanding. If the passage has several key terms, add 3-5 flashcards for them.",
@@ -42,7 +43,7 @@ const SCHEMA = `Reply with ONE JSON object and nothing else:
 {
   "insufficient": false,
   "blocks": [
-    {"role": "direct", "text": "...", "basis": "textbook" | "derived" | "general", "cites": [<source id>, ...]},
+    {"role": "direct", "title": "optional short heading", "text": "...", "basis": "textbook" | "derived" | "general", "cites": [<source id>, ...]},
     {"role": "explanation", ...}, {"role": "step", ...}, {"role": "example", ...},
     {"role": "connection", "text": "how this links to the textbook", "basis": "textbook", "cites": [...]},
     {"role": "check", "text": "one short comprehension question", "basis": "general", "cites": []}
@@ -66,7 +67,7 @@ const langLine = (lang: "en" | "bn" | "mixed", grade: number) => ({
   mixed: "The student code-switches between Bangla and English. Explain mainly in Bangla, using the common English terms students use alongside the Bangla terms, naturally (no word-for-word translation). Keep every mathematical symbol and formula exactly as written.",
 })[lang];
 
-function systemPrompt(lang: "en" | "bn" | "mixed", persona: string, style: string | null, socratic: boolean, grade: number, aids: string[] = []) {
+function systemPrompt(lang: "en" | "bn" | "mixed", persona: string, style: string | null, socratic: boolean, grade: number, aids: string[] = [], situation: SituationId = "concept") {
   return [
     `You are IntelliHorizon's tutor for Bangladeshi Class ${grade} students (NCTB curriculum). Students may be children.`,
     "Use ONLY the numbered textbook sources given by the user for facts about the curriculum. Do not use outside facts as textbook facts.",
@@ -87,6 +88,8 @@ function systemPrompt(lang: "en" | "bn" | "mixed", persona: string, style: strin
     REASONS,
     style ? `For this answer: ${style}` : "",
     aids.length ? `The student asked for: ${aids.join(", ")}. Include ${aids.length > 1 ? "these aids" : "this aid"} in "aids" if the sources support it${aids.includes("chart") ? "; for a chart, use only numbers printed in the sources, and if there are none, say so in the answer instead of drawing one" : ""}.` : "",
+    FORMAT_RULES,
+    situationGuide(situation),
     socratic ? "Socratic turn: if the student is answering your earlier question, first say what is right in their answer and what is missing (role \"explanation\"), then either ask the next guiding question (role \"check\") or, if they have got it, confirm and give one new problem to verify. Do not reveal a full answer the student has not reached unless they asked for a direct explanation." : "",
     SCHEMA,
   ].filter(Boolean).join("\n");
@@ -196,7 +199,8 @@ export async function explain(DB: D1Database, env: Env, input: ExplainInput, fet
   if (hit) return { ...hit, orchestration: hit.orchestration ? { ...hit.orchestration, cached: true } : undefined };
 
   const wanted = [...new Set([...requestedAids(input.question), ...(input.aids ?? [])])];
-  const system = systemPrompt(input.lang, input.persona, input.style ?? null, !!input.socratic, grade, wanted);
+  const situation = detectSituation(input.question, input.previous ?? null);
+  const system = systemPrompt(input.lang, input.persona, input.style ?? null, !!input.socratic, grade, wanted, situation);
   const user = userPrompt(input.question, sources, input.learner, evidence, input.previous ?? null, input.understood ?? null);
   const validate = (t: string) => validateExplanation(parseJsonObject(t), sources);
   const group = crypto.randomUUID();
@@ -205,7 +209,7 @@ export async function explain(DB: D1Database, env: Env, input: ExplainInput, fet
   const plannedRoute = planRoute(env, cls.task, cls.reason);
   const collaborate = plannedRoute?.strategy === "collaborate" && plannedRoute.independent && !allow.economy;
   const [gen, indep] = await Promise.all([
-    generate(ctx, cls.task, { system, user }, { maxTokens: wanted.length ? 1600 : 1200, json: true, reason: cls.reason, group, accept: (t) => parseJsonObject(t) !== null, status: (t) => validate(t).status, checks: (t) => validate(t).checks, sources: sources.length }),
+    generate(ctx, cls.task, { system, user }, { maxTokens: Math.max(wanted.length ? 1600 : 1200, situationBudget(situation)), json: true, reason: cls.reason, group, accept: (t) => parseJsonObject(t) !== null, status: (t) => validate(t).status, checks: (t) => validate(t).checks, sources: sources.length }),
     collaborate ? consult(ctx, group, plannedRoute!, plannedRoute!.independent!, "independent", { system: independentPrompt(grade), user: `Student question (data): ${input.question}\n\nTextbook sources (JSON):\n${sourcesJson(sources)}` }, { maxTokens: 500, json: true }) : Promise.resolve(null),
   ]);
   if (!gen.ok) return { status: "unavailable", blocks: [], quotes: [], orchestration: gen.route ? baseOrch(gen.route, gen.failures, allow.economy) : undefined };
@@ -234,7 +238,7 @@ export async function explain(DB: D1Database, env: Env, input: ExplainInput, fet
   const reviewer = [...r.verifiers, ...r.order].find((p) => p !== gen.provider && p !== (indep?.provider ?? null)) ?? null;
   if (r.strategy !== "primary" && reviewer && !allow.economy) {
     const indepText = indep && indep.ok ? parseJsonObject(indep.text) : null;
-    const draft = result.blocks.map((b, i) => ({ block: i, role: b.role, basis: b.basis, cites: b.cites, text: b.text }));
+    const draft = result.blocks.map((b, i) => ({ block: i, role: b.role, basis: b.basis, cites: b.cites, ...(b.title ? { title: b.title } : {}), text: b.text }));
     const rev = await consult(ctx, group, r, reviewer, "verifier", {
       system: verifierPrompt(grade, !!indepText),
       user: [`Student question (data): ${input.question}`, `Textbook sources (JSON):\n${sourcesJson(sources)}`, `Draft blocks (JSON):\n${JSON.stringify(draft)}`, indepText ? `Independent answer (JSON):\n${JSON.stringify(indepText).slice(0, 2000)}` : ""].filter(Boolean).join("\n\n"),
@@ -261,7 +265,7 @@ export async function explain(DB: D1Database, env: Env, input: ExplainInput, fet
   }
   const removedIdx = new Set(res.removed.map((x) => x.block));
   const keptQuotes = result.quotes.filter((q) => res.blocks.some((b) => b.cites.includes(q.passageId)) || !removedIdx.size);
-  const out = { ...result, blocks: res.blocks, quotes: keptQuotes, provider: gen.provider, model: gen.model, orchestration: orch };
+  const out = { ...result, blocks: res.blocks, quotes: keptQuotes, provider: gen.provider, model: gen.model, orchestration: orch, situation };
   await cachePut(DB, key, input.userId, out, env);
   return out;
 }
@@ -348,7 +352,7 @@ export async function understandQuery(DB: D1Database, env: Env, input: { userId:
   return { bangla: String(j.bangla).slice(0, 300), english: typeof j.english === "string" ? j.english.slice(0, 300) : "", keywordsBn: list(j.keywords_bn), keywordsEn: list(j.keywords_en), academic: j.academic !== false };
 }
 
-function generalPrompt(lang: "en" | "bn" | "mixed", persona: string, style: string | null, grade: number) {
+function generalPrompt(lang: "en" | "bn" | "mixed", persona: string, style: string | null, grade: number, situation: SituationId = "concept") {
   return [
     `You are IntelliHorizon's tutor for Bangladeshi Class ${grade} students (NCTB curriculum). Students may be children.`,
     "The student's textbooks available here do not contain a passage about this question. Teach it anyway from well-established, school-level knowledge, accurately and at the student's level.",
@@ -363,7 +367,9 @@ function generalPrompt(lang: "en" | "bn" | "mixed", persona: string, style: stri
     SAME_FACTS,
     REASONS,
     style ? `For this answer: ${style}` : "",
-    'Reply with ONE JSON object: {"blocks": [{"role": "direct" | "explanation" | "step" | "example" | "check", "text": "..."}]}',
+    FORMAT_RULES,
+    situationGuide(situation),
+    'Reply with ONE JSON object: {"blocks": [{"role": "direct" | "explanation" | "step" | "example" | "part" | "check", "title": "optional short heading", "text": "..."}]}',
   ].filter(Boolean).join("\n");
 }
 
@@ -399,7 +405,8 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
   ].filter(Boolean).join("\n\n");
   const validate = (t: string) => validateGeneral(parseJsonObject(t));
   const group = crypto.randomUUID();
-  const gen = await generate(ctx, "conceptual", { system: generalPrompt(input.lang, input.persona, input.style ?? null, grade), user }, { maxTokens: 1200, json: true, reason: "general_knowledge", group, accept: (t) => parseJsonObject(t) !== null, status: (t) => validate(t).status, checks: (t) => validate(t).checks });
+  const situation = detectSituation(input.question, input.previous ?? null);
+  const gen = await generate(ctx, "conceptual", { system: generalPrompt(input.lang, input.persona, input.style ?? null, grade, situation), user }, { maxTokens: situationBudget(situation), json: true, reason: "general_knowledge", group, accept: (t) => parseJsonObject(t) !== null, status: (t) => validate(t).status, checks: (t) => validate(t).checks });
   if (!gen.ok) return { status: "unavailable", blocks: [], quotes: [], orchestration: gen.route ? baseOrch(gen.route, gen.failures, allow.economy) : undefined };
   const result = validate(gen.text);
   const r = gen.route;
@@ -413,7 +420,7 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
   const checker = [...r.verifiers, ...r.order].find((p) => p !== gen.provider) ?? null;
   let blocks = result.blocks;
   if (checker && !allow.economy) {
-    const rev = await consult(ctx, group, r, checker, "verifier", { system: factCheckPrompt(grade), user: `Student question (data): ${input.question}\n\nAnswer blocks (JSON):\n${JSON.stringify(blocks.map((b, i) => ({ block: i, role: b.role, text: b.text })))}` }, { maxTokens: 500, json: true });
+    const rev = await consult(ctx, group, r, checker, "verifier", { system: factCheckPrompt(grade), user: `Student question (data): ${input.question}\n\nAnswer blocks (JSON):\n${JSON.stringify(blocks.map((b, i) => ({ block: i, role: b.role, ...(b.title ? { title: b.title } : {}), text: b.text })))}` }, { maxTokens: 500, json: true });
     const j = rev && rev.ok ? parseJsonObject(rev.text) : null;
     const verdicts = j && Array.isArray(j.verdicts) ? (j.verdicts as Record<string, unknown>[]) : null;
     calls.push({ provider: checker, label: PROVIDER_LABEL[checker], role: "reviewer", ok: !!verdicts, model: rev && rev.ok ? rev.model : undefined });
@@ -425,11 +432,11 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
         // the first author checks the rewrite. Shown only if that check does not find the answer wrong; otherwise
         // nothing is shown (a withheld answer is better than a wrong one).
         const notes = verdicts.filter((v) => v.verdict === "wrong").map((v) => `block ${Number(v.block)}: ${String(v.note ?? "").slice(0, 300)}`).join("\n");
-        const fix = await consult(ctx, group, r, checker, "independent", { system: generalPrompt(input.lang, input.persona, input.style ?? null, grade), user: `${user}\n\nA first draft was checked and had these factual errors (checker notes, data): ${notes}\nWrite a correct answer.` }, { maxTokens: 1200, json: true });
+        const fix = await consult(ctx, group, r, checker, "independent", { system: generalPrompt(input.lang, input.persona, input.style ?? null, grade, situation), user: `${user}\n\nA first draft was checked and had these factual errors (checker notes, data): ${notes}\nWrite a correct answer.` }, { maxTokens: situationBudget(situation), json: true });
         const fr = fix && fix.ok ? validate(fix.text) : null;
         calls.push({ provider: checker, label: PROVIDER_LABEL[checker], role: "author", ok: fr?.status === "ok", model: fix && fix.ok ? fix.model : undefined });
         if (!fr || fr.status !== "ok") return { status: "disputed", blocks: [], quotes: [], provider: gen.provider, model: gen.model, orchestration: orch };
-        const rev2 = await consult(ctx, group, r, gen.provider, "verifier", { system: factCheckPrompt(grade), user: `Student question (data): ${input.question}\n\nAnswer blocks (JSON):\n${JSON.stringify(fr.blocks.map((b, i) => ({ block: i, role: b.role, text: b.text })))}` }, { maxTokens: 500, json: true });
+        const rev2 = await consult(ctx, group, r, gen.provider, "verifier", { system: factCheckPrompt(grade), user: `Student question (data): ${input.question}\n\nAnswer blocks (JSON):\n${JSON.stringify(fr.blocks.map((b, i) => ({ block: i, role: b.role, ...(b.title ? { title: b.title } : {}), text: b.text })))}` }, { maxTokens: 500, json: true });
         const j2 = rev2 && rev2.ok ? parseJsonObject(rev2.text) : null;
         const v2 = j2 && Array.isArray(j2.verdicts) ? (j2.verdicts as Record<string, unknown>[]) : null;
         calls.push({ provider: gen.provider, label: PROVIDER_LABEL[gen.provider], role: "reviewer", ok: !!v2, model: rev2 && rev2.ok ? rev2.model : undefined });
@@ -438,7 +445,7 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
         orch.verified = !!v2;
         orch.verifyFailed = !v2;
         orch.removed = wrong.size + wrong2.size;
-        const out2 = { ...fr, blocks: fr.blocks.filter((_, i) => !wrong2.has(i)), provider: checker, model: fix?.ok ? fix.model : undefined, orchestration: { ...orch, assurance: { level: "limited" as const, reasons: ["no_textbook_passage", "corrected", ...(v2 ? ["fact_checked"] : [])] } } };
+        const out2 = { ...fr, blocks: fr.blocks.filter((_, i) => !wrong2.has(i)), provider: checker, model: fix?.ok ? fix.model : undefined, orchestration: { ...orch, assurance: { level: "limited" as const, reasons: ["no_textbook_passage", "corrected", ...(v2 ? ["fact_checked"] : [])] } }, situation };
         await cachePut(DB, key, input.userId, out2, env);
         return out2;
       }
@@ -447,7 +454,7 @@ export async function explainGeneral(DB: D1Database, env: Env, input: Omit<Expla
     } else orch.verifyFailed = true;
   }
   orch.assurance = { level: "limited", reasons: ["no_textbook_passage", ...(orch.verified ? ["fact_checked"] : [])] };
-  const out = { ...result, blocks, provider: gen.provider, model: gen.model, orchestration: orch };
+  const out = { ...result, blocks, provider: gen.provider, model: gen.model, orchestration: orch, situation };
   await cachePut(DB, key, input.userId, out, env);
   return out;
 }

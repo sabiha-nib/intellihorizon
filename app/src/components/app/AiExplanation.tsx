@@ -2,7 +2,8 @@ import type { L } from "../../content/types";
 import type { AiBlock, AiExplanation as Ai, OrchestrationInfo } from "../../lib/ai/grounding";
 import type { Excerpt } from "../../lib/tutor/types";
 import { useLearner } from "../../lib/store";
-import { MathText } from "./MathText";
+import { RichText } from "./RichText";
+import { SITUATION_LABEL, type SituationId } from "../../lib/tutor/situation";
 import { SpeakButton } from "./Speak";
 import { StudyAids } from "./StudyAids";
 import { isReviewed, sourceQuality } from "../../lib/tutor/evidence";
@@ -22,6 +23,7 @@ const ROLE: Record<AiBlock["role"], L> = {
   example: { en: "Example", bn: "উদাহরণ" },
   connection: { en: "In your textbook", bn: "পাঠ্যবইয়ে" },
   check: { en: "Check yourself", bn: "নিজেকে যাচাই করো" },
+  part: { en: "Answer", bn: "উত্তর" },
 };
 const STATUS: Partial<Record<Ai["status"], L>> = {
   not_configured: { en: "AI explanations aren't switched on for IntelliHorizon yet, so you're seeing the textbook text on its own.", bn: "ইন্টেলিহরাইজনে এআই ব্যাখ্যা এখনো চালু হয়নি, তাই শুধু পাঠ্যবইয়ের লেখা দেখছ।" },
@@ -41,16 +43,22 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
   }
   return (
     <section className="space-y-3 rounded-[18px] border border-brand/25 bg-sheet p-4" aria-label={tx("AI explanation", "এআই ব্যাখ্যা")} data-ai-status="ok">
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-deep">{ai.general ? tx("AI explanation from general knowledge, not from your textbook", "এআই ব্যাখ্যা, সাধারণ জ্ঞান থেকে, তোমার পাঠ্যবই থেকে নয়") : tx("AI explanation, built from the textbook text below", "এআই ব্যাখ্যা, নিচের পাঠ্যবইয়ের লেখা থেকে তৈরি")}</p>
-      <ol className="space-y-3">
+      {ai.situation && ai.situation in SITUATION_LABEL && (
+        <p className="ih-tutor-kind" data-testid="tutor-situation" data-situation={ai.situation}>IntelliTutor · {t(SITUATION_LABEL[ai.situation as SituationId])}</p>
+      )}
+      <p className="text-xs font-semibold text-ink-mid">{ai.general ? tx("AI explanation from general knowledge, not from your textbook", "এআই ব্যাখ্যা, সাধারণ জ্ঞান থেকে, তোমার পাঠ্যবই থেকে নয়") : tx("AI explanation, built from the textbook text below", "এআই ব্যাখ্যা, নিচের পাঠ্যবইয়ের লেখা থেকে তৈরি")}</p>
+      <ol className="ih-blk-list space-y-3">
         {ai.blocks.map((b, i) => (
-          <li key={i} className="space-y-1">
+          <li key={i} className={`space-y-1 ih-blk ih-blk--${b.role}`} data-role={b.role}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold">{t(ROLE[b.role])}</span>
+              {b.title
+                ? <span className={b.role === "direct" && /^(উত্তর|answer)\s*[:：]/i.test(b.title) ? "ih-blk-answer" : "ih-blk-title"}><RichText text={b.title} /></span>
+                : <span className="text-sm font-semibold">{t(ROLE[b.role])}</span>}
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BASIS[b.basis].cls}`}>{t(BASIS[b.basis].label)}{(b.basis === "textbook" || b.basis === "derived") && b.cites.some((c) => { const e = excerpts.find((x) => x.source.passageId === c); return e && !isReviewed(e.source.extraction); }) ? tx(" · unreviewed scanned text", " · যাচাই-না-করা স্ক্যান করা লেখা") : ""}</span>
               {b.cites.filter((c) => sourceNo(c) > 0).map((c) => <span key={c} className="text-[11px] font-semibold text-ink-mid">{tx(`Source ${sourceNo(c)}`, `উৎস ${sourceNo(c)}`)}</span>)}
             </div>
-            <p className="text-[15px] leading-relaxed"><MathText commands text={b.text} /></p>
+            {b.role === "part" && <p className="ih-blk-uttor">{/[\u0980-\u09FF]/.test(b.title ?? b.text) ? "উত্তর:" : "Answer:"}</p>}
+            <RichText className="text-[15px] leading-relaxed" text={b.text} />
           </li>
         ))}
       </ol>
@@ -69,7 +77,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
           })}
         </div>
       )}
-      <SpeakButton lang={lang === "en" ? "en" : "bn"} parts={ai.blocks.map((b) => `${t(BASIS[b.basis].label)}. ${t(ROLE[b.role])}: ${b.text.replace(/\$/g, "")}`)} />
+      <SpeakButton lang={lang === "en" ? "en" : "bn"} parts={ai.blocks.map((b) => `${t(BASIS[b.basis].label)}. ${b.title ?? t(ROLE[b.role])}: ${b.text.replace(/\$|\*\*/g, "")}`)} />
       {!ai.general && <SourceQualityNote excerpts={excerpts} />}
       {ai.orchestration && <HowChecked o={ai.orchestration} />}
       {ai.general && <p className="text-xs text-ink-low">{tx("No textbook passage was used. A second AI model checked it for mistakes where one was available; check with your teacher too.", "কোনো পাঠ্যবইয়ের অংশ ব্যবহার হয়নি। সম্ভব হলে আরেকটি এআই মডেল ভুল আছে কি না দেখেছে; শিক্ষকের কাছেও মিলিয়ে নিয়ো।")}</p>}

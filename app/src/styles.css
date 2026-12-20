@@ -1062,3 +1062,17 @@ html[data-motion="reduce"] .ih-pic { transition: none; transform: none !importan
 html[data-motion="reduce"] .ih-confetti { display: none; }
 html[data-motion="reduce"] :is(.ih-flame, .ih-pop-in, .ih-podium-step, .ih-podium-medal) { animation: none !important; }
 html[data-motion="reduce"] .ih-app :is([data-testid="result-tiles"] > li, [data-testid="quick-tiles"] li) { animation: none !important; }
+
+/* ───────────── IntelliTutor answers: teacher-style headings, CQ parts, tables ───────────── */
+.ih-tutor-kind { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--color-brand-soft); color: var(--color-brand); font-size: 13px; font-weight: 700; }
+.ih-blk-title { font-size: 15px; font-weight: 700; color: var(--color-ink); }
+.ih-blk-answer { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--color-ink); }
+.ih-blk--part { padding-top: 10px; border-top: 1px solid var(--color-line); }
+.ih-blk--part .ih-blk-title { font-size: 16px; }
+.ih-blk-uttor { font-weight: 700; font-size: 15px; }
+.ih-rich p { margin: 0; }
+.ih-rich-list { list-style: disc; padding-left: 1.25rem; display: grid; gap: 2px; }
+.ih-rich-table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+.ih-rich-table th, .ih-rich-table td { border: 1px solid var(--color-line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.ih-rich-table th { background: var(--color-paper); font-weight: 700; }
+.ih-blk-list { list-style: none; padding-left: 0; }
