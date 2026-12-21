@@ -101,7 +101,7 @@ Each row is checked against the running database when the page loads: a feature 
 
 | Feature | Stage | Status |
 |---|---|---|
-| Teacher and class views | Upcoming | Designed, not built |
+| Teacher and class views | Live | Class view from students' teacher codes (no teacher accounts yet) |
 | School licence and billing | Planned | Not started |
 | Classes 6–8 full OCR text packs | Upcoming | In progress |
 | English Version curriculum | Planned | Removed from scope on 10 Dec 2026 |

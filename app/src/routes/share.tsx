@@ -37,7 +37,9 @@ function Share() {
       {code && <div className={`${card} space-y-2 border-brand p-5`} role="status" data-testid="share-code">
         <p className="font-semibold">{tx("Give this code to them. It is shown only once.", "কোডটি তাদের দাও। এটি শুধু একবার দেখানো হয়।")}</p>
         <p className="font-mono text-2xl tracking-wider">{code}</p>
-        <p className="text-sm text-ink-mid">{tx("They open ", "তারা খুলবে ")}<Link to="/family" className="underline">/family</Link>{tx(" and enter it.", " এবং কোডটি লিখবে।")}</p>
+        {role === "teacher"
+          ? <p className="text-sm text-ink-mid">{tx("Your teacher adds it to their ", "তোমার শিক্ষক এটি যোগ করবেন তাঁর ")}<Link to="/class" className="underline">{tx("Class view", "ক্লাস ভিউ")}</Link>{tx(" (or opens /family to see only you).", "-এ (অথবা শুধু তোমাকে দেখতে /family খুলবেন)।")}</p>
+          : <p className="text-sm text-ink-mid">{tx("They open ", "তারা খুলবে ")}<Link to="/family" className="underline">/family</Link>{tx(" and enter it.", " এবং কোডটি লিখবে।")}</p>}
       </div>}
       {list.length > 0 && <ul className="space-y-2">{list.map((g) => {
         const active = !g.revoked_at && g.expires_at > nowIso;

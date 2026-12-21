@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { call } from "../components/auth/messages";
@@ -27,6 +27,7 @@ function Family() {
         <button className={btn} type="submit">{tx("View", "দেখো")}</button>
         <div className="w-full"><ErrorLine code={err} /></div>
       </form>
+      <p className="text-sm text-ink-mid">{tx("Teaching a whole class? ", "পুরো ক্লাস পড়াও? ")}<Link to="/class" className="font-semibold underline">{tx("Open Class view", "ক্লাস ভিউ খোলো")}</Link>{tx(" to add every student's code and see them together.", " — সব শিক্ষার্থীর কোড যোগ করে একসাথে দেখো।")}</p>
       {d && <section className="space-y-4" data-testid="family-summary">
         <p className="text-sm text-ink-mid">{tx(`Access for a ${d.role}, valid until ${new Date(d.expiresAt).toLocaleDateString()}. This shows practice evidence only; it can't show how a student feels or everything they know.`, `${d.role === "parent" ? "অভিভাবকের" : "শিক্ষকের"} জন্য, ${new Date(d.expiresAt).toLocaleDateString()} পর্যন্ত। এখানে শুধু অনুশীলনের প্রমাণ; শিক্ষার্থী কী অনুভব করে বা সব কী জানে তা দেখায় না।`)}</p>
         <p className="font-semibold">{tx(`${d.totalAttempts} answers recorded in total.`, `মোট ${d.totalAttempts}টি উত্তর।`)}</p>

@@ -15,6 +15,7 @@ import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
 import { Route as CardsRouteImport } from './routes/cards'
+import { Route as ClassRouteImport } from './routes/class'
 import { Route as CoachRouteImport } from './routes/coach'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExamArenaRouteImport } from './routes/exam-arena'
@@ -111,6 +112,11 @@ const BlueprintRoute = BlueprintRouteImport.update({
 const CardsRoute = CardsRouteImport.update({
   id: '/cards',
   path: '/cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassRoute = ClassRouteImport.update({
+  id: '/class',
+  path: '/class',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoachRoute = CoachRouteImport.update({
@@ -458,6 +464,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/blueprint': typeof BlueprintRoute
   '/cards': typeof CardsRoute
+  '/class': typeof ClassRoute
   '/coach': typeof CoachRoute
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
@@ -533,6 +540,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/blueprint': typeof BlueprintRoute
   '/cards': typeof CardsRoute
+  '/class': typeof ClassRoute
   '/coach': typeof CoachRoute
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
@@ -609,6 +617,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/blueprint': typeof BlueprintRoute
   '/cards': typeof CardsRoute
+  '/class': typeof ClassRoute
   '/coach': typeof CoachRoute
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
@@ -686,6 +695,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blueprint'
     | '/cards'
+    | '/class'
     | '/coach'
     | '/dashboard'
     | '/exam-arena'
@@ -761,6 +771,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blueprint'
     | '/cards'
+    | '/class'
     | '/coach'
     | '/dashboard'
     | '/exam-arena'
@@ -836,6 +847,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blueprint'
     | '/cards'
+    | '/class'
     | '/coach'
     | '/dashboard'
     | '/exam-arena'
@@ -912,6 +924,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BlueprintRoute: typeof BlueprintRoute
   CardsRoute: typeof CardsRoute
+  ClassRoute: typeof ClassRoute
   CoachRoute: typeof CoachRoute
   DashboardRoute: typeof DashboardRoute
   ExamArenaRoute: typeof ExamArenaRoute
@@ -1022,6 +1035,13 @@ declare module '@tanstack/react-router' {
       path: '/cards'
       fullPath: '/cards'
       preLoaderRoute: typeof CardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/class': {
+      id: '/class'
+      path: '/class'
+      fullPath: '/class'
+      preLoaderRoute: typeof ClassRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/coach': {
@@ -1515,6 +1535,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   BlueprintRoute: BlueprintRoute,
   CardsRoute: CardsRoute,
+  ClassRoute: ClassRoute,
   CoachRoute: CoachRoute,
   DashboardRoute: DashboardRoute,
   ExamArenaRoute: ExamArenaRoute,

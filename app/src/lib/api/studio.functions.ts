@@ -308,10 +308,16 @@ export const listReflections = createServerFn({ method: "GET" }).handler(async (
 
 /* ------------------------------------------------------------------ Progress evidence (Twin, ExamArena, sharing) */
 
-async function progressSummary(DB: D1, userId: string) {
+type ChapterBase = { id: string; title: string; position: number; subject_key: string; book_title: string; published: number };
+async function summaryBase(DB: D1) {
   const topicRows = (await DB.prepare(`${TOPIC_SELECT} WHERE tp.review_status IN ('checked', 'teacher_reviewed') ORDER BY t.subject_key, c.position, tp.position`).all<TopicRow>()).results ?? [];
+  const chapters = (await DB.prepare(`SELECT c.id, c.title, c.position, t.subject_key, t.title AS book_title, COUNT(q.id) AS published FROM chapters c JOIN textbooks t ON t.id = c.textbook_id JOIN questions q ON q.chapter_id = c.id AND q.status = 'published' GROUP BY c.id, t.subject_key, t.title ORDER BY t.subject_key, c.position`).all<ChapterBase>()).results ?? [];
+  return { topicRows, chapters };
+}
+
+async function progressSummary(DB: D1, userId: string, base?: { topicRows: TopicRow[]; chapters: ChapterBase[] }) {
+  const { topicRows, chapters } = base ?? await summaryBase(DB);
   const topics = await evidence(DB, userId, topicRows);
-  const chapters = (await DB.prepare(`SELECT c.id, c.title, c.position, t.subject_key, t.title AS book_title, COUNT(q.id) AS published FROM chapters c JOIN textbooks t ON t.id = c.textbook_id JOIN questions q ON q.chapter_id = c.id AND q.status = 'published' GROUP BY c.id, t.subject_key, t.title ORDER BY t.subject_key, c.position`).all<{ id: string; title: string; position: number; subject_key: string; book_title: string; published: number }>()).results ?? [];
   const att = (await DB.prepare("SELECT a.question_id, a.chapter_id, a.correct, a.created_at, a.mode, q.difficulty FROM attempts a JOIN questions q ON q.id = a.question_id WHERE a.user_id = ? ORDER BY a.created_at").bind(userId).all<{ question_id: string; chapter_id: string; correct: number; created_at: string; mode: string; difficulty: number | null }>()).results ?? [];
   const due = (await DB.prepare("SELECT q.chapter_id, COUNT(*) AS n FROM review_state r JOIN questions q ON q.id = r.question_id WHERE r.user_id = ? AND r.due_at <= ? GROUP BY q.chapter_id").bind(userId, now()).all<{ chapter_id: string; n: number }>()).results ?? [];
   const dueBy = new Map(due.map((d) => [d.chapter_id, d.n]));
@@ -411,6 +417,46 @@ export const viewShare = createServerFn({ method: "POST" })
       topics: s.topics.map((t) => ({ title: t.title, chapterTitle: t.chapterTitle, state: t.state, answered: t.coverage.answered, distinctCorrect: t.coverage.distinctCorrect, distinctQuestions: t.coverage.distinctQuestions })),
       chapters: s.chapters.map((c) => ({ title: c.title, subjectKey: c.subject_key, attempts: c.attempts, distinct: c.distinct, published: c.published, mastery: c.mastery, readiness: c.readiness.band })),
     };
+  });
+
+/**
+ * Class view for a teacher: up to 40 teacher codes at once, each read exactly as viewShare reads one (same hash lookup,
+ * same answer for unknown, revoked and expired codes, a view counted on the grant). Parent codes are refused here. The
+ * codes live only on the teacher's device; nothing about the class is stored. Same summary as the one-student view: no
+ * name, email, conversations, notes or uploads, and not the code's label (students are told only they see it).
+ */
+export const viewClass = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ codes: z.array(z.string().trim().min(10).max(20)).min(1).max(40) }))
+  .handler(async ({ data }) => {
+    const { DB } = bindings();
+    if (!DB) return fail("unavailable_now");
+    if (!(await rateLimit(`class-view:${await clientKey()}`, 12, 600))) return fail("rate_limited");
+    const base = await summaryBase(DB);
+    const students: {
+      code: string; ok: boolean; reason?: "invalid_code" | "parent_code"; expiresAt?: string; totalAttempts?: number; lastActive?: string | null;
+      chapters?: { id: string; attempts: number; distinct: number; readiness: string; recentCorrect: number; recentTotal: number }[];
+      revise?: { title: string; chapterTitle: string }[];
+    }[] = [];
+    for (const raw of [...new Set(data.codes.map((c) => c.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/(.{4})(?=.)/g, "$1-")))]) {
+      const gr = await DB.prepare("SELECT id, student_id, role, label, expires_at, revoked_at FROM share_grants WHERE code_hash = ?").bind(await sha256Hex(`share:${raw}`)).first<{ id: string; student_id: string; role: string; label: string | null; expires_at: string; revoked_at: string | null }>();
+      if (!gr || gr.revoked_at || gr.expires_at <= now()) { students.push({ code: raw, ok: false, reason: "invalid_code" }); continue; }
+      if (gr.role !== "teacher") { students.push({ code: raw, ok: false, reason: "parent_code" }); continue; }
+      await DB.prepare("UPDATE share_grants SET views = views + 1, last_viewed_at = ? WHERE id = ?").bind(now(), gr.id).run();
+      const s = await progressSummary(DB, gr.student_id, base);
+      const last = await DB.prepare("SELECT MAX(created_at) AS t FROM attempts WHERE user_id = ?").bind(gr.student_id).first<{ t: string | null }>();
+      const recent = (await DB.prepare("SELECT chapter_id, correct FROM attempts WHERE user_id = ? ORDER BY created_at DESC LIMIT 400").bind(gr.student_id).all<{ chapter_id: string; correct: number }>()).results ?? [];
+      students.push({
+        code: raw, ok: true, expiresAt: gr.expires_at, totalAttempts: s.totalAttempts, lastActive: last?.t ?? null,
+        chapters: s.chapters.filter((c) => c.attempts > 0).map((c) => {
+          const r = recent.filter((x) => x.chapter_id === c.id).slice(0, 10);
+          return { id: c.id, attempts: c.attempts, distinct: c.distinct, readiness: c.readiness.band, recentCorrect: r.filter((x) => x.correct).length, recentTotal: r.length };
+        }),
+        revise: s.topics.filter((t) => t.state === "needs_revision").map((t) => ({ title: t.title, chapterTitle: t.chapterTitle })),
+      });
+    }
+    const used = new Set(students.flatMap((x) => (x.chapters ?? []).map((c) => c.id)));
+    const chapters = base.chapters.filter((c) => used.has(c.id)).map((c) => ({ id: c.id, title: c.title, subjectKey: c.subject_key, bookTitle: c.book_title, published: c.published }));
+    return { ok: true as const, students, chapters };
   });
 
 /* ------------------------------------------------------------------ Admin QuestionGen */

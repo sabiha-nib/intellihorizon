@@ -193,6 +193,42 @@ for (const [path, cur] of [["/quiz/mistake-book", 0], ["/saved", 1], ["/history"
 }
 
 /* ── Dark mode and mobile ── */
+/* ── Class view: a teacher adds students' teacher codes and sees the class together ── */
+{
+  await p.goto(`${BASE}/share`);
+  await p.getByRole("button", { name: "Teacher", exact: true }).click();
+  await p.getByRole("button", { name: "Make a code" }).click();
+  const tcode = (await p.getByTestId("share-code").locator("p.font-mono").innerText()).trim();
+  check("the share page points teachers to the class view", (await p.getByTestId("share-code").getByRole("link", { name: "Class view" }).count()) === 1);
+  await p.getByRole("button", { name: "Parent", exact: true }).click();
+  await p.getByRole("button", { name: "Make a code" }).click();
+  await p.waitForTimeout(500);
+  const pcode = (await p.getByTestId("share-code").locator("p.font-mono").innerText()).trim();
+  const T = await b.newContext({ viewport: { width: 1280, height: 860 } });
+  const tp = await T.newPage();
+  tp.on("pageerror", (e) => errs.push(String(e)));
+  await tp.goto(`${BASE}/class`);
+  await tp.getByTestId("class-empty").waitFor({ timeout: 15000 });
+  for (const [n, cd] of [["Roll 7", tcode.toLowerCase()], ["Parent code", pcode]]) {
+    await tp.getByLabel("Student's name (only on this device)").fill(n);
+    await tp.getByLabel("Teacher code from the student").fill(cd);
+    await tp.getByRole("button", { name: "Add to class" }).click();
+  }
+  await tp.getByTestId("class-stats").waitFor({ timeout: 15000 });
+  await tp.waitForTimeout(1500);
+  const rows = await tp.getByTestId("class-student").allInnerTexts();
+  check("class view: the student's practice shows with accuracy", rows.some((r) => r.startsWith("Roll 7") && /\d+%/.test(r)), JSON.stringify(rows));
+  check("class view: a parent code is refused with a clear message", rows.some((r) => r.startsWith("Parent code") && /parent code/i.test(r)), JSON.stringify(rows));
+  check("class view: chapters to reteach come from real answers", (await tp.getByTestId("class-weak").locator("li").count()) > 0);
+  const body = await tp.locator("body").innerText();
+  check("class view: never shows the code's private label or the student's account", !body.includes("Tanvir") && !body.includes("@example.test"));
+  await tp.screenshot({ path: `${SHOTS}/class-view.png`, fullPage: true });
+  await tp.reload();
+  await tp.getByTestId("class-stats").waitFor({ timeout: 15000 });
+  check("class view: the class is remembered on the teacher's device", (await tp.getByTestId("class-student").count()) === 2);
+  await T.close();
+}
+
 const state = await c.storageState();
 for (const [vp, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
   for (const scheme of ["light", "dark"]) {
