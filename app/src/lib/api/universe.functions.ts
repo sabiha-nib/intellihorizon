@@ -1556,10 +1556,24 @@ export const getTopStats = createServerFn({ method: "GET" }).handler(async () =>
   const g = await guard(false);
   if (g.error) return g.error;
   const { DB, me } = g;
-  const [xpRow, days] = await Promise.all([
-    DB.prepare("SELECT COALESCE(SUM(xp), 0) AS xp FROM xp_events WHERE user_id = ?").bind(me.id).first<{ xp: number }>(),
+  // The learning day starts at midnight in Dhaka (UTC+6): XP earned since then fills today's candy jar.
+  const dayStart = new Date(Date.parse(`${localDay()}T00:00:00Z`) - 6 * 3600 * 1000).toISOString();
+  const [xpRow, days, badges] = await Promise.all([
+    DB.prepare("SELECT COALESCE(SUM(xp), 0) AS xp, COALESCE(SUM(CASE WHEN created_at >= ? THEN xp ELSE 0 END), 0) AS today FROM xp_events WHERE user_id = ?")
+      .bind(dayStart, me.id)
+      .first<{ xp: number; today: number }>(),
     learningDays(DB, me.id),
+    DB.prepare("SELECT achievement_id FROM user_achievements WHERE user_id = ? ORDER BY earned_at").bind(me.id).all<{ achievement_id: string }>(),
   ]);
   const streak = streakInfo(days, localDay());
-  return { ok: true as const, xp: Number(xpRow?.xp ?? 0), streak: streak.current, activeToday: streak.activeToday };
+  const xp = Number(xpRow?.xp ?? 0);
+  return {
+    ok: true as const,
+    xp,
+    xpToday: Number(xpRow?.today ?? 0),
+    level: levelInfo(xp).level,
+    badges: (badges.results ?? []).map((b) => b.achievement_id),
+    streak: streak.current,
+    activeToday: streak.activeToday,
+  };
 });

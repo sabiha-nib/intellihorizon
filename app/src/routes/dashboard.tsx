@@ -17,6 +17,7 @@ import { bnClass, subjectById } from "../lib/curriculum/registry";
 import { requireAccount } from "../lib/guard";
 import { MISCONCEPTIONS } from "../lib/learning/lessons";
 import { MascotSays, REMARKS } from "../components/universe/Mascot";
+import { CandyJar } from "../components/universe/CandyJar";
 import { assessmentTrend, greetingFor, percent, relativeDay } from "../lib/learning/dashboard";
 import { useLearner } from "../lib/store";
 
@@ -64,6 +65,7 @@ function Dashboard() {
       <div className="mx-auto max-w-[1120px] space-y-6 md:space-y-8">
         {account?.demo && <JudgeWelcome />}
         <Hero d={d} name={name} />
+        <CandyJar />
         <QuickTiles />
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
           <div className="min-w-0 space-y-8">

@@ -7,6 +7,8 @@ import { leagueFor } from "../../lib/learning/leagues";
 import { useLearner } from "../../lib/store";
 import { LeagueBadge } from "./League";
 import { StreakPop, takeStreakChange, type StreakChange } from "./StreakPop";
+import { RewardPop, takeRewards } from "./RewardPop";
+import type { Reward } from "../../lib/learning/rewards";
 
 // Game counters for the top bar: today's streak flame, total XP and the current league. Refreshes on every page
 // change so XP earned in a quiz shows up as soon as the student moves on.
@@ -15,6 +17,8 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [s, setS] = useState<{ xp: number; streak: number; activeToday: boolean } | null>(null);
   const [pop, setPop] = useState<StreakChange | null>(null);
+  // Level-ups and new badges wait in line and play one at a time, after the streak moment.
+  const [rewards, setRewards] = useState<Reward[]>([]);
   // XP gained since the last refresh (another page, a finished quiz): floats up from the star as "+10 XP".
   const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
   useEffect(() => {
@@ -49,6 +53,8 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
       if (!compact && !focus) {
         const change = takeStreakChange(account.username, r.streak);
         if (change) setPop(change);
+        const fresh = takeRewards(account.username, { level: r.level, badges: r.badges });
+        if (fresh.length) setRewards((q) => [...q, ...fresh]);
       }
     });
     return () => {
@@ -61,6 +67,7 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
   return (
     <>
     {pop && <StreakPop change={pop} onClose={() => setPop(null)} />}
+    {!pop && rewards[0] && <RewardPop key={JSON.stringify(rewards[0])} reward={rewards[0]} onClose={() => setRewards((q) => q.slice(1))} />}
     <Link
       to="/profile"
       className="ih-game flex items-center gap-1 rounded-full border border-line px-1.5 py-1 hover:bg-lilac"

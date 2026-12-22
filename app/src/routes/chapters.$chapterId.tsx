@@ -1,4 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Confetti } from "../components/universe/Confetti";
+import { MascotSays } from "../components/universe/Mascot";
 import { useEffect, useState } from "react";
 
 import { call } from "../components/auth/messages";
@@ -13,6 +15,12 @@ import { STRUCTURE_SOURCE } from "../lib/curriculum/nctb-structure";
 import { markChapterDone } from "../lib/api/coach.functions";
 import { NEED_ANSWERS, chapterState, completionGap } from "../lib/learning/chapter-path";
 import { StateChip, StepMeter } from "../components/app/ChapterPath";
+
+const CHAPTER_DONE = [
+  ["Chapter complete! I'd give you a trophy, but I only have candy. Here, have candy.", "অধ্যায় শেষ! তোমাকে ট্রফি দিতাম, কিন্তু আমার কাছে শুধু মিষ্টি আছে। নাও, মিষ্টি খাও।"],
+  ["Another chapter conquered. The textbook surrenders.", "আরেকটা অধ্যায় জয়। বইটা আত্মসমর্পণ করল।"],
+  ["You finished it properly: learned, practised, checked. That's the real deal.", "ঠিকঠাক শেষ করেছ: শিখেছ, অনুশীলন করেছ, যাচাই হয়েছে। এটাই আসল।"],
+] as const;
 
 export const Route = createFileRoute("/chapters/$chapterId")({
   loader: ({ params }) => getChapter({ data: { id: params.chapterId } }),
@@ -114,7 +122,15 @@ function Chapter() {
                     : <Link to="/tutor" search={{ book: s("textbook_id"), chapter: chapterId, q: bookLang === "en" ? `Give me a 5-question quiz on "${s("title")}", one question at a time, and check each answer.` : `"${s("title")}" অধ্যায় থেকে ৫টি প্রশ্নের একটি কুইজ দাও, একটি একটি করে, আর প্রতিটি উত্তর যাচাই করো।` }} className={`${btn} ih-btn-quiet`}>{tx("Quick quiz with the tutor", "টিউটরের সঙ্গে ছোট কুইজ")}</Link>)}
                 {step(3, tx("Complete the chapter", "অধ্যায় সম্পন্ন করো"), facts.completed ? "done" : state === "ready" ? "now" : "later",
                   <span data-testid="chapter-progress">{facts.completed
-                    ? <span className="font-semibold text-sage" data-testid="chapter-completed">{tx("Complete. It now counts on your KnowledgeMap, and revision brings it back in a week.", "সম্পন্ন। এটি এখন তোমার নলেজম্যাপে গণ্য হয়, আর এক সপ্তাহ পর পুনরালোচনায় ফিরে আসবে।")}</span>
+                    ? <>
+                        <span className="font-semibold text-sage" data-testid="chapter-completed">{tx("Complete. It now counts on your KnowledgeMap, and revision brings it back in a week.", "সম্পন্ন। এটি এখন তোমার নলেজম্যাপে গণ্য হয়, আর এক সপ্তাহ পর পুনরালোচনায় ফিরে আসবে।")}</span>
+                        {finish === "done" && (
+                          <span className="ih-chapter-party mt-3 block" data-testid="chapter-party">
+                            <Confetti />
+                            <MascotSays lines={CHAPTER_DONE} seed={s("title").length} mood="cheer" size={70} />
+                          </span>
+                        )}
+                      </>
                     : !account
                       ? tx("Sign in to keep your progress and complete chapters.", "অগ্রগতি রাখতে আর অধ্যায় সম্পন্ন করতে সাইন ইন করো।")
                       : state === "ready"

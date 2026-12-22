@@ -6,7 +6,11 @@ import { mkdirSync } from "node:fs";
 
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 // The streak pop-up is a real modal: when it covers something a test clicks, close it the way a student would.
-const calm = (pg) => { pg.addLocatorHandler(pg.getByTestId("streak-pop"), async () => { await pg.getByTestId("streak-pop-close").click(); }); return pg; };
+const calm = (pg) => {
+  pg.addLocatorHandler(pg.getByTestId("streak-pop"), async () => { await pg.getByTestId("streak-pop-close").click(); });
+  pg.addLocatorHandler(pg.getByTestId("reward-pop"), async () => { await pg.getByTestId("reward-pop-close").click(); }, { times: 20 });
+  return pg;
+};
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3311";
 const PW = "monsoon river kite 7";
