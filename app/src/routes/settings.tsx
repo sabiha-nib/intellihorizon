@@ -132,8 +132,8 @@ function Settings() {
           )}
           <p className="text-[14px] text-ink-mid">
             {tx(
-              "Taking a day off is fine: one rest day a week keeps your streak, and nothing you've earned is ever taken away.",
-              "একদিন বিরতি নেওয়া ঠিক আছে: সপ্তাহে এক দিনের বিশ্রামে ধারা থাকে, আর অর্জিত কিছুই কখনো কাটা যায় না।",
+              "Taking a day off is fine: a streak freeze covers a missed day, and nothing you've earned is ever taken away.",
+              "একদিন বিরতি নেওয়া ঠিক আছে: বাদ পড়া দিন ধারা-ফ্রিজ ঢেকে দেয়, আর অর্জিত কিছুই কখনো কাটা যায় না।",
             )}
           </p>
         </Panel>

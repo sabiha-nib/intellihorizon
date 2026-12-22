@@ -28,8 +28,8 @@ const QA: { q: L; a: L }[] = [
   {
     q: { en: "What happens if I miss a day?", bn: "একদিন বাদ পড়লে কী হয়?" },
     a: {
-      en: "Nothing you've earned is taken away. One rest day in every seven learning days keeps your streak going.",
-      bn: "অর্জিত কিছুই কাটা যায় না। প্রতি সাত দিনে এক দিন বিশ্রাম নিলেও ধারা থাকে।",
+      en: "Nothing you've earned is taken away. If you miss a day, a streak freeze covers it automatically. You start with one, earn another every 7 learning days in your streak, and can hold 2. If you miss more days than you have freezes, the streak starts again and your freezes are kept.",
+      bn: "অর্জিত কিছুই কাটা যায় না। একদিন বাদ পড়লে ধারা-ফ্রিজ নিজে থেকেই সেটা ঢেকে দেয়। শুরুতে একটি পাবে, ধারায় প্রতি ৭ দিন শিখলে আরেকটি, আর একসাথে ২টি রাখা যায়। ফ্রিজের চেয়ে বেশি দিন বাদ পড়লে ধারা আবার শুরু হয়, ফ্রিজগুলো থেকে যায়।",
     },
   },
   {

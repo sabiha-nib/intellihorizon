@@ -55,6 +55,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as StickersRouteImport } from './routes/stickers'
+import { Route as StreakRouteImport } from './routes/streak'
 import { Route as SummaryRouteImport } from './routes/summary'
 import { Route as TrophiesRouteImport } from './routes/trophies'
 import { Route as TwinRouteImport } from './routes/twin'
@@ -318,6 +319,11 @@ const StickersRoute = StickersRouteImport.update({
   path: '/stickers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StreakRoute = StreakRouteImport.update({
+  id: '/streak',
+  path: '/streak',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SummaryRoute = SummaryRouteImport.update({
   id: '/summary',
   path: '/summary',
@@ -528,6 +534,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
   '/stickers': typeof StickersRoute
+  '/streak': typeof StreakRoute
   '/summary': typeof SummaryRoute
   '/trophies': typeof TrophiesRoute
   '/twin': typeof TwinRoute
@@ -608,6 +615,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
   '/stickers': typeof StickersRoute
+  '/streak': typeof StreakRoute
   '/summary': typeof SummaryRoute
   '/trophies': typeof TrophiesRoute
   '/twin': typeof TwinRoute
@@ -689,6 +697,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
   '/stickers': typeof StickersRoute
+  '/streak': typeof StreakRoute
   '/summary': typeof SummaryRoute
   '/trophies': typeof TrophiesRoute
   '/twin': typeof TwinRoute
@@ -771,6 +780,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/start'
     | '/stickers'
+    | '/streak'
     | '/summary'
     | '/trophies'
     | '/twin'
@@ -851,6 +861,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/start'
     | '/stickers'
+    | '/streak'
     | '/summary'
     | '/trophies'
     | '/twin'
@@ -931,6 +942,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/start'
     | '/stickers'
+    | '/streak'
     | '/summary'
     | '/trophies'
     | '/twin'
@@ -1012,6 +1024,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StartRoute: typeof StartRoute
   StickersRoute: typeof StickersRoute
+  StreakRoute: typeof StreakRoute
   SummaryRoute: typeof SummaryRoute
   TrophiesRoute: typeof TrophiesRoute
   TwinRoute: typeof TwinRoute
@@ -1369,6 +1382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StickersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/streak': {
+      id: '/streak'
+      path: '/streak'
+      fullPath: '/streak'
+      preLoaderRoute: typeof StreakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/summary': {
       id: '/summary'
       path: '/summary'
@@ -1655,6 +1675,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StartRoute: StartRoute,
   StickersRoute: StickersRoute,
+  StreakRoute: StreakRoute,
   SummaryRoute: SummaryRoute,
   TrophiesRoute: TrophiesRoute,
   TwinRoute: TwinRoute,

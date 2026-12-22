@@ -8,6 +8,7 @@ import { useLearner } from "../../lib/store";
 import { LeagueBadge } from "./League";
 import { StreakPop, takeStreakChange, type StreakChange } from "./StreakPop";
 import { RewardPop, takeRewards } from "./RewardPop";
+import { FreezePop, IceCube, takeFreezeMoments, type FreezeMoment } from "./Freeze";
 import type { Reward } from "../../lib/learning/rewards";
 
 // Game counters for the top bar: today's streak flame, total XP and the current league. Refreshes on every page
@@ -15,8 +16,10 @@ import type { Reward } from "../../lib/learning/rewards";
 export function GameStats({ compact = false }: { compact?: boolean }) {
   const { tx, lang, account } = useLearner();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const [s, setS] = useState<{ xp: number; streak: number; activeToday: boolean } | null>(null);
+  const [s, setS] = useState<{ xp: number; streak: number; activeToday: boolean; freezes: number; frozenNow: boolean } | null>(null);
   const [pop, setPop] = useState<StreakChange | null>(null);
+  // Freeze moments (used, earned) play after the streak moment and before level-ups and badges.
+  const [freezeQ, setFreezeQ] = useState<FreezeMoment[]>([]);
   // Level-ups and new badges wait in line and play one at a time, after the streak moment.
   const [rewards, setRewards] = useState<Reward[]>([]);
   // XP gained since the last refresh (another page, a finished quiz): floats up from the star as "+10 XP".
@@ -27,7 +30,7 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
     let live = true;
     void call(getTopStats()).then((r) => {
       if (!r.ok || !live) return;
-      setS({ xp: r.xp, streak: r.streak, activeToday: r.activeToday });
+      setS({ xp: r.xp, streak: r.streak, activeToday: r.activeToday, freezes: r.freezes, frozenNow: r.frozenNow });
       // The last XP this tab showed is kept for the session, so a gain shows on the next page too.
       // Only the full top bar plays it; the first page of a session only records the number.
       if (!compact) {
@@ -53,6 +56,8 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
       if (!compact && !focus) {
         const change = takeStreakChange(account.username, r.streak);
         if (change) setPop(change);
+        const moments = takeFreezeMoments(account.username, r.freezeEvents, r.streak, r.freezes);
+        if (moments.length) setFreezeQ((q) => [...q, ...moments]);
         const fresh = takeRewards(account.username, { level: r.level, badges: r.badges });
         if (fresh.length) setRewards((q) => [...q, ...fresh]);
       }
@@ -67,20 +72,30 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
   return (
     <>
     {pop && <StreakPop change={pop} onClose={() => setPop(null)} />}
-    {!pop && rewards[0] && <RewardPop key={JSON.stringify(rewards[0])} reward={rewards[0]} onClose={() => setRewards((q) => q.slice(1))} />}
+    {!pop && freezeQ[0] && <FreezePop key={JSON.stringify(freezeQ[0])} moment={freezeQ[0]} onClose={() => setFreezeQ((q) => q.slice(1))} />}
+    {!pop && !freezeQ[0] && rewards[0] && <RewardPop key={JSON.stringify(rewards[0])} reward={rewards[0]} onClose={() => setRewards((q) => q.slice(1))} />}
+    <span className="ih-game flex items-center gap-1 rounded-full border border-line px-1.5 py-1" data-testid="game-stats">
     <Link
-      to="/profile"
-      className="ih-game flex items-center gap-1 rounded-full border border-line px-1.5 py-1 hover:bg-lilac"
-      data-testid="game-stats"
+      to="/streak"
+      className={`ih-game-chip rounded-full hover:bg-lilac ${s.activeToday ? "" : s.frozenNow ? "ih-game-chip--frozen" : "ih-game-chip--cold"}`}
+      data-testid="gs-streak"
+      data-freezes={s.freezes}
       aria-label={tx(
-        `${s.streak} day streak, ${s.xp} XP, ${L.league.en} league`,
-        `${N(s.streak)} দিনের ধারা, ${N(s.xp)} XP, ${L.league.bn} লীগ`,
+        `${s.streak} day streak${s.frozenNow ? ", kept by a streak freeze" : ""}, ${s.freezes} streak ${s.freezes === 1 ? "freeze" : "freezes"}. Open streak`,
+        `${N(s.streak)} দিনের ধারা${s.frozenNow ? ", ফ্রিজ ধরে রেখেছে" : ""}, ${N(s.freezes)}টি ধারা-ফ্রিজ। ধারা খোলো`,
       )}
     >
-      <span className={`ih-game-chip ${s.activeToday ? "" : "ih-game-chip--cold"}`} data-testid="gs-streak">
-        <Flame lit={s.activeToday} />
-        <span className="tnum">{N(s.streak)}</span>
+      <span className="relative inline-flex">
+        {s.frozenNow ? <IceFlame /> : <Flame lit={s.activeToday} />}
+        {s.freezes > 0 && <span className="ih-gs-ice" aria-hidden="true"><IceCube size={13} /></span>}
       </span>
+      <span className="tnum">{N(s.streak)}</span>
+    </Link>
+    <Link
+      to="/profile"
+      className="flex items-center gap-1 rounded-full hover:bg-lilac"
+      aria-label={tx(`${s.xp} XP, ${L.league.en} league. Open profile`, `${N(s.xp)} XP, ${L.league.bn} লীগ। প্রোফাইল খোলো`)}
+    >
       <span className="ih-game-chip relative" data-testid="gs-xp">
         <Star />
         <span className="tnum">{N(s.xp)}</span>
@@ -103,6 +118,7 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
         </span>
       )}
     </Link>
+    </span>
     </>
   );
 }
@@ -112,6 +128,17 @@ function Flame({ lit }: { lit: boolean }) {
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className={lit ? "ih-flame" : ""}>
       <path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.4 0 2 1 3 2 3 0-3-1-5 1-9z" fill={lit ? "#ff8b6b" : "#989daa"} />
       <path d="M12 12c1 1.6 2.5 2.4 2.5 4.4a2.5 2.5 0 0 1-5 0c0-1.2.6-2 1.4-2.6 0 .8.4 1.2.9 1.2 0-1.2-.3-2 .2-3z" fill={lit ? "#ffc94d" : "#dedcdc"} />
+    </svg>
+  );
+}
+
+/** The flame on a day a freeze is keeping the streak: solid ice blue so it reads at chip size. */
+function IceFlame() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.4 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#4f9fe6" />
+      <path d="M12 12c1 1.6 2.5 2.4 2.5 4.4a2.5 2.5 0 0 1-5 0c0-1.2.6-2 1.4-2.6 0 .8.4 1.2.9 1.2 0-1.2-.3-2 .2-3z" fill="#dcefff" />
+      <path d="M18.5 4v3M17 5.5h3" stroke="#4f9fe6" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }

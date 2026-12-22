@@ -8,6 +8,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 // The streak pop-up is a real modal: when it covers something a test clicks, close it the way a student would.
 const calm = (pg) => {
   pg.addLocatorHandler(pg.getByTestId("streak-pop"), async () => { await pg.getByTestId("streak-pop-close").click(); });
+  pg.addLocatorHandler(pg.getByTestId("freeze-pop"), async () => { await pg.getByTestId("freeze-pop-close").click(); });
   pg.addLocatorHandler(pg.getByTestId("reward-pop"), async () => { await pg.getByTestId("reward-pop-close").click(); }, { times: 20 });
   return pg;
 };

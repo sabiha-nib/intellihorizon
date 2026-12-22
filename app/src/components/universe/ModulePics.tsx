@@ -74,7 +74,7 @@ const FOR: Record<string, ArtName | PicName> = {
   // progress
   profile: "profile", leaderboard: "leaderboard", analytics: "progress", weak: "weak", replay: "replay", mistakebook: "mistakebook",
   revision: "revision", horizon: "path", path: "path", xp: "xp", achievements: "xp", mastery: "mastery", radar: "radar", mistakes: "radar",
-  missions: "missions", stickers: "xp", wardrobe: "profile", trophies: "xp", focus: "plan", history: "history",
+  missions: "missions", streak: "daily", stickers: "xp", wardrobe: "profile", trophies: "xp", focus: "plan", history: "history",
   // more
   twin: "twin", notes: "notes", summary: "summary", cards: "cards", saved: "saved", share: "share", settings: "settings",
   account: "account", help: "help", admin: "admin", search: "search", coach: "coach",

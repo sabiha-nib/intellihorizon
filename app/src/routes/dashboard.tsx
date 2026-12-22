@@ -19,6 +19,7 @@ import { MISCONCEPTIONS } from "../lib/learning/lessons";
 import { MascotSays, REMARKS } from "../components/universe/Mascot";
 import { CandyJar } from "../components/universe/CandyJar";
 import { WeekSweets } from "../components/universe/WeekSweets";
+import { IceCube } from "../components/universe/Freeze";
 import { assessmentTrend, greetingFor, percent, relativeDay } from "../lib/learning/dashboard";
 import { useLearner } from "../lib/store";
 
@@ -654,10 +655,11 @@ function StreakCard({ d }: { d: Data }) {
           return (
             <li key={w.day} className="flex flex-col items-center gap-1.5">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-[12px] ${w.active ? "ih-c-mint text-[#191d23]" : "ih-track text-ink-low"} ${isToday ? "ring-2 ring-rose ring-offset-2 ring-offset-sheet" : ""}`}
-                aria-label={`${w.day}: ${w.active ? tx("studied", "পড়েছ") : tx("no study", "পড়া হয়নি")}${isToday ? tx(" (today)", " (আজ)") : ""}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-[12px] ${w.active ? "ih-c-mint text-[#191d23]" : w.frozen ? "ih-week-frozen" : "ih-track text-ink-low"} ${isToday ? "ring-2 ring-rose ring-offset-2 ring-offset-sheet" : ""}`}
+                data-frozen={w.frozen ? "1" : undefined}
+                aria-label={`${w.day}: ${w.active ? tx("studied", "পড়েছ") : w.frozen ? tx("streak freeze", "ধারা-ফ্রিজ") : tx("no study", "পড়া হয়নি")}${isToday ? tx(" (today)", " (আজ)") : ""}`}
               >
-                {w.active ? <Icon name="check" size={14} /> : ""}
+                {w.active ? <Icon name="check" size={14} /> : w.frozen ? <IceCube size={20} /> : ""}
               </span>
               <span className="text-[11px] text-ink-low" aria-hidden>
                 {dayName(w.day)}
@@ -678,8 +680,8 @@ function StreakCard({ d }: { d: Data }) {
       </p>
       <p className="mt-auto pt-3 text-[12px] leading-snug text-ink-low">
         {tx(
-          "A study day: you answered a practice question, explained an idea back, or finished a session (Bangladesh time). One missed day in seven is forgiven.",
-          "পড়ার দিন: অনুশীলনের প্রশ্নের উত্তর, নিজের ভাষায় ব্যাখ্যা, বা সেশন শেষ করা (বাংলাদেশ সময়)। প্রতি সাত দিনে একটি বাদ পড়া দিন ক্ষমা।",
+          "A study day: you answered a practice question, explained an idea back, or finished a session (Bangladesh time). Missed a day? A streak freeze covers it.",
+          "পড়ার দিন: অনুশীলনের প্রশ্নের উত্তর, নিজের ভাষায় ব্যাখ্যা, বা সেশন শেষ করা (বাংলাদেশ সময়)। একদিন বাদ পড়লে ধারা-ফ্রিজ সেটা ঢেকে দেয়।",
         )}
       </p>
     </RailSection>

@@ -3,6 +3,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 
 import { BOX_DAYS, nextReview } from "../curriculum/text";
+import { MAX_FREEZES, freezesHeld, freezesToEarn, legacyRestDays, nextFreezeIn, planFreezes } from "./freeze";
 import {
   ACHIEVEMENTS,
   XP,
@@ -75,11 +76,72 @@ export async function learningDays(DB: D1Database, userId: string): Promise<stri
   return (r.results ?? []).map((x) => x.d).filter(Boolean);
 }
 
+export type FreezeEvent = { id: string; kind: "used" | "earned"; ref: string; at: string };
+
+/**
+ * The student's streak with freezes brought up to date (see freeze.ts): the old rest days are kept once, missed days
+ * are covered while freezes can save the streak, and freezes for streak milestones are added while slots are free.
+ * Freezes are kept in user_achievements under the reserved "freeze:" prefix (achievement readers skip it): the
+ * table's key (user, id) makes every write INSERT OR IGNORE, so running this from several pages at once is safe.
+ */
+export async function streakState(DB: D1Database, userId: string, today = localDay()) {
+  const [days, rows] = await Promise.all([
+    learningDays(DB, userId),
+    DB.prepare("SELECT achievement_id, earned_at FROM user_achievements WHERE user_id = ? AND achievement_id LIKE 'freeze:%' ORDER BY earned_at")
+      .bind(userId)
+      .all<{ achievement_id: string; earned_at: string }>(),
+  ]);
+  // Stored as "freeze:<kind>:<ref>" (kinds: earned, used, legacy, sys); kept as freeze_<kind> below.
+  const list = (rows.results ?? []).map((r) => {
+    const [, kind, ...ref] = r.achievement_id.split(":");
+    return { kind: `freeze_${kind}`, ref: ref.join(":"), created_at: r.earned_at };
+  });
+  const add = async (kind: string, ref: string) => {
+    const at = nowIso();
+    await DB.prepare("INSERT OR IGNORE INTO user_achievements (user_id, achievement_id, earned_at) VALUES (?, ?, ?)")
+      .bind(userId, `freeze:${kind.replace(/^freeze_/, "")}:${ref}`, at)
+      .run();
+    list.push({ kind, ref, created_at: at });
+  };
+  const has = (kind: string, ref: string) => list.some((r) => r.kind === kind && r.ref === ref);
+  if (!has("freeze_sys", "legacy-v1")) {
+    for (const d of legacyRestDays(days)) if (d < today) await add("freeze_legacy", d);
+    await add("freeze_earned", "welcome");
+    await add("freeze_sys", "legacy-v1");
+  }
+  const refs = (kind: string) => [...new Set(list.filter((r) => r.kind === kind).map((r) => r.ref))];
+  let held = freezesHeld(refs("freeze_earned").length, refs("freeze_used").length);
+  const frozen = () => [...refs("freeze_used"), ...refs("freeze_legacy")];
+  for (const d of planFreezes(days, frozen(), today, held)) {
+    await add("freeze_used", d);
+    held--;
+  }
+  for (const ref of freezesToEarn(days, frozen(), today, held, new Set(refs("freeze_earned")))) {
+    await add("freeze_earned", ref);
+    held++;
+  }
+  const streak = streakInfo(days, today, frozen());
+  const seen = new Set<string>();
+  const events: FreezeEvent[] = list
+    .filter((r) => r.kind === "freeze_used" || r.kind === "freeze_earned")
+    .map((r) => ({ id: `${r.kind}:${r.ref}`, kind: r.kind === "freeze_used" ? ("used" as const) : ("earned" as const), ref: r.ref, at: r.created_at }))
+    .filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+  return {
+    days,
+    frozen: frozen().sort(),
+    held,
+    max: MAX_FREEZES,
+    nextIn: nextFreezeIn(streak.current, held),
+    streak,
+    events,
+  };
+}
+
 export async function computeStats(
   DB: D1Database,
   userId: string,
 ): Promise<Stats & { xp: number }> {
-  const [row, days, att] = await Promise.all([
+  const [row, st, att] = await Promise.all([
     DB.prepare(
       `SELECT (SELECT COUNT(*) FROM chapter_activity WHERE user_id = ?1) AS chaptersOpened,
               (SELECT COUNT(DISTINCT t.subject_key) FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE ca.user_id = ?1) AS subjectsOpened,
@@ -95,7 +157,7 @@ export async function computeStats(
       .first<
         Omit<Stats, "learningDays" | "bestStreak" | "demonstratedChapters"> & { xp: number }
       >(),
-    learningDays(DB, userId),
+    streakState(DB, userId),
     DB.prepare(
       "SELECT question_id, chapter_id, correct, created_at, mode FROM attempts WHERE user_id = ? ORDER BY id",
     )
@@ -117,7 +179,7 @@ export async function computeStats(
   const demonstratedChapters = [...byChapter.values()].filter(
     (l) => masteryStatus(l).status === "demonstrated",
   ).length;
-  const streak = streakInfo(days, localDay());
+  const { days, streak } = st;
   return {
     chaptersOpened: row?.chaptersOpened ?? 0,
     subjectsOpened: row?.subjectsOpened ?? 0,
@@ -144,7 +206,7 @@ export async function grantAchievements(
   const have = new Set(
     (
       (
-        await DB.prepare("SELECT achievement_id FROM user_achievements WHERE user_id = ?")
+        await DB.prepare("SELECT achievement_id FROM user_achievements WHERE user_id = ? AND achievement_id NOT LIKE 'freeze:%'")
           .bind(userId)
           .all<{ achievement_id: string }>()
       ).results ?? []

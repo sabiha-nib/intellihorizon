@@ -300,62 +300,44 @@ const toDay = (d: string) => Date.parse(`${d}T00:00:00Z`);
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 /**
  * Learning days in a row, ending today (or yesterday, so a day isn't lost before you've studied).
- * One missed day is forgiven in every 7 learning days. A missed day never removes XP, levels or progress.
+ * `frozen` days (covered by a streak freeze, see freeze.ts) keep the streak alive but don't add to it.
+ * A missed day never removes XP, levels or progress.
  */
 export function streakInfo(
   days: string[],
   today: string,
-): { current: number; restUsed: boolean; activeToday: boolean; best: number } {
+  frozen: string[] = [],
+): { current: number; frozenUsed: number; activeToday: boolean; best: number; start: string | null } {
   const set = new Set(days);
+  const ice = new Set(frozen.filter((d) => !set.has(d)));
   const activeToday = set.has(today);
   let cursor = toDay(today) - (activeToday ? 0 : dayMs);
   let current = 0,
-    credit = 1,
-    since = 0,
-    restUsed = false;
+    frozenUsed = 0,
+    start: string | null = null;
   for (;;) {
-    if (set.has(iso(cursor))) {
+    const d = iso(cursor);
+    if (set.has(d)) {
       current++;
-      since++;
-      if (since >= 7) credit = 1;
-      cursor -= dayMs;
-      continue;
-    }
-    if (credit > 0 && set.has(iso(cursor - dayMs))) {
-      credit = 0;
-      since = 0;
-      restUsed = true;
-      cursor -= dayMs;
-      continue;
-    }
-    break;
+      start = d;
+    } else if (ice.has(d)) frozenUsed++;
+    else break;
+    cursor -= dayMs;
   }
-  if (current === 0) restUsed = false;
+  // Frozen days at the start of a run (before its first learning day) don't belong to it.
+  if (current === 0) frozenUsed = 0;
   let best = 0,
-    run = 0,
-    prev: number | null = null;
-  credit = 1;
-  since = 0;
-  for (const d of [...set].sort()) {
+    run = 0;
+  const all = [...new Set([...set, ...ice])].sort();
+  let prev: number | null = null;
+  for (const d of all) {
     const t = toDay(d);
-    const gap = prev === null ? 0 : Math.round((t - prev) / dayMs);
-    if (prev === null || gap > 2 || (gap === 2 && credit === 0)) {
-      run = 1;
-      credit = 1;
-      since = 1;
-    } else {
-      if (gap === 2) {
-        credit = 0;
-        since = 0;
-      }
-      run++;
-      since++;
-      if (since >= 7) credit = 1;
-    }
+    if (prev === null || t - prev > dayMs) run = 0;
+    if (set.has(d)) run++;
     best = Math.max(best, run);
     prev = t;
   }
-  return { current, restUsed, activeToday, best: Math.max(best, current) };
+  return { current, frozenUsed, activeToday, best: Math.max(best, current), start };
 }
 
 /* ─────────── Mastery: what the record shows for one chapter ─────────── */

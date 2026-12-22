@@ -147,11 +147,12 @@ describe("streak", () => {
       activeToday: false,
     });
   });
-  test("forgives one rest day", () => {
-    expect(
-      streakInfo(["2026-10-22", "2026-10-23", "2026-10-25", "2026-10-26"], "2026-10-26"),
-    ).toMatchObject({ current: 4, restUsed: true });
-    expect(streakInfo(["2026-10-20", "2026-10-22", "2026-10-24"], "2026-10-24").current).toBe(2);
+  test("a missed day ends the streak unless it is frozen; frozen days don't add", () => {
+    const days = ["2026-10-22", "2026-10-23", "2026-10-25", "2026-10-26"];
+    expect(streakInfo(days, "2026-10-26").current).toBe(2);
+    expect(streakInfo(days, "2026-10-26", ["2026-10-24"])).toMatchObject({ current: 4, frozenUsed: 1, start: "2026-10-22", best: 4 });
+    // A frozen yesterday keeps the streak alive before today's learning.
+    expect(streakInfo(["2026-10-23", "2026-10-24"], "2026-10-26", ["2026-10-25"])).toMatchObject({ current: 2, activeToday: false });
   });
   test("resets after a longer break, and best is kept", () => {
     const s = streakInfo(["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-26"], "2026-10-26");

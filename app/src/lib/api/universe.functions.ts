@@ -3,6 +3,7 @@
 import { stickerBook, stickerFor } from "../learning/stickers";
 import { weekSweets } from "../learning/week";
 import { bestAccuracy } from "../learning/trophies";
+import { EARN_EVERY } from "../learning/freeze";
 import { completedChapterIds } from "../learning/completion.server";
 import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
@@ -22,6 +23,7 @@ import {
   computeStats,
   grantAchievements,
   learningDays,
+  streakState,
   localDay,
   recordAttempt,
   totalXp,
@@ -161,7 +163,7 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
   await buildPlan(DB, me.id, localDay());
   const [
     stats,
-    days,
+    st,
     today,
     goal,
     activeSession,
@@ -173,7 +175,7 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
     planRows,
   ] = await Promise.all([
     computeStats(DB, me.id),
-    learningDays(DB, me.id),
+    streakState(DB, me.id),
     todaySummary(DB, me.id),
     dailyGoal(DB, me.id),
     DB.prepare(
@@ -241,14 +243,14 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
         at: string;
       }>(),
     DB.prepare(
-      "SELECT achievement_id, earned_at FROM user_achievements WHERE user_id = ? ORDER BY earned_at DESC",
+      "SELECT achievement_id, earned_at FROM user_achievements WHERE user_id = ? AND achievement_id NOT LIKE 'freeze:%' ORDER BY earned_at DESC",
     )
       .bind(me.id)
       .all<{ achievement_id: string; earned_at: string }>(),
     planToday(DB, me.id, localDay()),
   ]);
   const xp = levelInfo(stats.xp);
-  const streak = streakInfo(days, today.day);
+  const streak = st.streak;
   const act = new Map((perSubject.results ?? []).map((r) => [r.subject_key, r]));
   const subjects = subjectsForGrade(ctx.grade).map((s) => {
     const bs = books.filter((b) => b.subject_key === s.id);
@@ -422,7 +424,7 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(async () =
     name: ctx.fullName.split(/\s+/)[0] || "",
     fullName: ctx.fullName.trim(),
     syllabus: { status: syllabus.status, done: syllabus.done, total: syllabus.total, bySubject: syllabus.bySubject },
-    week: lastDays(days, today.day, 7),
+    week: lastDays(st.days, today.day, 7, st.frozen),
     assessments,
     resumeMeta: resume
       ? {
@@ -526,12 +528,13 @@ export async function recentAssessments(DB: D1Database, userId: string) {
 }
 
 /** The last n local days ending today, each marked active if the student studied that day (see learningDays). */
-export function lastDays(days: string[], today: string, n: number) {
+export function lastDays(days: string[], today: string, n: number, frozen: string[] = []) {
   const set = new Set(days);
+  const ice = new Set(frozen);
   const t = Date.parse(`${today}T00:00:00Z`);
   return Array.from({ length: n }, (_, i) => {
     const d = new Date(t - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10);
-    return { day: d, active: set.has(d) };
+    return { day: d, active: set.has(d), frozen: !set.has(d) && ice.has(d) };
   });
 }
 
@@ -1158,12 +1161,12 @@ export const getProgression = createServerFn({ method: "GET" }).handler(async ()
   const g = await guard(false);
   if (g.error) return g.error;
   const { DB, me } = g;
-  const [stats, days, today, goal, earned, ledger, weekly, firstVsRecent] = await Promise.all([
+  const [stats, st, today, goal, earned, ledger, weekly, firstVsRecent] = await Promise.all([
     computeStats(DB, me.id),
-    learningDays(DB, me.id),
+    streakState(DB, me.id),
     todaySummary(DB, me.id),
     dailyGoal(DB, me.id),
-    DB.prepare("SELECT achievement_id, earned_at FROM user_achievements WHERE user_id = ?")
+    DB.prepare("SELECT achievement_id, earned_at FROM user_achievements WHERE user_id = ? AND achievement_id NOT LIKE 'freeze:%'")
       .bind(me.id)
       .all<{ achievement_id: string; earned_at: string }>(),
     DB.prepare(
@@ -1195,7 +1198,7 @@ export const getProgression = createServerFn({ method: "GET" }).handler(async ()
   return {
     ok: true as const,
     level: levelInfo(stats.xp),
-    streak: streakInfo(days, today.day),
+    streak: st.streak,
     stats,
     today,
     goal,
@@ -1219,7 +1222,8 @@ export const getProgression = createServerFn({ method: "GET" }).handler(async ()
             nowRight: firstVsRecent.last_ok ?? 0,
           }
         : null,
-    days: days.slice(-42),
+    days: st.days.slice(-42),
+    frozen: st.frozen.slice(-42),
   };
 });
 
@@ -1440,7 +1444,7 @@ export const getHorizonPath = createServerFn({ method: "GET" }).handler(async ()
     ).bind(me.id).first<{ chapter_id: string; title: string; position: number; textbook_id: string; subject_key: string }>(),
     DB.prepare("SELECT COUNT(*) AS n FROM review_state rs JOIN questions q ON q.id = rs.question_id WHERE rs.user_id = ? AND rs.due_at <= ? AND q.status = 'published'").bind(me.id, nowIso()).first<{ n: number }>(),
     DB.prepare(`SELECT date(rs.due_at, '${DAY_SHIFT}') AS day, COUNT(*) AS n FROM review_state rs JOIN questions q ON q.id = rs.question_id WHERE rs.user_id = ? AND rs.due_at > ? AND q.status = 'published' GROUP BY day ORDER BY day LIMIT 4`).bind(me.id, nowIso()).all<{ day: string; n: number }>(),
-    DB.prepare("SELECT achievement_id, earned_at FROM user_achievements WHERE user_id = ? ORDER BY earned_at DESC").bind(me.id).all<{ achievement_id: string; earned_at: string }>(),
+    DB.prepare("SELECT achievement_id, earned_at FROM user_achievements WHERE user_id = ? AND achievement_id NOT LIKE 'freeze:%' ORDER BY earned_at DESC").bind(me.id).all<{ achievement_id: string; earned_at: string }>(),
     masteryByChapter(DB, me.id),
   ]);
 
@@ -1496,9 +1500,9 @@ export const getProfile = createServerFn({ method: "GET" }).handler(async () => 
   const ctx = await studentContext(DB, me.id);
   const today = localDay();
   const since = new Date(Date.now() - 14 * 86400000).toISOString();
-  const [stats, days, daily, bySubject, counts] = await Promise.all([
+  const [stats, st, daily, bySubject, counts] = await Promise.all([
     computeStats(DB, me.id),
-    learningDays(DB, me.id),
+    streakState(DB, me.id),
     DB.prepare(
       `SELECT date(created_at, '${DAY_SHIFT}') AS d, COUNT(*) AS n, SUM(correct) AS ok FROM attempts WHERE user_id = ? AND created_at >= ? GROUP BY d ORDER BY d`,
     )
@@ -1533,8 +1537,8 @@ export const getProfile = createServerFn({ method: "GET" }).handler(async () => 
     joined: counts?.joined ?? null,
     today,
     level: levelInfo(stats.xp),
-    streak: streakInfo(days, today),
-    studyDays: days.filter((d) => d >= new Date(Date.parse(`${today}T00:00:00Z`) - 120 * 86400000).toISOString().slice(0, 10)),
+    streak: st.streak,
+    studyDays: st.days.filter((d) => d >= new Date(Date.parse(`${today}T00:00:00Z`) - 120 * 86400000).toISOString().slice(0, 10)),
     last7,
     subjects: (bySubject.results ?? []).map((r) => ({ subject: r.subject, attempts: Number(r.n), correct: Number(r.ok ?? 0), questions: Number(r.qs) })),
     totals: { sets: Number(counts?.sets ?? 0), exams: Number(counts?.exams ?? 0), attempts: stats.attempts, correctQuestions: stats.correctQuestions },
@@ -1549,14 +1553,14 @@ export const getRecords = createServerFn({ method: "GET" }).handler(async () => 
   const g = await guard(false);
   if (g.error) return g.error;
   const { DB, me } = g;
-  const [xpDays, answerDays, days] = await Promise.all([
+  const [xpDays, answerDays, st] = await Promise.all([
     DB.prepare(`SELECT date(created_at, '${DAY_SHIFT}') AS day, SUM(xp) AS xp FROM xp_events WHERE user_id = ? GROUP BY day ORDER BY xp DESC LIMIT 1`)
       .bind(me.id)
       .first<{ day: string; xp: number }>(),
     DB.prepare(`SELECT date(created_at, '${DAY_SHIFT}') AS day, COUNT(*) AS answered, SUM(correct) AS correct FROM attempts WHERE user_id = ? GROUP BY day`)
       .bind(me.id)
       .all<{ day: string; answered: number; correct: number }>(),
-    learningDays(DB, me.id),
+    streakState(DB, me.id),
   ]);
   const ad = (answerDays.results ?? []).map((r) => ({ day: r.day, answered: Number(r.answered), correct: Number(r.correct ?? 0) }));
   const most = ad.reduce<{ day: string; answered: number } | null>((b, d) => (!b || d.answered > b.answered ? d : b), null);
@@ -1565,7 +1569,7 @@ export const getRecords = createServerFn({ method: "GET" }).handler(async () => 
     records: {
       bestXpDay: Number(xpDays?.xp ?? 0),
       mostAnswersDay: most?.answered ?? 0,
-      bestStreak: stickerBook(days).best,
+      bestStreak: st.streak.best,
       bestAccuracy: bestAccuracy(ad),
     },
     when: { bestXpDay: xpDays?.day ?? null, mostAnswersDay: most?.day ?? null },
@@ -1590,10 +1594,11 @@ export const getWeekSweets = createServerFn({ method: "GET" }).handler(async () 
 export const getStickerBook = createServerFn({ method: "GET" }).handler(async () => {
   const g = await guard(false);
   if (g.error) return g.error;
-  const days = await learningDays(g.DB, g.me.id);
+  const st = await streakState(g.DB, g.me.id);
+  const days = st.days;
   const today = localDay();
   const book = stickerBook(days);
-  return { ok: true as const, today, learnedToday: days.includes(today), todaySticker: stickerFor(today), current: streakInfo(days, today).current, ...book };
+  return { ok: true as const, today, learnedToday: days.includes(today), todaySticker: stickerFor(today), current: st.streak.current, frozen: st.frozen, freezes: st.held, ...book };
 });
 
 export const getTopStats = createServerFn({ method: "GET" }).handler(async () => {
@@ -1602,14 +1607,16 @@ export const getTopStats = createServerFn({ method: "GET" }).handler(async () =>
   const { DB, me } = g;
   // The learning day starts at midnight in Dhaka (UTC+6): XP earned since then fills today's candy jar.
   const dayStart = new Date(Date.parse(`${localDay()}T00:00:00Z`) - 6 * 3600 * 1000).toISOString();
-  const [xpRow, days, badges] = await Promise.all([
+  const [xpRow, st, badges] = await Promise.all([
     DB.prepare("SELECT COALESCE(SUM(xp), 0) AS xp, COALESCE(SUM(CASE WHEN created_at >= ? THEN xp ELSE 0 END), 0) AS today FROM xp_events WHERE user_id = ?")
       .bind(dayStart, me.id)
       .first<{ xp: number; today: number }>(),
-    learningDays(DB, me.id),
-    DB.prepare("SELECT achievement_id FROM user_achievements WHERE user_id = ? ORDER BY earned_at").bind(me.id).all<{ achievement_id: string }>(),
+    streakState(DB, me.id),
+    DB.prepare("SELECT achievement_id FROM user_achievements WHERE user_id = ? AND achievement_id NOT LIKE 'freeze:%' ORDER BY earned_at").bind(me.id).all<{ achievement_id: string }>(),
   ]);
-  const streak = streakInfo(days, localDay());
+  const streak = st.streak;
+  const today = localDay();
+  const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
   const xp = Number(xpRow?.xp ?? 0);
   return {
     ok: true as const,
@@ -1619,5 +1626,31 @@ export const getTopStats = createServerFn({ method: "GET" }).handler(async () =>
     badges: (badges.results ?? []).map((b) => b.achievement_id),
     streak: streak.current,
     activeToday: streak.activeToday,
+    // Freezes: how many are held, whether one is keeping the streak alive right now (yesterday was frozen and
+    // nothing learned yet today), and recent freeze events for the "used" / "earned" pop-ups.
+    freezes: st.held,
+    frozenNow: !streak.activeToday && streak.current > 0 && st.frozen.includes(yesterday),
+    freezeEvents: st.events.filter((e) => Date.parse(e.at) > Date.now() - 14 * 86400000),
+  };
+});
+
+
+/** The streak page: the streak, the freezes held and earned, and every learning and frozen day for the calendar. */
+export const getStreak = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const today = localDay();
+  const st = await streakState(g.DB, g.me.id, today);
+  return {
+    ok: true as const,
+    today,
+    days: st.days,
+    frozen: st.frozen,
+    streak: st.streak,
+    held: st.held,
+    max: st.max,
+    nextIn: st.nextIn,
+    every: EARN_EVERY,
+    used: st.events.filter((e) => e.kind === "used").map((e) => e.ref).sort().reverse(),
   };
 });
