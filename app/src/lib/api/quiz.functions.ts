@@ -13,6 +13,7 @@ import { QUESTION_TYPES, QUIZ_MODES, analyseQuiz, examSeconds, feedbackFor, filt
 import { bookGrade } from "../curriculum/registry";
 import { displayAnswer } from "../learning/rules";
 import { pacing } from "../learning/study";
+import { RUSH_COUNT, RUSH_SECONDS, rushScore, rushSummary, type RushAttempt, type RushPlay } from "../learning/rush";
 
 type Fail = { ok: false; code: string; available?: number };
 const fail = (code: string, available?: number): Fail => (available === undefined ? { ok: false, code } : { ok: false, code, available });
@@ -445,3 +446,77 @@ export const mistakeBook = createServerFn({ method: "GET" }).handler(async () =>
   }).sort((a, b) => (b.lastAt ?? "").localeCompare(a.lastAt ?? ""));
   return { ok: true as const, items, attempts: att.length };
 });
+
+/* ─────────── Candy Rush: a 60-second speed round (see lib/learning/rush.ts) ─────────── */
+
+/** Every Candy Rush round of the student (quick sets with the rush time limit), each scored from its attempts. */
+async function rushPlays(DB: D1, userId: string): Promise<RushPlay[]> {
+  const sets = (await DB.prepare("SELECT id, started_at FROM quiz_sets WHERE user_id = ? AND mode = 'quick' AND time_limit_sec = ? ORDER BY started_at DESC LIMIT 200")
+    .bind(userId, RUSH_SECONDS)
+    .all<{ id: string; started_at: string }>()).results ?? [];
+  if (!sets.length) return [];
+  const oldest = sets[sets.length - 1].started_at;
+  const att = (await DB.prepare("SELECT client_event_id, correct, created_at FROM attempts WHERE user_id = ? AND client_event_id LIKE 'quiz:%' AND created_at >= ?")
+    .bind(userId, oldest)
+    .all<{ client_event_id: string; correct: number; created_at: string }>()).results ?? [];
+  const bySet = new Map<string, RushAttempt[]>();
+  for (const a of att) {
+    const sid = a.client_event_id.split(":")[1];
+    bySet.set(sid, [...(bySet.get(sid) ?? []), a]);
+  }
+  return sets.map((s) => ({ id: s.id, startedAt: s.started_at, ...rushScore(s.started_at, bySet.get(s.id) ?? []) }));
+}
+
+export const rushStats = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const plays = await rushPlays(g.DB, g.me.id);
+  const grade = await studentGrade(g.DB, g.me.id);
+  const available = filterPool(await poolFor(g.DB, grade), { types: ["mcq"] }).length;
+  return { ok: true as const, ...rushSummary(plays), available, seconds: RUSH_SECONDS };
+});
+
+/** Start a round: up to RUSH_COUNT multiple-choice questions from the student's class, picked like a quick quiz. */
+export const startRush = createServerFn({ method: "POST" }).handler(async () => {
+  const g = await guard(true);
+  if (g.error) return g.error;
+  if (!(await rateLimit(`quiz:${g.me.id}`, 60, 3600))) return fail("rate_limited");
+  const grade = await studentGrade(g.DB, g.me.id);
+  const pool = filterPool(await poolFor(g.DB, grade), { types: ["mcq"] });
+  const ids = pickQuiz("quick", pool, await history(g.DB, g.me.id), RUSH_COUNT, () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32);
+  if (!ids.length) return fail("no_questions");
+  const id = crypto.randomUUID();
+  await g.DB.prepare("INSERT INTO quiz_sets (id, user_id, mode, chapter_id, topic_id, question_ids, feedback, time_limit_sec, status, day, started_at) VALUES (?, ?, 'quick', NULL, NULL, ?, 'immediate', ?, 'active', NULL, ?)")
+    .bind(id, g.me.id, JSON.stringify(ids), RUSH_SECONDS, now()).run();
+  return { ok: true as const, id };
+});
+
+/** End a round: close the set and return the score the server counted, the XP it earned and the best before it. */
+export const finishRush = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const g = await guard(true);
+    if (g.error) return g.error;
+    const s = await loadSet(g.DB, g.me.id, data.id);
+    if (!s || s.mode !== "quick" || Number(s.time_limit_sec) !== RUSH_SECONDS) return fail("not_found");
+    const plays = await rushPlays(g.DB, g.me.id);
+    const mine = plays.find((p) => p.id === s.id) ?? { id: s.id, startedAt: s.started_at, score: 0, answered: 0 };
+    const before = rushSummary(plays, s.id).best;
+    const ids = JSON.parse(s.question_ids) as string[];
+    const earned = await g.DB.prepare(`SELECT COALESCE(SUM(xp), 0) AS xp FROM xp_events WHERE user_id = ? AND created_at >= ? AND substr(ref, 1, 36) IN (${ids.map(() => "?").join(",")})`)
+      .bind(g.me.id, s.started_at, ...ids).first<{ xp: number }>();
+    const att = (await g.DB.prepare("SELECT question_id, correct, misconception FROM attempts WHERE user_id = ? AND client_event_id LIKE ?").bind(g.me.id, `quiz:${s.id}:%`).all<{ question_id: string; correct: number; misconception: string | null }>()).results ?? [];
+    const qs = await loadQuestions(g.DB, att.map((a) => a.question_id));
+    // Stored like any quiz result (history and the results page read it), over the questions actually answered.
+    const analysis = analyseQuiz(att.filter((a) => qs.has(a.question_id)).map((a) => {
+      const q = qs.get(a.question_id)!;
+      return { questionId: a.question_id, skill: q.skill, difficulty: q.difficulty, correct: !!a.correct, misconception: a.misconception, flagged: false };
+    }));
+    const result = { ...analysis, seconds: RUSH_SECONDS, xp: Number(earned?.xp ?? 0), mode: "quick", pacing: null, rush: true, score: mine.score, answered: mine.answered };
+    await g.DB.prepare("UPDATE quiz_sets SET status = 'submitted', submitted_at = ?, result = ? WHERE id = ? AND user_id = ? AND status = 'active'")
+      .bind(now(), JSON.stringify(result), s.id, g.me.id).run();
+    // What was missed, with the right answers, for the review list.
+    const wrongIds = att.filter((a) => !a.correct).map((a) => a.question_id);
+    const missed = wrongIds.filter((q) => qs.has(q)).map((q) => ({ id: q, prompt: qs.get(q)!.prompt, ...feedbackOf(qs.get(q)!) }));
+    return { ok: true as const, score: mine.score, answered: mine.answered, xp: result.xp, best: Math.max(before, mine.score), previousBest: before, newBest: mine.score > before && mine.score > 0, plays: plays.length, missed };
+  });

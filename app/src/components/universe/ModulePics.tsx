@@ -70,7 +70,7 @@ const FOR: Record<string, ArtName | PicName> = {
   // learn
   library: "library", tutor: "tutor", map: "map", formulas: "formulas",
   // practice
-  quiz: "quick", daily: "daily", bank: "bank", mock: "exam", sessions: "lessons", exam: "arena", plan: "plan", reflect: "reflect",
+  quiz: "quick", rush: "quick", daily: "daily", bank: "bank", mock: "exam", sessions: "lessons", exam: "arena", plan: "plan", reflect: "reflect",
   // progress
   profile: "profile", leaderboard: "leaderboard", analytics: "progress", weak: "weak", replay: "replay", mistakebook: "mistakebook",
   revision: "revision", horizon: "path", path: "path", xp: "xp", achievements: "xp", mastery: "mastery", radar: "radar", mistakes: "radar",

@@ -24,10 +24,11 @@ export const SECTIONS: NavSection[] = [
   },
   {
     id: "practice", to: "/quiz", icon: "practice", label: n("Practice", "অনুশীলন"),
-    match: ["/quiz", "/practice", "/exam-arena", "/plan", "/focus", "/reflect"],
+    match: ["/quiz", "/practice", "/rush", "/exam-arena", "/plan", "/focus", "/reflect"],
     items: [
       { id: "quiz", to: "/quiz", name: brand("IntelliQuiz") },
       { id: "daily", to: "/quiz", mode: "daily", name: brand("DailyHorizon") },
+      { id: "rush", to: "/rush", name: n("Candy Rush", "ক্যান্ডি রাশ") },
       { id: "bank", to: "/quiz/bank", name: n("Question Bank", "প্রশ্ন ব্যাংক") },
       { id: "mock", to: "/quiz", mode: "exam", name: n("Mock exam", "মক পরীক্ষা") },
       { id: "sessions", to: "/practice", name: n("Learning Sessions", "লার্নিং সেশন") },

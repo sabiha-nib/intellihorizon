@@ -4,11 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { call } from "../components/auth/messages";
 import { FreezeSlots, FrozenFlame, IceCube } from "../components/universe/Freeze";
 import { MascotSays } from "../components/universe/Mascot";
+import { MonthCard } from "../components/universe/MonthBadge";
 import { Frame } from "../components/universe/Shell";
 import { CandyFlame } from "../components/universe/StreakPop";
 import { Loading } from "../components/universe/ui";
 import { getStreak } from "../lib/api/universe.functions";
 import { requireAccount } from "../lib/guard";
+import { monthlyChallenges } from "../lib/learning/monthly";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/streak")({
@@ -114,6 +116,8 @@ function StreakPage() {
         </section>
 
         <MascotSays lines={says} seed={s.current} size={64} mood={s.activeToday ? "cheer" : "happy"} />
+
+        <MonthCard c={monthlyChallenges(d.days, d.today).current} />
 
         <StreakCalendar d={d} month={month} setMonth={setMonth} />
 

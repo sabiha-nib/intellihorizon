@@ -50,9 +50,9 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
         }
       }
       // The top bar appears twice (desktop and phone layouts): only the full one plays the streak moment.
-      // Never mid-quiz, mid-session or mid-exam (or on their results, which celebrate on their own): the change
+      // Never mid-quiz, mid-session, mid-exam or in a Candy Rush (or on their results, which celebrate on their own): the change
       // is left unread and shows on the next regular page.
-      const focus = /^\/(quiz\/(?!mistake-book)[^/]+|practice\/session\/|exam)/.test(path);
+      const focus = /^\/(quiz\/(?!mistake-book)[^/]+|practice\/session\/|exam|rush)/.test(path);
       if (!compact && !focus) {
         const change = takeStreakChange(account.username, r.streak);
         if (change) setPop(change);

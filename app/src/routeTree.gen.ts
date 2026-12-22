@@ -46,6 +46,7 @@ import { Route as ReflectRouteImport } from './routes/reflect'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RevisionRouteImport } from './routes/revision'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as RushRouteImport } from './routes/rush'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -272,6 +273,11 @@ const RevisionRoute = RevisionRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RushRoute = RushRouteImport.update({
+  id: '/rush',
+  path: '/rush',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedRoute = SavedRouteImport.update({
@@ -525,6 +531,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/revision': typeof RevisionRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/rush': typeof RushRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -606,6 +613,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/revision': typeof RevisionRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/rush': typeof RushRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -688,6 +696,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/revision': typeof RevisionRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/rush': typeof RushRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -771,6 +780,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/revision'
     | '/robots.txt'
+    | '/rush'
     | '/saved'
     | '/search'
     | '/settings'
@@ -852,6 +862,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/revision'
     | '/robots.txt'
+    | '/rush'
     | '/saved'
     | '/search'
     | '/settings'
@@ -933,6 +944,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/revision'
     | '/robots.txt'
+    | '/rush'
     | '/saved'
     | '/search'
     | '/settings'
@@ -1015,6 +1027,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RevisionRoute: typeof RevisionRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  RushRoute: typeof RushRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
@@ -1317,6 +1330,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rush': {
+      id: '/rush'
+      path: '/rush'
+      fullPath: '/rush'
+      preLoaderRoute: typeof RushRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved': {
@@ -1666,6 +1686,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RevisionRoute: RevisionRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  RushRoute: RushRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,

@@ -4,11 +4,14 @@ import { useEffect, useId, useState } from "react";
 import { call } from "../components/auth/messages";
 import { Confetti } from "../components/universe/Confetti";
 import { MascotSays } from "../components/universe/Mascot";
+import { MonthBadge, monthName } from "../components/universe/MonthBadge";
 import { SubjectPic } from "../components/universe/ModulePics";
 import { Frame } from "../components/universe/Shell";
 import { Loading, PageTitle } from "../components/universe/ui";
 import { getCatalog } from "../lib/api/learning.functions";
-import { getRecords } from "../lib/api/universe.functions";
+import { rushStats } from "../lib/api/quiz.functions";
+import { getRecords, getStreak } from "../lib/api/universe.functions";
+import { MONTH_GOAL, monthlyChallenges } from "../lib/learning/monthly";
 import { requireAccount } from "../lib/guard";
 import { ACCURACY_MIN, beatenRecords, nextTier, RECORD_KEYS, trophyTier, type Records, type Tier } from "../lib/learning/trophies";
 import { useLearner } from "../lib/store";
@@ -55,7 +58,11 @@ function Trophies() {
   const [cat, setCat] = useState<Cat | null>(null);
   const [rec, setRec] = useState<Rec | null>(null);
   const [beaten, setBeaten] = useState<string[]>([]);
+  const [months, setMonths] = useState<ReturnType<typeof monthlyChallenges> | null>(null);
+  const [rush, setRush] = useState<{ best: number; plays: number } | null>(null);
   useEffect(() => {
+    void call(getStreak()).then((r) => r.ok && setMonths(monthlyChallenges(r.days, r.today)));
+    void call(rushStats()).then((r) => r.ok && setRush({ best: r.best, plays: r.plays }));
     void call(getCatalog({ data: { grade: null, medium: null } })).then((r) => r.ok && setCat(r as Cat));
     void call(getRecords()).then((r) => {
       if (!r.ok || !account) return;
@@ -134,7 +141,39 @@ function Trophies() {
                   );
                 })}
               </ul>
+              {rush && (
+                <Link to="/rush" className="ih-pcard ih-rush-record" data-testid="rush-record">
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold text-ink-mid">{tx("Candy Rush best", "ক্যান্ডি রাশের সেরা")}</span>
+                    <span className="font-display text-[26px] font-bold tabular-nums">{rush.plays ? tx(`${rush.best} right`, `${N(rush.best)}টি সঠিক`) : "—"}</span>
+                    <span className="block text-[12px] text-ink-low">{rush.plays ? tx(`in 60 seconds, from ${rush.plays} rounds`, `৬০ সেকেন্ডে, ${N(rush.plays)}টি রাউন্ড থেকে`) : tx("Play a 60-second round to set it.", "৬০ সেকেন্ডের একটি রাউন্ড খেলে এটা গড়ো।")}</span>
+                  </span>
+                  <span className="ih-rush-record-go">{tx("Play", "খেলো")}</span>
+                </Link>
+              )}
             </section>
+
+            {months && (
+              <section aria-labelledby="mb-h" className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 id="mb-h" className="font-display text-[20px] font-bold">{tx("Month badges", "মাসের ব্যাজ")}</h2>
+                  <p className="text-[14px] text-ink-mid">{tx(`${months.earnedCount} won`, `${N(months.earnedCount)}টি জিতেছ`)}</p>
+                </div>
+                <ul className="ih-month-shelf" data-testid="month-badges">
+                  {months.collection.map((c) => (
+                    <li key={c.month} data-month={c.month} data-earned={c.earned ? "1" : "0"}>
+                      <MonthBadge c={c} size={76} />
+                      <span className="text-[13px] font-semibold">{monthName(c.month, lang)}</span>
+                      <span className="text-[12px] tabular-nums text-ink-low">{tx(`${Math.min(c.done, c.goal)} / ${c.goal} days`, `${N(Math.min(c.done, c.goal))} / ${N(c.goal)} দিন`)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-[14px] text-ink-mid">
+                  {tx(`Learn on ${MONTH_GOAL} different days in a month to win its badge. Every month has its own flavour.`, `একটি মাসে ${N(MONTH_GOAL)}টি আলাদা দিনে শিখলে সেই মাসের ব্যাজ জিতবে। প্রতি মাসের আলাদা স্বাদ।`)}{" "}
+                  <Link to="/streak" className="font-semibold text-pink-text underline-offset-4 hover:underline">{tx("See this month", "এ মাস দেখো")}</Link>
+                </p>
+              </section>
+            )}
           </>
         )}
       </div>
