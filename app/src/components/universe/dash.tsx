@@ -134,48 +134,35 @@ export function JourneyList({ tasks }: { tasks: PlanTask[] }) {
   );
 }
 
+const QUEST_FLAVOUR = ["pink", "butter", "mint", "sky", "lavender"] as const;
+
+/** Today's missions as a candy quest board: each quest fills from what the student really did today. */
 export function MissionList({
   missions,
 }: {
   missions: { id: string; title: L; target: number; value: number; done: boolean; to: string }[];
 }) {
-  const { t, tx } = useLearner();
+  const { t, tx, lang } = useLearner();
+  const N = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
   return (
-    <ul className="space-y-3">
-      {missions.map((m) => (
-        <li key={m.id}>
-          <Link to={m.to as "/"} className="block rounded-[14px] p-1 hover:bg-lilac">
-            <div className="flex items-center justify-between gap-3">
-              <span
-                className={`flex items-center gap-2 text-[15px] font-semibold ${m.done ? "text-mint" : "text-ink"}`}
-              >
-                {m.done ? (
-                  <Icon name="check" size={18} />
-                ) : (
-                  <Icon name="missions" size={18} className="text-brand" />
-                )}
-                {t(m.title)}
+    <ul className="ih-quests" data-testid="quests">
+      {missions.map((m, i) => {
+        const pct = Math.min(100, Math.round((Math.min(m.value, m.target) / Math.max(1, m.target)) * 100));
+        return (
+          <li key={m.id} className={`ih-quest ih-quest--${QUEST_FLAVOUR[i % QUEST_FLAVOUR.length]}${m.done ? " is-done" : ""}`} data-done={m.done ? "1" : "0"}>
+            <Link to={m.to as "/"} className="ih-quest-link">
+              <span className="ih-quest-badge" aria-hidden="true">{m.done ? "✓" : N(i + 1)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold leading-snug text-ink">{t(m.title)}</span>
+                <span className="ih-quest-bar mt-2" role="progressbar" aria-label={t(m.title)} aria-valuemin={0} aria-valuemax={m.target} aria-valuenow={Math.min(m.value, m.target)}>
+                  <i style={{ width: `${pct}%` }} />
+                </span>
               </span>
-              <span className="tnum text-[14px] text-ink-mid">
-                {tx(`${m.value}/${m.target}`, `${bnDigits(m.value)}/${bnDigits(m.target)}`)}
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-label={t(m.title)}
-              aria-valuemin={0}
-              aria-valuemax={m.target}
-              aria-valuenow={m.value}
-              className="mt-2 h-1.5 overflow-hidden rounded-full bg-lilac-2"
-            >
-              <div
-                className={`h-full rounded-full ${m.done ? "bg-mint" : "bg-brand"}`}
-                style={{ width: `${(m.value / m.target) * 100}%` }}
-              />
-            </div>
-          </Link>
-        </li>
-      ))}
+              <span className="ih-quest-count tnum">{m.done ? tx("Done!", "হয়েছে!") : `${N(Math.min(m.value, m.target))}/${N(m.target)}`}</span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

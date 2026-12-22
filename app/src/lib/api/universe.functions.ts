@@ -1,5 +1,6 @@
 // Server functions for the student's learning universe: dashboard, Learning Sessions, explain-it-back, progress, mistakes,
 // mastery, knowledge map and missions. Every function reads or writes only the signed-in student's own rows.
+import { stickerBook, stickerFor } from "../learning/stickers";
 import { completedChapterIds } from "../learning/completion.server";
 import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
@@ -1541,6 +1542,16 @@ export const getProfile = createServerFn({ method: "GET" }).handler(async () => 
 /* ─────────── Top bar counters: streak, XP, league ─────────── */
 
 // Small and cheap: two reads, used by the game counters in the top bar on every page.
+/** The Sticker Book: a sticker for each learning day and golden stickers for streak milestones (see stickers.ts). */
+export const getStickerBook = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const days = await learningDays(g.DB, g.me.id);
+  const today = localDay();
+  const book = stickerBook(days);
+  return { ok: true as const, today, learnedToday: days.includes(today), todaySticker: stickerFor(today), current: streakInfo(days, today).current, ...book };
+});
+
 export const getTopStats = createServerFn({ method: "GET" }).handler(async () => {
   const g = await guard(false);
   if (g.error) return g.error;

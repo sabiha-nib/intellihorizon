@@ -53,6 +53,7 @@ import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StartRouteImport } from './routes/start'
+import { Route as StickersRouteImport } from './routes/stickers'
 import { Route as SummaryRouteImport } from './routes/summary'
 import { Route as TwinRouteImport } from './routes/twin'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
@@ -304,6 +305,11 @@ const StartRoute = StartRouteImport.update({
   path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StickersRoute = StickersRouteImport.update({
+  id: '/stickers',
+  path: '/stickers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SummaryRoute = SummaryRouteImport.update({
   id: '/summary',
   path: '/summary',
@@ -502,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
+  '/stickers': typeof StickersRoute
   '/summary': typeof SummaryRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -578,6 +585,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
+  '/stickers': typeof StickersRoute
   '/summary': typeof SummaryRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -655,6 +663,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
+  '/stickers': typeof StickersRoute
   '/summary': typeof SummaryRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -733,6 +742,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/start'
+    | '/stickers'
     | '/summary'
     | '/twin'
     | '/verify-email'
@@ -809,6 +819,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/start'
+    | '/stickers'
     | '/summary'
     | '/twin'
     | '/verify-email'
@@ -885,6 +896,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/start'
+    | '/stickers'
     | '/summary'
     | '/twin'
     | '/verify-email'
@@ -962,6 +974,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StartRoute: typeof StartRoute
+  StickersRoute: typeof StickersRoute
   SummaryRoute: typeof SummaryRoute
   TwinRoute: typeof TwinRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
@@ -1303,6 +1316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stickers': {
+      id: '/stickers'
+      path: '/stickers'
+      fullPath: '/stickers'
+      preLoaderRoute: typeof StickersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/summary': {
       id: '/summary'
       path: '/summary'
@@ -1573,6 +1593,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StartRoute: StartRoute,
+  StickersRoute: StickersRoute,
   SummaryRoute: SummaryRoute,
   TwinRoute: TwinRoute,
   VerifyEmailRoute: VerifyEmailRoute,

@@ -1,4 +1,4 @@
-// Registers the service worker, offers updates when a new version is waiting, and offers installation
+// Registers the service worker, applies new versions quietly (no pop-up), and offers installation
 // when the browser supports it. Nothing here touches learning data.
 import { useEffect, useState } from "react";
 
@@ -13,7 +13,6 @@ const DISMISS = "edu_install_dismissed_v1";
 
 export function PwaManager() {
   const { tx, account } = useLearner();
-  const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
   const [install, setInstall] = useState<InstallEvent | null>(null);
 
   useEffect(() => {
@@ -26,24 +25,32 @@ export function PwaManager() {
       )
     )
       return;
+    // New versions apply quietly: the waiting worker takes over, and the page reloads only while the tab is
+    // hidden, so nobody loses a quiz or a half-typed question. Otherwise the new version is there on the next visit.
     let reloading = false;
-    // Reload only when the student asked for the update; the first install must never reload the page.
-    const onChange = () => {
-      if (!reloading && (window as { __eduUpdating?: boolean }).__eduUpdating) {
+    let pending = false;
+    const reloadIfHidden = () => {
+      if (pending && !reloading && document.visibilityState === "hidden") {
         reloading = true;
         location.reload();
       }
     };
+    const onChange = () => {
+      pending = true;
+      reloadIfHidden();
+    };
+    document.addEventListener("visibilitychange", reloadIfHidden);
+    const activate = (w: ServiceWorker) => w.postMessage("SKIP_WAITING");
     navigator.serviceWorker.addEventListener("controllerchange", onChange);
     navigator.serviceWorker
       .register("/sw.js")
       .then((reg) => {
         const hadController = !!navigator.serviceWorker.controller;
-        if (reg.waiting && hadController) setWaiting(reg.waiting);
+        if (reg.waiting && hadController) activate(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const w = reg.installing;
           w?.addEventListener("statechange", () => {
-            if (w.state === "installed" && navigator.serviceWorker.controller) setWaiting(w);
+            if (w.state === "installed" && navigator.serviceWorker.controller) activate(w);
           });
         });
         // Check for a new version when the student comes back to the tab.
@@ -53,7 +60,10 @@ export function PwaManager() {
         document.addEventListener("visibilitychange", check);
       })
       .catch(() => undefined);
-    return () => navigator.serviceWorker.removeEventListener("controllerchange", onChange);
+    return () => {
+      navigator.serviceWorker.removeEventListener("controllerchange", onChange);
+      document.removeEventListener("visibilitychange", reloadIfHidden);
+    };
   }, []);
 
   useEffect(() => {
@@ -70,29 +80,6 @@ export function PwaManager() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  if (waiting) {
-    return (
-      <div
-        role="status"
-        className="edu-pop fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-[18px] bg-ink p-3 pl-4 text-ink shadow-[var(--shadow-lift)] lg:bottom-6"
-      >
-        <Icon name="download" className="shrink-0" />
-        <span className="flex-1 text-[15px]">
-          {tx("A new version of IntelliHorizon is ready.", "ইন্টেলিহরাইজনের নতুন সংস্করণ প্রস্তুত।")}
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            (window as { __eduUpdating?: boolean }).__eduUpdating = true;
-            waiting.postMessage("SKIP_WAITING");
-          }}
-          className="h-10 rounded-[12px] bg-sheet px-4 text-[15px] font-semibold text-ink"
-        >
-          {tx("Update", "হালনাগাদ")}
-        </button>
-      </div>
-    );
-  }
   if (install && account) {
     return (
       <div

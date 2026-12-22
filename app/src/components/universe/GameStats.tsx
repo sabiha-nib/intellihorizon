@@ -15,11 +15,33 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [s, setS] = useState<{ xp: number; streak: number; activeToday: boolean } | null>(null);
   const [pop, setPop] = useState<StreakChange | null>(null);
+  // XP gained since the last refresh (another page, a finished quiz): floats up from the star as "+10 XP".
+  const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
   useEffect(() => {
     if (!account) return;
+    // A top bar that has already been replaced (page change) must not use up the gain or the streak moment.
+    let live = true;
     void call(getTopStats()).then((r) => {
-      if (!r.ok) return;
+      if (!r.ok || !live) return;
       setS({ xp: r.xp, streak: r.streak, activeToday: r.activeToday });
+      // The last XP this tab showed is kept for the session, so a gain shows on the next page too.
+      // Only the full top bar plays it; the first page of a session only records the number.
+      if (!compact) {
+        const key = `ih-xp-seen:${account.username}`;
+        try {
+          const ss = window.sessionStorage;
+          const started = ss.getItem(key) !== null;
+          const seen = Number(ss.getItem(key));
+          ss.setItem(key, String(r.xp));
+          // A gain is handed over through storage: the page that notices it may be the one being replaced.
+          if (started && r.xp > seen) ss.setItem(key + ":gain", JSON.stringify({ n: r.xp - seen, at: Date.now() }));
+          const g = JSON.parse(ss.getItem(key + ":gain") ?? "null") as { n: number; at: number } | null;
+          // Cleared only once it has played, so a top bar re-drawn mid-animation simply plays it again.
+          if (g && Date.now() - g.at < 6000) setGain({ n: g.n, key: g.at });
+        } catch {
+          /* storage blocked: no pop */
+        }
+      }
       // The top bar appears twice (desktop and phone layouts): only the full one plays the streak moment.
       // Never mid-quiz, mid-session or mid-exam (or on their results, which celebrate on their own): the change
       // is left unread and shows on the next regular page.
@@ -29,6 +51,9 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
         if (change) setPop(change);
       }
     });
+    return () => {
+      live = false;
+    };
   }, [account, path, compact]);
   if (!account || !s) return null;
   const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : n.toLocaleString("en"));
@@ -49,9 +74,21 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
         <Flame lit={s.activeToday} />
         <span className="tnum">{N(s.streak)}</span>
       </span>
-      <span className="ih-game-chip" data-testid="gs-xp">
+      <span className="ih-game-chip relative" data-testid="gs-xp">
         <Star />
         <span className="tnum">{N(s.xp)}</span>
+        {gain && (
+          <span key={gain.key} className="ih-xp-gain" data-testid="xp-gain" onAnimationEnd={() => {
+            try {
+              window.sessionStorage.removeItem(`ih-xp-seen:${account.username}:gain`);
+            } catch {
+              /* ignore */
+            }
+            setGain(null);
+          }} role="status">
+            +{N(gain.n)} XP
+          </span>
+        )}
       </span>
       {!compact && (
         <span className="ih-game-chip pr-1" data-testid="gs-league">
