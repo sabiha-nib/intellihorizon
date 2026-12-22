@@ -11,11 +11,10 @@ export type Medium = "bangla";
 export const SUPPORTED_MEDIA: { id: Medium; label: L; edition: L }[] = [
   { id: "bangla", label: { en: "Bangla Medium", bn: "বাংলা মাধ্যম" }, edition: { en: "Textbooks written in Bangla", bn: "বাংলায় লেখা পাঠ্যবই" } },
 ];
-/** LANDING PAGE ONLY. The landing page must stay unchanged until the owner approves an edit, so it keeps its
- *  original two-version list and wording below. Nothing else may use MEDIA, SCOPE_LINE or SCOPE_SENTENCE. */
+/** LANDING PAGE ONLY. The landing page changes only with the owner's approval (given on 22 Dec 2026 to drop
+ *  English Version). Nothing else may use MEDIA, SCOPE_LINE or SCOPE_SENTENCE. */
 export const MEDIA: { id: "bangla" | "english"; label: L; edition: L }[] = [
-  { id: "bangla", label: { en: "Bangla Version", bn: "বাংলা ভার্সন" }, edition: { en: "Textbooks written in Bangla", bn: "বাংলায় লেখা পাঠ্যবই" } },
-  { id: "english", label: { en: "English Version", bn: "ইংলিশ ভার্সন" }, edition: { en: "The separate English-medium edition", bn: "আলাদা ইংরেজি মাধ্যমের সংস্করণ" } },
+  { id: "bangla", label: { en: "Bangla Medium", bn: "বাংলা মাধ্যম" }, edition: { en: "Textbooks written in Bangla", bn: "বাংলায় লেখা পাঠ্যবই" } },
 ];
 
 /** The app's scope line. */
@@ -25,13 +24,13 @@ export const APP_SCOPE_LINE: L = {
 };
 /** LANDING PAGE ONLY (see MEDIA). */
 export const SCOPE_LINE: L = {
-  en: "Classes 6–10 · NCTB Bangladesh · Bangla Version and English Version",
-  bn: "৬ষ্ঠ–১০ম শ্রেণি · এনসিটিবি বাংলাদেশ · বাংলা ভার্সন ও ইংলিশ ভার্সন",
+  en: "Classes 6–10 · NCTB Bangladesh · Bangla Medium",
+  bn: "৬ষ্ঠ–১০ম শ্রেণি · এনসিটিবি বাংলাদেশ · বাংলা মাধ্যম",
 };
 /** LANDING PAGE ONLY (see MEDIA). */
 export const SCOPE_SENTENCE: L = {
-  en: "An AI-powered personalised learning ecosystem for Classes 6–10, aligned with Bangladesh's NCTB curriculum, for both Bangla Version and English Version students.",
-  bn: "৬ষ্ঠ থেকে ১০ম শ্রেণির জন্য এআই-চালিত ব্যক্তিগত শিক্ষার ইকোসিস্টেম, বাংলাদেশের এনসিটিবি পাঠ্যক্রম অনুযায়ী, বাংলা ভার্সন ও ইংলিশ ভার্সন দুই ধরনের শিক্ষার্থীর জন্য।",
+  en: "An AI-powered personalised learning ecosystem for Classes 6–10, aligned with Bangladesh's NCTB curriculum, for Bangla Medium students.",
+  bn: "৬ষ্ঠ থেকে ১০ম শ্রেণির জন্য এআই-চালিত ব্যক্তিগত শিক্ষার ইকোসিস্টেম, বাংলাদেশের এনসিটিবি পাঠ্যক্রম অনুযায়ী, বাংলা মাধ্যমের শিক্ষার্থীদের জন্য।",
 };
 
 export type Availability = "available" | "partial" | "under_review" | "coming_soon";

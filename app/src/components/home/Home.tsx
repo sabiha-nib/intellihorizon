@@ -228,7 +228,7 @@ function HeroTutorCard({ aiOn }: { aiOn: boolean }) {
 /* ─────────── D. The learning cycle ─────────── */
 
 const CYCLE: { name: L; body: L; modules: string }[] = [
-  { name: { en: "Discover", bn: "আবিষ্কার" }, body: { en: "Your class, your textbook version, your subjects. The knowledge map shows every chapter and what your evidence says about it.", bn: "তোমার শ্রেণি, পাঠ্যবইয়ের ভার্সন, তোমার বিষয়। জ্ঞান মানচিত্রে প্রতিটি অধ্যায় আর তোমার প্রমাণ কী বলে তা দেখা যায়।" }, modules: "KnowledgeMap · TopicWise · HorizonPath" },
+  { name: { en: "Discover", bn: "আবিষ্কার" }, body: { en: "Your class, your textbooks, your subjects. The knowledge map shows every chapter and what your evidence says about it.", bn: "তোমার শ্রেণি, তোমার পাঠ্যবই, তোমার বিষয়। জ্ঞান মানচিত্রে প্রতিটি অধ্যায় আর তোমার প্রমাণ কী বলে তা দেখা যায়।" }, modules: "KnowledgeMap · TopicWise · HorizonPath" },
   { name: { en: "Understand", bn: "বোঝা" }, body: { en: "IntelliTutor explains from checked textbook passages, in Bangla, English or both, and labels what comes from the book.", bn: "ইন্টেলিটিউটর যাচাই করা পাঠ্যাংশ থেকে বাংলা, ইংরেজি বা দুই ভাষায় বোঝায়, আর কোনটি বই থেকে তা চিহ্নিত করে।" }, modules: "IntelliTutor · IntelliSummary · FormulaVault" },
   { name: { en: "Practice", bn: "অনুশীলন" }, body: { en: "Questions from the textbook's own exercises, graded on the server. Duplicate submissions never count twice.", bn: "পাঠ্যবইয়ের নিজস্ব অনুশীলনীর প্রশ্ন, সার্ভারে মূল্যায়ন। একই উত্তর দুবার জমা দিলে দুবার গোনা হয় না।" }, modules: "IntelliQuiz · ExamArena · LearnLab" },
   { name: { en: "Improve", bn: "উন্নতি" }, body: { en: "Repeated mistakes become visible patterns, with a targeted correction instead of a lecture.", bn: "বারবার হওয়া ভুল চোখে পড়ার মতো নমুনা হয়ে ওঠে, সঙ্গে লক্ষ্যভেদী সংশোধন, লম্বা বক্তৃতা নয়।" }, modules: "Misconception Radar · step checker" },
@@ -319,7 +319,7 @@ function TutorSection({ aiOn }: { aiOn: boolean }) {
         <h2 id="tutor-h" className="ih-display ih-reveal ih-reveal-2 mt-3 max-w-[22ch] text-[clamp(2.2rem,5vw,4rem)] font-extrabold leading-[1.04] text-white">
           {byLang(ui, <>A tutor that reads <span className="ih-editorial ih-gradient-text">your</span> textbook, and says when it can't help.</>, <>যে টিউটর <span className="ih-editorial ih-gradient-text">তোমার</span> বই পড়ে, আর না পারলে সেটাই বলে।</>)}
         </h2>
-        <p className="ih-reveal ih-reveal-3 mt-5 max-w-[60ch] text-lg leading-relaxed text-[#DEDCDC]">{tx("It knows your class, textbook version, subject and chapter. It searches only approved pages of your own edition, explains in the language you choose, and labels every part: from your book, worked out from it, or general.", "এটি তোমার শ্রেণি, পাঠ্যবইয়ের ভার্সন, বিষয় ও অধ্যায় জানে। শুধু তোমার নিজের সংস্করণের অনুমোদিত পাতায় খোঁজে, তুমি যে ভাষা বাছো তাতে বোঝায়, আর প্রতিটি অংশ চিহ্নিত করে: বই থেকে, বই থেকে কষে বের করা, নাকি সাধারণ।")}</p>
+        <p className="ih-reveal ih-reveal-3 mt-5 max-w-[60ch] text-lg leading-relaxed text-[#DEDCDC]">{tx("It knows your class, subject and chapter. It reads the approved pages of your own textbook, looks things up on the web when that helps, and explains in its own words, in the language you choose.", "এটি তোমার শ্রেণি, বিষয় ও অধ্যায় জানে। তোমার নিজের পাঠ্যবইয়ের অনুমোদিত পাতা পড়ে, দরকার হলে ওয়েবেও খোঁজে, আর তুমি যে ভাষা বাছো তাতে নিজের ভাষায় বুঝিয়ে দেয়।")}</p>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]" data-testid="tutor-preview">
           <div className="space-y-6">
@@ -414,13 +414,13 @@ function Curriculum({ cells }: { cells: ScopeCell[] }) {
       <div className="mx-auto max-w-6xl px-4 py-24 md:px-6 md:py-32">
         <p className="ih-eyebrow text-[#465C65] ih-reveal">{tx("Curriculum", "পাঠ্যক্রম")}</p>
         <h2 id="cur-h" className="ih-display ih-reveal ih-reveal-2 mt-3 text-[clamp(1.9rem,4.2vw,3.2rem)] font-bold leading-[1.1]">
-          {tx("Classes 6–10 | NCTB | Bangla Version + English Version", "৬ষ্ঠ–১০ম শ্রেণি | এনসিটিবি | বাংলা ভার্সন + ইংলিশ ভার্সন")}
+          {tx("Classes 6–10 | NCTB | Bangla Medium", "৬ষ্ঠ–১০ম শ্রেণি | এনসিটিবি | বাংলা মাধ্যম")}
         </h2>
-        <p className="ih-reveal ih-reveal-3 mt-4 max-w-[62ch] text-lg leading-relaxed text-[#191D23]/85">{tx("Bangla Version and English Version are separate editions with their own wording and page numbers, so they're kept apart. Availability below is counted live from what has actually been imported and checked.", "বাংলা ভার্সন আর ইংলিশ ভার্সন আলাদা সংস্করণ, যাদের লেখা ও পৃষ্ঠা নম্বর নিজস্ব, তাই এগুলো আলাদা রাখা হয়। নিচের প্রাপ্যতা আসলে আমদানি ও যাচাই হওয়া বিষয়বস্তু থেকে সরাসরি গোনা।")}</p>
+        <p className="ih-reveal ih-reveal-3 mt-4 max-w-[62ch] text-lg leading-relaxed text-[#191D23]/85">{tx("IntelliHorizon follows the Bangla Medium NCTB textbooks, with their own wording and page numbers. Availability below is counted live from what has actually been imported and checked.", "ইন্টেলিহরাইজন বাংলা মাধ্যমের এনসিটিবি পাঠ্যবই অনুসরণ করে, তাদের নিজস্ব লেখা ও পৃষ্ঠা নম্বরসহ। নিচের প্রাপ্যতা আসলে আমদানি ও যাচাই হওয়া বিষয়বস্তু থেকে সরাসরি গোনা।")}</p>
         <div className="mt-10 ih-seg ih-seg-light ih-seg-grades" role="tablist" aria-label={tx("Class", "শ্রেণি")} data-testid="grade-tabs">
           {SCOPE_GRADES.map((g) => <button key={g} type="button" role="tab" aria-selected={grade === g} aria-controls="grade-panel" data-grade={g} onClick={() => setGrade(g)} className="!min-h-[44px] text-[14px] sm:text-[15px]">{t(gradeLabel(g))}</button>)}
         </div>
-        <div id="grade-panel" role="tabpanel" className="mt-6 grid gap-4 md:grid-cols-2" data-testid="grade-panel">
+        <div id="grade-panel" role="tabpanel" className="mt-6 grid gap-4" data-testid="grade-panel">
           {MEDIA.map((m) => {
             const c = cells.find((x) => x.grade === grade && x.medium === m.id);
             const a = c?.availability ?? "coming_soon";
@@ -445,7 +445,7 @@ function Curriculum({ cells }: { cells: ScopeCell[] }) {
           })}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4">
-          <Link to="/start" className="ih-btn ih-btn-primary">{tx("Choose your class and version", "তোমার শ্রেণি ও ভার্সন বাছো")}</Link>
+          <Link to="/start" className="ih-btn ih-btn-primary">{tx("Choose your class", "তোমার শ্রেণি বাছো")}</Link>
           <p className="text-sm text-[#465C65]">{tx("Nothing unavailable is shown as ready.", "যা নেই তা প্রস্তুত বলে দেখানো হয় না।")}</p>
         </div>
       </div>
@@ -586,7 +586,7 @@ function About() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-24 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:px-6">
         <h2 id="about-h" className="ih-display ih-reveal text-[clamp(1.8rem,3.6vw,2.8rem)] font-bold leading-[1.1]">{tx("About IntelliHorizon", "ইন্টেলিহরাইজন পরিচিতি")}</h2>
         <div className="ih-reveal ih-reveal-2 space-y-4 text-[17px] leading-relaxed text-[#191D23]/85">
-          <p>{tx("IntelliHorizon is an independent learning platform for students in Bangladesh. Its tutor is built around the NCTB textbooks students already use, in both the Bangla Version and the English Version.", "ইন্টেলিহরাইজন বাংলাদেশের শিক্ষার্থীদের জন্য একটি স্বাধীন শেখার প্ল্যাটফর্ম। এর টিউটর তৈরি শিক্ষার্থীরা আগে থেকেই যে এনসিটিবি পাঠ্যবই ব্যবহার করে তাকে ঘিরে, বাংলা ভার্সন ও ইংলিশ ভার্সন দুটোতেই।")}</p>
+          <p>{tx("IntelliHorizon is an independent learning platform for students in Bangladesh. Its tutor is built around the NCTB textbooks students already use, in the Bangla Medium.", "ইন্টেলিহরাইজন বাংলাদেশের শিক্ষার্থীদের জন্য একটি স্বাধীন শেখার প্ল্যাটফর্ম। এর টিউটর তৈরি শিক্ষার্থীরা আগে থেকেই যে এনসিটিবি পাঠ্যবই ব্যবহার করে তাকে ঘিরে, বাংলা মাধ্যমে।")}</p>
           <p className="ih-muted">{tx("IntelliHorizon is not affiliated with or endorsed by NCTB. Textbook excerpts are short and cited; NCTB's written permission is still pending. Students' answers and notes stay private to them.", "ইন্টেলিহরাইজন এনসিটিবির সঙ্গে যুক্ত বা অনুমোদিত নয়। পাঠ্যবইয়ের অংশ ছোট ও উৎসসহ; এনসিটিবির লিখিত অনুমতি এখনো প্রক্রিয়াধীন। শিক্ষার্থীর উত্তর ও নোট শুধু তার নিজের কাছে থাকে।")}</p>
           <p><Link to="/privacy" className="font-semibold underline decoration-[#C5BAC4] underline-offset-4">{tx("How we handle data", "আমরা ডেটা কীভাবে রাখি")}</Link></p>
         </div>
@@ -610,7 +610,7 @@ function Closing() {
         <h2 id="close-h" className="ih-display ih-reveal text-[clamp(2.2rem,6vw,4.6rem)] font-extrabold leading-[1.04] text-white">
           {byLang(ui, <>Expand the <span className="ih-editorial ih-gradient-text">horizons</span> of learning.</>, <>শেখার <span className="ih-editorial ih-gradient-text">দিগন্ত</span> প্রসারিত করো।</>)}
         </h2>
-        <p className="ih-reveal ih-reveal-2 mx-auto mt-5 max-w-[48ch] text-lg text-[#DEDCDC]">{tx("Choose your class and version, and start with the books you already have.", "তোমার শ্রেণি ও ভার্সন বাছো, আর যে বই তোমার কাছে আছে তা দিয়েই শুরু করো।")}</p>
+        <p className="ih-reveal ih-reveal-2 mx-auto mt-5 max-w-[48ch] text-lg text-[#DEDCDC]">{tx("Choose your class, and start with the books you already have.", "তোমার শ্রেণি বাছো, আর যে বই তোমার কাছে আছে তা দিয়েই শুরু করো।")}</p>
         <div className="ih-reveal ih-reveal-3 mt-9 flex flex-wrap justify-center gap-3">
           <Link to="/start" className="ih-btn ih-btn-primary">{tx("Get Started", "শুরু করো")}</Link>
           <a href="#tutor" className="ih-btn ih-btn-ghost">{tx("Meet Your AI Tutor", "তোমার এআই টিউটরের সঙ্গে পরিচিত হও")}</a>
