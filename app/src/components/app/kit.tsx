@@ -21,7 +21,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="ih-stage ih-kit-head">
       <div className="flex min-w-0 items-center gap-4">
         <HeroPic />
         <div className="min-w-0">

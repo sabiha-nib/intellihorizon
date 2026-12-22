@@ -23,7 +23,7 @@ export const Route = createFileRoute("/account")({
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
   return (
-    <section className="rounded-[22px] bg-sheet p-5 shadow-[0_1px_0_rgba(87,112,122,0.06),0_18px_40px_-28px_rgba(87,112,122,0.55)] sm:p-7">
+    <section className="ih-pcard p-5 sm:p-7">
       <h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>
       {desc && <p className="mt-1 text-[15px] text-ink-mid">{desc}</p>}
       <div className="mt-5">{children}</div>

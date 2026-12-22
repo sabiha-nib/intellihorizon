@@ -2005,3 +2005,191 @@ html[data-motion="reduce"] .ih-app :is(.ih-candy, .ih-lu) :is(*, *::before, *::a
 html[data-motion="reduce"] .ih-app :is(.ih-lu-old, .ih-lu-bit) { display: none; }
 .ih-app .ih-candy .ih-podium-step > .relative > :first-child { border-radius: 999px; background-color: #ffffff; }
 html[data-appearance="dark"] .ih-app .ih-candy .ih-podium-step > .relative > :first-child { background-color: #191d23; }
+
+/* ==========================================================================================================
+   CANDY EVERYWHERE (owner, 22 Dec 2026: "check other pages and features … make them candy styled, except the
+   landing page"). The candy look from the leaderboard now dresses every signed-in and sign-in page (.ih-app;
+   the landing page is .ih-home and is untouched). The prefix .ih-app:not(#ih-candy) lifts these rules above the
+   earlier clean pass, which stays underneath as the plain fallback.
+   ========================================================================================================== */
+.ih-app:not(#ih-candy) {
+  --k-pink: #ffe1ef; --k-pink-2: #ff9ccb; --k-pink-3: #e0619c;
+  --k-peach: #ffe3d1; --k-peach-2: #ffb48f;
+  --k-butter: #fff4c2; --k-butter-2: #ffe07a; --k-butter-3: #e8b23a;
+  --k-mint: #d7f7e8; --k-mint-2: #8fdcb5; --k-mint-3: #4fb38a;
+  --k-sky: #ddefff; --k-sky-2: #9ccfff;
+  --k-lav: #ece5ff; --k-lav-2: #c2b0ff; --k-lav-3: #8c74e0;
+  --k-lilac: #f6e3ff; --k-ink: #4a3550;
+  --k-btn-1: #f47fb4; --k-btn-2: #d94a8c; --k-btn-3: #c23a7c; --k-btn-lip: #a8326e;
+  background-color: #fffafd !important;
+  background-image: radial-gradient(60% 40% at 0% 0%, rgba(255, 225, 239, 0.9), rgba(255, 225, 239, 0) 70%), radial-gradient(50% 40% at 100% 10%, rgba(236, 229, 255, 0.9), rgba(236, 229, 255, 0) 70%), radial-gradient(60% 50% at 50% 100%, rgba(215, 247, 232, 0.7), rgba(215, 247, 232, 0) 70%) !important;
+  background-attachment: fixed !important;
+}
+html[data-appearance="dark"] .ih-app:not(#ih-candy) {
+  background-color: #191d23 !important;
+  background-image: radial-gradient(60% 40% at 0% 0%, rgba(255, 156, 203, 0.14), rgba(255, 156, 203, 0) 70%), radial-gradient(50% 40% at 100% 10%, rgba(194, 176, 255, 0.14), rgba(194, 176, 255, 0) 70%), radial-gradient(60% 50% at 50% 100%, rgba(143, 220, 181, 0.10), rgba(143, 220, 181, 0) 70%) !important;
+}
+
+/* Chrome: top bar, bottom tabs, sidebar. */
+.ih-app:not(#ih-candy) :is(.ih-topbar, .ih-appbar) { background-color: rgba(255, 255, 255, 0.92) !important; background-image: linear-gradient(90deg, rgba(255, 225, 239, 0.6), rgba(236, 229, 255, 0.6)) !important; border-bottom: 2px solid var(--k-pink) !important; }
+.ih-app:not(#ih-candy) .ih-tabbar { background-color: #ffffff !important; background-image: linear-gradient(90deg, rgba(255, 225, 239, 0.7), rgba(215, 247, 232, 0.6), rgba(236, 229, 255, 0.7)) !important; border-top: 2px solid var(--k-pink) !important; }
+.ih-app:not(#ih-candy) .ih-sidebar { background-color: #ffffff !important; background-image: linear-gradient(180deg, rgba(255, 225, 239, 0.55) 0%, rgba(255, 255, 255, 0) 40%, rgba(236, 229, 255, 0.55) 100%) !important; border-right: 2px solid var(--k-pink) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-topbar, .ih-appbar, .ih-tabbar, .ih-sidebar) { background-color: #191d23 !important; background-image: linear-gradient(90deg, rgba(255, 156, 203, 0.10), rgba(194, 176, 255, 0.10)) !important; border-color: rgba(255, 156, 203, 0.25) !important; }
+.ih-app:not(#ih-candy) :is(.ih-nav-item, .ih-nav-sub)[aria-current="page"], .ih-app:not(#ih-candy) :is(.ih-nav-item, .ih-nav-sub).active {
+  background-image: linear-gradient(90deg, var(--k-pink), var(--k-lilac)) !important; color: var(--k-btn-lip) !important; box-shadow: inset 0 0 0 2px #ffffff, 0 3px 0 var(--k-pink-2) !important; border-radius: 14px;
+}
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-nav-item, .ih-nav-sub)[aria-current="page"] { background-image: linear-gradient(90deg, rgba(255, 156, 203, 0.25), rgba(194, 176, 255, 0.2)) !important; color: #ffffff !important; box-shadow: 0 3px 0 rgba(255, 156, 203, 0.4) !important; }
+
+/* Page title banner: the rainbow wash. */
+.ih-app:not(#ih-candy) :is(.ih-stage, .ih-app-hero) {
+  border: 2px solid #ffffff !important; border-radius: 30px !important;
+  background-image: linear-gradient(120deg, var(--k-pink) 0%, var(--k-butter) 30%, var(--k-mint) 55%, var(--k-sky) 78%, var(--k-lav) 100%) !important;
+  box-shadow: 0 6px 0 var(--k-pink-2), 0 16px 30px -18px rgba(224, 97, 156, 0.6) !important;
+}
+.ih-app:not(#ih-candy) :is(.ih-stage, .ih-app-hero) :is(h1, .ih-stage-title) { color: var(--k-ink); }
+
+/* Cards: white-to-pastel wrappers with a soft lip, in rotating flavours. */
+.ih-app:not(#ih-candy) :is(.ih-pcard, .ih-panel, .ih-empty, .ih-banner, .ih-tutor-panel, .ih-tutor-history, .ih-ai-card, .ih-quiz-card, .ih-tile, .ih-avatar-stage),
+.ih-app:not(#ih-candy) :is(section, article, div, a, li, aside).bg-sheet.border {
+  --f1: var(--k-pink); --f2: var(--k-pink-2);
+  border: 2px solid var(--f1) !important; border-radius: 26px;
+  background-color: #ffffff !important; background-image: linear-gradient(165deg, #ffffff 0%, #fffafd 50%, var(--f1) 140%) !important;
+  box-shadow: 0 5px 0 var(--f1), 0 16px 30px -22px rgba(140, 116, 224, 0.5) !important;
+}
+.ih-app:not(#ih-candy) :is(.ih-pcard, .ih-panel, .bg-sheet.border):nth-of-type(5n + 2) { --f1: var(--k-lav); --f2: var(--k-lav-2); }
+.ih-app:not(#ih-candy) :is(.ih-pcard, .ih-panel, .bg-sheet.border):nth-of-type(5n + 3) { --f1: var(--k-mint); --f2: var(--k-mint-2); }
+.ih-app:not(#ih-candy) :is(.ih-pcard, .ih-panel, .bg-sheet.border):nth-of-type(5n + 4) { --f1: var(--k-sky); --f2: var(--k-sky-2); }
+.ih-app:not(#ih-candy) :is(.ih-pcard, .ih-panel, .bg-sheet.border):nth-of-type(5n + 5) { --f1: var(--k-peach); --f2: var(--k-peach-2); }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-pcard, .ih-panel, .ih-empty, .ih-banner, .ih-tutor-panel, .ih-tutor-history, .ih-ai-card, .ih-quiz-card, .ih-tile, .ih-avatar-stage, .bg-sheet.border, .ih-stage, .ih-app-hero) {
+  background-color: rgba(255, 255, 255, 0.04) !important; border-color: rgba(255, 156, 203, 0.28) !important;
+  background-image: linear-gradient(165deg, rgba(255, 156, 203, 0.12) 0%, rgba(194, 176, 255, 0.10) 60%, rgba(143, 220, 181, 0.08) 100%) !important;
+  box-shadow: 0 5px 0 rgba(255, 156, 203, 0.28) !important;
+}
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-stage, .ih-app-hero) :is(h1, .ih-stage-title) { color: #ffffff; }
+
+/* Quick tiles and starters: glossy sweets, each its own flavour. */
+.ih-app:not(#ih-candy) :is(.ih-qt, .ih-starter) {
+  --f1: var(--k-pink); --f2: var(--k-pink-2);
+  border: 2px solid var(--f2) !important; border-radius: 24px;
+  background-color: #ffffff !important; background-image: linear-gradient(180deg, #ffffff 0%, var(--f1) 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.9), 0 5px 0 var(--f2) !important; transition: transform 140ms ease;
+}
+.ih-app:not(#ih-candy) :is(.ih-qt, .ih-starter):hover { transform: translateY(-3px) !important; }
+.ih-app:not(#ih-candy) :is(.ih-qt, .ih-starter):active { transform: translateY(2px) !important; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.9), 0 2px 0 var(--f2) !important; }
+.ih-app:not(#ih-candy) :is(li, div, a):nth-child(5n + 2) > .ih-qt, .ih-app:not(#ih-candy) .ih-qt:nth-child(5n + 2), .ih-app:not(#ih-candy) .ih-starter:nth-child(5n + 2) { --f1: var(--k-butter); --f2: var(--k-butter-2); }
+.ih-app:not(#ih-candy) :is(li, div, a):nth-child(5n + 3) > .ih-qt, .ih-app:not(#ih-candy) .ih-qt:nth-child(5n + 3), .ih-app:not(#ih-candy) .ih-starter:nth-child(5n + 3) { --f1: var(--k-mint); --f2: var(--k-mint-2); }
+.ih-app:not(#ih-candy) :is(li, div, a):nth-child(5n + 4) > .ih-qt, .ih-app:not(#ih-candy) .ih-qt:nth-child(5n + 4), .ih-app:not(#ih-candy) .ih-starter:nth-child(5n + 4) { --f1: var(--k-sky); --f2: var(--k-sky-2); }
+.ih-app:not(#ih-candy) :is(li, div, a):nth-child(5n + 5) > .ih-qt, .ih-app:not(#ih-candy) .ih-qt:nth-child(5n + 5), .ih-app:not(#ih-candy) .ih-starter:nth-child(5n + 5) { --f1: var(--k-lav); --f2: var(--k-lav-2); }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-qt, .ih-starter) { background-color: rgba(255, 255, 255, 0.05) !important; background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)) !important; border-color: var(--f2) !important; box-shadow: 0 4px 0 var(--f2) !important; }
+
+/* Picture tiles: glossy pastel squircles. */
+.ih-app:not(#ih-candy) :is(.ih-pic-tile, .ih-hero-pic, .ih-tutor-mark, .ih-blk-badge) {
+  border: 2px solid #ffffff !important; background-color: var(--k-pink) !important;
+  background-image: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.95) 0 18%, rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, var(--k-pink), var(--k-lav)) !important;
+  box-shadow: 0 4px 0 var(--k-pink-2), 0 8px 16px -10px rgba(224, 97, 156, 0.6) !important;
+}
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-pic-tile, .ih-hero-pic, .ih-tutor-mark, .ih-blk-badge) { border-color: rgba(255, 255, 255, 0.15) !important; background-color: rgba(255, 156, 203, 0.15) !important; background-image: linear-gradient(160deg, rgba(255, 156, 203, 0.25), rgba(194, 176, 255, 0.2)) !important; box-shadow: 0 3px 0 rgba(255, 156, 203, 0.35) !important; }
+
+/* Buttons: glossy candy. Main = bubblegum; secondary and quiet = lavender sweets. */
+.ih-app:not(#ih-candy) :is(.ih-kbtn--primary, .ih-btn-primary, .ih-cta, a.bg-brand, button.bg-brand, .ih-on-brand, .ih-send:not(:disabled), .ih-tutor-new, .ih-lu-btn) {
+  color: #ffffff !important; border: 0 !important; background-color: var(--k-btn-2) !important;
+  background-image: linear-gradient(180deg, var(--k-btn-1) 0%, var(--k-btn-2) 55%, var(--k-btn-3) 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--k-btn-lip), 0 10px 18px -10px rgba(224, 97, 156, 0.8) !important;
+  text-shadow: 0 1px 0 var(--k-btn-lip) !important; filter: none !important;
+}
+.ih-app:not(#ih-candy) :is(.ih-kbtn--primary, .ih-btn-primary, .ih-cta, a.bg-brand, button.bg-brand, .ih-on-brand, .ih-tutor-new):hover:not(:disabled) { transform: translateY(-1px) !important; background-image: linear-gradient(180deg, #ff9ccb 0%, var(--k-btn-1) 40%, var(--k-btn-2) 100%) !important; }
+.ih-app:not(#ih-candy) :is(.ih-kbtn--primary, .ih-btn-primary, .ih-cta, a.bg-brand, button.bg-brand, .ih-on-brand, .ih-send, .ih-tutor-new):active:not(:disabled) { transform: translateY(3px) !important; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 1px 0 var(--k-btn-lip) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-kbtn--primary, .ih-btn-primary, .ih-cta, a.bg-brand, button.bg-brand, .ih-on-brand, .ih-send:not(:disabled), .ih-tutor-new) { color: #ffffff !important; }
+.ih-app:not(#ih-candy) :is(.ih-kbtn--secondary, .ih-kbtn--quiet, .ih-btn-quiet, .ih-btn-ghost, .ih-tutor-chats-btn) {
+  color: var(--k-ink) !important; background-color: #ffffff !important; border: 2px solid var(--k-lav-2) !important;
+  background-image: linear-gradient(180deg, #ffffff 0%, var(--k-lav) 100%) !important; box-shadow: 0 3px 0 var(--k-lav-2) !important;
+}
+.ih-app:not(#ih-candy) :is(.ih-kbtn--secondary, .ih-kbtn--quiet, .ih-btn-quiet, .ih-btn-ghost, .ih-tutor-chats-btn):active:not(:disabled) { transform: translateY(2px) !important; box-shadow: 0 1px 0 var(--k-lav-2) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-kbtn--secondary, .ih-kbtn--quiet, .ih-btn-quiet, .ih-btn-ghost, .ih-tutor-chats-btn) { color: #ffffff !important; background-color: rgba(255, 255, 255, 0.05) !important; background-image: linear-gradient(180deg, rgba(194, 176, 255, 0.18), rgba(194, 176, 255, 0.06)) !important; border-color: rgba(194, 176, 255, 0.45) !important; box-shadow: 0 3px 0 rgba(194, 176, 255, 0.35) !important; }
+
+/* Tabs and segmented switches: the chosen one is a candy pill. */
+.ih-app:not(#ih-candy) :is(.ih-tabs, .ih-seg) { background-color: #ffffff !important; background-image: linear-gradient(180deg, #ffffff, var(--k-pink)) !important; border: 2px solid var(--k-pink) !important; box-shadow: inset 0 2px 4px rgba(74, 53, 80, 0.06) !important; }
+.ih-app:not(#ih-candy) :is(.ih-tabs, .ih-seg) > :is(button, a)[aria-selected="true"], .ih-app:not(#ih-candy) :is(.ih-tabs, .ih-seg) > :is(button, a)[aria-current="page"], .ih-app:not(#ih-candy) :is(.ih-tabs, .ih-seg) > :is(button, a)[aria-pressed="true"], .ih-app:not(#ih-candy) :is(.ih-tabs, .ih-seg) > :is(button, a)[aria-checked="true"] {
+  color: #ffffff !important; background-color: var(--k-btn-2) !important; background-image: linear-gradient(180deg, var(--k-btn-1), var(--k-btn-2) 60%, var(--k-btn-3)) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 3px 0 var(--k-btn-lip) !important; text-shadow: 0 1px 0 var(--k-btn-lip) !important;
+}
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-tabs, .ih-seg) { background-color: rgba(255, 255, 255, 0.04) !important; background-image: none !important; border-color: rgba(255, 156, 203, 0.25) !important; }
+
+/* Chips and pills. */
+.ih-app:not(#ih-candy) :is(.ih-tchip, .ih-chip, .ih-game-chip, .ih-scope-pill, .ih-quiz-tool, .ih-quiz-pill, .ih-quiz-timer, .ih-status) {
+  border: 2px solid var(--k-pink) !important; background-color: #ffffff !important; background-image: linear-gradient(180deg, #ffffff, var(--k-pink)) !important; box-shadow: 0 2px 0 var(--k-pink-2) !important; color: var(--k-ink);
+}
+.ih-app:not(#ih-candy) :is(.ih-tchip--sm, .ih-status--done) { border-color: var(--k-mint) !important; background-image: linear-gradient(180deg, #ffffff, var(--k-mint)) !important; box-shadow: 0 2px 0 var(--k-mint-2) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-tchip, .ih-chip, .ih-game-chip, .ih-scope-pill, .ih-quiz-tool, .ih-quiz-pill, .ih-quiz-timer, .ih-status) { color: #ffffff; background-color: rgba(255, 255, 255, 0.05) !important; background-image: linear-gradient(180deg, rgba(255, 156, 203, 0.14), rgba(255, 156, 203, 0.04)) !important; border-color: rgba(255, 156, 203, 0.3) !important; box-shadow: none !important; }
+
+/* Progress: candy-striped bars that keep moving. */
+.ih-app:not(#ih-candy) :is(.ih-bar, .ih-track, .ih-qbar):not(.ih-league-bar) { background-color: #ffffff !important; box-shadow: inset 0 0 0 2px var(--k-pink), inset 0 2px 3px rgba(74, 53, 80, 0.08) !important; border-radius: 999px !important; }
+.ih-app:not(#ih-candy) :is(.ih-bar-fill, .ih-qbar:not(.ih-league-bar) > i, .ih-track > span[class*="bg-"], .ih-track > div[class*="bg-"], .ih-track > i) {
+  --b1: var(--k-pink-2); --b2: var(--k-lav-2);
+  border-radius: 999px !important; background-color: var(--b1) !important;
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.4) 0 7px, rgba(255, 255, 255, 0) 7px 14px), linear-gradient(90deg, var(--b1), var(--b2)) !important;
+  background-size: 19.8px 19.8px, 100% 100% !important; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5) !important;
+  animation: ih-k-stripes 1.2s linear infinite !important;
+}
+.ih-app:not(#ih-candy) .ih-bar-fill--mint { --b1: var(--k-mint-2); --b2: var(--k-sky-2); }
+.ih-app:not(#ih-candy) .ih-bar-fill--amber { --b1: var(--k-butter-2); --b2: var(--k-peach-2); }
+@keyframes ih-k-stripes { to { background-position: 19.8px 0, 0 0; } }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-bar, .ih-track, .ih-qbar):not(.ih-league-bar) { background-color: rgba(255, 255, 255, 0.08) !important; box-shadow: none !important; }
+
+/* Quiz: answer choices are candy buttons; right and wrong are mint and bubblegum sweets. */
+.ih-app:not(#ih-candy) .ih-choice { border: 2px solid var(--k-lav) !important; border-radius: 20px; background-color: #ffffff !important; background-image: linear-gradient(180deg, #ffffff, #fbf8ff) !important; box-shadow: 0 4px 0 var(--k-lav) !important; }
+.ih-app:not(#ih-candy) .ih-choice:hover:not(:disabled) { border-color: var(--k-lav-2) !important; }
+.ih-app:not(#ih-candy) .ih-choice:is([aria-checked="true"], [aria-pressed="true"], .is-chosen) { border-color: var(--k-pink-2) !important; background-image: linear-gradient(180deg, #ffffff, var(--k-pink)) !important; box-shadow: 0 4px 0 var(--k-pink-2) !important; }
+.ih-app:not(#ih-candy) .ih-choice:is(.is-right, .is-correct, [data-state="right"], [data-state="correct"]) { border-color: var(--k-mint-2) !important; background-image: linear-gradient(180deg, #ffffff, var(--k-mint)) !important; box-shadow: 0 4px 0 var(--k-mint-2) !important; }
+.ih-app:not(#ih-candy) .ih-choice:is(.is-wrong, [data-state="wrong"]) { border-color: var(--k-peach-2) !important; background-image: linear-gradient(180deg, #ffffff, var(--k-peach)) !important; box-shadow: 0 4px 0 var(--k-peach-2) !important; }
+html .ih-app:not(#ih-candy) .ih-choice.ih-qchoice[role].is-chosen .ih-qchoice-key { background-image: linear-gradient(180deg, var(--k-btn-1), var(--k-btn-3)) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-choice { background-color: rgba(255, 255, 255, 0.04) !important; background-image: linear-gradient(180deg, rgba(194, 176, 255, 0.10), rgba(194, 176, 255, 0.03)) !important; border-color: rgba(194, 176, 255, 0.3) !important; box-shadow: 0 3px 0 rgba(194, 176, 255, 0.3) !important; }
+.ih-app:not(#ih-candy) .ih-quiz-step.is-right { background-image: linear-gradient(180deg, var(--k-mint-2), var(--k-mint-3)) !important; }
+.ih-app:not(#ih-candy) .ih-quiz-step.is-wrong { background-image: linear-gradient(180deg, var(--k-pink-2), var(--k-pink-3)) !important; }
+.ih-app:not(#ih-candy) .ih-sheet--right { background-image: linear-gradient(180deg, var(--k-mint), #ffffff) !important; border-top: 3px solid var(--k-mint-2) !important; }
+.ih-app:not(#ih-candy) .ih-sheet--wrong { background-image: linear-gradient(180deg, var(--k-peach), #ffffff) !important; border-top: 3px solid var(--k-peach-2) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-sheet--right, .ih-sheet--wrong) { background-image: linear-gradient(180deg, rgba(143, 220, 181, 0.16), rgba(25, 29, 35, 0.95)) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-sheet--wrong { background-image: linear-gradient(180deg, rgba(255, 180, 143, 0.16), rgba(25, 29, 35, 0.95)) !important; }
+.ih-app:not(#ih-candy) .ih-quiz { background-color: #fffafd !important; background-image: radial-gradient(60% 40% at 50% 0%, rgba(255, 225, 239, 0.9), rgba(255, 225, 239, 0) 70%), radial-gradient(60% 40% at 50% 100%, rgba(236, 229, 255, 0.8), rgba(236, 229, 255, 0) 70%) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-quiz { background-color: #191d23 !important; background-image: radial-gradient(60% 40% at 50% 0%, rgba(255, 156, 203, 0.14), rgba(255, 156, 203, 0) 70%) !important; }
+
+/* Forms: soft candy fields. */
+.ih-app:not(#ih-candy) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select):not(.ih-composer *) {
+  border: 2px solid var(--k-lav) !important; border-radius: 16px; background-color: #ffffff !important; background-image: linear-gradient(180deg, #fbf8ff, #ffffff) !important;
+}
+.ih-app:not(#ih-candy) :is(input, textarea, select):not(.ih-composer *):focus-visible { border-color: var(--k-pink-2) !important; outline: none !important; box-shadow: 0 0 0 4px rgba(255, 156, 203, 0.35) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select):not(.ih-composer *) { background-color: rgba(255, 255, 255, 0.04) !important; background-image: none !important; border-color: rgba(194, 176, 255, 0.3) !important; }
+
+/* Tutor: candy composer and bubbles. */
+.ih-app:not(#ih-candy) .ih-composer { border: 2px solid var(--k-pink-2) !important; border-radius: 26px; background-color: #ffffff !important; background-image: linear-gradient(180deg, #ffffff, #fff7fb) !important; box-shadow: 0 5px 0 var(--k-pink), 0 18px 30px -20px rgba(224, 97, 156, 0.6) !important; }
+.ih-app:not(#ih-candy) .ih-composer:focus-within { box-shadow: 0 0 0 4px rgba(255, 156, 203, 0.3), 0 5px 0 var(--k-pink) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-composer { background-color: rgba(255, 255, 255, 0.04) !important; background-image: none !important; border-color: rgba(255, 156, 203, 0.45) !important; box-shadow: 0 4px 0 rgba(255, 156, 203, 0.3) !important; }
+.ih-app:not(#ih-candy) .ih-student-bubble { background-color: var(--k-pink) !important; background-image: linear-gradient(140deg, var(--k-pink), var(--k-lav)) !important; box-shadow: 0 3px 0 var(--k-pink-2) !important; }
+.ih-app:not(#ih-candy) :is(.ih-turn-tutor > .ih-answer, .ih-thinking) { border: 2px solid var(--k-mint) !important; background-color: #ffffff !important; background-image: linear-gradient(170deg, #ffffff 60%, var(--k-mint) 160%) !important; box-shadow: 0 4px 0 var(--k-mint) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-student-bubble { background-image: linear-gradient(140deg, rgba(255, 156, 203, 0.3), rgba(194, 176, 255, 0.25)) !important; box-shadow: none !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-turn-tutor > .ih-answer, .ih-thinking) { background-color: rgba(255, 255, 255, 0.04) !important; background-image: linear-gradient(170deg, rgba(143, 220, 181, 0.08), rgba(255, 255, 255, 0.02)) !important; border-color: rgba(143, 220, 181, 0.3) !important; box-shadow: none !important; }
+.ih-app:not(#ih-candy) .ih-tutor-kind { background-image: linear-gradient(180deg, var(--k-btn-1), var(--k-btn-3)) !important; box-shadow: 0 2px 0 var(--k-btn-lip) !important; }
+.ih-app:not(#ih-candy) .ih-tutor-ws { background-color: #fffafd !important; background-image: radial-gradient(70% 55% at 50% 0%, rgba(255, 225, 239, 0.9), rgba(255, 225, 239, 0) 70%) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-tutor-ws { background-color: #191d23 !important; background-image: radial-gradient(70% 55% at 50% 0%, rgba(255, 156, 203, 0.12), rgba(255, 156, 203, 0) 70%) !important; }
+.ih-app:not(#ih-candy) .ih-dock { background-color: transparent !important; background-image: linear-gradient(180deg, rgba(255, 250, 253, 0) 0%, #fffafd 40%) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-dock { background-image: linear-gradient(180deg, rgba(25, 29, 35, 0) 0%, #191d23 40%) !important; }
+
+/* Sign-in pages: the side panel is a pastel candy sky. */
+.ih-app:not(#ih-candy) .ih-auth-aside { background-image: linear-gradient(160deg, var(--k-pink) 0%, var(--k-lilac) 40%, var(--k-lav) 70%, var(--k-sky) 100%) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-auth-aside { background-image: linear-gradient(160deg, rgba(255, 156, 203, 0.18), rgba(194, 176, 255, 0.14) 60%, rgba(156, 207, 255, 0.10)) !important; }
+
+/* Calendar, rings and misc sweets. */
+.ih-app:not(#ih-candy) .ih-cal-day--on { background-image: linear-gradient(180deg, var(--k-mint), var(--k-mint-2)) !important; }
+.ih-app:not(#ih-candy) .ih-score-ring { background: conic-gradient(var(--k-pink-2) 0%, var(--k-lav-2) calc(var(--p) * 0.6%), var(--k-mint-2) calc(var(--p) * 1%), var(--k-pink) 0) !important; box-shadow: 0 6px 0 var(--k-pink), 0 14px 24px -14px rgba(224, 97, 156, 0.6) !important; }
+.ih-app:not(#ih-candy) .ih-ring-track { stroke: var(--k-pink); }
+.ih-app:not(#ih-candy) .ih-league-hero { display: inline-flex; filter: drop-shadow(0 6px 8px rgba(224, 97, 156, 0.3)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-app:not(#ih-candy) :is(.ih-bar-fill, .ih-qbar > i, .ih-track > *) { animation: none !important; }
+}
+html[data-motion="reduce"] .ih-app:not(#ih-candy) :is(.ih-bar-fill, .ih-qbar > i, .ih-track > *) { animation: none !important; }
+/* Older pages' header (PageHeader) joins the rainbow banner; their headings keep their own size. */
+.ih-app:not(#ih-candy) .ih-kit-head h1 { color: var(--k-ink); }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-kit-head h1 { color: #ffffff; }
+.ih-app:not(#ih-candy) .ih-kit-head p { color: #6b5a70; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-kit-head p { color: rgba(255, 255, 255, 0.75); }
