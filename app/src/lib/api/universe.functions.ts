@@ -1,6 +1,7 @@
 // Server functions for the student's learning universe: dashboard, Learning Sessions, explain-it-back, progress, mistakes,
 // mastery, knowledge map and missions. Every function reads or writes only the signed-in student's own rows.
 import { stickerBook, stickerFor } from "../learning/stickers";
+import { weekSweets } from "../learning/week";
 import { completedChapterIds } from "../learning/completion.server";
 import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
@@ -1542,6 +1543,20 @@ export const getProfile = createServerFn({ method: "GET" }).handler(async () => 
 /* ─────────── Top bar counters: streak, XP, league ─────────── */
 
 // Small and cheap: two reads, used by the game counters in the top bar on every page.
+/** "My week in sweets": XP per learning day (Dhaka) for the last 14 days, folded into this week and last week. */
+export const getWeekSweets = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const today = localDay();
+  const since = new Date(Date.parse(`${today}T00:00:00Z`) - 13 * 86400000 - 6 * 3600 * 1000).toISOString();
+  const r = await g.DB.prepare(
+    `SELECT date(created_at, '${DAY_SHIFT}') AS day, SUM(xp) AS xp FROM xp_events WHERE user_id = ? AND created_at >= ? GROUP BY day`,
+  )
+    .bind(g.me.id, since)
+    .all<{ day: string; xp: number }>();
+  return { ok: true as const, today, ...weekSweets(r.results ?? [], today) };
+});
+
 /** The Sticker Book: a sticker for each learning day and golden stickers for streak milestones (see stickers.ts). */
 export const getStickerBook = createServerFn({ method: "GET" }).handler(async () => {
   const g = await guard(false);

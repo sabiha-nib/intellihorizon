@@ -25,8 +25,8 @@ export const AVATAR_ART = ["3a3340", "3f4a5a", "4a5568", "5a6678", "7d4f35", "7f
 // Candy leaderboard (Dec 2026, owner asked for shiny candy gradients there): extra pastels and their deeper edges,
 // allowed ONLY in the stylesheet's candy sections (CANDY LEADERBOARD and CANDY EVERYWHERE, at the end) and the league badge file.
 // Candy everywhere (owner, 22 Dec 2026): the bubblegum button shades and the two near-white candy papers.
-export const CANDY = ["5aa7e8", "d99a1c", "e88a5f", "ffd45c", "ffb8da", "ffd1e6", "262a33", "ff7aa8", "f3f9ff", "fffbe8", "f47fb4", "d94a8c", "c23a7c", "a8326e", "fbf8ff", "fffafd", "4a3550", "4fb38a", "5a9fe0", "6b5a70", "8c74e0", "8fdcb5", "9ccfff", "c24a83", "c2b0ff", "d4f6f3", "d7f7e8", "ddefff", "e0619c", "e8b23a", "e9825a", "ece5ff", "f6e3ff", "ff9ccb", "ffb3d6", "ffb48f", "ffe07a", "ffe1ef", "ffe3d1", "fff4c2", "fff7fb", "ffffff"];
-const CANDY_FILES = ["src/components/universe/League.tsx", "src/components/universe/RewardPop.tsx", "src/components/universe/CandyJar.tsx", "src/components/universe/Sticker.tsx", "src/components/universe/StreakPop.tsx", "src/components/universe/Mascot.tsx"];
+export const CANDY = ["5b4466", "6b5a72", "5aa7e8", "d99a1c", "e88a5f", "ffd45c", "ffb8da", "ffd1e6", "262a33", "ff7aa8", "f3f9ff", "fffbe8", "f47fb4", "d94a8c", "c23a7c", "a8326e", "fbf8ff", "fffafd", "4a3550", "4fb38a", "5a9fe0", "6b5a70", "8c74e0", "8fdcb5", "9ccfff", "c24a83", "c2b0ff", "d4f6f3", "d7f7e8", "ddefff", "e0619c", "e8b23a", "e9825a", "ece5ff", "f6e3ff", "ff9ccb", "ffb3d6", "ffb48f", "ffe07a", "ffe1ef", "ffe3d1", "fff4c2", "fff7fb", "ffffff"];
+const CANDY_FILES = ["src/components/universe/League.tsx", "src/components/universe/WeekSweets.tsx", "src/components/universe/RewardPop.tsx", "src/components/universe/CandyJar.tsx", "src/components/universe/Sticker.tsx", "src/components/universe/StreakPop.tsx", "src/components/universe/Mascot.tsx"];
 const AVATAR_ART_FILES = ["src/lib/auth/avatar-builder.ts", "src/components/auth/BuiltAvatar.tsx"];
 const root = join(import.meta.dir, "..");
 const LANDING = ["src/components/home/", "src/routes/index.tsx", "src/routeTree.gen.ts"];

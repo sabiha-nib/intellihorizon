@@ -38,7 +38,7 @@ export const SECTIONS: NavSection[] = [
   },
   {
     id: "progress", to: "/progress", icon: "progress", label: n("Progress", "অগ্রগতি"),
-    match: ["/progress", "/profile", "/leaderboard", "/mastery", "/achievements", "/missions", "/stickers", "/path", "/history", "/revision", "/mistakes", "/insights", "/mirror"],
+    match: ["/progress", "/profile", "/leaderboard", "/mastery", "/achievements", "/missions", "/stickers", "/wardrobe", "/path", "/history", "/revision", "/mistakes", "/insights", "/mirror"],
     items: [
       { id: "profile", to: "/profile", name: n("My profile", "আমার প্রোফাইল"), also: ["/profile/avatar"] },
       { id: "leaderboard", to: "/leaderboard", name: n("Leagues & leaderboard", "লীগ ও লিডারবোর্ড") },
@@ -53,6 +53,7 @@ export const SECTIONS: NavSection[] = [
       { id: "radar", to: "/mistakes", name: brand("Misconception Radar") },
       { id: "missions", to: "/missions", name: n("Missions", "মিশন") },
       { id: "stickers", to: "/stickers", name: n("Sticker Book", "স্টিকার বই") },
+      { id: "wardrobe", to: "/wardrobe", name: n("Mishti's Wardrobe", "মিষ্টির আলমারি") },
       { id: "history", to: "/history", name: n("Learning history", "শেখার ইতিহাস") },
     ],
   },

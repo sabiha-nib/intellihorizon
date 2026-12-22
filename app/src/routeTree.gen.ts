@@ -57,6 +57,7 @@ import { Route as StickersRouteImport } from './routes/stickers'
 import { Route as SummaryRouteImport } from './routes/summary'
 import { Route as TwinRouteImport } from './routes/twin'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as WardrobeRouteImport } from './routes/wardrobe'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
 import { Route as ApiDocsDotmdRouteImport } from './routes/api/docs[.]md'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -325,6 +326,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WardrobeRoute = WardrobeRouteImport.update({
+  id: '/wardrobe',
+  path: '/wardrobe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAvatarRoute = ApiAvatarRouteImport.update({
   id: '/api/avatar',
   path: '/api/avatar',
@@ -512,6 +518,7 @@ export interface FileRoutesByFullPath {
   '/summary': typeof SummaryRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/wardrobe': typeof WardrobeRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/docs.md': typeof ApiDocsDotmdRoute
   '/api/health': typeof ApiHealthRoute
@@ -589,6 +596,7 @@ export interface FileRoutesByTo {
   '/summary': typeof SummaryRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/wardrobe': typeof WardrobeRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/docs.md': typeof ApiDocsDotmdRoute
   '/api/health': typeof ApiHealthRoute
@@ -667,6 +675,7 @@ export interface FileRoutesById {
   '/summary': typeof SummaryRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/wardrobe': typeof WardrobeRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/docs.md': typeof ApiDocsDotmdRoute
   '/api/health': typeof ApiHealthRoute
@@ -746,6 +755,7 @@ export interface FileRouteTypes {
     | '/summary'
     | '/twin'
     | '/verify-email'
+    | '/wardrobe'
     | '/api/avatar'
     | '/api/docs.md'
     | '/api/health'
@@ -823,6 +833,7 @@ export interface FileRouteTypes {
     | '/summary'
     | '/twin'
     | '/verify-email'
+    | '/wardrobe'
     | '/api/avatar'
     | '/api/docs.md'
     | '/api/health'
@@ -900,6 +911,7 @@ export interface FileRouteTypes {
     | '/summary'
     | '/twin'
     | '/verify-email'
+    | '/wardrobe'
     | '/api/avatar'
     | '/api/docs.md'
     | '/api/health'
@@ -978,6 +990,7 @@ export interface RootRouteChildren {
   SummaryRoute: typeof SummaryRoute
   TwinRoute: typeof TwinRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  WardrobeRoute: typeof WardrobeRoute
   ApiAvatarRoute: typeof ApiAvatarRoute
   ApiDocsDotmdRoute: typeof ApiDocsDotmdRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -1344,6 +1357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wardrobe': {
+      id: '/wardrobe'
+      path: '/wardrobe'
+      fullPath: '/wardrobe'
+      preLoaderRoute: typeof WardrobeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/avatar': {
       id: '/api/avatar'
       path: '/api/avatar'
@@ -1597,6 +1617,7 @@ const rootRouteChildren: RootRouteChildren = {
   SummaryRoute: SummaryRoute,
   TwinRoute: TwinRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  WardrobeRoute: WardrobeRoute,
   ApiAvatarRoute: ApiAvatarRoute,
   ApiDocsDotmdRoute: ApiDocsDotmdRoute,
   ApiHealthRoute: ApiHealthRoute,

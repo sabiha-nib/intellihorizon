@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 
 import { ACHIEVEMENTS, LEVELS } from "../../lib/learning/rules";
 import { newRewards, type Reward, type Seen } from "../../lib/learning/rewards";
+import { OUTFITS } from "../../lib/learning/outfits";
 import { useLearner } from "../../lib/store";
 
 /**
@@ -99,6 +100,12 @@ export function RewardPop({ reward, onClose }: { reward: Reward; onClose: () => 
             {reward.kind === "level" ? tx(`Level ${reward.level}: ${lvl ? t(lvl.name) : ""}`, `লেভেল ${N(reward.level)}: ${lvl ? t(lvl.name) : ""}`) : t(badge!.title)}
           </h2>
           <p className="ih-lu-sub">{reward.kind === "level" ? tx(line[0], line[1]) : tx(`You did it: ${t(badge!.how).toLowerCase()}.`, `তুমি পেরেছ: ${t(badge!.how)}।`)}</p>
+          {reward.kind === "level" && OUTFITS.some((o) => o.level === reward.level) && (
+            <p className="ih-lu-sub" data-testid="reward-outfits">
+              {tx("New in Mishti's Wardrobe: ", "মিষ্টির আলমারিতে নতুন: ")}
+              <b>{OUTFITS.filter((o) => o.level === reward.level).map((o) => t(o.name)).join(", ")}</b>
+            </p>
+          )}
           <button ref={btn} type="button" className="ih-lu-btn" onClick={onClose} data-testid="reward-pop-close">
             {tx("Yay!", "দারুণ!")}
           </button>

@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useEffect, useState, useId } from "react";
 
 import { useLearner } from "../../lib/store";
+import { isHat, onOutfitChange, readOutfit, type OutfitId } from "../../lib/learning/outfits";
 
 /**
  * Mishti (মিষ্টি, "sweet"), IntelliHorizon's mascot: a glossy jelly-candy buddy with a lollipop antenna, rosy
@@ -11,7 +12,21 @@ export const MASCOT_NAME = { en: "Mishti", bn: "মিষ্টি" } as const;
 
 export type MascotMood = "happy" | "thinking" | "cheer" | "oops" | "sleepy";
 
-export function Mascot({ size = 120, mood = "happy", className = "" }: { size?: number; mood?: MascotMood; className?: string }) {
+/** The outfit this account picked in Mishti's Wardrobe (device only); "none" until the page has loaded it. */
+export function useOutfit(): OutfitId {
+  const { account } = useLearner();
+  const uid = account?.username;
+  const [o, setO] = useState<OutfitId>("none");
+  useEffect(() => {
+    setO(readOutfit(uid));
+    return onOutfitChange(() => setO(readOutfit(uid)));
+  }, [uid]);
+  return o;
+}
+
+export function Mascot({ size = 120, mood = "happy", className = "", outfit }: { size?: number; mood?: MascotMood; className?: string; outfit?: OutfitId }) {
+  const picked = useOutfit();
+  const wear = outfit ?? picked;
   const uid = useId().replace(/:/g, "");
   const g = (n: string) => `${n}${uid}`;
   const INK = "#4a3550";
@@ -43,13 +58,13 @@ export function Mascot({ size = 120, mood = "happy", className = "" }: { size?: 
 
       <g className="ih-m-bob">
         {/* lollipop antenna */}
-        <g className="ih-m-antenna">
+        {!isHat(wear) && <g className="ih-m-antenna">
           <path d="M60 34V16" stroke="#ffffff" strokeWidth="4.5" strokeLinecap="round" />
           <path d="M60 34V16" stroke="#c2b0ff" strokeWidth="2" strokeLinecap="round" />
           <circle cx="60" cy="12" r="9" fill={`url(#${g("pop")})`} stroke="#ffffff" strokeWidth="2.5" />
           <path d="M60 12m-5 0a5 5 0 1 1 5 5a3 3 0 1 1 3-3" fill="none" stroke="#ff9ccb" strokeWidth="2" strokeLinecap="round" />
           <circle cx="56.5" cy="8.5" r="2" fill="#ffffff" opacity="0.9" />
-        </g>
+        </g>}
 
         {/* feet */}
         <ellipse cx="44" cy="124" rx="11" ry="6.5" fill="#ff9ccb" stroke="#ffffff" strokeWidth="2.5" />
@@ -130,6 +145,7 @@ export function Mascot({ size = 120, mood = "happy", className = "" }: { size?: 
           <path d="M53 80q7 7 14 0" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
         )}
         {mood === "cheer" && <path d="M56 85q4 3 8 0" fill="#ff9ccb" />}
+        <Outfit id={wear} />
       </g>
 
       {mood === "thinking" && <><circle cx="100" cy="36" r="3" fill="#c2b0ff" /><circle cx="108" cy="26" r="4.5" fill="#c2b0ff" /></>}
@@ -137,6 +153,74 @@ export function Mascot({ size = 120, mood = "happy", className = "" }: { size?: 
       {mood === "cheer" && <><path d="M14 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe07a" /><path d="M104 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#8fdcb5" /></>}
     </svg>
   );
+}
+
+/** Mishti's outfits, drawn on the 120 x 140 body (head top at y 30, eyes at y 70). */
+function Outfit({ id }: { id: OutfitId }) {
+  const W = "#ffffff";
+  switch (id) {
+    case "bow":
+      return (
+        <g data-outfit="bow">
+          <path d="M40 34l-12-8c-3 6-2 13 2 17zM44 36l12-9c2 7 0 13-5 16z" fill="#ff7aa8" stroke={W} strokeWidth="2.5" strokeLinejoin="round" />
+          <circle cx="42" cy="36" r="4.5" fill="#ffd1e6" stroke={W} strokeWidth="2" />
+        </g>
+      );
+    case "flower":
+      return (
+        <g data-outfit="flower" transform="translate(84 40)">
+          {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="0" cy="-7" rx="4.5" ry="7" fill={W} stroke="#ffd1e6" strokeWidth="1.5" transform={`rotate(${r})`} />)}
+          <circle r="4.5" fill="#ffe07a" stroke={W} strokeWidth="1.5" />
+        </g>
+      );
+    case "glasses":
+      return (
+        <g data-outfit="glasses" fill="none" stroke="#8c74e0" strokeWidth="3">
+          <circle cx="49" cy="70" r="10" fill="#ffffff" fillOpacity="0.25" />
+          <circle cx="71" cy="70" r="10" fill="#ffffff" fillOpacity="0.25" />
+          <path d="M59 69q1-2 2 0M39 68l-14-3M81 68l14-3" strokeLinecap="round" />
+          <path d="M43 65q3-3 6-3" stroke={W} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      );
+    case "scarf":
+      return (
+        <g data-outfit="scarf">
+          <path d="M26 86q34 14 68 0l2 9q-36 15-72 0z" fill="#8fdcb5" stroke={W} strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M74 94l4 22 9-3-4-20z" fill="#8fdcb5" stroke={W} strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M36 92l4-1M50 95l4-1M64 95l4-1M78 113l6-2" stroke={W} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      );
+    case "cap":
+      return (
+        <g data-outfit="cap">
+          <path d="M42 30q18-8 36 0v8q-18 6-36 0z" fill="#4a3550" stroke={W} strokeWidth="2" />
+          <path d="M60 12l34 12-34 12-34-12z" fill="#5b4466" stroke={W} strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M60 24l24 4v14" stroke="#ffe07a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <circle cx="84" cy="44" r="3.5" fill="#ffe07a" />
+        </g>
+      );
+    case "crown":
+      return (
+        <g data-outfit="crown">
+          <path d="M36 38l-2-22 13 10 13-16 13 16 13-10-2 22q-24 6-48 0z" fill="#ffe07a" stroke={W} strokeWidth="2.5" strokeLinejoin="round" />
+          <circle cx="60" cy="30" r="4" fill="#ff9ccb" stroke={W} strokeWidth="1.5" />
+          <circle cx="45" cy="32" r="3" fill="#9ccfff" stroke={W} strokeWidth="1.5" />
+          <circle cx="75" cy="32" r="3" fill="#8fdcb5" stroke={W} strokeWidth="1.5" />
+          <path d="M40 22l2 4" stroke={W} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      );
+    case "wizard":
+      return (
+        <g data-outfit="wizard">
+          <path d="M34 38L62 2l26 36q-27 8-54 0z" fill="#c2b0ff" stroke={W} strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M28 38q32 10 64 0" stroke="#8c74e0" strokeWidth="6" strokeLinecap="round" fill="none" />
+          <path d="M58 16l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#ffe07a" />
+          <circle cx="70" cy="28" r="2" fill="#ffe07a" /><circle cx="50" cy="30" r="1.6" fill={W} />
+        </g>
+      );
+    default:
+      return null;
+  }
 }
 
 /** Mishti with a speech bubble. `lines` are picked by `seed` so the same screen says the same thing on re-render. */
