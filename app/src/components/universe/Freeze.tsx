@@ -107,9 +107,11 @@ export function takeFreezeMoments(uid: string, events: FreezeEventLite[], streak
     localStorage.setItem(KEY(uid), JSON.stringify([...seen, ...fresh.map((e) => e.id)].slice(-200)));
     const used = fresh.filter((e) => e.kind === "used").map((e) => e.ref).sort();
     const earned = fresh.filter((e) => e.kind === "earned");
+    // In the order they happened: a freeze arrives before it can be used, so "earned" plays first, with the count
+    // as it was then (before any of these days used it up).
     const out: FreezeMoment[] = [];
+    if (earned.length) out.push({ kind: "earned", count: earned.length, welcome: earned.some((e) => e.ref === "welcome"), held: Math.min(MAX_FREEZES, held + used.length) });
     if (used.length) out.push({ kind: "used", days: used, streak });
-    if (earned.length) out.push({ kind: "earned", count: earned.length, welcome: earned.some((e) => e.ref === "welcome"), held });
     return out;
   } catch {
     return [];
