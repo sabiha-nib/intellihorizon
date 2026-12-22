@@ -58,7 +58,7 @@ function StickerBook() {
             </section>
 
             <dl className="grid grid-cols-3 gap-3" data-testid="sticker-stats">
-              {[[tx("Stickers", "স্টিকার"), N(d.collected)], [tx("Current streak", "বর্তমান ধারা"), tx(`${d.current} days`, `${N(d.current)} দিন`)], [tx("Best streak", "সেরা ধারা"), tx(`${d.best} days`, `${N(d.best)} দিন`)]].map(([k, v]) => (
+              {[[tx("Stickers", "স্টিকার"), N(d.collected)], [tx("Current streak", "বর্তমান ধারা"), tx(d.current === 1 ? "1 day" : `${d.current} days`, `${N(d.current)} দিন`)], [tx("Best streak", "সেরা ধারা"), tx(d.best === 1 ? "1 day" : `${d.best} days`, `${N(d.best)} দিন`)]].map(([k, v]) => (
                 <div key={k} className="ih-pcard p-4 text-center"><dt className="text-[13px] text-ink-mid">{k}</dt><dd className="mt-1 font-display text-[24px] font-bold tabular-nums">{v}</dd></div>
               ))}
             </dl>

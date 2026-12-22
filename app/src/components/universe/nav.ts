@@ -24,7 +24,7 @@ export const SECTIONS: NavSection[] = [
   },
   {
     id: "practice", to: "/quiz", icon: "practice", label: n("Practice", "অনুশীলন"),
-    match: ["/quiz", "/practice", "/exam-arena", "/plan", "/reflect"],
+    match: ["/quiz", "/practice", "/exam-arena", "/plan", "/focus", "/reflect"],
     items: [
       { id: "quiz", to: "/quiz", name: brand("IntelliQuiz") },
       { id: "daily", to: "/quiz", mode: "daily", name: brand("DailyHorizon") },
@@ -33,12 +33,13 @@ export const SECTIONS: NavSection[] = [
       { id: "sessions", to: "/practice", name: n("Learning Sessions", "লার্নিং সেশন") },
       { id: "exam", to: "/exam-arena", name: brand("ExamArena") },
       { id: "plan", to: "/plan", name: n("Today's plan", "আজকের পরিকল্পনা") },
+      { id: "focus", to: "/focus", name: n("Focus timer", "ফোকাস টাইমার") },
       { id: "reflect", to: "/reflect", name: n("Reflection", "প্রতিফলন") },
     ],
   },
   {
     id: "progress", to: "/progress", icon: "progress", label: n("Progress", "অগ্রগতি"),
-    match: ["/progress", "/profile", "/leaderboard", "/mastery", "/achievements", "/missions", "/stickers", "/wardrobe", "/path", "/history", "/revision", "/mistakes", "/insights", "/mirror"],
+    match: ["/progress", "/profile", "/leaderboard", "/mastery", "/achievements", "/missions", "/stickers", "/trophies", "/wardrobe", "/path", "/history", "/revision", "/mistakes", "/insights", "/mirror"],
     items: [
       { id: "profile", to: "/profile", name: n("My profile", "আমার প্রোফাইল"), also: ["/profile/avatar"] },
       { id: "leaderboard", to: "/leaderboard", name: n("Leagues & leaderboard", "লীগ ও লিডারবোর্ড") },
@@ -53,6 +54,7 @@ export const SECTIONS: NavSection[] = [
       { id: "radar", to: "/mistakes", name: brand("Misconception Radar") },
       { id: "missions", to: "/missions", name: n("Missions", "মিশন") },
       { id: "stickers", to: "/stickers", name: n("Sticker Book", "স্টিকার বই") },
+      { id: "trophies", to: "/trophies", name: n("Trophies and records", "ট্রফি ও রেকর্ড") },
       { id: "wardrobe", to: "/wardrobe", name: n("Jolly's Wardrobe", "জলির আলমারি") },
       { id: "history", to: "/history", name: n("Learning history", "শেখার ইতিহাস") },
     ],

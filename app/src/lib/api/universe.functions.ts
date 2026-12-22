@@ -2,6 +2,7 @@
 // mastery, knowledge map and missions. Every function reads or writes only the signed-in student's own rows.
 import { stickerBook, stickerFor } from "../learning/stickers";
 import { weekSweets } from "../learning/week";
+import { bestAccuracy } from "../learning/trophies";
 import { completedChapterIds } from "../learning/completion.server";
 import { realChapterSql } from "../curriculum/answer-key";
 import { createServerFn } from "@tanstack/react-start";
@@ -1543,6 +1544,34 @@ export const getProfile = createServerFn({ method: "GET" }).handler(async () => 
 /* ─────────── Top bar counters: streak, XP, league ─────────── */
 
 // Small and cheap: two reads, used by the game counters in the top bar on every page.
+/** Hall of Records: the student's best day for XP, answers and accuracy (5+ answers), and the longest streak. */
+export const getRecords = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const { DB, me } = g;
+  const [xpDays, answerDays, days] = await Promise.all([
+    DB.prepare(`SELECT date(created_at, '${DAY_SHIFT}') AS day, SUM(xp) AS xp FROM xp_events WHERE user_id = ? GROUP BY day ORDER BY xp DESC LIMIT 1`)
+      .bind(me.id)
+      .first<{ day: string; xp: number }>(),
+    DB.prepare(`SELECT date(created_at, '${DAY_SHIFT}') AS day, COUNT(*) AS answered, SUM(correct) AS correct FROM attempts WHERE user_id = ? GROUP BY day`)
+      .bind(me.id)
+      .all<{ day: string; answered: number; correct: number }>(),
+    learningDays(DB, me.id),
+  ]);
+  const ad = (answerDays.results ?? []).map((r) => ({ day: r.day, answered: Number(r.answered), correct: Number(r.correct ?? 0) }));
+  const most = ad.reduce<{ day: string; answered: number } | null>((b, d) => (!b || d.answered > b.answered ? d : b), null);
+  return {
+    ok: true as const,
+    records: {
+      bestXpDay: Number(xpDays?.xp ?? 0),
+      mostAnswersDay: most?.answered ?? 0,
+      bestStreak: stickerBook(days).best,
+      bestAccuracy: bestAccuracy(ad),
+    },
+    when: { bestXpDay: xpDays?.day ?? null, mostAnswersDay: most?.day ?? null },
+  };
+});
+
 /** "My week in sweets": XP per learning day (Dhaka) for the last 14 days, folded into this week and last week. */
 export const getWeekSweets = createServerFn({ method: "GET" }).handler(async () => {
   const g = await guard(false);

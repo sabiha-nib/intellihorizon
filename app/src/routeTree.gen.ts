@@ -20,6 +20,7 @@ import { Route as CoachRouteImport } from './routes/coach'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExamArenaRouteImport } from './routes/exam-arena'
 import { Route as FamilyRouteImport } from './routes/family'
+import { Route as FocusRouteImport } from './routes/focus'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FormulasRouteImport } from './routes/formulas'
 import { Route as HelpRouteImport } from './routes/help'
@@ -55,6 +56,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as StickersRouteImport } from './routes/stickers'
 import { Route as SummaryRouteImport } from './routes/summary'
+import { Route as TrophiesRouteImport } from './routes/trophies'
 import { Route as TwinRouteImport } from './routes/twin'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as WardrobeRouteImport } from './routes/wardrobe'
@@ -139,6 +141,11 @@ const ExamArenaRoute = ExamArenaRouteImport.update({
 const FamilyRoute = FamilyRouteImport.update({
   id: '/family',
   path: '/family',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FocusRoute = FocusRouteImport.update({
+  id: '/focus',
+  path: '/focus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -316,6 +323,11 @@ const SummaryRoute = SummaryRouteImport.update({
   path: '/summary',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrophiesRoute = TrophiesRouteImport.update({
+  id: '/trophies',
+  path: '/trophies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TwinRoute = TwinRouteImport.update({
   id: '/twin',
   path: '/twin',
@@ -481,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
   '/family': typeof FamilyRoute
+  '/focus': typeof FocusRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulas': typeof FormulasRoute
   '/help': typeof HelpRoute
@@ -516,6 +529,7 @@ export interface FileRoutesByFullPath {
   '/start': typeof StartRoute
   '/stickers': typeof StickersRoute
   '/summary': typeof SummaryRoute
+  '/trophies': typeof TrophiesRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wardrobe': typeof WardrobeRoute
@@ -559,6 +573,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
   '/family': typeof FamilyRoute
+  '/focus': typeof FocusRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulas': typeof FormulasRoute
   '/help': typeof HelpRoute
@@ -594,6 +609,7 @@ export interface FileRoutesByTo {
   '/start': typeof StartRoute
   '/stickers': typeof StickersRoute
   '/summary': typeof SummaryRoute
+  '/trophies': typeof TrophiesRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wardrobe': typeof WardrobeRoute
@@ -638,6 +654,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/exam-arena': typeof ExamArenaRoute
   '/family': typeof FamilyRoute
+  '/focus': typeof FocusRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulas': typeof FormulasRoute
   '/help': typeof HelpRoute
@@ -673,6 +690,7 @@ export interface FileRoutesById {
   '/start': typeof StartRoute
   '/stickers': typeof StickersRoute
   '/summary': typeof SummaryRoute
+  '/trophies': typeof TrophiesRoute
   '/twin': typeof TwinRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wardrobe': typeof WardrobeRoute
@@ -718,6 +736,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/exam-arena'
     | '/family'
+    | '/focus'
     | '/forgot-password'
     | '/formulas'
     | '/help'
@@ -753,6 +772,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/stickers'
     | '/summary'
+    | '/trophies'
     | '/twin'
     | '/verify-email'
     | '/wardrobe'
@@ -796,6 +816,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/exam-arena'
     | '/family'
+    | '/focus'
     | '/forgot-password'
     | '/formulas'
     | '/help'
@@ -831,6 +852,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/stickers'
     | '/summary'
+    | '/trophies'
     | '/twin'
     | '/verify-email'
     | '/wardrobe'
@@ -874,6 +896,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/exam-arena'
     | '/family'
+    | '/focus'
     | '/forgot-password'
     | '/formulas'
     | '/help'
@@ -909,6 +932,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/stickers'
     | '/summary'
+    | '/trophies'
     | '/twin'
     | '/verify-email'
     | '/wardrobe'
@@ -953,6 +977,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   ExamArenaRoute: typeof ExamArenaRoute
   FamilyRoute: typeof FamilyRoute
+  FocusRoute: typeof FocusRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FormulasRoute: typeof FormulasRoute
   HelpRoute: typeof HelpRoute
@@ -988,6 +1013,7 @@ export interface RootRouteChildren {
   StartRoute: typeof StartRoute
   StickersRoute: typeof StickersRoute
   SummaryRoute: typeof SummaryRoute
+  TrophiesRoute: typeof TrophiesRoute
   TwinRoute: typeof TwinRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   WardrobeRoute: typeof WardrobeRoute
@@ -1096,6 +1122,13 @@ declare module '@tanstack/react-router' {
       path: '/family'
       fullPath: '/family'
       preLoaderRoute: typeof FamilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/focus': {
+      id: '/focus'
+      path: '/focus'
+      fullPath: '/focus'
+      preLoaderRoute: typeof FocusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -1343,6 +1376,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SummaryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trophies': {
+      id: '/trophies'
+      path: '/trophies'
+      fullPath: '/trophies'
+      preLoaderRoute: typeof TrophiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/twin': {
       id: '/twin'
       path: '/twin'
@@ -1580,6 +1620,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   ExamArenaRoute: ExamArenaRoute,
   FamilyRoute: FamilyRoute,
+  FocusRoute: FocusRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FormulasRoute: FormulasRoute,
   HelpRoute: HelpRoute,
@@ -1615,6 +1656,7 @@ const rootRouteChildren: RootRouteChildren = {
   StartRoute: StartRoute,
   StickersRoute: StickersRoute,
   SummaryRoute: SummaryRoute,
+  TrophiesRoute: TrophiesRoute,
   TwinRoute: TwinRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   WardrobeRoute: WardrobeRoute,

@@ -2343,3 +2343,31 @@ html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-outfit { background: rgb
 .ih-app:not(#ih-candy) .ih-week-bars > li.is-today .ih-week-day { font-weight: 800; color: #c23a7c; }
 html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-week-xp, .ih-week-day) { color: #ffffff; }
 @media (prefers-reduced-motion: reduce) { .ih-app .ih-week-pop { animation: none !important; } .ih-app .ih-outfit:hover { transform: none; } }
+
+/* Trophy Shelf and Hall of Records. */
+.ih-app:not(#ih-candy) .ih-shelf { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); padding: 18px 16px 22px; border-radius: 24px; background: linear-gradient(180deg, #fffafd, #ffe1ef) !important; box-shadow: inset 0 -10px 0 #ffd1e6, 0 5px 0 #ffb8da !important; }
+.ih-app:not(#ih-candy) .ih-shelf-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; text-align: center; border-radius: 18px; background: rgba(255, 255, 255, 0.7); }
+.ih-app:not(#ih-candy) .ih-shelf-item.is-gold { background: linear-gradient(180deg, #fffbe8, #fff4c2) !important; }
+.ih-app:not(#ih-candy) .ih-trophy { filter: drop-shadow(0 6px 8px rgba(232, 178, 58, 0.35)); }
+.ih-app:not(#ih-candy) .ih-trophy.is-ghost { filter: none; opacity: 0.85; }
+.ih-app:not(#ih-candy) .ih-shelf-item.is-gold .ih-trophy { animation: ih-sp-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ih-app:not(#ih-candy) .ih-shelf-subject { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: #4a3550; }
+.ih-app:not(#ih-candy) .ih-shelf-tier { font-size: 13px; font-weight: 700; color: #a8326e; }
+.ih-app:not(#ih-candy) .ih-shelf-next { font-size: 12px; color: #6b5a72; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-shelf { background: rgba(255, 255, 255, 0.04) !important; box-shadow: none !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-shelf-item { background: rgba(255, 255, 255, 0.06) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-shelf-subject, .ih-shelf-next) { color: #ffffff; }
+.ih-app:not(#ih-candy) .ih-record { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; }
+.ih-app:not(#ih-candy) .ih-record-new { position: absolute; top: 10px; right: 12px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #ffffff; border: 2px solid #ffffff; background: linear-gradient(180deg, #ff9ccb, #e0619c) !important; box-shadow: 0 3px 0 #c23a7c !important; animation: ih-sp-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ih-app:not(#ih-candy) .ih-record-party { background: linear-gradient(135deg, #fff4c2, #ffe1ef 55%, #ece5ff) !important; }
+
+/* Focus timer. */
+.ih-app:not(#ih-candy) .ih-focus { position: relative; overflow: hidden; }
+.ih-app:not(#ih-candy) .ih-focus-ring { position: relative; width: 220px; height: 220px; }
+.ih-app:not(#ih-candy) .ih-focus-ring circle { transition: stroke-dashoffset 500ms linear; }
+.ih-app:not(#ih-candy) .ih-focus-mascot { position: absolute; inset: 0; display: grid; place-items: center; }
+.ih-app:not(#ih-candy) .ih-focus-pick { height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 800; color: #4a3550; border: 2px solid #ece5ff; background: #ffffff; box-shadow: 0 3px 0 #ece5ff !important; }
+.ih-app:not(#ih-candy) .ih-focus-pick.is-on { color: #ffffff; border-color: #ffffff; background: linear-gradient(180deg, #ff9ccb, #e0619c) !important; box-shadow: 0 3px 0 #c23a7c !important; }
+.ih-app .ih-focus-pick:focus-visible { outline: 3px solid #ff7aa8; outline-offset: 2px; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-focus-pick:not(.is-on) { color: #ffffff; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { .ih-app .ih-focus-ring circle { transition: none; } .ih-app :is(.ih-record-new, .ih-shelf-item.is-gold .ih-trophy) { animation: none !important; } }
