@@ -13,7 +13,7 @@ import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/wardrobe")({
   beforeLoad: () => requireAccount("/wardrobe"),
-  head: () => ({ meta: [{ title: "Mishti's Wardrobe | IntelliHorizon" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Jolly's Wardrobe | IntelliHorizon" }, { name: "robots", content: "noindex" }] }),
   component: Wardrobe,
 });
 
@@ -24,11 +24,11 @@ const SAYS: Record<OutfitId, [string, string]> = {
   glasses: ["I can see the answers now. Kidding. You still have to work them out.", "এখন উত্তর দেখতে পাচ্ছি। মজা করলাম। তোমাকেই বের করতে হবে।"],
   scarf: ["Cosy mode on. Perfect for a long revision session.", "আরাম মোড চালু। লম্বা পুনরালোচনার জন্য দারুণ।"],
   cap: ["Future graduate, reporting for duty!", "ভবিষ্যতের স্নাতক, হাজির!"],
-  crown: ["Bow before the Queen of Sweets. Or just answer a question.", "মিষ্টির রানির সামনে মাথা নোয়াও। অথবা একটা প্রশ্নের উত্তর দাও।"],
+  crown: ["Bow before the Queen of Sweets. Or just answer a question.", "ক্যান্ডির রানির সামনে মাথা নোয়াও। অথবা একটা প্রশ্নের উত্তর দাও।"],
   wizard: ["Abracadabra! ...No, studying is still the only real magic.", "আবরা কা ডাবরা! ...না, পড়াশোনাই একমাত্র আসল জাদু।"],
 };
 
-/** Outfits for Mishti that unlock with the student's level. Cosmetic, device-only, earned by learning. */
+/** Outfits for Jolly that unlock with the student's level. Cosmetic, device-only, earned by learning. */
 function Wardrobe() {
   const { tx, t, lang, account } = useLearner();
   const wearing = useOutfit();
@@ -39,7 +39,7 @@ function Wardrobe() {
   return (
     <Frame>
       <div className="mx-auto max-w-4xl space-y-8">
-        <PageTitle icon="profile" title={tx("Mishti's Wardrobe", "মিষ্টির আলমারি")} sub={tx("New outfits unlock as you level up. Pick one and Mishti wears it everywhere in the app, on this device.", "লেভেল বাড়লে নতুন পোশাক খোলে। একটা বেছে নাও, এই ডিভাইসে অ্যাপের সব জায়গায় মিষ্টি সেটাই পরবে।")} />
+        <PageTitle icon="profile" title={tx("Jolly's Wardrobe", "জলির আলমারি")} sub={tx("New outfits unlock as you level up. Pick one and Jolly wears it everywhere in the app, on this device.", "লেভেল বাড়লে নতুন পোশাক খোলে। একটা বেছে নাও, এই ডিভাইসে অ্যাপের সব জায়গায় জলি সেটাই পরবে।")} />
         {level === null || !account ? <Loading label={tx("Loading", "লোড হচ্ছে")} /> : (
           <>
             <section className="ih-pcard ih-wardrobe-stage flex flex-wrap items-center justify-center gap-6 p-6" data-testid="wardrobe-stage" data-wearing={wearing}>

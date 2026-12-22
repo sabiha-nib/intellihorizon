@@ -17,7 +17,7 @@ import { NEED_ANSWERS, chapterState, completionGap } from "../lib/learning/chapt
 import { StateChip, StepMeter } from "../components/app/ChapterPath";
 
 const CHAPTER_DONE = [
-  ["Chapter complete! I'd give you a trophy, but I only have candy. Here, have candy.", "অধ্যায় শেষ! তোমাকে ট্রফি দিতাম, কিন্তু আমার কাছে শুধু মিষ্টি আছে। নাও, মিষ্টি খাও।"],
+  ["Chapter complete! I'd give you a trophy, but I only have candy. Here, have candy.", "অধ্যায় শেষ! তোমাকে ট্রফি দিতাম, কিন্তু আমার কাছে শুধু ক্যান্ডি আছে। নাও, ক্যান্ডি খাও।"],
   ["Another chapter conquered. The textbook surrenders.", "আরেকটা অধ্যায় জয়। বইটা আত্মসমর্পণ করল।"],
   ["You finished it properly: learned, practised, checked. That's the real deal.", "ঠিকঠাক শেষ করেছ: শিখেছ, অনুশীলন করেছ, যাচাই হয়েছে। এটাই আসল।"],
 ] as const;

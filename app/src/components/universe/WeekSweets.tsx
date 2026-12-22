@@ -20,16 +20,16 @@ export function WeekSweets() {
   const wd = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "short", timeZone: "UTC" });
   const diff = d.total - d.lastWeek;
   const verdict = d.total === 0
-    ? tx("No sweets this week yet. One right answer plants the first lollipop.", "এই সপ্তাহে এখনো কোনো মিষ্টি নেই। একটা সঠিক উত্তরেই প্রথম ললিপপ।")
+    ? tx("No sweets this week yet. One right answer plants the first lollipop.", "এই সপ্তাহে এখনো কোনো ক্যান্ডি নেই। একটা সঠিক উত্তরেই প্রথম ললিপপ।")
     : diff > 0
-      ? tx(`${diff} XP more than last week. Mishti approves.`, `গত সপ্তাহের চেয়ে ${N(diff)} XP বেশি। মিষ্টি খুশি।`)
+      ? tx(`${diff} XP more than last week. Jolly approves.`, `গত সপ্তাহের চেয়ে ${N(diff)} XP বেশি। জলি খুশি।`)
       : diff === 0
         ? tx("Exactly the same as last week. Suspiciously consistent.", "গত সপ্তাহের সমান। সন্দেহজনকভাবে নিয়মিত।")
         : tx(`${-diff} XP behind last week. Plenty of week left.`, `গত সপ্তাহের চেয়ে ${N(-diff)} XP কম। সপ্তাহে এখনো অনেক সময়।`);
   return (
     <section className="ih-pcard ih-week p-5" data-testid="week-sweets" data-total={d.total} aria-labelledby="wk-h">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="wk-h" className="font-display text-[18px] font-bold">{tx("My week in sweets", "আমার সপ্তাহের মিষ্টি")}</h2>
+        <h2 id="wk-h" className="font-display text-[18px] font-bold">{tx("My week in sweets", "আমার সপ্তাহের ক্যান্ডি")}</h2>
         <p className="text-[14px] font-semibold tabular-nums">{tx(`${d.total} XP in 7 days`, `৭ দিনে ${N(d.total)} XP`)}</p>
       </div>
       <ol className="ih-week-bars mt-4" aria-label={tx("XP each day", "প্রতিদিনের XP")}>

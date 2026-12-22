@@ -4,15 +4,15 @@ import { useLearner } from "../../lib/store";
 import { isHat, onOutfitChange, readOutfit, type OutfitId } from "../../lib/learning/outfits";
 
 /**
- * Mishti (মিষ্টি, "sweet"), IntelliHorizon's mascot: a glossy jelly-candy buddy with a lollipop antenna, rosy
+ * Jolly (জলি), IntelliHorizon's mascot: a glossy jelly-candy buddy with a lollipop antenna, rosy
  * cheeks, little arms and feet. Full body, candy-shine, pastel only. Decorative on its own (aria-hidden); what it
  * says is real text in a speech bubble (MascotSays), so screen readers get the words, not the drawing.
  */
-export const MASCOT_NAME = { en: "Mishti", bn: "মিষ্টি" } as const;
+export const MASCOT_NAME = { en: "Jolly", bn: "জলি" } as const;
 
 export type MascotMood = "happy" | "thinking" | "cheer" | "oops" | "sleepy";
 
-/** The outfit this account picked in Mishti's Wardrobe (device only); "none" until the page has loaded it. */
+/** The outfit this account picked in Jolly's Wardrobe (device only); "none" until the page has loaded it. */
 export function useOutfit(): OutfitId {
   const { account } = useLearner();
   const uid = account?.username;
@@ -32,7 +32,7 @@ export function Mascot({ size = 120, mood = "happy", className = "", outfit }: {
   const INK = "#4a3550";
   const armsUp = mood === "cheer";
   return (
-    <svg width={size} height={size * (140 / 120)} viewBox="0 0 120 140" aria-hidden="true" className={`ih-mascot ih-mishti ih-mishti--${mood} ${className}`}>
+    <svg width={size} height={size * (140 / 120)} viewBox="0 0 120 140" aria-hidden="true" className={`ih-mascot ih-jolly ih-jolly--${mood} ${className}`}>
       <defs>
         <linearGradient id={g("body")} x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0" stopColor="#ffd1e6" />
@@ -155,7 +155,7 @@ export function Mascot({ size = 120, mood = "happy", className = "", outfit }: {
   );
 }
 
-/** Mishti's outfits, drawn on the 120 x 140 body (head top at y 30, eyes at y 70). */
+/** Jolly's outfits, drawn on the 120 x 140 body (head top at y 30, eyes at y 70). */
 function Outfit({ id }: { id: OutfitId }) {
   const W = "#ffffff";
   switch (id) {
@@ -223,7 +223,7 @@ function Outfit({ id }: { id: OutfitId }) {
   }
 }
 
-/** Mishti with a speech bubble. `lines` are picked by `seed` so the same screen says the same thing on re-render. */
+/** Jolly with a speech bubble. `lines` are picked by `seed` so the same screen says the same thing on re-render. */
 export function MascotSays({ lines, seed = 0, mood = "happy", size = 96, className = "" }: { lines: readonly (readonly [string, string])[]; seed?: number; mood?: MascotMood; size?: number; className?: string }) {
   const { tx } = useLearner();
   const line = lines[Math.abs(seed) % lines.length];
@@ -246,7 +246,7 @@ export const REMARKS = {
   great: [
     ["Wow! I'd high-five you, but my arms are tiny.", "দারুণ! হাই-ফাইভ দিতাম, কিন্তু আমার হাত খুব ছোট।"],
     ["Your brain is basically sparkling right now.", "তোমার মস্তিষ্ক এখন একদম ঝকঝক করছে।"],
-    ["That was sweeter than a roshogolla.", "এটা রসগোল্লার চেয়েও মিষ্টি ছিল।"],
+    ["That was sweeter than a roshogolla.", "এটা রসগোল্লার চেয়েও মজার ছিল।"],
   ],
   okay: [
     ["Good effort! Every mistake is a clue, not a crime.", "ভালো চেষ্টা! প্রতিটা ভুল একটা সূত্র, অপরাধ নয়।"],
@@ -254,7 +254,7 @@ export const REMARKS = {
     ["Let's look at the misses together. They're the best teachers.", "চলো ভুলগুলো একসঙ্গে দেখি। ওরাই সেরা শিক্ষক।"],
   ],
   hello: [
-    ["Hi! I'm Mishti. I cheer, you learn. Deal?", "হাই! আমি মিষ্টি। আমি উৎসাহ দিই, তুমি শেখো। চুক্তি?"],
+    ["Hi! I'm Jolly. I cheer, you learn. Deal?", "হাই! আমি জলি। আমি উৎসাহ দিই, তুমি শেখো। চুক্তি?"],
     ["One chapter a day keeps the exam fear away.", "দিনে একটা অধ্যায়, পরীক্ষার ভয় দূরে যায়।"],
     ["Ready when you are. I've been stretching my antenna.", "তুমি তৈরি হলেই আমি তৈরি। অ্যান্টেনা টানটান করে রেখেছি।"],
   ],

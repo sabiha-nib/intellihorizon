@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { isHat, isOutfit, newlyUnlocked, unlockedAt } from "../src/lib/learning/outfits";
 import { weekSweets } from "../src/lib/learning/week";
 
-describe("Mishti's wardrobe", () => {
+describe("Jolly's wardrobe", () => {
   test("level 1 has the starter outfits; higher levels add more", () => {
     expect(unlockedAt(1)).toEqual(["none", "bow"]);
     expect(unlockedAt(4)).toContain("cap");

@@ -58,15 +58,15 @@ export function CandyJar() {
   const j = jarFill(xp);
   const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : String(n));
   const line = j.full
-    ? tx("Jar full! Mishti is trying very hard not to eat it.", "বয়াম ভর্তি! মিষ্টি খুব চেষ্টা করছে না খেতে।")
+    ? tx("Jar full! Jolly is trying very hard not to eat it.", "বয়াম ভর্তি! জলি খুব চেষ্টা করছে না খেতে।")
     : j.xp === 0
-      ? tx("An empty jar. Sad. One right answer adds the first sweets.", "খালি বয়াম। মন খারাপ। একটা সঠিক উত্তরেই প্রথম মিষ্টি পড়বে।")
+      ? tx("An empty jar. Sad. One right answer adds the first sweets.", "খালি বয়াম। মন খারাপ। একটা সঠিক উত্তরেই প্রথম ক্যান্ডি পড়বে।")
       : tx(`${j.left} XP more and it's full to the lid.`, `আর ${N(j.left)} XP হলেই ঢাকনা পর্যন্ত ভর্তি।`);
   return (
     <section className={`ih-pcard ih-jar-card flex items-center gap-5 p-5 ${j.full ? "is-full" : ""}`} data-testid="candy-jar" data-xp={j.xp} data-full={j.full ? "1" : "0"} aria-labelledby="jar-h">
       <Jar fill={j.fill} />
       <div className="min-w-0 flex-1 space-y-2">
-        <h2 id="jar-h" className="font-display text-[18px] font-bold">{tx("Today's candy jar", "আজকের মিষ্টির বয়াম")}</h2>
+        <h2 id="jar-h" className="font-display text-[18px] font-bold">{tx("Today's candy jar", "আজকের ক্যান্ডির বয়াম")}</h2>
         <p className="text-[15px] font-semibold tabular-nums text-ink">{tx(`${j.xp} of ${j.target} XP`, `${N(j.target)} XP-এর ${N(j.xp)}`)}</p>
         <span className="ih-jar-bar block" role="progressbar" aria-label={tx("Today's XP", "আজকের XP")} aria-valuemin={0} aria-valuemax={j.target} aria-valuenow={Math.min(j.xp, j.target)}>
           <i style={{ width: `${Math.round(j.fill * 100)}%` }} />

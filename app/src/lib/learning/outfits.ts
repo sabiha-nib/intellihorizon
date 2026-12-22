@@ -1,9 +1,9 @@
 /**
- * Mishti's Wardrobe: outfits that unlock as the student's level rises (levels come from the published XP table).
+ * Jolly's Wardrobe: outfits that unlock as the student's level rises (levels come from the published XP table).
  * The choice is cosmetic and kept on this device only.
  */
 export const OUTFITS = [
-  { id: "none", level: 1, name: { en: "Just Mishti", bn: "শুধু মিষ্টি" } },
+  { id: "none", level: 1, name: { en: "Just Jolly", bn: "শুধু জলি" } },
   { id: "bow", level: 1, name: { en: "Candy bow", bn: "ক্যান্ডি ফিতা" } },
   { id: "flower", level: 2, name: { en: "Daisy clip", bn: "ডেইজি ক্লিপ" } },
   { id: "glasses", level: 2, name: { en: "Study glasses", bn: "পড়ার চশমা" } },
@@ -24,8 +24,8 @@ export function newlyUnlocked(from: number, to: number) {
   return OUTFITS.filter((o) => o.level > from && o.level <= to);
 }
 
-/* ─── Device store: one choice per account, shared by every Mishti on the page ─── */
-const KEY = (uid: string) => `ih-mishti-outfit-v1:${uid}`;
+/* ─── Device store: one choice per account, shared by every Jolly on the page ─── */
+const KEY = (uid: string) => `ih-jolly-outfit-v1:${uid}`;
 const EVENT = "ih-outfit-change";
 
 export function readOutfit(uid: string | undefined): OutfitId {

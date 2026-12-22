@@ -53,7 +53,7 @@ export const SECTIONS: NavSection[] = [
       { id: "radar", to: "/mistakes", name: brand("Misconception Radar") },
       { id: "missions", to: "/missions", name: n("Missions", "মিশন") },
       { id: "stickers", to: "/stickers", name: n("Sticker Book", "স্টিকার বই") },
-      { id: "wardrobe", to: "/wardrobe", name: n("Mishti's Wardrobe", "মিষ্টির আলমারি") },
+      { id: "wardrobe", to: "/wardrobe", name: n("Jolly's Wardrobe", "জলির আলমারি") },
       { id: "history", to: "/history", name: n("Learning history", "শেখার ইতিহাস") },
     ],
   },

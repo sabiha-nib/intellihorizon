@@ -57,7 +57,7 @@ export function CandyMedal({ size = 140, colours, text }: { size?: number; colou
 
 const LEVEL_LINES: [string, string][] = [
   ["New level, same you, bigger brain.", "নতুন লেভেল, একই তুমি, আরও বড় মস্তিষ্ক।"],
-  ["Mishti is throwing sprinkles everywhere. Someone has to clean that up.", "মিষ্টি চারদিকে স্প্রিঙ্কল ছড়াচ্ছে। কাউকে তো পরিষ্কার করতে হবে।"],
+  ["Jolly is throwing sprinkles everywhere. Someone has to clean that up.", "জলি চারদিকে স্প্রিঙ্কল ছড়াচ্ছে। কাউকে তো পরিষ্কার করতে হবে।"],
   ["You climbed a whole level. Your textbook is impressed.", "পুরো একটা লেভেল উঠে গেছ। তোমার বই মুগ্ধ।"],
 ];
 
@@ -102,7 +102,7 @@ export function RewardPop({ reward, onClose }: { reward: Reward; onClose: () => 
           <p className="ih-lu-sub">{reward.kind === "level" ? tx(line[0], line[1]) : tx(`You did it: ${t(badge!.how).toLowerCase()}.`, `তুমি পেরেছ: ${t(badge!.how)}।`)}</p>
           {reward.kind === "level" && OUTFITS.some((o) => o.level === reward.level) && (
             <p className="ih-lu-sub" data-testid="reward-outfits">
-              {tx("New in Mishti's Wardrobe: ", "মিষ্টির আলমারিতে নতুন: ")}
+              {tx("New in Jolly's Wardrobe: ", "জলির আলমারিতে নতুন: ")}
               <b>{OUTFITS.filter((o) => o.level === reward.level).map((o) => t(o.name)).join(", ")}</b>
             </p>
           )}
