@@ -131,6 +131,7 @@ export function QuestionCard({
     <article
       className="rounded-[20px] border border-line bg-sheet p-4 md:p-5"
       data-testid="question-card"
+      data-question-id={q.id}
     >
       {top}
       <p className="text-[13px] text-ink-low">

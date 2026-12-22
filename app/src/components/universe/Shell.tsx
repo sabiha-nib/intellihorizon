@@ -184,6 +184,8 @@ function Sidebar() {
                           to={i.to as "/"}
                           search={(i.mode ? { mode: i.mode } : undefined) as never}
                           aria-current={hit?.item.id === i.id ? "page" : undefined}
+                          activeOptions={{ exact: true }}
+                          activeProps={{}}
                           className="ih-nav-sub"
                           data-sub={i.id}
                         >

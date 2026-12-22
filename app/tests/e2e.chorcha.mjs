@@ -116,8 +116,11 @@ check("mock exam has 5 questions", ids1.length === 5, ids1.length);
 const B2 = calm(await A.c.newPage());
 await B2.goto(`${BASE}/quiz/bank`);
 await B2.getByTestId("question-card").first().waitFor({ timeout: 15000 });
+// Find that exact question: search for its opening words, then pick its card by id (two questions can start alike).
 const prompt0 = sql(`SELECT left(prompt, 40) FROM questions WHERE id='${ids1[0]}'`);
-const card0 = B2.getByTestId("question-card").filter({ hasText: prompt0.split("\n")[0].slice(0, 25) }).first();
+await B2.getByTestId("bank-search").fill(prompt0.split("\n")[0].slice(0, 25).trim());
+const card0 = B2.locator(`[data-testid=question-card][data-question-id="${ids1[0]}"]`);
+await card0.waitFor({ timeout: 15000 });
 await card0.getByTestId("reveal").click();
 check("bank refuses to reveal a question in an unfinished exam", await B2.getByText(/in a mock exam you haven't finished/).waitFor({ timeout: 8000 }).then(() => true, () => false));
 await B2.close();
