@@ -15,6 +15,7 @@ import { AccountAvatar } from "../auth/Avatar";
 import { Icon, Mark, type IconName } from "./icons";
 import { SECTIONS, itemFor, sectionFor } from "./nav";
 import { btnClass } from "./ui";
+import { LogoMark } from "../brand/Logo";
 
 export function LangSwitch({ compact = false }: { compact?: boolean }) {
   const { lang, updatePrefs, tx } = useLearner();
@@ -76,27 +77,9 @@ function useLoc() {
   });
 }
 
-/** The brand mark from the landing page: a horizon line under one rose point. */
+/** The brand mark (see components/brand/Logo.tsx). */
 export function AppMark({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <linearGradient id="ih-app-mark" x1="0" x2="1">
-          <stop offset="0" stopColor="#FCE7F3" />
-          <stop offset="1" stopColor="#F9A8D4" />
-        </linearGradient>
-      </defs>
-      <circle cx="16" cy="16" r="15" fill="#191D23" stroke="rgba(222,220,220,0.25)" />
-      <path
-        d="M5 20c3.5-4 7.2-6 11-6s7.5 2 11 6"
-        fill="none"
-        stroke="url(#ih-app-mark)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <circle cx="16" cy="10" r="2.2" fill="#F9A8D4" />
-    </svg>
-  );
+  return <LogoMark size={size} />;
 }
 
 /** Where the student is, in words: the tool that owns the page, else its section. */

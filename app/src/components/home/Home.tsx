@@ -11,6 +11,7 @@ import { MathText } from "../app/MathText";
 import { type DemoLang, type DemoPersona, type DemoStyle, FLOWS, PERSONA_LEAD, PERSONA_NAME, SOURCES, STYLE_NAME, arrange } from "./demo";
 import { useActiveIndex, useHeroDepth, useReducedMotion, useReveal } from "./motion";
 import "./home.css";
+import { LogoMark } from "../brand/Logo";
 
 type Props = { cells: ScopeCell[]; aiOn: boolean };
 
@@ -121,14 +122,7 @@ function HomeNav() {
 }
 
 function HorizonMark() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-      <defs><linearGradient id="ih-mark" x1="0" x2="1"><stop offset="0" stopColor="#FCE7F3" /><stop offset="1" stopColor="#F9A8D4" /></linearGradient></defs>
-      <circle cx="16" cy="16" r="15" fill="#20252D" stroke="rgba(222,220,220,0.25)" />
-      <path d="M5 20c3.5-4 7.2-6 11-6s7.5 2 11 6" fill="none" stroke="url(#ih-mark)" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="16" cy="10" r="2.2" fill="#F9A8D4" />
-    </svg>
-  );
+  return <LogoMark size={30} />;
 }
 
 /* ─────────── B + C. Hero with layered depth ─────────── */

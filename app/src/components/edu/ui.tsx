@@ -5,6 +5,7 @@ import type { L, Lang } from "../../content/types";
 import type { Glow } from "../../lib/model";
 import { useLearner } from "../../lib/store";
 import { AppHeader, AppShell, PublicHeader } from "../universe/Shell";
+import { LogoMark } from "../brand/Logo";
 
 export const GLOW_LABEL: Record<Glow, L> = {
   unexplored: { en: "Not explored yet", bn: "এখনো দেখা হয়নি" },
@@ -48,14 +49,7 @@ export function StarGlyph({ glow, r = 9, thread = "#57707A", ignite = false }: {
 }
 
 export function Monogram({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="-16 -16 32 32" aria-hidden="true">
-      {/* Same mark as the app bar: the surrounding text colour, with the rose dot. */}
-      <circle r="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="3.2 2.6" />
-      <path d="M0 -9 L2.4 -2.4 L9 0 L2.4 2.4 L0 9 L-2.4 2.4 L-9 0 L-2.4 -2.4 Z" fill="currentColor" />
-      <circle cx="9.9" cy="-9.9" r="2.2" fill="#F9A8D4" />
-    </svg>
-  );
+  return <LogoMark size={size} />;
 }
 
 export function LangToggle({ tone }: { tone: "night" | "paper" }) {
