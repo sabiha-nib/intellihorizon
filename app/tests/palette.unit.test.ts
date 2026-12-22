@@ -22,6 +22,10 @@ export const AVATAR_ART = ["3a3340", "3f4a5a", "4a5568", "5a6678", "7d4f35", "7f
   "bcd9f2", "bfe3cf", "c9b8f0", "d4ecdf", "d6e8f7", "d7c9f3", "d8e2ff", "d9a07a", "d9d9de", "dff4f2", "e07aa8", "e3e6ea", "e4dbf7", "e6f2c9", "e8b84a", "e8c07a",
   "e8c9a8", "f08db6", "f0e6ff", "f2a7a0", "f48fb8", "f4d9c6", "f5e1c8", "f6a6c8", "f6e3a1", "f6efe6", "f7b9b0", "f9b8d4", "f9c6dc", "f9dcd7", "fbd5e6", "fbe0a6",
   "fde2f3", "fde4cf", "ffbfa3", "ffd166", "ffd3b8", "ffe08a", "ffe0cc", "ffe9b3", "fff4d6"];
+// Candy leaderboard (Dec 2026, owner asked for shiny candy gradients there): extra pastels and their deeper edges,
+// allowed ONLY in the stylesheet's CANDY LEADERBOARD section and the league badge file.
+export const CANDY = ["4a3550", "4fb38a", "5a9fe0", "6b5a70", "8c74e0", "8fdcb5", "9ccfff", "c24a83", "c2b0ff", "d4f6f3", "d7f7e8", "ddefff", "e0619c", "e8b23a", "e9825a", "ece5ff", "f6e3ff", "ff9ccb", "ffb3d6", "ffb48f", "ffe07a", "ffe1ef", "ffe3d1", "fff4c2", "fff7fb", "ffffff"];
+const CANDY_FILES = ["src/components/universe/League.tsx"];
 const AVATAR_ART_FILES = ["src/lib/auth/avatar-builder.ts", "src/components/auth/BuiltAvatar.tsx"];
 const root = join(import.meta.dir, "..");
 const LANDING = ["src/components/home/", "src/routes/index.tsx", "src/routeTree.gen.ts"];
@@ -34,7 +38,9 @@ function files(dir: string): string[] {
 }
 const appFiles = files(join(root, "src")).filter((p) => !LANDING.some((l) => relative(root, p).startsWith(l)) && !p.endsWith("styles.css"));
 const css = readFileSync(join(root, "src/styles.css"), "utf8");
-const appCss = css.slice(css.indexOf("IntelliHorizon app design system"));
+const appCssAll = css.slice(css.indexOf("IntelliHorizon app design system"));
+const appCss = appCssAll.slice(0, appCssAll.indexOf("CANDY LEADERBOARD"));
+const candyCss = appCssAll.slice(appCssAll.indexOf("CANDY LEADERBOARD"));
 
 export function offPalette(text: string, isCss = false, extra: string[] = []): string[] {
   const allowed = [...PALETTE, ...extra];
@@ -55,9 +61,10 @@ export function offPalette(text: string, isCss = false, extra: string[] = []): s
 describe("IntelliHorizon palette outside the landing page", () => {
   test("the app stylesheet section uses only palette colours", () => {
     expect(offPalette(appCss, true)).toEqual([]);
+    expect(offPalette(candyCss, true, CANDY)).toEqual([]);
   });
   test("app source files use only palette colours", () => {
-    const found = appFiles.map((p) => [relative(root, p), offPalette(readFileSync(p, "utf8"), false, AVATAR_ART_FILES.includes(relative(root, p)) ? AVATAR_ART : [])] as const).filter(([, b]) => b.length);
+    const found = appFiles.map((p) => [relative(root, p), offPalette(readFileSync(p, "utf8"), false, AVATAR_ART_FILES.includes(relative(root, p)) ? AVATAR_ART : CANDY_FILES.includes(relative(root, p)) ? CANDY : [])] as const).filter(([, b]) => b.length);
     expect(Object.fromEntries(found)).toEqual({});
   });
 });

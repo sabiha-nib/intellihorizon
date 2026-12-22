@@ -132,6 +132,23 @@ check("leaderboard shows all six leagues", (await p.getByTestId("league-panel").
 await p.getByTestId("board").waitFor({ timeout: 15000 });
 const mine = (await p.getByTestId("my-row").innerText().catch(() => "")) ?? "";
 check("every student is on the class board without joining", mine.includes("Tanvir Hasan") && mine.includes(`@${u}`), mine);
+check("league badges are glossy candy shields", (await p.getByTestId("league-panel").locator("svg[data-league] linearGradient").count()) >= 6);
+await p.getByTestId("league-replay").click();
+await p.getByTestId("league-up").waitFor({ timeout: 5000 });
+await p.waitForTimeout(1800);
+await p.screenshot({ path: `${SHOTS}/league-up.png` });
+check("the league-up moment shows the league and closes", (await p.getByTestId("league-up").innerText()).includes("league") && (await p.getByTestId("league-up-close").isVisible()));
+await p.keyboard.press("Escape");
+check("Escape closes the league-up moment", (await p.getByTestId("league-up").count()) === 0);
+// Moving up since the last visit plays it by itself, once.
+await p.evaluate(() => localStorage.setItem("ih-league-seen-v1", "-1"));
+await p.reload();
+await p.getByTestId("league-up").waitFor({ timeout: 10000 });
+await p.getByTestId("league-up-close").click();
+await p.reload();
+await p.getByTestId("league-panel").waitFor({ timeout: 15000 });
+await p.waitForTimeout(600);
+check("the league-up moment plays only once per new league", (await p.getByTestId("league-up").count()) === 0);
 {
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p2 = await c2.newPage();

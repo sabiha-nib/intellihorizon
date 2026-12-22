@@ -1750,7 +1750,7 @@ html[data-appearance="dark"] .ih-app {
 }
 
 /* 1. No gradients, glows, text shadows or glass anywhere in the app. Pictures (SVG fills) are untouched. */
-.ih-app, .ih-app *:not(.ih-score-ring), .ih-app *::before, .ih-app *::after { background-image: none !important; text-shadow: none !important; }
+.ih-app, .ih-app *:not(.ih-score-ring):not(.ih-candy):not(.ih-candy *), .ih-app *:not(.ih-candy):not(.ih-candy *)::before, .ih-app *:not(.ih-candy):not(.ih-candy *)::after { background-image: none !important; text-shadow: none !important; }
 /* The score ring shows real data, so it keeps a conic fill: one solid accent arc on a plain track. */
 .ih-app .ih-score-ring { background: conic-gradient(var(--ih-accent) calc(var(--p) * 1%), var(--ih-line) 0) !important; }
 .ih-app :is(.ih-topbar, .ih-tabbar, .ih-chatbar, .ih-quiz-foot, .ih-appbar) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -1759,7 +1759,7 @@ html[data-appearance="dark"] .ih-app {
 .ih-app { background-color: var(--ih-canvas); }
 
 /* 2. Shadows: none. Edges come from one thin border. Keyboard focus keeps a clear ring. */
-.ih-app, .ih-app *, .ih-app *::before, .ih-app *::after { box-shadow: none !important; }
+.ih-app, .ih-app *:not(.ih-candy):not(.ih-candy *), .ih-app *:not(.ih-candy):not(.ih-candy *)::before, .ih-app *:not(.ih-candy):not(.ih-candy *)::after { box-shadow: none !important; }
 .ih-app :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--ih-accent) !important; outline-offset: 2px; }
 .ih-app :is(.ih-pcard, .ih-panel, .ih-qt, .ih-stage, .ih-app-hero, .ih-empty, .ih-banner, .ih-tutor-panel, .ih-tutor-history, .ih-starter,
   .ih-thinking, .ih-ai-card, .ih-quiz-card, .ih-composer, .ih-pic-tile, .ih-hero-pic, .ih-tutor-mark, .ih-blk-badge, .ih-tchip, .ih-scope-pill,
@@ -1816,63 +1816,10 @@ html .ih-app .ih-choice.ih-qchoice[role].is-chosen .ih-qchoice-key { background-
 /* 6. Motion: no endless floating, shimmer or pulsing decoration. Short entrances and feedback stay. */
 .ih-app .ih-hero-pic > .ih-pic, .ih-app .ih-pic, .ih-app .ih-stage, .ih-app .ih-stage-bloom { animation: none !important; }
 .ih-app :is(.ih-mascot, .ih-empty-mascot, .ih-flame, .ih-streak, .ih-spark, .ih-shine) { animation: none !important; }
-.ih-app *:not(.animate-spin):not(.animate-pulse) { animation-iteration-count: 1 !important; }
+.ih-app *:not(.animate-spin):not(.animate-pulse):not(.ih-candy):not(.ih-candy *) { animation-iteration-count: 1 !important; }
 
 /* The tutor composer has one focus outline, not two. */
 .ih-app .ih-composer :is(textarea, input) { border: 0 !important; outline: none !important; box-shadow: none !important; }
-
-/* ==========================================================================================================
-   Leaderboard: the one playful page (owner asked for candy style, 22 Dec 2026). Candy here means solid sweet
-   colours, chunky rounded shapes and a firm "pressed" lip under each piece, like a hard sweet. Still no
-   gradients or glow, so it belongs to the same clean app. Scoped to .ih-candy so nothing else changes.
-   ========================================================================================================== */
-.ih-app .ih-candy { --candy-pink: #f472b6; --candy-pink-soft: #fbcfe8; --candy-pink-deep: #b0306f; --candy-sage: #9cb8a0;
-  --candy-sage-soft: #cddfd0; --candy-sage-deep: #5f7f66; --candy-sun: #ffc94d; --candy-ink: #191d23; }
-
-/* Panels: rounder, with a soft pink lip. */
-.ih-app .ih-candy .ih-panel, .ih-app .ih-candy .ih-stage { border-radius: 28px !important; border: 2px solid var(--candy-pink-soft) !important; box-shadow: 0 6px 0 var(--candy-pink-soft) !important; }
-html[data-appearance="dark"] .ih-app .ih-candy :is(.ih-panel, .ih-stage) { border-color: rgba(244, 114, 182, 0.35) !important; box-shadow: 0 6px 0 rgba(244, 114, 182, 0.25) !important; }
-
-/* League progress: a thick candy bar. */
-.ih-app .ih-candy [data-testid="league-panel"] .ih-track, .ih-app .ih-candy [data-testid="league-panel"] [role="progressbar"] { height: 16px !important; border-radius: 999px !important; background-color: var(--candy-pink-soft) !important; }
-.ih-app .ih-candy [data-testid="league-panel"] :is(.ih-track, [role="progressbar"]) > * { border-radius: 999px !important; background-color: var(--candy-pink) !important; box-shadow: inset 0 -4px 0 var(--candy-pink-deep) !important; }
-
-/* Podium: three solid sweet blocks of different heights. */
-.ih-app .ih-candy .ih-podium { gap: 14px; align-items: end; padding-top: 8px; }
-.ih-app .ih-candy .ih-podium-step { border: 0 !important; background-color: transparent !important; padding: 0 !important; gap: 2px; }
-.ih-app .ih-candy .ih-podium-step > .relative { padding: 4px; border-radius: 999px; background-color: #ffffff; box-shadow: 0 0 0 4px var(--step-soft) !important; }
-.ih-app .ih-candy .ih-podium-step--1 { --step: var(--candy-sun); --step-soft: #ffc94d; --step-deep: #191d23; --block-h: 120px; }
-.ih-app .ih-candy .ih-podium-step--2 { --step: var(--candy-pink); --step-soft: var(--candy-pink-soft); --step-deep: var(--candy-pink-deep); --block-h: 88px; }
-.ih-app .ih-candy .ih-podium-step--3 { --step: var(--candy-sage); --step-soft: var(--candy-sage-soft); --step-deep: var(--candy-sage-deep); --block-h: 64px; }
-.ih-app .ih-candy .ih-podium-medal { width: 28px; height: 28px; font-size: 14px; font-weight: 800; color: var(--candy-ink); background-color: var(--step) !important; border: 3px solid #ffffff; }
-.ih-app .ih-candy .ih-podium-xp { margin-top: 2px; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; color: var(--candy-ink); background-color: var(--step-soft); }
-.ih-app .ih-candy .ih-podium-step--1 .ih-podium-xp { background-color: #ffc94d; }
-.ih-app .ih-candy .ih-podium-block { display: flex; align-items: flex-start; justify-content: center; width: 100%; height: var(--block-h); margin-top: 10px; padding-top: 10px;
-  border-radius: 22px 22px 10px 10px; background-color: var(--step); color: #ffffff; font-size: 40px; font-weight: 800; line-height: 1;
-  box-shadow: inset 0 -8px 0 rgba(25, 29, 35, 0.14) !important; }
-.ih-app .ih-candy .ih-podium-step--1 .ih-podium-block { color: var(--candy-ink); font-size: 48px; }
-
-/* Rows: candy pills. */
-.ih-app .ih-candy .ih-lb-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ih-app .ih-candy .ih-lb-row { padding: 10px 14px 10px 10px !important; border-radius: 999px; background-color: var(--ih-sheet); border: 2px solid var(--ih-line); }
-.ih-app .ih-candy .ih-lb-row--you { background-color: #fbe9f2 !important; border-color: var(--candy-pink) !important; box-shadow: 0 4px 0 var(--candy-pink) !important; }
-html[data-appearance="dark"] .ih-app .ih-candy .ih-lb-row--you { background-color: rgba(244, 114, 182, 0.14) !important; }
-.ih-app .ih-candy .ih-lb-rank { display: flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px;
-  font-size: 15px; font-weight: 800; color: var(--ih-ink-low, #5f7f66); background-color: var(--ih-canvas); }
-.ih-app .ih-candy .ih-lb-rank--1 { background-color: var(--candy-sun); color: var(--candy-ink); box-shadow: inset 0 -3px 0 rgba(25, 29, 35, 0.16) !important; }
-.ih-app .ih-candy .ih-lb-rank--2 { background-color: var(--candy-pink); color: #ffffff; box-shadow: inset 0 -3px 0 var(--candy-pink-deep) !important; }
-.ih-app .ih-candy .ih-lb-rank--3 { background-color: var(--candy-sage); color: #ffffff; box-shadow: inset 0 -3px 0 var(--candy-sage-deep) !important; }
-.ih-app .ih-candy .ih-lb-xp { flex-shrink: 0; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; color: var(--candy-pink-deep); background-color: #fbe9f2; }
-html[data-appearance="dark"] .ih-app .ih-candy .ih-lb-xp { color: #fbcfe8; background-color: rgba(244, 114, 182, 0.14); }
-
-/* One bouncy entrance for the podium (once), nothing looping. */
-.ih-app .ih-candy .ih-podium-block { transform-origin: bottom; animation: ih-candy-rise 620ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
-.ih-app .ih-candy .ih-podium-step--2 .ih-podium-block { animation-delay: 80ms; }
-.ih-app .ih-candy .ih-podium-step--1 .ih-podium-block { animation-delay: 200ms; }
-.ih-app .ih-candy .ih-podium-step--3 .ih-podium-block { animation-delay: 320ms; }
-@keyframes ih-candy-rise { from { transform: scaleY(0.2); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ih-app .ih-candy .ih-podium-block { animation: none !important; } }
-html[data-motion="reduce"] .ih-app .ih-candy .ih-podium-block { animation: none !important; }
 
 /* Avatar builder: soft, roomy picker. Character options as tiles, colours as round swatches. */
 .ih-app .ih-avatar-stage { display: flex; align-items: center; justify-content: center; padding: 28px; border-radius: 28px; background-color: var(--ih-sheet); border: 1px solid var(--ih-line); }
@@ -1887,3 +1834,174 @@ html[data-appearance="dark"] .ih-app .ih-avatar-opt[aria-checked="true"] { backg
 .ih-app .ih-avatar-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .ih-app .ih-avatar-swatch { width: 40px; height: 40px; border-radius: 999px; border: 2px solid var(--ih-sheet); box-shadow: 0 0 0 1px var(--ih-line-strong) !important; transition: transform 120ms ease; }
 .ih-app .ih-avatar-swatch[aria-checked="true"] { box-shadow: 0 0 0 3px #f472b6 !important; transform: scale(1.06); }
+
+/* ==========================================================================================================
+   CANDY LEADERBOARD (owner asked, 22 Dec 2026: "fully shine with candy gradients", more pastels, animated league
+   changes, candy league logos). This page alone opts out of the clean rules (see the :not(.ih-candy *) above):
+   glossy pastel gradients, sweet lips under each piece, shine sweeps and confetti. Motion respects reduced motion.
+   ========================================================================================================== */
+.ih-app .ih-candy {
+  --c-pink: #ffe1ef; --c-pink-2: #ff9ccb; --c-pink-3: #e0619c;
+  --c-peach: #ffe3d1; --c-peach-2: #ffb48f;
+  --c-butter: #fff4c2; --c-butter-2: #ffe07a; --c-butter-3: #e8b23a;
+  --c-mint: #d7f7e8; --c-mint-2: #8fdcb5; --c-mint-3: #4fb38a;
+  --c-sky: #ddefff; --c-sky-2: #9ccfff;
+  --c-lav: #ece5ff; --c-lav-2: #c2b0ff; --c-lav-3: #8c74e0;
+  --c-aqua: #d4f6f3; --c-lilac: #f6e3ff;
+  --c-ink: #4a3550;
+}
+
+/* Page title: a soft rainbow wash with a sparkle shimmer. */
+.ih-app .ih-candy .ih-stage {
+  border: 2px solid #ffffff !important; border-radius: 30px !important;
+  background-image: linear-gradient(120deg, var(--c-pink) 0%, var(--c-butter) 30%, var(--c-mint) 55%, var(--c-sky) 78%, var(--c-lav) 100%) !important;
+  box-shadow: 0 6px 0 var(--c-pink-2), 0 16px 30px -18px rgba(224, 97, 156, 0.6) !important;
+}
+.ih-app .ih-candy .ih-stage-title { color: var(--c-ink); }
+
+/* Panels: white-to-pastel candy wrappers with a pink lip. */
+.ih-app .ih-candy :is(.ih-panel, .ih-pcard) {
+  border-radius: 30px !important; border: 2px solid var(--c-pink) !important;
+  background-image: linear-gradient(165deg, #ffffff 0%, #fff7fb 55%, var(--c-lilac) 100%) !important;
+  box-shadow: 0 6px 0 var(--c-pink-2), 0 18px 34px -22px rgba(140, 116, 224, 0.55) !important;
+}
+html[data-appearance="dark"] .ih-app .ih-candy :is(.ih-panel, .ih-pcard, .ih-stage) {
+  border-color: rgba(255, 156, 203, 0.35) !important;
+  background-image: linear-gradient(165deg, rgba(255, 156, 203, 0.16) 0%, rgba(194, 176, 255, 0.14) 60%, rgba(143, 220, 181, 0.12) 100%) !important;
+  box-shadow: 0 6px 0 rgba(255, 156, 203, 0.35) !important;
+}
+html[data-appearance="dark"] .ih-app .ih-candy .ih-stage-title { color: #ffffff; }
+
+/* League card: glossy bar with moving candy stripes; the hero badge bobs; the road pops in one by one. */
+.ih-app .ih-candy .ih-league-bar { height: 18px !important; border-radius: 999px !important; background-color: #ffffff !important; box-shadow: inset 0 0 0 2px var(--lg1), inset 0 2px 4px rgba(74, 53, 80, 0.12) !important; overflow: hidden; }
+.ih-app .ih-candy .ih-league-bar > i {
+  position: relative; display: block; height: 100%; border-radius: 999px !important;
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.45) 0 8px, rgba(255, 255, 255, 0) 8px 16px), linear-gradient(180deg, var(--lg1), var(--lg2) 60%, var(--lg3)) !important;
+  background-size: 22.6px 22.6px, 100% 100% !important;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(74, 53, 80, 0.12) !important;
+  animation: ih-candy-stripes 1.1s linear infinite, ih-candy-fill 1.1s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+}
+@keyframes ih-candy-stripes { to { background-position: 22.6px 0, 0 0; } }
+@keyframes ih-candy-fill { from { width: 0; } }
+.ih-app .ih-candy .ih-league-hero { display: inline-flex; animation: ih-candy-bob 2.8s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(224, 97, 156, 0.35)); }
+@keyframes ih-candy-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+.ih-app .ih-candy .ih-league-road > li { animation: ih-candy-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--i) * 90ms + 200ms); }
+.ih-app .ih-candy .ih-league-road > li[aria-current="step"] .ih-league-badge { animation: ih-candy-wiggle 2.4s ease-in-out 1.2s infinite; filter: drop-shadow(0 4px 6px rgba(140, 116, 224, 0.4)); }
+@keyframes ih-candy-pop { from { opacity: 0; transform: scale(0.3) translateY(10px); } }
+@keyframes ih-candy-wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-8deg) scale(1.06); } 90% { transform: rotate(7deg) scale(1.06); } 95% { transform: rotate(-4deg); } }
+.ih-app .ih-candy .ih-league-replay {
+  display: inline-flex; height: 38px; align-items: center; gap: 6px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 800; color: var(--c-ink);
+  background-image: linear-gradient(180deg, #ffffff, var(--c-lav)) !important; border: 2px solid var(--c-lav-2); box-shadow: 0 3px 0 var(--c-lav-2) !important;
+}
+.ih-app .ih-candy .ih-league-replay:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--c-lav-2) !important; }
+
+/* Podium: glossy hard-sweet blocks with a shine that sweeps across. */
+.ih-app .ih-candy .ih-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; padding-top: 8px; }
+.ih-app .ih-candy .ih-podium-step { display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 3px; padding: 0 !important; border: 0 !important; background: none !important; text-align: center; }
+.ih-app .ih-candy .ih-podium-step--1 { --s1: var(--c-butter); --s2: var(--c-butter-2); --s3: var(--c-butter-3); --block-h: 128px; }
+.ih-app .ih-candy .ih-podium-step--2 { --s1: var(--c-pink); --s2: var(--c-pink-2); --s3: var(--c-pink-3); --block-h: 96px; }
+.ih-app .ih-candy .ih-podium-step--3 { --s1: var(--c-mint); --s2: var(--c-mint-2); --s3: var(--c-mint-3); --block-h: 72px; }
+.ih-app .ih-candy .ih-podium-step > .relative {
+  padding: 4px; border-radius: 999px;
+  background-image: conic-gradient(var(--c-pink-2), var(--c-butter-2), var(--c-mint-2), var(--c-sky-2), var(--c-lav-2), var(--c-pink-2)) !important;
+  box-shadow: 0 4px 10px -4px rgba(224, 97, 156, 0.55) !important;
+}
+.ih-app .ih-candy .ih-podium-step--1 > .relative { animation: ih-candy-bob 3s ease-in-out infinite; }
+.ih-app .ih-candy .ih-podium-step--1 > .relative::before { content: "👑"; position: absolute; top: -20px; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: 22px; }
+.ih-app .ih-candy .ih-podium-medal {
+  position: absolute; right: -4px; bottom: -4px; display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 999px;
+  font-size: 14px; font-weight: 800; color: var(--c-ink); border: 2px solid #ffffff;
+  background-image: radial-gradient(circle at 35% 30%, #ffffff 0 18%, var(--s1) 30%, var(--s2) 75%) !important;
+}
+.ih-app .ih-candy .ih-podium-xp { margin-top: 2px; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; color: var(--c-ink); background-image: linear-gradient(180deg, #ffffff, var(--s1)) !important; border: 2px solid var(--s2); }
+.ih-app .ih-candy .ih-podium-block {
+  position: relative; overflow: hidden; display: flex; align-items: flex-start; justify-content: center; width: 100%; height: var(--block-h); margin-top: 10px; padding-top: 12px;
+  border-radius: 24px 24px 12px 12px; color: #ffffff; font-size: 44px; font-weight: 800; line-height: 1;
+  background-image: linear-gradient(180deg, var(--s1) 0%, var(--s2) 55%, var(--s3) 100%) !important;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.6), inset 0 -8px 0 rgba(74, 53, 80, 0.12), 0 8px 18px -10px var(--s3) !important;
+  text-shadow: 0 2px 0 var(--s3), 0 4px 10px rgba(74, 53, 80, 0.2) !important;
+  transform-origin: bottom; animation: ih-candy-rise 680ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+.ih-app .ih-candy .ih-podium-step--1 .ih-podium-block { font-size: 54px; }
+.ih-app .ih-candy .ih-podium-block::before { content: ""; position: absolute; left: 10%; right: 10%; top: 5px; height: 26%; border-radius: 999px; background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)) !important; }
+.ih-app .ih-candy .ih-podium-block::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%; transform: skewX(-20deg);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0)) !important;
+  animation: ih-candy-shine 3.6s ease-in-out 1.2s infinite;
+}
+.ih-app .ih-candy .ih-podium-step--2 .ih-podium-block { animation-delay: 80ms; }
+.ih-app .ih-candy .ih-podium-step--1 .ih-podium-block { animation-delay: 220ms; }
+.ih-app .ih-candy .ih-podium-step--3 .ih-podium-block { animation-delay: 340ms; }
+.ih-app .ih-candy .ih-podium-step--2 .ih-podium-block::after { animation-delay: 1.6s; }
+.ih-app .ih-candy .ih-podium-step--3 .ih-podium-block::after { animation-delay: 2s; }
+@keyframes ih-candy-rise { from { transform: scaleY(0.15); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes ih-candy-shine { 0% { left: -60%; } 40%, 100% { left: 130%; } }
+
+/* Rows: candy pills, each with its own pastel flavour, sliding in once. */
+.ih-app .ih-candy .ih-lb-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin: 0; padding: 0; list-style: none; }
+.ih-app .ih-candy .ih-lb-list > li { min-width: 0; }
+.ih-app .ih-candy .ih-lb-row {
+  --t1: var(--c-pink); --t2: var(--c-pink-2);
+  padding: 10px 14px 10px 10px !important; border-radius: 999px; border: 2px solid var(--t1);
+  background-image: linear-gradient(90deg, var(--t1) 0%, #ffffff 55%, #ffffff 100%) !important; box-shadow: 0 3px 0 var(--t1) !important;
+  animation: ih-candy-slide 460ms cubic-bezier(0.34, 1.3, 0.64, 1) both; transition: transform 140ms ease;
+}
+.ih-app .ih-candy .ih-lb-row:hover { transform: translateY(-2px); }
+.ih-app .ih-candy .ih-lb-row:nth-child(6n + 2) { --t1: var(--c-peach); --t2: var(--c-peach-2); }
+.ih-app .ih-candy .ih-lb-row:nth-child(6n + 3) { --t1: var(--c-butter); --t2: var(--c-butter-2); }
+.ih-app .ih-candy .ih-lb-row:nth-child(6n + 4) { --t1: var(--c-mint); --t2: var(--c-mint-2); }
+.ih-app .ih-candy .ih-lb-row:nth-child(6n + 5) { --t1: var(--c-sky); --t2: var(--c-sky-2); }
+.ih-app .ih-candy .ih-lb-row:nth-child(6n + 6) { --t1: var(--c-lav); --t2: var(--c-lav-2); }
+.ih-app .ih-candy .ih-lb-row:nth-child(2) { animation-delay: 40ms; } .ih-app .ih-candy .ih-lb-row:nth-child(3) { animation-delay: 80ms; } .ih-app .ih-candy .ih-lb-row:nth-child(4) { animation-delay: 120ms; } .ih-app .ih-candy .ih-lb-row:nth-child(5) { animation-delay: 160ms; } .ih-app .ih-candy .ih-lb-row:nth-child(n + 6) { animation-delay: 200ms; }
+@keyframes ih-candy-slide { from { opacity: 0; transform: translateX(-18px) scale(0.98); } }
+html[data-appearance="dark"] .ih-app .ih-candy .ih-lb-row { background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)) !important; border-color: rgba(255, 255, 255, 0.12); box-shadow: inset 4px 0 0 var(--t2) !important; }
+.ih-app .ih-candy .ih-lb-row--you {
+  border-color: var(--c-pink-2) !important;
+  background-image: linear-gradient(90deg, var(--c-pink) 0%, var(--c-lilac) 50%, var(--c-lav) 100%) !important;
+  box-shadow: 0 4px 0 var(--c-pink-2), 0 10px 20px -12px rgba(224, 97, 156, 0.7) !important;
+}
+.ih-app .ih-candy .ih-lb-rank {
+  display: flex; width: 38px; height: 38px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; font-size: 15px; font-weight: 800; color: var(--c-ink);
+  background-image: radial-gradient(circle at 35% 30%, #ffffff 0 16%, var(--t1) 34%, var(--t2) 100%) !important; box-shadow: inset 0 -3px 0 rgba(74, 53, 80, 0.12) !important;
+}
+.ih-app .ih-candy .ih-lb-rank--1 { background-image: radial-gradient(circle at 35% 30%, #ffffff 0 16%, var(--c-butter) 34%, var(--c-butter-2) 80%, var(--c-butter-3)) !important; }
+.ih-app .ih-candy .ih-lb-rank--2 { background-image: radial-gradient(circle at 35% 30%, #ffffff 0 16%, var(--c-pink) 34%, var(--c-pink-2) 80%, var(--c-pink-3)) !important; color: var(--c-ink); }
+.ih-app .ih-candy .ih-lb-rank--3 { background-image: radial-gradient(circle at 35% 30%, #ffffff 0 16%, var(--c-mint) 34%, var(--c-mint-2) 80%, var(--c-mint-3)) !important; color: var(--c-ink); }
+.ih-app .ih-candy .ih-lb-xp { flex-shrink: 0; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; color: var(--c-ink); background-image: linear-gradient(180deg, #ffffff, var(--t1)) !important; border: 2px solid var(--t2); }
+html[data-appearance="dark"] .ih-app .ih-candy .ih-lb-xp { color: var(--c-ink); }
+
+/* League-up moment. */
+.ih-app .ih-lu { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px;
+  background-image: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.95) 0%, var(--lu1) 45%, rgba(74, 53, 80, 0.55) 100%) !important; animation: ih-lu-fade 300ms ease both; }
+.ih-app .ih-lu-card { position: relative; width: min(420px, 100%); padding: 26px 24px 24px; border-radius: 34px; text-align: center; border: 3px solid #ffffff;
+  background-image: linear-gradient(170deg, #ffffff 0%, var(--lu1) 100%) !important; box-shadow: 0 8px 0 var(--lu2), 0 30px 60px -20px rgba(74, 53, 80, 0.6) !important; animation: ih-lu-card 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ih-app .ih-lu-stage { position: relative; display: grid; place-items: center; height: 200px; overflow: visible; }
+.ih-app .ih-lu-rays { position: absolute; width: 230px; height: 230px; border-radius: 999px; opacity: 0.85;
+  background-image: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.95) 0 10deg, var(--lu1) 10deg 20deg) !important;
+  -webkit-mask-image: radial-gradient(circle, #fff 35%, transparent 70%); mask-image: radial-gradient(circle, #fff 35%, transparent 70%); animation: ih-lu-spin 9s linear infinite; }
+.ih-app .ih-lu-old { position: absolute; animation: ih-lu-old 1s ease-in both; }
+.ih-app .ih-lu-new { position: absolute; filter: drop-shadow(0 10px 14px rgba(74, 53, 80, 0.3)); animation: ih-lu-new 900ms cubic-bezier(0.34, 1.7, 0.64, 1) 0.85s both, ih-candy-bob 2.8s ease-in-out 1.9s infinite; }
+.ih-app .ih-lu-new.is-only { animation-delay: 0.15s, 1.2s; }
+.ih-app .ih-lu-bit { position: absolute; top: -10px; left: var(--x); width: 9px; height: 14px; border-radius: 4px; opacity: 0; animation: ih-lu-bit 1.8s cubic-bezier(0.2, 0.7, 0.4, 1) var(--d) both; }
+.ih-app .ih-lu-kicker { margin-top: 6px; font-size: 15px; font-weight: 800; letter-spacing: 0.02em; color: var(--c-pink-3, #e0619c); animation: ih-lu-up 500ms ease 1.3s both; }
+.ih-app .ih-lu-title { margin: 2px 0 0; font-size: 32px; font-weight: 800; color: #4a3550; animation: ih-lu-up 500ms ease 1.4s both; }
+.ih-app .ih-lu-sub { margin: 8px auto 0; max-width: 32ch; font-size: 15px; line-height: 1.5; color: #6b5a70; animation: ih-lu-up 500ms ease 1.5s both; }
+.ih-app .ih-lu-btn { margin-top: 18px; height: 50px; padding: 0 34px; border-radius: 999px; font-size: 17px; font-weight: 800; color: #ffffff; border: 0;
+  background-image: linear-gradient(180deg, #ffb3d6, #ff9ccb 50%, #e0619c) !important; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 5px 0 #c24a83 !important; text-shadow: 0 1px 0 #c24a83 !important; animation: ih-lu-up 500ms ease 1.6s both; }
+.ih-app .ih-lu-btn:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #c24a83 !important; }
+@keyframes ih-lu-fade { from { opacity: 0; } }
+@keyframes ih-lu-card { from { opacity: 0; transform: scale(0.7) translateY(30px); } }
+@keyframes ih-lu-spin { to { transform: rotate(360deg); } }
+@keyframes ih-lu-old { 0% { transform: scale(1); } 30% { transform: scale(1.05) rotate(-10deg); } 50% { transform: scale(1.05) rotate(10deg); } 100% { transform: scale(0) rotate(200deg); opacity: 0; } }
+@keyframes ih-lu-new { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 60% { transform: scale(1.25) rotate(8deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes ih-lu-bit { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(260px) rotate(var(--r)); } }
+@keyframes ih-lu-up { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-app .ih-candy *, .ih-app .ih-candy *::before, .ih-app .ih-candy *::after, .ih-app .ih-lu, .ih-app .ih-lu * { animation: none !important; }
+  .ih-app .ih-lu-old, .ih-app .ih-lu-bit { display: none; }
+}
+html[data-motion="reduce"] .ih-app :is(.ih-candy, .ih-lu) :is(*, *::before, *::after) { animation: none !important; }
+html[data-motion="reduce"] .ih-app :is(.ih-lu-old, .ih-lu-bit) { display: none; }
+.ih-app .ih-candy .ih-podium-step > .relative > :first-child { border-radius: 999px; background-color: #ffffff; }
+html[data-appearance="dark"] .ih-app .ih-candy .ih-podium-step > .relative > :first-child { background-color: #191d23; }

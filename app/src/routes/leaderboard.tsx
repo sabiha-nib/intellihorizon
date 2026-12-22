@@ -51,7 +51,7 @@ function Leaderboard() {
             <h2 id="league-h" className="sr-only">
               {tx("Your league", "তোমার লীগ")}
             </h2>
-            <LeagueCard xp={xp} />
+            <LeagueCard xp={xp} celebrate />
             <p className="mt-3 text-[13px] text-ink-mid">
               {tx(
                 "Your league comes from all the XP you have ever earned, and it never goes down. The weekly board below starts fresh every Saturday.",
