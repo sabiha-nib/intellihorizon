@@ -1731,3 +1731,159 @@ html[data-appearance="dark"] .ih-app .ih-research-line { color: #b9d3bd; }
 html[data-appearance="dark"] .ih-app .ih-web-research { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); }
 html[data-appearance="dark"] .ih-app .ih-web-research > summary { color: #cddfd0; }
 html[data-appearance="dark"] .ih-app .ih-web-research a { color: #fbcfe8; }
+
+/* ==========================================================================================================
+   Clean pass (22 Dec 2026): premium through restraint. Flat white surfaces on a quiet grey canvas, one
+   thin border instead of glows and drop shadows, solid colour instead of gradients, one accent (pink) for
+   the main action and progress, sage for right answers. The illustrated pictures stay, sitting flat.
+   Motion only when it answers an action. This block comes last on purpose: it overrides the decorative
+   layers above without rewriting them.
+   ========================================================================================================== */
+.ih-app {
+  --ih-canvas: #f6f7f9; --ih-sheet: #ffffff; --ih-line: #e6e8ec; --ih-line-strong: #dedcdc;
+  --ih-soft: #fbe9f2; --ih-accent: #b0306f; --ih-accent-deep: #8f2459; --ih-ok: #5f7f66; --ih-ok-soft: #e8f0e9;
+  --shadow-lift: none; --shadow-quiet: none;
+}
+html[data-appearance="dark"] .ih-app {
+  --ih-canvas: #191d23; --ih-sheet: rgba(255, 255, 255, 0.04); --ih-line: rgba(255, 255, 255, 0.10); --ih-line-strong: rgba(255, 255, 255, 0.16);
+  --ih-soft: rgba(244, 114, 182, 0.12); --ih-accent: #f472b6; --ih-accent-deep: #fbcfe8; --ih-ok: #9cb8a0; --ih-ok-soft: rgba(156, 184, 160, 0.14);
+}
+
+/* 1. No gradients, glows, text shadows or glass anywhere in the app. Pictures (SVG fills) are untouched. */
+.ih-app, .ih-app *:not(.ih-score-ring), .ih-app *::before, .ih-app *::after { background-image: none !important; text-shadow: none !important; }
+/* The score ring shows real data, so it keeps a conic fill: one solid accent arc on a plain track. */
+.ih-app .ih-score-ring { background: conic-gradient(var(--ih-accent) calc(var(--p) * 1%), var(--ih-line) 0) !important; }
+.ih-app :is(.ih-topbar, .ih-tabbar, .ih-chatbar, .ih-quiz-foot, .ih-appbar) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.ih-app .ih-pic { filter: none !important; }
+.ih-app::before, .ih-app .ih-stage-bloom, .ih-app .ih-hero-pic__glow, .ih-app .ih-hero-pic__spark, .ih-app .ih-tutor-foot::before { display: none !important; }
+.ih-app { background-color: var(--ih-canvas); }
+
+/* 2. Shadows: none. Edges come from one thin border. Keyboard focus keeps a clear ring. */
+.ih-app, .ih-app *, .ih-app *::before, .ih-app *::after { box-shadow: none !important; }
+.ih-app :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--ih-accent) !important; outline-offset: 2px; }
+.ih-app :is(.ih-pcard, .ih-panel, .ih-qt, .ih-stage, .ih-app-hero, .ih-empty, .ih-banner, .ih-tutor-panel, .ih-tutor-history, .ih-starter,
+  .ih-thinking, .ih-ai-card, .ih-quiz-card, .ih-composer, .ih-pic-tile, .ih-hero-pic, .ih-tutor-mark, .ih-blk-badge, .ih-tchip, .ih-scope-pill,
+  .ih-quiz-tool, .ih-quiz-timer, .ih-tutor-chats-btn, .ih-kbtn--secondary, .ih-kbtn--quiet, .ih-web-research, .ih-tile, .ih-league, .ih-podium-step) {
+  border: 1px solid var(--ih-line) !important;
+}
+.ih-app .ih-turn-tutor > .ih-answer { border: 1px solid var(--ih-line) !important; }
+.ih-app .ih-cal-day--today { box-shadow: inset 0 0 0 2px var(--color-ink) !important; }
+
+/* 3. Surfaces: flat white (dark: one flat grey), no tinted washes. */
+.ih-app :is(.ih-pcard, .ih-panel, .ih-qt, .ih-stage, .ih-app-hero, .ih-empty, .ih-banner, .ih-tutor-hero, .ih-tutor-panel, .ih-tutor-history,
+  .ih-starter, .ih-thinking, .ih-ai-card, .ih-quiz-card, .ih-composer, .ih-podium-step, .ih-league, .ih-auth-aside),
+.ih-app .ih-turn-tutor > .ih-answer { background-color: var(--ih-sheet) !important; }
+.ih-app :is(.ih-pcard, .ih-panel, .ih-qt, .ih-stage, .ih-empty, .ih-banner, .ih-tutor-panel, .ih-tutor-history, .ih-quiz-card) { border-color: var(--ih-line) !important; }
+.ih-app :is(.ih-topbar, .ih-appbar, .ih-chatbar, .ih-quiz-foot) { background-color: var(--ih-sheet) !important; border-color: var(--ih-line) !important; }
+.ih-app .ih-tabbar { background-color: var(--ih-sheet) !important; border-color: var(--ih-line) !important; }
+.ih-app :is(.ih-tutor-ws, .ih-quiz, .ih-dock) { background-color: var(--ih-canvas) !important; }
+.ih-app :is(.ih-pic-tile, .ih-hero-pic, .ih-tutor-mark, .ih-blk-badge) { background-color: var(--ih-canvas) !important; }
+.ih-app .ih-stage { padding: 22px 24px; border-radius: 20px; }
+.ih-app .ih-stage .ih-hero-pic { width: 64px; height: 64px; border-radius: 16px; }
+.ih-app .ih-stage-title { font-size: 28px; font-weight: 700; }
+.ih-app .ih-student-bubble { background-color: var(--ih-soft) !important; }
+.ih-app .ih-blk--direct { background-color: var(--ih-sheet) !important; box-shadow: inset 3px 0 0 var(--ih-accent) !important; border-radius: 12px; }
+.ih-app .ih-blk--direct .ih-blk-badge, .ih-app .ih-blk--check .ih-blk-badge { background-color: var(--ih-canvas) !important; }
+.ih-app .ih-sheet--right { background-color: var(--ih-ok-soft) !important; }
+.ih-app .ih-sheet--wrong { background-color: var(--ih-soft) !important; }
+
+/* 4. One accent, solid. Buttons are flat: no 3D lip, no lift on hover, a small press on click. */
+.ih-app .ih-kbtn--primary, .ih-app :is(a, button).bg-brand, .ih-app .ih-cta, .ih-app .ih-send:not(:disabled), .ih-app .ih-tutor-new {
+  background-color: var(--ih-accent) !important; color: #ffffff !important; border-color: transparent !important; filter: none !important;
+}
+html[data-appearance="dark"] .ih-app :is(.ih-kbtn--primary, a.bg-brand, button.bg-brand, .ih-cta, .ih-send:not(:disabled), .ih-tutor-new) { color: #191d23 !important; }
+.ih-app .ih-kbtn--primary:hover:not(:disabled), .ih-app :is(a, button).bg-brand:hover { background-color: var(--ih-accent-deep) !important; transform: none !important; }
+html[data-appearance="dark"] .ih-app .ih-kbtn--primary:hover:not(:disabled) { color: #191d23 !important; }
+.ih-app .ih-kbtn--secondary, .ih-app .ih-kbtn--quiet, .ih-app .ih-tchip, .ih-app .ih-quiz-tool { background-color: var(--ih-sheet) !important; }
+.ih-app :is(.ih-kbtn, .ih-tchip, .ih-starter, .ih-tile, .ih-qt, .ih-quiz-tool):hover { transform: none !important; }
+.ih-app :is(.ih-kbtn, .ih-tchip, .ih-choice, .ih-quiz-tool):active:not(:disabled) { transform: scale(0.98) !important; }
+.ih-app .ih-tutor-kind { background-color: var(--ih-accent) !important; color: #ffffff !important; }
+html[data-appearance="dark"] .ih-app .ih-tutor-kind { color: #191d23 !important; }
+
+/* 5. Progress and states in solid colour. */
+.ih-app .ih-qbar > i, .ih-app .ih-bar-fill, .ih-app .ih-bar-fill--brand { background-color: var(--ih-accent) !important; }
+.ih-app .ih-bar-fill--mint { background-color: var(--ih-ok) !important; }
+.ih-app .ih-bar-fill--amber { background-color: #ffc94d !important; }
+.ih-app .ih-qbar--combo > i { background-color: #ffc94d !important; }
+.ih-app .ih-quiz-step.is-right { background-color: var(--ih-ok) !important; }
+.ih-app .ih-quiz-step.is-wrong { background-color: var(--ih-accent) !important; }
+html .ih-app .ih-choice.ih-qchoice[role].is-chosen .ih-qchoice-key { background-color: var(--ih-accent) !important; color: #ffffff !important; }
+.ih-app .ih-choice { border-color: var(--ih-line-strong); }
+.ih-app .ih-choice:is([aria-checked="true"], [aria-pressed="true"], .is-chosen) { border-color: var(--ih-accent) !important; background-color: var(--ih-soft) !important; }
+.ih-app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) { box-shadow: none !important; }
+.ih-app .ih-composer:focus-within, .ih-app .ih-qinput:focus { box-shadow: inset 0 0 0 1.5px var(--ih-accent) !important; }
+
+/* 6. Motion: no endless floating, shimmer or pulsing decoration. Short entrances and feedback stay. */
+.ih-app .ih-hero-pic > .ih-pic, .ih-app .ih-pic, .ih-app .ih-stage, .ih-app .ih-stage-bloom { animation: none !important; }
+.ih-app :is(.ih-mascot, .ih-empty-mascot, .ih-flame, .ih-streak, .ih-spark, .ih-shine) { animation: none !important; }
+.ih-app *:not(.animate-spin):not(.animate-pulse) { animation-iteration-count: 1 !important; }
+
+/* The tutor composer has one focus outline, not two. */
+.ih-app .ih-composer :is(textarea, input) { border: 0 !important; outline: none !important; box-shadow: none !important; }
+
+/* ==========================================================================================================
+   Leaderboard: the one playful page (owner asked for candy style, 22 Dec 2026). Candy here means solid sweet
+   colours, chunky rounded shapes and a firm "pressed" lip under each piece, like a hard sweet. Still no
+   gradients or glow, so it belongs to the same clean app. Scoped to .ih-candy so nothing else changes.
+   ========================================================================================================== */
+.ih-app .ih-candy { --candy-pink: #f472b6; --candy-pink-soft: #fbcfe8; --candy-pink-deep: #b0306f; --candy-sage: #9cb8a0;
+  --candy-sage-soft: #cddfd0; --candy-sage-deep: #5f7f66; --candy-sun: #ffc94d; --candy-ink: #191d23; }
+
+/* Panels: rounder, with a soft pink lip. */
+.ih-app .ih-candy .ih-panel, .ih-app .ih-candy .ih-stage { border-radius: 28px !important; border: 2px solid var(--candy-pink-soft) !important; box-shadow: 0 6px 0 var(--candy-pink-soft) !important; }
+html[data-appearance="dark"] .ih-app .ih-candy :is(.ih-panel, .ih-stage) { border-color: rgba(244, 114, 182, 0.35) !important; box-shadow: 0 6px 0 rgba(244, 114, 182, 0.25) !important; }
+
+/* League progress: a thick candy bar. */
+.ih-app .ih-candy [data-testid="league-panel"] .ih-track, .ih-app .ih-candy [data-testid="league-panel"] [role="progressbar"] { height: 16px !important; border-radius: 999px !important; background-color: var(--candy-pink-soft) !important; }
+.ih-app .ih-candy [data-testid="league-panel"] :is(.ih-track, [role="progressbar"]) > * { border-radius: 999px !important; background-color: var(--candy-pink) !important; box-shadow: inset 0 -4px 0 var(--candy-pink-deep) !important; }
+
+/* Podium: three solid sweet blocks of different heights. */
+.ih-app .ih-candy .ih-podium { gap: 14px; align-items: end; padding-top: 8px; }
+.ih-app .ih-candy .ih-podium-step { border: 0 !important; background-color: transparent !important; padding: 0 !important; gap: 2px; }
+.ih-app .ih-candy .ih-podium-step > .relative { padding: 4px; border-radius: 999px; background-color: #ffffff; box-shadow: 0 0 0 4px var(--step-soft) !important; }
+.ih-app .ih-candy .ih-podium-step--1 { --step: var(--candy-sun); --step-soft: #ffc94d; --step-deep: #191d23; --block-h: 120px; }
+.ih-app .ih-candy .ih-podium-step--2 { --step: var(--candy-pink); --step-soft: var(--candy-pink-soft); --step-deep: var(--candy-pink-deep); --block-h: 88px; }
+.ih-app .ih-candy .ih-podium-step--3 { --step: var(--candy-sage); --step-soft: var(--candy-sage-soft); --step-deep: var(--candy-sage-deep); --block-h: 64px; }
+.ih-app .ih-candy .ih-podium-medal { width: 28px; height: 28px; font-size: 14px; font-weight: 800; color: var(--candy-ink); background-color: var(--step) !important; border: 3px solid #ffffff; }
+.ih-app .ih-candy .ih-podium-xp { margin-top: 2px; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; color: var(--candy-ink); background-color: var(--step-soft); }
+.ih-app .ih-candy .ih-podium-step--1 .ih-podium-xp { background-color: #ffc94d; }
+.ih-app .ih-candy .ih-podium-block { display: flex; align-items: flex-start; justify-content: center; width: 100%; height: var(--block-h); margin-top: 10px; padding-top: 10px;
+  border-radius: 22px 22px 10px 10px; background-color: var(--step); color: #ffffff; font-size: 40px; font-weight: 800; line-height: 1;
+  box-shadow: inset 0 -8px 0 rgba(25, 29, 35, 0.14) !important; }
+.ih-app .ih-candy .ih-podium-step--1 .ih-podium-block { color: var(--candy-ink); font-size: 48px; }
+
+/* Rows: candy pills. */
+.ih-app .ih-candy .ih-lb-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ih-app .ih-candy .ih-lb-row { padding: 10px 14px 10px 10px !important; border-radius: 999px; background-color: var(--ih-sheet); border: 2px solid var(--ih-line); }
+.ih-app .ih-candy .ih-lb-row--you { background-color: #fbe9f2 !important; border-color: var(--candy-pink) !important; box-shadow: 0 4px 0 var(--candy-pink) !important; }
+html[data-appearance="dark"] .ih-app .ih-candy .ih-lb-row--you { background-color: rgba(244, 114, 182, 0.14) !important; }
+.ih-app .ih-candy .ih-lb-rank { display: flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px;
+  font-size: 15px; font-weight: 800; color: var(--ih-ink-low, #5f7f66); background-color: var(--ih-canvas); }
+.ih-app .ih-candy .ih-lb-rank--1 { background-color: var(--candy-sun); color: var(--candy-ink); box-shadow: inset 0 -3px 0 rgba(25, 29, 35, 0.16) !important; }
+.ih-app .ih-candy .ih-lb-rank--2 { background-color: var(--candy-pink); color: #ffffff; box-shadow: inset 0 -3px 0 var(--candy-pink-deep) !important; }
+.ih-app .ih-candy .ih-lb-rank--3 { background-color: var(--candy-sage); color: #ffffff; box-shadow: inset 0 -3px 0 var(--candy-sage-deep) !important; }
+.ih-app .ih-candy .ih-lb-xp { flex-shrink: 0; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; color: var(--candy-pink-deep); background-color: #fbe9f2; }
+html[data-appearance="dark"] .ih-app .ih-candy .ih-lb-xp { color: #fbcfe8; background-color: rgba(244, 114, 182, 0.14); }
+
+/* One bouncy entrance for the podium (once), nothing looping. */
+.ih-app .ih-candy .ih-podium-block { transform-origin: bottom; animation: ih-candy-rise 620ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+.ih-app .ih-candy .ih-podium-step--2 .ih-podium-block { animation-delay: 80ms; }
+.ih-app .ih-candy .ih-podium-step--1 .ih-podium-block { animation-delay: 200ms; }
+.ih-app .ih-candy .ih-podium-step--3 .ih-podium-block { animation-delay: 320ms; }
+@keyframes ih-candy-rise { from { transform: scaleY(0.2); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ih-app .ih-candy .ih-podium-block { animation: none !important; } }
+html[data-motion="reduce"] .ih-app .ih-candy .ih-podium-block { animation: none !important; }
+
+/* Avatar builder: soft, roomy picker. Character options as tiles, colours as round swatches. */
+.ih-app .ih-avatar-stage { display: flex; align-items: center; justify-content: center; padding: 28px; border-radius: 28px; background-color: var(--ih-sheet); border: 1px solid var(--ih-line); }
+.ih-app .ih-avatar-sections { display: grid; gap: 22px; }
+.ih-app .ih-avatar-h { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--color-ink); }
+.ih-app .ih-avatar-h span { margin-left: 4px; font-size: 12px; font-weight: 600; color: var(--color-ink-low); }
+.ih-app .ih-avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.ih-app .ih-avatar-opt { display: flex; align-items: center; justify-content: center; padding: 6px; border-radius: 20px; background-color: var(--ih-sheet); border: 2px solid var(--ih-line); transition: border-color 120ms ease, transform 120ms ease; }
+.ih-app .ih-avatar-opt:hover { border-color: #fbcfe8; }
+.ih-app .ih-avatar-opt[aria-checked="true"] { border-color: #f472b6; background-color: #fbe9f2; }
+html[data-appearance="dark"] .ih-app .ih-avatar-opt[aria-checked="true"] { background-color: rgba(244, 114, 182, 0.14); }
+.ih-app .ih-avatar-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.ih-app .ih-avatar-swatch { width: 40px; height: 40px; border-radius: 999px; border: 2px solid var(--ih-sheet); box-shadow: 0 0 0 1px var(--ih-line-strong) !important; transition: transform 120ms ease; }
+.ih-app .ih-avatar-swatch[aria-checked="true"] { box-shadow: 0 0 0 3px #f472b6 !important; transform: scale(1.06); }

@@ -133,7 +133,7 @@ export function validateProfile(p: ProfileInput): FieldErrors {
   return e;
 }
 
-/** A picture preset, or a built avatar ("b-" and seven part digits; see avatar-builder.ts). */
+/** A picture preset, or a built avatar ("c-" part numbers, or the older "b-" form; see avatar-builder.ts). */
 export function isAvatarPreset(v: unknown): v is (typeof AVATAR_PRESETS)[number] {
   return typeof v === "string" && ((AVATAR_PRESETS as readonly string[]).includes(v) || isBuiltAvatar(v));
 }

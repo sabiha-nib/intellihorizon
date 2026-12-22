@@ -351,7 +351,7 @@ export const updateProfile = createServerFn({ method: "POST" })
   });
 
 export const setAvatarPreset = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ preset: str(20).nullable() }))
+  .inputValidator(z.object({ preset: str(64).nullable() }))
   .handler(async ({ data }) => {
     const { DB, STORAGE } = bindings();
     if (!DB) return fail("unavailable_now");

@@ -38,7 +38,7 @@ function Leaderboard() {
   const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : String(n));
   return (
     <Frame>
-      <div className="mx-auto max-w-3xl space-y-8">
+      <div className="ih-candy mx-auto max-w-3xl space-y-8">
         <PageTitle
           title={tx("Weekly leaderboard", "সাপ্তাহিক লিডারবোর্ড")}
           sub={tx(
@@ -108,14 +108,17 @@ function Leaderboard() {
                     <span className="max-w-full truncate text-[12px] text-ink-low">
                       @{r.username}
                     </span>
-                    <span className="mt-1 tnum text-[13px] font-bold text-ink">
+                    <span className="ih-podium-xp tnum">
                       {tx(`${r.xp} XP`, `${N(r.xp)} XP`)}
+                    </span>
+                    <span className="ih-podium-block tnum" aria-hidden="true">
+                      {N(r.rank)}
                     </span>
                   </li>
                 ))}
               </ol>
             )}
-            <ol className="divide-y divide-line">
+            <ol className="ih-lb-list">
               {d.rows.map((r) => (
                 <li
                   key={r.username}
@@ -123,7 +126,7 @@ function Leaderboard() {
                   data-testid={r.you ? "my-row" : "lb-row"}
                 >
                   <span
-                    className={`tnum flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-bold ${r.rank === 1 ? "ih-c-sun" : r.rank === 2 ? "ih-c-sky" : r.rank === 3 ? "ih-c-coral" : "text-ink-low"}`}
+                    className={`ih-lb-rank tnum ${r.rank <= 3 ? `ih-lb-rank--${r.rank}` : ""}`}
                   >
                     {N(r.rank)}
                   </span>
@@ -138,7 +141,7 @@ function Leaderboard() {
                       {r.school ? ` · ${r.school}` : ""}
                     </span>
                   </span>
-                  <span className="tnum shrink-0 text-[15px] font-bold text-ink">
+                  <span className="ih-lb-xp tnum">
                     {tx(`${r.xp} XP`, `${N(r.xp)} XP`)}
                   </span>
                 </li>
