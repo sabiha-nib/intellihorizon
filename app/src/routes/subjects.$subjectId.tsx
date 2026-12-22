@@ -7,6 +7,8 @@ import { PaperPage } from "../components/edu/ui";
 import { SubjectDot } from "../components/universe/icons";
 import { getSubject } from "../lib/api/learning.functions";
 import { BOOKS, bnClass, isSubjectId, subjectById } from "../lib/curriculum/registry";
+import { chapterState, completionGap, nextChapter, type ChapterFacts } from "../lib/learning/chapter-path";
+import { STATE_NEXT, StateChip, StepMeter } from "../components/app/ChapterPath";
 import { useLearner } from "../lib/store";
 
 export const Route = createFileRoute("/subjects/$subjectId")({
@@ -40,6 +42,14 @@ function SubjectPage() {
   }
   const s = subjectById(subjectId)!;
   const pct = (c: number, a: number) => (a ? Math.round((c / a) * 100) : 0);
+  const facts = (c: { id: string; questions: number }): ChapterFacts => ({
+    opened: data?.mine?.opened.includes(c.id) ?? false, tutored: data?.mine?.tutored.includes(c.id) ?? false,
+    attempts: data?.mine?.stats[c.id]?.attempts ?? 0, correct: data?.mine?.stats[c.id]?.correct ?? 0,
+    completed: data?.mine?.completed?.includes(c.id) ?? false, questions: c.questions,
+  });
+  const touched = (c: { id: string }) => [data?.mine?.openedAt[c.id] ?? "", data?.mine?.stats[c.id]?.last ?? ""].sort().pop() ?? "";
+  const upNext = data ? nextChapter(data.chapters, facts, touched) : null;
+  const active = !!data?.mine && (data.mine.attempts > 0 || data.mine.opened.length > 0 || data.mine.threads > 0);
   return (
     <PaperPage>
       <main className="mx-auto w-full max-w-5xl space-y-6 px-4 pt-6 md:px-6">
@@ -60,6 +70,26 @@ function SubjectPage() {
           {account && <Link to="/saved" className="ih-btn-quiet">{tx("Saved notes", "সংরক্ষিত নোট")}{data?.mine ? ` (${data.mine.saved})` : ""}</Link>}
           {data?.mine && data.mine.due > 0 && <Link to="/practice/review" className="ih-btn-quiet">{tx(`Review due (${data.mine.due})`, `পুনরালোচনা বাকি (${data.mine.due})`)}</Link>}
         </nav>
+        {upNext && (() => {
+          const st = chapterState(facts(upNext));
+          const gap = completionGap(facts(upNext));
+          return (
+            <section className="ih-pcard ih-continue flex flex-wrap items-center gap-4 p-5" data-testid="subject-next" aria-labelledby="next-h">
+              <div className="min-w-0 flex-1">
+                <p id="next-h" className="text-[13px] font-semibold text-pink-text">{st === "not_started" ? tx("Up next", "এরপর") : tx("You're in the middle of", "তুমি এটার মাঝখানে আছ")}</p>
+                <h2 className="mt-1 font-display text-[20px] font-bold leading-snug" lang={data?.books[0]?.language}>{upNext.label ? `${upNext.label}: ` : ""}{upNext.title}</h2>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px] text-ink-mid">
+                  <StateChip state={st} /><StepMeter state={st} />
+                  {st === "practising" && <span>{gap.answersLeft > 0 ? tx(`${gap.answersLeft} more answers to complete it`, `সম্পন্ন করতে আরও ${gap.answersLeft}টি উত্তর`) : tx("Get a few more right to complete it", "সম্পন্ন করতে আরও কয়েকটি সঠিক করো")}</span>}
+                </div>
+              </div>
+              <Link to="/chapters/$chapterId" params={{ chapterId: upNext.id }} className="ih-cta">{t(STATE_NEXT[st])}</Link>
+            </section>
+          );
+        })()}
+        {data && !upNext && data.chapters.length > 0 && data.mine?.completed && (
+          <p className="ih-pcard p-5 font-semibold text-sage" data-testid="subject-all-done">{tx("You've completed every chapter in this subject. Revision keeps it fresh.", "এই বিষয়ের সব অধ্যায় তুমি সম্পন্ন করেছ। পুনরালোচনা মনে রাখতে সাহায্য করে।")}</p>
+        )}
         {err && <EmptyState title={tx("Couldn't load this subject", "বিষয়টি লোড হয়নি")} body={tx("Check your connection and try again.", "সংযোগ দেখে আবার চেষ্টা করো।")} />}
         {!data && !err && (
           <div className="ih-panel p-6" aria-busy="true" aria-label={tx("Loading chapters", "অধ্যায় লোড হচ্ছে")}>
@@ -67,7 +97,7 @@ function SubjectPage() {
             {Array.from({ length: 6 }, (_, i) => <div key={i} className="mt-4 flex gap-3"><span className="h-6 w-6 rounded-full bg-lilac" /><span className="h-5 flex-1 animate-pulse rounded-[6px] bg-lilac motion-reduce:animate-none" /></div>)}
           </div>
         )}
-        {data?.mine && (
+        {data?.mine && active && (
           <dl className="ih-rule grid grid-cols-2 gap-y-4 pt-4 md:grid-cols-4 md:divide-x md:divide-line">
             {[
               [tx("Practice answers", "অনুশীলনের উত্তর"), String(data.mine.attempts)],
@@ -97,7 +127,6 @@ function SubjectPage() {
               <ol className="mt-4 divide-y divide-line border-t border-line">
                 {chs.map((c) => {
                   const st = data.mine?.stats[c.id];
-                  const opened = data.mine?.opened.includes(c.id);
                   const done = data.mine?.completed?.includes(c.id) ?? false;
                   const printed = reg && c.start_page !== null && c.end_page !== null ? `${c.start_page - reg.pageOffset}–${c.end_page - reg.pageOffset}` : null;
                   return (
@@ -108,11 +137,12 @@ function SubjectPage() {
                           <span className="block font-semibold leading-snug" lang={b.language}>{c.label ? `${c.label}: ` : ""}{c.title}</span>
                           <span className="block text-xs text-ink-mid">
                             {printed && tx(`pages ${printed}`, `পৃষ্ঠা ${printed}`)}
-                            {done ? <> · <span className="font-semibold text-sage">{tx("completed", "সম্পন্ন")}</span></> : opened && <> · {tx("opened", "খোলা হয়েছে")}</>}
                             {st && <> · {tx(`${st.correct}/${st.attempts} right`, `${st.attempts}টির ${st.correct}টি সঠিক`)}</>}
-                            {c.questions > 0 && <> · {tx(`${c.questions} questions`, `${c.questions}টি প্রশ্ন`)}</>}
+                            {c.questions > 0 ? <> · {tx(`${c.questions} practice questions`, `${c.questions}টি অনুশীলনী প্রশ্ন`)}</> : <> · {tx("practice questions coming", "অনুশীলনী প্রশ্ন আসছে")}</>}
                           </span>
                         </span>
+                        {data.mine && <StateChip state={chapterState(facts(c))} className="mt-0.5 shrink-0" />}
+                        {upNext?.id === c.id && !data.mine && <span className="ih-state ih-state--learning mt-0.5 shrink-0">{tx("Start here", "এখান থেকে শুরু")}</span>}
                       </Link>
                     </li>
                   );

@@ -5,6 +5,9 @@ import { execSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
+// The streak pop-up is a real modal: when it covers something a test clicks, close it the way a student would.
+const calm = (pg) => { pg.addLocatorHandler(pg.getByTestId("streak-pop"), async () => { await pg.getByTestId("streak-pop-close").click(); }); return pg; };
+
 const BASE = process.env.BASE ?? "http://127.0.0.1:3311";
 const PW = "monsoon river kite 7";
 const SHOTS = process.env.SHOTS ?? "/tmp/ih-horizon-shots";
@@ -20,7 +23,7 @@ const check = (name, ok, detail = "") => {
 const errs = [];
 const b = await chromium.launch();
 const c = await b.newContext({ viewport: { width: 1440, height: 900 } });
-const p = await c.newPage();
+const p = calm(await c.newPage());
 p.on("pageerror", (e) => errs.push(String(e)));
 
 const u = "hz" + Date.now().toString().slice(-7);
@@ -151,7 +154,7 @@ await p.waitForTimeout(600);
 check("the league-up moment plays only once per new league", (await p.getByTestId("league-up").count()) === 0);
 {
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } });
-  const p2 = await c2.newPage();
+  const p2 = calm(await c2.newPage());
   const u2 = "hy" + Date.now().toString().slice(-7);
   await p2.goto(`${BASE}/signup`);
   await p2.getByLabel("Full name").fill("Nusrat Jahan");
@@ -176,7 +179,8 @@ check("the league-up moment plays only once per new league", (await p.getByTestI
   const html = await p2.content();
   const uid = sql(`SELECT id FROM users WHERE id = (SELECT user_id FROM profiles WHERE username = '${u}')`);
   check("a classmate sees the student's name, username and XP, never the internal id", list.includes("Tanvir Hasan") && list.includes(`@${u}`) && !html.includes(uid), list.slice(0, 200));
-  check("Tanvir ranks above a classmate with no XP", list.indexOf("Tanvir Hasan") < list.indexOf("Nusrat Jahan"));
+  // By username: the local database holds many same-named test students from earlier runs.
+  check("Tanvir ranks above a classmate with no XP", list.includes(`@${u2}`) ? list.indexOf(`@${u}`) < list.indexOf(`@${u2}`) : list.includes(`@${u}`), `@${u} at ${list.indexOf(`@${u}`)}, @${u2} at ${list.indexOf(`@${u2}`)}`);
   const c3 = await b.newContext();
   const anon = await (await c3.newPage()).goto(`${BASE}/api/avatar?u=${u}`);
   check("signed-out visitors can't load a student's picture", anon.status() === 401, String(anon.status()));
@@ -224,7 +228,7 @@ for (const [path, cur] of [["/quiz/mistake-book", 0], ["/saved", 1], ["/history"
   await p.waitForTimeout(500);
   const pcode = (await p.getByTestId("share-code").locator("p.font-mono").innerText()).trim();
   const T = await b.newContext({ viewport: { width: 1280, height: 860 } });
-  const tp = await T.newPage();
+  const tp = calm(await T.newPage());
   tp.on("pageerror", (e) => errs.push(String(e)));
   await tp.goto(`${BASE}/class`);
   await tp.getByTestId("class-empty").waitFor({ timeout: 15000 });
@@ -253,7 +257,7 @@ for (const [vp, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
   for (const scheme of ["light", "dark"]) {
     const cc = await b.newContext({ viewport: { width: w, height: h }, storageState: state, colorScheme: scheme });
     await cc.addInitScript((s) => localStorage.setItem("ih-theme", s), scheme);
-    const pp = await cc.newPage();
+    const pp = calm(await cc.newPage());
     pp.on("pageerror", (e) => errs.push(String(e)));
     for (const [n, path, wait] of [["home", "/dashboard", "quick-tiles"], ["profile", "/profile", "profile-stats"], ["leaderboard", "/leaderboard", "league-panel"], ["avatar", "/profile/avatar", "avatar-preview"]]) {
       await pp.goto(BASE + path);

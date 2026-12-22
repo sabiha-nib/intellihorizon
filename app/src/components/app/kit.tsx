@@ -7,7 +7,7 @@ import { subjectLabel } from "../../lib/curriculum/config";
 import { BOOKS, SUBJECTS, subjectById, type SubjectId } from "../../lib/curriculum/registry";
 import type { SourceRef } from "../../lib/tutor/types";
 import { useLearner } from "../../lib/store";
-import { Mascot } from "../universe/Mascot";
+import { MascotSays, REMARKS } from "../universe/Mascot";
 
 export const card = "rounded-[20px] border border-line bg-sheet";
 
@@ -49,7 +49,7 @@ export function EmptyState({
 }) {
   return (
     <div className="ih-empty">
-      <Mascot size={96} mood="happy" />
+      <MascotSays lines={REMARKS.empty} seed={title.length} size={90} />
       <h2 className="font-display text-xl font-bold">{title}</h2>
       <p className="max-w-[60ch] leading-relaxed text-ink-mid">{body}</p>
       {action}

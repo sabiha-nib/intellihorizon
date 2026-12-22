@@ -21,7 +21,7 @@ import type { QuizAnalysis } from "../lib/learning/quiz";
 import { useLearner } from "../lib/store";
 import { MODE_INFO } from "./quiz.index";
 import { Confetti } from "../components/universe/Confetti";
-import { Mascot } from "../components/universe/Mascot";
+import { MascotSays, REMARKS } from "../components/universe/Mascot";
 import { ModulePic } from "../components/universe/ModulePics";
 
 const MODE_PIC_ID: Record<string, string> = { quick: "quiz", exam: "mock", mistakes: "mistakebook", weakness: "weak", daily: "daily", review: "revision" };
@@ -802,7 +802,7 @@ function Results({
       <div className="mx-auto max-w-3xl space-y-6">
         {r.correct > 0 && <Confetti big />}
         <header className="ih-result-head ih-result-hero flex flex-wrap items-center gap-5">
-          <Mascot size={88} mood={r.attempted > 0 && r.correct / r.attempted >= 0.6 ? "cheer" : "happy"} className="ih-pop-in ih-result-mascot shrink-0" />
+          <MascotSays lines={r.attempted > 0 && r.correct / r.attempted >= 0.6 ? REMARKS.great : REMARKS.okay} seed={r.correct + r.attempted} mood={r.attempted > 0 && r.correct / r.attempted >= 0.6 ? "cheer" : "happy"} size={88} className="ih-pop-in ih-result-mascot shrink-0" />
           <div className="ih-result-text min-w-0">
           <p className="text-[14px] font-semibold text-ink-mid">
             {t(MODE_INFO[d.set.mode].title)} · {tx("results", "ফলাফল")}

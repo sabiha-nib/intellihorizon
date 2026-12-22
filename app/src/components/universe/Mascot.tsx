@@ -1,60 +1,180 @@
-// Hori, IntelliHorizon's mascot: a rising-sun dome sitting on the horizon line, with the mark's rose point above it.
-// Drawn from the IntelliHorizon mark; palette colours only. Decorative: always aria-hidden.
-export type MascotMood = "happy" | "thinking" | "cheer";
+import { useId } from "react";
+
+import { useLearner } from "../../lib/store";
+
+/**
+ * Mishti (মিষ্টি, "sweet"), IntelliHorizon's mascot: a glossy jelly-candy buddy with a lollipop antenna, rosy
+ * cheeks, little arms and feet. Full body, candy-shine, pastel only. Decorative on its own (aria-hidden); what it
+ * says is real text in a speech bubble (MascotSays), so screen readers get the words, not the drawing.
+ */
+export const MASCOT_NAME = { en: "Mishti", bn: "মিষ্টি" } as const;
+
+export type MascotMood = "happy" | "thinking" | "cheer" | "oops" | "sleepy";
 
 export function Mascot({ size = 120, mood = "happy", className = "" }: { size?: number; mood?: MascotMood; className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `${n}${uid}`;
+  const INK = "#4a3550";
+  const armsUp = mood === "cheer";
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" className={`ih-mascot ${className}`}>
-      {/* horizon line */}
-      <path d="M10 98c16-6 32-9 50-9s34 3 50 9" fill="none" stroke="#57707A" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 7" />
+    <svg width={size} height={size * (140 / 120)} viewBox="0 0 120 140" aria-hidden="true" className={`ih-mascot ih-mishti ih-mishti--${mood} ${className}`}>
+      <defs>
+        <linearGradient id={g("body")} x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor="#ffd1e6" />
+          <stop offset="0.55" stopColor="#ff9ccb" />
+          <stop offset="1" stopColor="#c2b0ff" />
+        </linearGradient>
+        <linearGradient id={g("belly")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#ffe1ef" stopOpacity="0.7" />
+        </linearGradient>
+        <linearGradient id={g("pop")} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff4c2" />
+          <stop offset="1" stopColor="#ffb48f" />
+        </linearGradient>
+        <radialGradient id={g("shade")} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#c2b0ff" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#c2b0ff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* soft shadow on the ground */}
+      <ellipse cx="60" cy="131" rx="34" ry="6" fill={`url(#${g("shade")})`} />
+
       <g className="ih-m-bob">
-        {/* body: a rising sun */}
-        <path d="M24 92a36 36 0 0 1 72 0z" fill="#F9A8D4" />
-        <path d="M24 92a36 36 0 0 1 72 0" fill="none" stroke="#191D23" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M22 92h76" stroke="#191D23" strokeWidth="3" strokeLinecap="round" />
-        {/* cheeks */}
-        <ellipse cx="42" cy="80" rx="5" ry="3" fill="#FCE7F3" />
-        <ellipse cx="78" cy="80" rx="5" ry="3" fill="#FCE7F3" />
-        {/* eyes */}
+        {/* lollipop antenna */}
+        <g className="ih-m-antenna">
+          <path d="M60 34V16" stroke="#ffffff" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M60 34V16" stroke="#c2b0ff" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="60" cy="12" r="9" fill={`url(#${g("pop")})`} stroke="#ffffff" strokeWidth="2.5" />
+          <path d="M60 12m-5 0a5 5 0 1 1 5 5a3 3 0 1 1 3-3" fill="none" stroke="#ff9ccb" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="56.5" cy="8.5" r="2" fill="#ffffff" opacity="0.9" />
+        </g>
+
+        {/* feet */}
+        <ellipse cx="44" cy="124" rx="11" ry="6.5" fill="#ff9ccb" stroke="#ffffff" strokeWidth="2.5" />
+        <ellipse cx="76" cy="124" rx="11" ry="6.5" fill="#ff9ccb" stroke="#ffffff" strokeWidth="2.5" />
+
+        {/* arms */}
+        {armsUp ? (
+          <>
+            <path d="M24 74c-8-6-12-14-12-24" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" fill="none" />
+            <path d="M24 74c-8-6-12-14-12-24" stroke="#ffb8da" strokeWidth="7" strokeLinecap="round" fill="none" />
+            <path d="M96 74c8-6 12-14 12-24" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" fill="none" />
+            <path d="M96 74c8-6 12-14 12-24" stroke="#ffb8da" strokeWidth="7" strokeLinecap="round" fill="none" />
+          </>
+        ) : mood === "thinking" ? (
+          <>
+            <path d="M24 88c-7 3-10 8-10 13" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" fill="none" />
+            <path d="M24 88c-7 3-10 8-10 13" stroke="#ffb8da" strokeWidth="7" strokeLinecap="round" fill="none" />
+            <path d="M96 86c6 0 4-12-6-14" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" fill="none" />
+            <path d="M96 86c6 0 4-12-6-14" stroke="#ffb8da" strokeWidth="7" strokeLinecap="round" fill="none" />
+          </>
+        ) : (
+          <>
+            <path d="M24 86c-7 3-10 9-10 14" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" fill="none" />
+            <path d="M24 86c-7 3-10 9-10 14" stroke="#ffb8da" strokeWidth="7" strokeLinecap="round" fill="none" />
+            <path className="ih-m-wave" d="M96 84c7-2 11-9 12-16" stroke="#ffffff" strokeWidth="11" strokeLinecap="round" fill="none" />
+            <path className="ih-m-wave" d="M96 84c7-2 11-9 12-16" stroke="#ffb8da" strokeWidth="7" strokeLinecap="round" fill="none" />
+          </>
+        )}
+
+        {/* jelly body */}
+        <path d="M60 30c22 0 38 18 38 46 0 26-15 44-38 44S22 102 22 76c0-28 16-46 38-46z" fill={`url(#${g("body")})`} stroke="#ffffff" strokeWidth="3.5" />
+        {/* belly */}
+        <ellipse cx="60" cy="96" rx="20" ry="15" fill={`url(#${g("belly")})`} />
+        {/* candy shine: a big gloss and a little sparkle */}
+        <path d="M36 52c4-10 12-15 20-16" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" fill="none" opacity="0.85" />
+        <circle cx="34" cy="62" r="3" fill="#ffffff" opacity="0.85" />
+        <path className="ih-m-spark" d="M90 44l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#ffffff" />
+
+        {/* face */}
         <g className="ih-m-blink">
-          {mood === "thinking" ? (
+          {mood === "sleepy" ? (
             <>
-              <path d="M44 71h8" stroke="#191D23" strokeWidth="3.4" strokeLinecap="round" />
-              <circle cx="72" cy="70" r="4" fill="#191D23" />
+              <path d="M44 70q5 4 10 0" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
+              <path d="M66 70q5 4 10 0" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
+            </>
+          ) : mood === "cheer" ? (
+            <>
+              <path d="M44 72q5-7 10 0" stroke={INK} strokeWidth="3.2" fill="none" strokeLinecap="round" />
+              <path d="M66 72q5-7 10 0" stroke={INK} strokeWidth="3.2" fill="none" strokeLinecap="round" />
+            </>
+          ) : mood === "oops" ? (
+            <>
+              <circle cx="49" cy="70" r="5.5" fill={INK} /><circle cx="71" cy="70" r="5.5" fill={INK} />
+              <circle cx="51" cy="68" r="2" fill="#ffffff" /><circle cx="73" cy="68" r="2" fill="#ffffff" />
+              <path d="M40 60l8 3M80 60l-8 3" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
             </>
           ) : (
             <>
-              <circle cx="48" cy="70" r="4" fill="#191D23" />
-              <circle cx="72" cy="70" r="4" fill="#191D23" />
-              <circle cx="49.4" cy="68.6" r="1.3" fill="#FCE7F3" />
-              <circle cx="73.4" cy="68.6" r="1.3" fill="#FCE7F3" />
+              <ellipse cx="49" cy="70" rx="5" ry="6" fill={INK} /><ellipse cx="71" cy="70" rx="5" ry="6" fill={INK} />
+              <circle cx="51" cy="67.5" r="2.1" fill="#ffffff" /><circle cx="73" cy="67.5" r="2.1" fill="#ffffff" />
+              <circle cx="47.5" cy="72.5" r="1" fill="#ffffff" /><circle cx="69.5" cy="72.5" r="1" fill="#ffffff" />
             </>
           )}
         </g>
+        {/* cheeks */}
+        <ellipse cx="40" cy="80" rx="5.5" ry="3.5" fill="#ff7aa8" opacity="0.45" />
+        <ellipse cx="80" cy="80" rx="5.5" ry="3.5" fill="#ff7aa8" opacity="0.45" />
         {/* mouth */}
-        {mood === "thinking" ? (
-          <path d="M55 82c3-1.5 7-1.5 10 0" fill="none" stroke="#191D23" strokeWidth="3" strokeLinecap="round" />
-        ) : mood === "cheer" ? (
-          <path d="M53 78c2 6 12 6 14 0z" fill="#191D23" />
-        ) : (
-          <path d="M54 79c3 4 9 4 12 0" fill="none" stroke="#191D23" strokeWidth="3" strokeLinecap="round" />
-        )}
-        {/* arms */}
         {mood === "cheer" ? (
-          <>
-            <path d="M27 76c-6-4-9-10-9-16" fill="none" stroke="#191D23" strokeWidth="3" strokeLinecap="round" />
-            <path d="M93 76c6-4 9-10 9-16" fill="none" stroke="#191D23" strokeWidth="3" strokeLinecap="round" />
-          </>
+          <path d="M51 80q9 11 18 0z" fill={INK} />
+        ) : mood === "oops" ? (
+          <ellipse cx="60" cy="83" rx="4" ry="4.5" fill={INK} />
+        ) : mood === "thinking" ? (
+          <path d="M54 83q4-2.5 9 0" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
+        ) : mood === "sleepy" ? (
+          <ellipse cx="60" cy="83" rx="3" ry="2" fill={INK} />
         ) : (
-          <path d="M93 80c5 1 8 4 9 8" fill="none" stroke="#191D23" strokeWidth="3" strokeLinecap="round" />
+          <path d="M53 80q7 7 14 0" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
         )}
+        {mood === "cheer" && <path d="M56 85q4 3 8 0" fill="#ff9ccb" />}
       </g>
-      {/* the mark's point */}
-      <g className="ih-m-spark">
-        <path d="M60 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#F9A8D4" stroke="#191D23" strokeWidth="2" strokeLinejoin="round" />
-      </g>
-      {mood === "thinking" && <circle cx="88" cy="40" r="3" fill="#C5BAC4" />}
-      {mood === "thinking" && <circle cx="96" cy="32" r="4.5" fill="#C5BAC4" />}
+
+      {mood === "thinking" && <><circle cx="100" cy="36" r="3" fill="#c2b0ff" /><circle cx="108" cy="26" r="4.5" fill="#c2b0ff" /></>}
+      {mood === "sleepy" && <text x="94" y="34" fontSize="14" fontWeight="800" fill="#c2b0ff">z</text>}
+      {mood === "cheer" && <><path d="M14 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe07a" /><path d="M104 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#8fdcb5" /></>}
     </svg>
   );
 }
+
+/** Mishti with a speech bubble. `lines` are picked by `seed` so the same screen says the same thing on re-render. */
+export function MascotSays({ lines, seed = 0, mood = "happy", size = 96, className = "" }: { lines: readonly (readonly [string, string])[]; seed?: number; mood?: MascotMood; size?: number; className?: string }) {
+  const { tx } = useLearner();
+  const line = lines[Math.abs(seed) % lines.length];
+  return (
+    <div className={`ih-says ${className}`} data-testid="mascot-says">
+      <Mascot size={size} mood={mood} />
+      <p className="ih-says-bubble"><b className="ih-says-name">{tx(MASCOT_NAME.en, MASCOT_NAME.bn)}</b>{tx(line[0], line[1])}</p>
+    </div>
+  );
+}
+
+/** Friendly, slightly silly lines, by moment. Kind and specific; never sarcastic about a student's effort. */
+export const REMARKS = {
+  empty: [
+    ["Nothing here yet. I checked twice. Then once more, for luck.", "এখানে এখনো কিছু নেই। আমি দুবার দেখেছি। ভাগ্যের জন্য আরেকবার।"],
+    ["So empty I can hear an echo… echo… echo.", "এত ফাঁকা যে প্রতিধ্বনি শোনা যায়… যায়… যায়।"],
+    ["This space is waiting for your first win.", "এই জায়গাটা তোমার প্রথম জয়ের অপেক্ষায়।"],
+    ["Empty for now. Like my lunchbox at 11am.", "আপাতত ফাঁকা। সকাল ১১টায় আমার টিফিন বাক্সের মতো।"],
+  ],
+  great: [
+    ["Wow! I'd high-five you, but my arms are tiny.", "দারুণ! হাই-ফাইভ দিতাম, কিন্তু আমার হাত খুব ছোট।"],
+    ["Your brain is basically sparkling right now.", "তোমার মস্তিষ্ক এখন একদম ঝকঝক করছে।"],
+    ["That was sweeter than a roshogolla.", "এটা রসগোল্লার চেয়েও মিষ্টি ছিল।"],
+  ],
+  okay: [
+    ["Good effort! Every mistake is a clue, not a crime.", "ভালো চেষ্টা! প্রতিটা ভুল একটা সূত্র, অপরাধ নয়।"],
+    ["Mistakes mean your brain is lifting weights.", "ভুল মানে তোমার মস্তিষ্ক ব্যায়াম করছে।"],
+    ["Let's look at the misses together. They're the best teachers.", "চলো ভুলগুলো একসঙ্গে দেখি। ওরাই সেরা শিক্ষক।"],
+  ],
+  hello: [
+    ["Hi! I'm Mishti. I cheer, you learn. Deal?", "হাই! আমি মিষ্টি। আমি উৎসাহ দিই, তুমি শেখো। চুক্তি?"],
+    ["One chapter a day keeps the exam fear away.", "দিনে একটা অধ্যায়, পরীক্ষার ভয় দূরে যায়।"],
+    ["Ready when you are. I've been stretching my antenna.", "তুমি তৈরি হলেই আমি তৈরি। অ্যান্টেনা টানটান করে রেখেছি।"],
+  ],
+  allDone: [
+    ["Every chapter done?! I need to sit down.", "সব অধ্যায় শেষ?! আমাকে একটু বসতে হবে।"],
+  ],
+} as const;

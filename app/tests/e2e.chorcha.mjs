@@ -5,6 +5,9 @@
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 import { execSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
+// The streak pop-up is a real modal: when it covers something a test clicks, close it the way a student would.
+const calm = (pg) => { pg.addLocatorHandler(pg.getByTestId("streak-pop"), async () => { await pg.getByTestId("streak-pop-close").click(); }); return pg; };
+
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3311", PW = "monsoon river kite 7";
 const SHOTS = process.env.SHOTS ?? "/tmp/ih-shots-chorcha";
@@ -14,7 +17,7 @@ const out = []; const check = (n, ok, x = "") => { out.push(!!ok); console.log(o
 sql("DELETE FROM rate_events");
 const b = await chromium.launch();
 const errs = [];
-async function ctx(opts = {}) { const c = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, ...opts }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(String(e))); return { c, p }; }
+async function ctx(opts = {}) { const c = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, ...opts }); const p = calm(await c.newPage()); p.on("pageerror", (e) => errs.push(String(e))); return { c, p }; }
 async function register(p, grade = "Class 7") {
   const u = "ch" + Date.now().toString().slice(-7) + Math.floor(Math.random() * 90 + 10);
   await p.goto(`${BASE}/signup`);
@@ -106,7 +109,7 @@ const ids1 = JSON.parse(sql(`SELECT question_ids FROM quiz_sets WHERE id='${exam
 check("mock exam has 5 questions", ids1.length === 5, ids1.length);
 
 // Reveal is refused while the exam is unfinished
-const B2 = await A.c.newPage();
+const B2 = calm(await A.c.newPage());
 await B2.goto(`${BASE}/quiz/bank`);
 await B2.getByTestId("question-card").first().waitFor({ timeout: 15000 });
 const prompt0 = sql(`SELECT left(prompt, 40) FROM questions WHERE id='${ids1[0]}'`);
@@ -156,7 +159,7 @@ check("Mistake Book shows the wrong answers", mbItems >= 2, mbItems);
 check("each shows its attempt history", (await a.getByTestId("mb-history").count()) >= 2);
 check("status is 'Still wrong' after a wrong answer", (await a.getByTestId("mb-status").first().innerText()).includes("Still wrong"));
 await a.screenshot({ path: `${SHOTS}/mistake-book-desktop-dark.png`, fullPage: true });
-await a.getByRole("button", { name: /^Saved/ }).click();
+await a.getByRole("button", { name: /^Saved \(\d+\)/ }).click();
 check("Saved view lists the bookmarked question", (await a.getByTestId("question-card").count()) >= 1);
 await a.getByRole("button", { name: /^Still wrong/ }).click();
 await a.getByTestId("mb-practise").click();
@@ -168,7 +171,7 @@ const B = await ctx({ viewport: { width: 390, height: 844 }, colorScheme: "light
 const pb = B.p;
 await register(pb);
 await pb.goto(`${BASE}/quiz/mistake-book`);
-check("another student's Mistake Book starts empty", await pb.getByText("Nothing here yet").waitFor({ timeout: 15000 }).then(() => true, () => false));
+check("another student's Mistake Book starts empty", await pb.getByRole("heading", { name: "Nothing here yet" }).waitFor({ timeout: 15000 }).then(() => true, () => false));
 await pb.screenshot({ path: `${SHOTS}/mistake-book-empty-mobile-light.png`, fullPage: true });
 await pb.goto(`${BASE}/quiz/${exam1}`);
 await pb.waitForTimeout(2500);
@@ -178,7 +181,7 @@ check("B cannot open A's exam", (await pb.getByTestId("answer-review").count()) 
 for (const [name, vp] of [["tablet", { width: 820, height: 1180 }], ["mobile", { width: 390, height: 844 }]]) {
   for (const scheme of ["light", "dark"]) {
     const s = await A.c.browser().newContext({ viewport: vp, colorScheme: scheme, storageState: await A.c.storageState() });
-    const p = await s.newPage();
+    const p = calm(await s.newPage());
     p.on("pageerror", (e) => errs.push(String(e)));
     for (const [path, wait, file] of [["/quiz/bank", "bank-list", "bank"], ["/quiz?mode=exam", "mock-builder", "builder"], ["/quiz/mistake-book", "mb-list", "mistake-book"], [`/quiz/${exam1}`, "answer-review", "results"]]) {
       await p.goto(`${BASE}${path}`);

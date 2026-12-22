@@ -2193,3 +2193,67 @@ html[data-motion="reduce"] .ih-app:not(#ih-candy) :is(.ih-bar-fill, .ih-qbar > i
 html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-kit-head h1 { color: #ffffff; }
 .ih-app:not(#ih-candy) .ih-kit-head p { color: #6b5a70; }
 html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-kit-head p { color: rgba(255, 255, 255, 0.75); }
+
+/* Learning path (Library, subject, chapter): state chips, the three-step meter, the how-to strip and the path list. */
+.ih-app:not(#ih-candy) .ih-state { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap; border: 2px solid var(--st-b, #ece5ff); background: var(--st-bg, #ffffff); color: #4a3550; }
+.ih-app:not(#ih-candy) .ih-state::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--st-dot, #c2b0ff); }
+.ih-app:not(#ih-candy) .ih-state--not_started { --st-b: #ece5ff; --st-dot: #c2b0ff; color: #6b5a70; }
+.ih-app:not(#ih-candy) .ih-state--learning { --st-b: #ddefff; --st-bg: #f3f9ff; --st-dot: #9ccfff; }
+.ih-app:not(#ih-candy) .ih-state--practising { --st-b: #fff4c2; --st-bg: #fffbe8; --st-dot: #e8b23a; }
+.ih-app:not(#ih-candy) .ih-state--ready { --st-b: #ff9ccb; --st-bg: #ffe1ef; --st-dot: #d94a8c; }
+.ih-app:not(#ih-candy) .ih-state--done { --st-b: #8fdcb5; --st-bg: #d7f7e8; --st-dot: #4fb38a; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-state { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+.ih-app:not(#ih-candy) .ih-steps { display: inline-flex; gap: 4px; }
+.ih-app:not(#ih-candy) .ih-steps > i { width: 22px; height: 7px; border-radius: 999px; background: #ece5ff; }
+.ih-app:not(#ih-candy) .ih-steps > i.is-on { background: linear-gradient(90deg, #ff9ccb, #c2b0ff) !important; }
+.ih-app:not(#ih-candy) .ih-steps > i.is-half { background: linear-gradient(90deg, #ff9ccb 50%, #ece5ff 50%) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-steps > i:not(.is-on):not(.is-half) { background: rgba(255, 255, 255, 0.12); }
+.ih-app:not(#ih-candy) .ih-howto { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); font-size: 14px; color: #6b5a70; }
+.ih-app:not(#ih-candy) .ih-howto > li { display: flex; align-items: center; gap: 10px; }
+.ih-app:not(#ih-candy) .ih-howto b { color: #4a3550; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-howto, html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-howto b { color: rgba(255, 255, 255, 0.85); }
+.ih-app:not(#ih-candy) .ih-howto-n { display: inline-flex; width: 28px; height: 28px; flex: none; align-items: center; justify-content: center; border-radius: 10px; font-weight: 800; color: #ffffff; background: linear-gradient(180deg, #f47fb4, #c23a7c) !important; box-shadow: 0 3px 0 #a8326e !important; }
+.ih-app:not(#ih-candy) .ih-path { display: grid; gap: 0; }
+.ih-app:not(#ih-candy) .ih-path-step { position: relative; display: flex; gap: 14px; padding: 14px 0; }
+.ih-app:not(#ih-candy) .ih-path-step + .ih-path-step { border-top: 1px dashed #ece5ff; }
+.ih-app:not(#ih-candy) .ih-path-dot { display: inline-flex; width: 36px; height: 36px; flex: none; align-items: center; justify-content: center; border-radius: 999px; font-weight: 800; border: 2px solid #ece5ff; background: #ffffff; color: #6b5a70; }
+.ih-app:not(#ih-candy) .ih-path-step.is-now .ih-path-dot { border-color: #ff9ccb; color: #ffffff; background: linear-gradient(180deg, #f47fb4, #c23a7c) !important; box-shadow: 0 3px 0 #a8326e !important; }
+.ih-app:not(#ih-candy) .ih-path-step.is-done .ih-path-dot { border-color: #8fdcb5; color: #ffffff; background: linear-gradient(180deg, #8fdcb5, #4fb38a) !important; }
+.ih-app:not(#ih-candy) .ih-path-step.is-later { opacity: 0.72; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-path-dot { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.15); color: #ffffff; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-path-step + .ih-path-step { border-top-color: rgba(255, 255, 255, 0.12); }
+.ih-app:not(#ih-candy) .ih-subject-card { transition: transform 140ms ease; }
+.ih-app:not(#ih-candy) .ih-subject-card:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .ih-app:not(#ih-candy) .ih-subject-card:hover { transform: none; } }
+
+/* Streak moment (StreakPop): the flame wears the league-up overlay, with its count on top and the week as sweets. */
+.ih-app .ih-sp .ih-lu-rays { background: conic-gradient(from 0deg, #ffe1ef, #fff4c2, #ffe3d1, #ffe1ef, #fff4c2, #ffe3d1, #ffe1ef) !important; }
+.ih-app .ih-sp[data-dir="reset"] .ih-lu-rays { background: conic-gradient(from 0deg, #ece5ff, #ddefff, #ece5ff, #ddefff, #ece5ff) !important; }
+.ih-app .ih-sp-count { position: absolute; bottom: 6px; display: inline-flex; min-width: 56px; height: 44px; align-items: center; justify-content: center; padding: 0 14px; border-radius: 999px; font-size: 26px; font-weight: 800; color: #ffffff; border: 3px solid #ffffff; background: linear-gradient(180deg, #f47fb4, #c23a7c) !important; box-shadow: 0 4px 0 #a8326e, 0 10px 18px -8px rgba(224, 97, 156, 0.8) !important; animation: ih-sp-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both; }
+.ih-app .ih-sp-week { display: flex; justify-content: center; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ih-app .ih-sp-week > li { width: 26px; height: 26px; border-radius: 999px; border: 2px solid #ece5ff; background: #ffffff; }
+.ih-app .ih-sp-week > li.is-on { border-color: #ffffff; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95) 0 18%, rgba(255, 255, 255, 0) 40%), linear-gradient(180deg, #ffb48f, #ff7aa8) !important; box-shadow: 0 3px 0 #e0619c !important; animation: ih-sp-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(1.6s + var(--i) * 90ms) both; }
+html[data-appearance="dark"] .ih-app .ih-sp-week > li:not(.is-on) { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); }
+@keyframes ih-sp-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Mishti, the mascot, and its speech bubble. */
+.ih-app .ih-says { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; }
+.ih-app .ih-says > svg { flex: none; filter: drop-shadow(0 6px 8px rgba(224, 97, 156, 0.25)); }
+.ih-app .ih-says-bubble { position: relative; max-width: 30ch; margin: 0; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; text-align: left; color: #4a3550; border: 2px solid #ffe1ef; background: linear-gradient(180deg, #ffffff, #fff7fb) !important; box-shadow: 0 3px 0 #ffe1ef !important; }
+.ih-app .ih-says-bubble::before { content: ""; position: absolute; left: -8px; top: 50%; width: 12px; height: 12px; transform: translateY(-50%) rotate(45deg); border-left: 2px solid #ffe1ef; border-bottom: 2px solid #ffe1ef; background: #ffffff; }
+.ih-app .ih-says-name { display: block; font-size: 12px; font-weight: 800; color: #d94a8c; }
+html[data-appearance="dark"] .ih-app .ih-says-bubble { color: #ffffff; border-color: rgba(255, 156, 203, 0.3); background: rgba(255, 255, 255, 0.06) !important; box-shadow: none !important; }
+html[data-appearance="dark"] .ih-app .ih-says-bubble::before { background: #262a33; border-color: rgba(255, 156, 203, 0.3); }
+.ih-app .ih-empty .ih-says { flex-direction: column; }
+.ih-app .ih-empty .ih-says-bubble { text-align: center; }
+.ih-app .ih-empty .ih-says-bubble::before { left: 50%; top: -8px; transform: translateX(-50%) rotate(135deg); }
+@media (max-width: 640px) { .ih-app .ih-says--hero .ih-says-bubble { max-width: 22ch; font-size: 13px; } }
+.ih-app .ih-mishti .ih-m-bob { animation: ih-m-bob 2.8s ease-in-out infinite; transform-origin: 60px 120px; }
+.ih-app .ih-mishti .ih-m-antenna { animation: ih-m-sway 3.2s ease-in-out infinite; transform-origin: 60px 34px; }
+.ih-app .ih-mishti .ih-m-wave { animation: ih-m-wave 1.6s ease-in-out 3; transform-origin: 96px 84px; }
+@keyframes ih-m-bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(1.02, 0.98); } }
+@keyframes ih-m-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes ih-m-wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .ih-app .ih-mishti * { animation: none !important; } }
+html[data-motion="reduce"] .ih-app .ih-mishti * { animation: none !important; }
+.ih-app:not(#ih-candy) .ih-mishti :is(.ih-m-bob, .ih-m-antenna) { animation-iteration-count: infinite !important; }

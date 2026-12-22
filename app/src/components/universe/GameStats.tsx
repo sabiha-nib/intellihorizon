@@ -6,6 +6,7 @@ import { getTopStats } from "../../lib/api/universe.functions";
 import { leagueFor } from "../../lib/learning/leagues";
 import { useLearner } from "../../lib/store";
 import { LeagueBadge } from "./League";
+import { StreakPop, takeStreakChange, type StreakChange } from "./StreakPop";
 
 // Game counters for the top bar: today's streak flame, total XP and the current league. Refreshes on every page
 // change so XP earned in a quiz shows up as soon as the student moves on.
@@ -13,14 +14,28 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
   const { tx, lang, account } = useLearner();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [s, setS] = useState<{ xp: number; streak: number; activeToday: boolean } | null>(null);
+  const [pop, setPop] = useState<StreakChange | null>(null);
   useEffect(() => {
     if (!account) return;
-    void call(getTopStats()).then((r) => r.ok && setS({ xp: r.xp, streak: r.streak, activeToday: r.activeToday }));
-  }, [account, path]);
+    void call(getTopStats()).then((r) => {
+      if (!r.ok) return;
+      setS({ xp: r.xp, streak: r.streak, activeToday: r.activeToday });
+      // The top bar appears twice (desktop and phone layouts): only the full one plays the streak moment.
+      // Never mid-quiz, mid-session or mid-exam (or on their results, which celebrate on their own): the change
+      // is left unread and shows on the next regular page.
+      const focus = /^\/(quiz\/(?!mistake-book)[^/]+|practice\/session\/|exam)/.test(path);
+      if (!compact && !focus) {
+        const change = takeStreakChange(account.username, r.streak);
+        if (change) setPop(change);
+      }
+    });
+  }, [account, path, compact]);
   if (!account || !s) return null;
   const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : n.toLocaleString("en"));
   const L = leagueFor(s.xp);
   return (
+    <>
+    {pop && <StreakPop change={pop} onClose={() => setPop(null)} />}
     <Link
       to="/profile"
       className="ih-game flex items-center gap-1 rounded-full border border-line px-1.5 py-1 hover:bg-lilac"
@@ -44,6 +59,7 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
         </span>
       )}
     </Link>
+    </>
   );
 }
 

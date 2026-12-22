@@ -5,7 +5,7 @@ import { HeroPic } from "./HeroPic";
 import type { ReactNode } from "react";
 
 import { Icon, type IconName } from "./icons";
-import { Mascot } from "./Mascot";
+import { MascotSays, REMARKS } from "./Mascot";
 import { useLearner } from "../../lib/store";
 
 type Tone = "brand" | "mint" | "amber" | "pink" | "again" | "neutral";
@@ -306,7 +306,7 @@ export function Empty({
 }) {
   return (
     <div className="ih-empty">
-      <span className="ih-empty-mascot"><Mascot size={96} mood="happy" /></span>
+      <span className="ih-empty-mascot"><MascotSays lines={REMARKS.empty} seed={title.length} size={90} /></span>
       <h2 className="font-display text-[19px] font-bold leading-tight text-ink">{title}</h2>
       <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-low">{body}</p>
       {action}

@@ -16,6 +16,7 @@ import { getDashboard, startLearningSession } from "../lib/api/universe.function
 import { bnClass, subjectById } from "../lib/curriculum/registry";
 import { requireAccount } from "../lib/guard";
 import { MISCONCEPTIONS } from "../lib/learning/lessons";
+import { MascotSays, REMARKS } from "../components/universe/Mascot";
 import { assessmentTrend, greetingFor, percent, relativeDay } from "../lib/learning/dashboard";
 import { useLearner } from "../lib/store";
 
@@ -107,7 +108,8 @@ function Hero({ d, name }: { d: Data; name: string }) {
         ? tx("You've studied today.", "আজ তুমি পড়েছ।")
         : tx("Nothing studied yet today.", "আজ এখনো পড়া হয়নি।");
   return (
-    <header className="pt-1" data-testid="hero">
+    <header className="flex flex-wrap items-end justify-between gap-4 pt-1" data-testid="hero">
+      <div className="min-w-0">
       <p className="ih-kicker text-ink-low">
         {[cls, tx("NCTB · Bangla Medium", "এনসিটিবি · বাংলা মাধ্যম")].filter(Boolean).join("  ·  ")}
       </p>
@@ -132,6 +134,8 @@ function Hero({ d, name }: { d: Data; name: string }) {
       <p className="mt-2 text-[15px] text-ink-low" data-testid="today">
         {todayLine}
       </p>
+      </div>
+      <MascotSays lines={REMARKS.hello} seed={new Date().getDate()} size={78} className="ih-says--hero" />
     </header>
   );
 }

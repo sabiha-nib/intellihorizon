@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { structureForChapter } from "../curriculum/nctb-structure";
 import { completedChapterIds } from "../learning/completion.server";
+import { chapterState, nextChapter, type ChapterFacts, type ChapterState } from "../learning/chapter-path";
 import { realChapterSql } from "../curriculum/answer-key";
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
@@ -59,8 +60,54 @@ export const getCatalog = createServerFn({ method: "POST" })
         }
       }
     }
-    return { ok: true as const, grade, medium, offering, supportedGrades: SUPPORTED_GRADES, profileGrade: ctx?.grade ?? null, profileCurriculum: ctx?.curriculum ?? null, subjects, books, completed };
+    // The path through each subject: its next chapter (the one under way, else the first not completed) and, for the
+    // student, the chapter they opened most recently and haven't completed, so the library can say "continue here".
+    const path = await libraryPath(DB, me?.id ?? null, books);
+    return { ok: true as const, grade, medium, offering, supportedGrades: SUPPORTED_GRADES, profileGrade: ctx?.grade ?? null, profileCurriculum: ctx?.curriculum ?? null, subjects, books, completed, path };
   });
+
+type PathChapter = { id: string; title: string; label: string | null; position: number; subject: string; state: ChapterState; attempts: number; correct: number };
+
+async function libraryPath(DB: D1Database, userId: string | null, books: CatalogBook[]) {
+  const empty = { next: {} as Record<string, PathChapter | null>, resume: null as PathChapter | null, stayWith: null as PathChapter | null };
+  if (!books.length) return empty;
+  const bookIds = books.map((b) => b.id);
+  const q = bookIds.map(() => "?").join(",");
+  const order = new Map(books.map((b, i) => [b.id, i]));
+  const subjectOf = new Map(books.map((b) => [b.id, b.subject_key]));
+  const rows = ((await DB.prepare(`SELECT c.id, c.textbook_id, c.position, c.label, c.title FROM chapters c WHERE c.textbook_id IN (${q}) AND ${realChapterSql()}`).bind(...bookIds)
+    .all<{ id: string; textbook_id: string; position: number; label: string | null; title: string }>()).results ?? [])
+    .sort((x, y) => (order.get(x.textbook_id)! - order.get(y.textbook_id)!) || x.position - y.position);
+  const ids = rows.map((r) => r.id);
+  let opened = new Map<string, string>(), tutored = new Set<string>(), done = new Set<string>();
+  let stats = new Map<string, { attempts: number; correct: number; last: string }>();
+  if (userId && ids.length) {
+    const [o, t] = await Promise.all([
+      DB.prepare(`SELECT ca.chapter_id, ca.last_opened_at FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id WHERE ca.user_id = ? AND c.textbook_id IN (${q})`).bind(userId, ...bookIds).all<{ chapter_id: string; last_opened_at: string }>(),
+      DB.prepare(`SELECT DISTINCT th.chapter_id FROM tutor_threads th JOIN chapters c ON c.id = th.chapter_id WHERE th.user_id = ? AND c.textbook_id IN (${q})`).bind(userId, ...bookIds).all<{ chapter_id: string }>(),
+    ]);
+    opened = new Map((o.results ?? []).map((r) => [r.chapter_id, r.last_opened_at]));
+    tutored = new Set((t.results ?? []).map((r) => r.chapter_id));
+    stats = await myChapterStats(DB, userId, ids);
+    done = (await completedChapterIds(DB, userId, ids)) ?? new Set();
+  }
+  const facts = (id: string): ChapterFacts => ({ opened: opened.has(id), tutored: tutored.has(id), attempts: stats.get(id)?.attempts ?? 0, correct: stats.get(id)?.correct ?? 0, completed: done.has(id), questions: 0 });
+  const view = (r: (typeof rows)[number]): PathChapter => {
+    const fx = facts(r.id);
+    return { id: r.id, title: r.title, label: r.label, position: r.position, subject: subjectOf.get(r.textbook_id)!, state: chapterState(fx), attempts: fx.attempts, correct: fx.correct };
+  };
+  const lastTouched = (id: string) => [opened.get(id) ?? "", stats.get(id)?.last ?? ""].sort().pop() ?? "";
+  const next: Record<string, PathChapter | null> = {};
+  for (const sk of new Set(books.map((b) => b.subject_key))) {
+    const n = nextChapter(rows.filter((r) => subjectOf.get(r.textbook_id) === sk), (r) => facts(r.id), (r) => lastTouched(r.id));
+    next[sk] = n ? view(n) : null;
+  }
+  const live = rows.filter((r) => !done.has(r.id) && lastTouched(r.id)).sort((x, y) => lastTouched(y.id).localeCompare(lastTouched(x.id)));
+  // Nothing open right now (say, a chapter was just completed): stay with the subject worked on most recently.
+  const recent = rows.filter((r) => lastTouched(r.id)).sort((x, y) => lastTouched(y.id).localeCompare(lastTouched(x.id)))[0];
+  const stayWith = recent ? next[subjectOf.get(recent.textbook_id)!] ?? null : null;
+  return { next, resume: live.length ? view(live[0]) : null, stayWith };
+}
 
 /** One subject: its books (Bangla 1st Paper has two), chapters, and the signed-in student's own activity in it. */
 export const getSubject = createServerFn({ method: "POST" })
@@ -85,19 +132,21 @@ export const getSubject = createServerFn({ method: "POST" })
              FROM chapters c WHERE c.textbook_id IN (${ids.map(() => "?").join(",")}) AND ${realChapterSql()} ORDER BY c.textbook_id, c.position`,
         ).bind(...ids).all<{ id: string; textbook_id: string; position: number; label: string | null; title: string; start_page: number | null; end_page: number | null; questions: number }>()).results ?? []
       : [];
-    let mine: { attempts: number; correct: number; due: number; threads: number; saved: number; opened: string[]; completed: string[] | null; stats: Record<string, { attempts: number; correct: number; last: string }> } | null = null;
+    let mine: { openedAt: Record<string, string>; tutored: string[]; attempts: number; correct: number; due: number; threads: number; saved: number; opened: string[]; completed: string[] | null; stats: Record<string, { attempts: number; correct: number; last: string }> } | null = null;
     if (me) {
       const stats = await myChapterStats(DB, me.id, chapters.map((c) => c.id));
       const [due, threads, saved, opened] = await Promise.all([
         DB.prepare("SELECT COUNT(*) AS n FROM review_state rs JOIN questions q ON q.id = rs.question_id JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id WHERE rs.user_id = ? AND rs.due_at <= ? AND t.subject_key = ?").bind(me.id, now(), subject.id).first<{ n: number }>(),
         DB.prepare("SELECT COUNT(*) AS n FROM tutor_threads th LEFT JOIN textbooks t ON t.id = th.textbook_id WHERE th.user_id = ? AND COALESCE(th.subject_key, t.subject_key) = ?").bind(me.id, subject.id).first<{ n: number }>(),
         DB.prepare("SELECT COUNT(*) AS n FROM saved_items WHERE user_id = ? AND subject_key = ?").bind(me.id, subject.id).first<{ n: number }>(),
-        ids.length ? DB.prepare(`SELECT ca.chapter_id FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id WHERE ca.user_id = ? AND c.textbook_id IN (${ids.map(() => "?").join(",")})`).bind(me.id, ...ids).all<{ chapter_id: string }>() : Promise.resolve({ results: [] as { chapter_id: string }[] }),
+        ids.length ? DB.prepare(`SELECT ca.chapter_id, ca.last_opened_at FROM chapter_activity ca JOIN chapters c ON c.id = ca.chapter_id WHERE ca.user_id = ? AND c.textbook_id IN (${ids.map(() => "?").join(",")})`).bind(me.id, ...ids).all<{ chapter_id: string; last_opened_at: string }>() : Promise.resolve({ results: [] as { chapter_id: string; last_opened_at: string }[] }),
       ]);
       const all = [...stats.values()];
+      const tutored = ids.length ? ((await DB.prepare(`SELECT DISTINCT th.chapter_id FROM tutor_threads th JOIN chapters c ON c.id = th.chapter_id WHERE th.user_id = ? AND c.textbook_id IN (${ids.map(() => "?").join(",")})`).bind(me.id, ...ids).all<{ chapter_id: string }>()).results ?? []).map((r) => r.chapter_id) : [];
       mine = {
+        tutored,
         attempts: all.reduce((n, x) => n + x.attempts, 0), correct: all.reduce((n, x) => n + x.correct, 0), due: due?.n ?? 0, threads: threads?.n ?? 0, saved: saved?.n ?? 0,
-        opened: (opened.results ?? []).map((r) => r.chapter_id), stats: Object.fromEntries(stats),
+        opened: (opened.results ?? []).map((r) => r.chapter_id), openedAt: Object.fromEntries((opened.results ?? []).map((r) => [r.chapter_id, r.last_opened_at])), stats: Object.fromEntries(stats),
         completed: null,
       };
       const done = await completedChapterIds(DB, me.id, chapters.map((c) => c.id));
@@ -155,7 +204,13 @@ export const getChapter = createServerFn({ method: "POST" })
     const me = await currentUser();
     const stats = me ? (await myChapterStats(DB, me.id, [data.id])).get(data.id) ?? null : null;
     const done = me ? await completedChapterIds(DB, me.id, [data.id]) : null;
-    return { ok: true as const, chapter: c, objectives: obj.results ?? [], siblings: siblings.results ?? [], mine: stats, signedIn: !!me, completed: done ? done.has(data.id) : null, structure: structureForChapter(data.id) };
+    const [wasOpened, threads] = me
+      ? await Promise.all([
+          DB.prepare("SELECT 1 AS x FROM chapter_activity WHERE user_id = ? AND chapter_id = ?").bind(me.id, data.id).first(),
+          DB.prepare("SELECT COUNT(*) AS n FROM tutor_threads WHERE user_id = ? AND chapter_id = ?").bind(me.id, data.id).first<{ n: number }>(),
+        ])
+      : [null, null];
+    return { ok: true as const, opened: !!wasOpened, tutorThreads: Number(threads?.n ?? 0), chapter: c, objectives: obj.results ?? [], siblings: siblings.results ?? [], mine: stats, signedIn: !!me, completed: done ? done.has(data.id) : null, structure: structureForChapter(data.id) };
   });
 
 export const markChapterOpened = createServerFn({ method: "POST" })

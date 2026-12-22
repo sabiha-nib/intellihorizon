@@ -10,6 +10,9 @@ import { useLearner } from "../lib/store";
 import { LESSONS } from "../lib/learning/lessons";
 import { SaveOffline } from "../components/app/SaveOffline";
 import { STRUCTURE_SOURCE } from "../lib/curriculum/nctb-structure";
+import { markChapterDone } from "../lib/api/coach.functions";
+import { NEED_ANSWERS, chapterState, completionGap } from "../lib/learning/chapter-path";
+import { StateChip, StepMeter } from "../components/app/ChapterPath";
 
 export const Route = createFileRoute("/chapters/$chapterId")({
   loader: ({ params }) => getChapter({ data: { id: params.chapterId } }),
@@ -27,6 +30,7 @@ function Chapter() {
   const { chapterId } = Route.useParams();
   const { tx, t, lang, account } = useLearner();
   const [planned, setPlanned] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [finish, setFinish] = useState<"idle" | "busy" | "done" | "short" | "error">("idle");
   useEffect(() => { if (account) void call(markChapterOpened({ data: { chapterId } })); }, [account, chapterId]);
   if (!data.ok) return <PaperPage><main className="mx-auto max-w-3xl px-4 pt-6"><EmptyState title={tx("Chapter not found", "অধ্যায় পাওয়া যায়নি")} body={tx("It may have been removed.", "হয়তো সরিয়ে ফেলা হয়েছে।")} /></main></PaperPage>;
   const c = data.chapter as Record<string, string | number | null>;
@@ -67,15 +71,69 @@ function Chapter() {
           </div>
         </header>
 
-        <div className="mt-6 flex max-w-3xl flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Link to="/tutor" search={{ book: s("textbook_id"), chapter: chapterId, q: teachPrompt }} className={`${btn} ih-cta`} data-testid="learn-with-tutor">{tx("Learn this chapter with IntelliTutor", "ইন্টেলিটিউটরের সঙ্গে অধ্যায়টি শেখো")}</Link>
-          {(n("questions") > 0 || hasLesson) && <Link to="/practice/$chapterId" params={{ chapterId }} className={`${btn} ih-btn-quiet`}>{n("questions") > 0 ? tx(`Start a Learning Session (${n("questions")} checked questions)`, `লার্নিং সেশন শুরু করো (${n("questions")}টি যাচাই করা প্রশ্ন)`) : tx("Start a short lesson and explain it back", "ছোট পাঠ শুরু করো ও নিজের ভাষায় বলো")}</Link>}
-        </div>
-        <p className="mt-3 max-w-3xl text-[13px] leading-snug text-ink-low" data-testid="tutor-grounding">
-          {ready
-            ? tx("The tutor explains step by step and quotes this chapter's pages as evidence.", "টিউটর ধাপে ধাপে বোঝায় এবং এই অধ্যায়ের পৃষ্ঠা প্রমাণ হিসেবে উদ্ধৃত করে।")
-            : tx("This chapter's text isn't imported yet, so the tutor explains from general knowledge and says so. It never invents a page reference.", "এই অধ্যায়ের লেখা এখনো যোগ হয়নি, তাই টিউটর সাধারণ জ্ঞান থেকে ব্যাখ্যা করে এবং তা জানিয়ে দেয়। কখনো বানানো পৃষ্ঠা-উল্লেখ দেয় না।")}
-        </p>
+        {/* The chapter's path: learn it, practise it, complete it. Each step says whether it's done and what to do now,
+            and completion happens here (verified on the server), not on another page. */}
+        {(() => {
+          const facts = { opened: data.opened || !!account, tutored: data.tutorThreads > 0, attempts: data.mine?.attempts ?? 0, correct: data.mine?.correct ?? 0, completed: data.completed === true || finish === "done", questions: n("questions") };
+          const state = chapterState(facts);
+          const gap = completionGap(facts);
+          const canPractise = n("questions") > 0 || hasLesson;
+          const step = (i: number, title: string, status: "done" | "now" | "later", body: React.ReactNode, action?: React.ReactNode, testid?: string) => (
+            <li className={`ih-path-step is-${status}`} data-testid={testid}>
+              <span className="ih-path-dot" aria-hidden="true">{status === "done" ? "✓" : lang === "bn" ? "০১২৩".charAt(i) : i}</span>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-[17px] font-bold leading-snug">{title}<span className="sr-only"> · {status === "done" ? tx("done", "হয়েছে") : status === "now" ? tx("do this now", "এখন এটা করো") : tx("later", "পরে")}</span></h3>
+                <div className="mt-1 text-[14px] leading-relaxed text-ink-mid">{body}</div>
+                {action && <div className="mt-3 flex flex-wrap gap-2">{action}</div>}
+              </div>
+            </li>
+          );
+          const learnDone = facts.tutored || facts.attempts > 0 || facts.completed;
+          const practiseDone = facts.completed || state === "ready";
+          return (
+            <section className="ih-pcard mt-6 max-w-3xl p-5 md:p-6" aria-labelledby="path-h" data-testid="chapter-path" data-state={state}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="path-h" className="font-display text-[20px] font-bold">{tx("Your path through this chapter", "এই অধ্যায়ে তোমার পথ")}</h2>
+                {account && <span className="flex items-center gap-3"><StateChip state={state} /><StepMeter state={state} /></span>}
+              </div>
+              <ol className="ih-path mt-4">
+                {step(1, tx("Learn it with IntelliTutor", "ইন্টেলিটিউটরের সঙ্গে শেখো"), learnDone ? "done" : "now",
+                  <span data-testid="tutor-grounding">{ready
+                    ? tx("The tutor teaches it step by step and quotes this chapter's pages as evidence.", "টিউটর ধাপে ধাপে শেখায় এবং এই অধ্যায়ের পৃষ্ঠা প্রমাণ হিসেবে উদ্ধৃত করে।")
+                    : tx("This chapter's text isn't in the tutor yet, so it teaches from general knowledge and tells you so. It never makes up a page number.", "এই অধ্যায়ের লেখা এখনো টিউটরে যোগ হয়নি, তাই এটি সাধারণ জ্ঞান থেকে শেখায় এবং তা জানিয়ে দেয়। কখনো পৃষ্ঠা নম্বর বানায় না।")}
+                    {data.tutorThreads > 0 && <> {tx(`You've had ${data.tutorThreads} conversation${data.tutorThreads === 1 ? "" : "s"} about it.`, `এ নিয়ে তোমার ${data.tutorThreads}টি কথোপকথন হয়েছে।`)}</>}</span>,
+                  <Link to="/tutor" search={{ book: s("textbook_id"), chapter: chapterId, q: teachPrompt }} className={`${btn} ${learnDone ? "ih-btn-quiet" : "ih-cta"}`} data-testid="learn-with-tutor">{learnDone ? tx("Ask the tutor again", "টিউটরকে আবার জিজ্ঞেস করো") : tx("Learn this chapter with IntelliTutor", "ইন্টেলিটিউটরের সঙ্গে অধ্যায়টি শেখো")}</Link>)}
+                {step(2, tx("Practise checked questions", "যাচাই করা প্রশ্ন অনুশীলন করো"), practiseDone ? "done" : learnDone ? "now" : "later",
+                  !canPractise
+                    ? tx("Checked practice questions for this chapter are still being written, so it can't be completed yet. Ask the tutor for a quick quiz meanwhile.", "এই অধ্যায়ের যাচাই করা প্রশ্ন এখনো তৈরি হচ্ছে, তাই এটি এখনো সম্পন্ন করা যাবে না। ততক্ষণ টিউটরের কাছে একটি ছোট কুইজ চাও।")
+                    : facts.attempts === 0
+                      ? tx(`Answer at least ${NEED_ANSWERS} questions. Each one says why the answer is right.`, `অন্তত ${NEED_ANSWERS}টি প্রশ্নের উত্তর দাও। প্রতিটিতে উত্তরের কারণ বলা থাকে।`)
+                      : <>{tx(`${facts.correct} of ${facts.attempts} right so far.`, `এ পর্যন্ত ${facts.attempts}টির ${facts.correct}টি সঠিক।`)} {practiseDone ? "" : gap.answersLeft > 0 ? tx(`${gap.answersLeft} more to go.`, `আরও ${gap.answersLeft}টি বাকি।`) : tx("A few more right answers and you're there.", "আর কয়েকটি সঠিক হলেই হয়ে যাবে।")}</>,
+                  canPractise
+                    ? <Link to="/practice/$chapterId" params={{ chapterId }} className={`${btn} ${learnDone && !practiseDone ? "ih-cta" : "ih-btn-quiet"}`}>{n("questions") > 0 ? tx(`Practise (${n("questions")} questions)`, `অনুশীলন করো (${n("questions")}টি প্রশ্ন)`) : tx("Short lesson and explain it back", "ছোট পাঠ ও নিজে ব্যাখ্যা")}</Link>
+                    : <Link to="/tutor" search={{ book: s("textbook_id"), chapter: chapterId, q: bookLang === "en" ? `Give me a 5-question quiz on "${s("title")}", one question at a time, and check each answer.` : `"${s("title")}" অধ্যায় থেকে ৫টি প্রশ্নের একটি কুইজ দাও, একটি একটি করে, আর প্রতিটি উত্তর যাচাই করো।` }} className={`${btn} ih-btn-quiet`}>{tx("Quick quiz with the tutor", "টিউটরের সঙ্গে ছোট কুইজ")}</Link>)}
+                {step(3, tx("Complete the chapter", "অধ্যায় সম্পন্ন করো"), facts.completed ? "done" : state === "ready" ? "now" : "later",
+                  <span data-testid="chapter-progress">{facts.completed
+                    ? <span className="font-semibold text-sage" data-testid="chapter-completed">{tx("Complete. It now counts on your KnowledgeMap, and revision brings it back in a week.", "সম্পন্ন। এটি এখন তোমার নলেজম্যাপে গণ্য হয়, আর এক সপ্তাহ পর পুনরালোচনায় ফিরে আসবে।")}</span>
+                    : !account
+                      ? tx("Sign in to keep your progress and complete chapters.", "অগ্রগতি রাখতে আর অধ্যায় সম্পন্ন করতে সাইন ইন করো।")
+                      : state === "ready"
+                        ? tx("You've met the goal. Mark it complete.", "লক্ষ্য পূরণ হয়েছে। সম্পন্ন চিহ্নিত করো।")
+                        : finish === "short"
+                          ? tx("Not yet: the check needs a few more right answers. Practise a little more and try again.", "এখনো না: আরও কয়েকটি সঠিক উত্তর দরকার। আরেকটু অনুশীলন করে আবার চেষ্টা করো।")
+                          : tx(`Unlocks after ${NEED_ANSWERS} or more answers with about 60% right.`, `${NEED_ANSWERS}টি বা তার বেশি উত্তরে প্রায় ৬০% সঠিক হলে খুলবে।`)}</span>,
+                  account && !facts.completed
+                    ? <button type="button" disabled={state !== "ready" || finish === "busy"} onClick={async () => {
+                        setFinish("busy");
+                        const r = await call(markChapterDone({ data: { chapterId } }));
+                        const v = r.ok ? (r.verified as { complete?: boolean } | null) : null;
+                        setFinish(!r.ok ? "error" : v?.complete ? "done" : "short");
+                      }} className={`${btn} ih-cta disabled:opacity-50`} data-testid="chapter-complete">{finish === "busy" ? tx("Checking…", "যাচাই হচ্ছে…") : finish === "error" ? tx("Couldn't save. Try again", "সংরক্ষণ হয়নি। আবার চেষ্টা করো") : tx("Mark complete", "সম্পন্ন চিহ্নিত করো")}</button>
+                    : undefined)}
+              </ol>
+            </section>
+          );
+        })()}
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
           <div className="min-w-0 space-y-8">
@@ -96,7 +154,7 @@ function Chapter() {
                 </ol>
               </section>
             )}
-            <section aria-labelledby="obj-h">
+            {data.objectives.length > 0 && <section aria-labelledby="obj-h">
               <h2 id="obj-h" className="font-display text-xl font-bold">{tx("Learning outcomes", "শিখনফল")}</h2>
               {data.objectives.length === 0 ? (
                 <p className="mt-2 text-ink-mid">{tx("The learning outcomes for this chapter haven't been entered yet.", "এই অধ্যায়ের শিখনফল এখনো যোগ হয়নি।")}</p>
@@ -110,23 +168,10 @@ function Chapter() {
                   ))}
                 </ol>
               )}
-            </section>
+            </section>}
           </div>
 
           <aside className="space-y-6 lg:border-l lg:border-line lg:pl-6" aria-label={tx("About this chapter", "অধ্যায় সম্পর্কে")}>
-            {account && (
-              <section data-testid="chapter-progress">
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-low">{tx("Your progress here", "এখানে তোমার অগ্রগতি")}</h2>
-                <p className="mt-2 text-ink">
-                  {data.mine ? tx(`${data.mine.correct} of ${data.mine.attempts} answers right so far.`, `এ পর্যন্ত ${data.mine.attempts}টি উত্তরের ${data.mine.correct}টি সঠিক।`) : tx("No answers here yet.", "এখানে এখনো কোনো উত্তর নেই।")}
-                </p>
-                {data.completed === true ? (
-                  <p className="mt-2 font-semibold text-sage">{tx("You've completed this chapter.", "তুমি এই অধ্যায় সম্পন্ন করেছ।")}</p>
-                ) : data.completed === false ? (
-                  <p className="mt-2 text-[14px] text-ink-mid">{tx("Not completed yet. A chapter counts as complete after 5+ answers at 60%+; then mark it done in ", "এখনো সম্পন্ন নয়। ৫+ উত্তরে ৬০%+ হলে অধ্যায়টি সম্পন্ন গণ্য হয়; তারপর চিহ্নিত করো ")}<Link to="/coach" className="font-semibold text-ink underline underline-offset-4">{tx("Learning Coach", "লার্নিং কোচে")}</Link>.</p>
-                ) : null}
-              </section>
-            )}
             <div className="flex flex-col gap-2">
               {account && (
                 <button type="button" disabled={planned === "busy" || planned === "done"} onClick={async () => { setPlanned("busy"); const r = await call(addChapterToPlan({ data: { chapterId, date: todayLocal() } })); setPlanned(r.ok ? "done" : "error"); }} className={`${btn} ih-btn-quiet disabled:opacity-70`}>

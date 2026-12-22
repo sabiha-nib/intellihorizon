@@ -4,7 +4,8 @@ import { SubjectPic } from "../components/universe/ModulePics";
 import { HeroPic } from "../components/universe/HeroPic";
 
 import { call } from "../components/auth/messages";
-import { BookStatus, EmptyState } from "../components/app/kit";
+import { EmptyState } from "../components/app/kit";
+import { STATE_NEXT, StateChip, StepMeter } from "../components/app/ChapterPath";
 import { PaperPage } from "../components/edu/ui";
 import { Icon } from "../components/universe/icons";
 import { bnDigits } from "../components/universe/learning";
@@ -61,15 +62,35 @@ function Learn() {
           <p className="rounded-[14px] border border-line bg-sheet p-4 text-[15px] text-ink-mid">{tx(`Your profile says Class ${data.profileGrade}. Only Classes ${gradesText("en")} have textbooks so far, so these are the Class ${data.grade} books.`, `তোমার প্রোফাইলে ${data.profileGrade} শ্রেণি। এখন পর্যন্ত শুধু ${gradesText("bn")} শ্রেণির পাঠ্যবই আছে, তাই এগুলো ${bnClass(data.grade)} শ্রেণির বই।`)}</p>
         )}
 
-        {/* How a chapter is learned here: the four steps the product actually supports, as one quiet line. */}
-        <ol className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-ink-mid" aria-label={tx("How to learn a chapter", "একটি অধ্যায় কীভাবে শিখবে")}>
+        {/* Continue where you left off: the chapter opened or practised most recently and not yet complete. Without one,
+            the first subject's first chapter, so a new student always has one obvious place to begin. */}
+        {data && (() => {
+          const firstSubject = subjects[0]?.id;
+          const pick = data.path.resume ?? data.path.stayWith ?? (firstSubject ? data.path.next[firstSubject] : null);
+          if (!pick) return null;
+          const subj = subjects.find((x) => x.id === pick.subject);
+          const resuming = !!data.path.resume;
+          return (
+            <section className="ih-pcard ih-continue flex flex-wrap items-center gap-5 p-5 md:p-6" data-testid="library-continue" aria-labelledby="cont-h">
+              {subj && <SubjectPic id={subj.id} size={64} />}
+              <div className="min-w-0 flex-1">
+                <p id="cont-h" className="text-[13px] font-semibold text-pink-text">{resuming ? tx("Continue where you left off", "যেখানে থেমেছিলে সেখান থেকে") : data.path.stayWith ? tx("Up next", "এরপর") : tx("Start here", "এখান থেকে শুরু করো")}{subj ? ` · ${t(subj.label)}` : ""}</p>
+                <h2 className="mt-1 font-display text-[22px] font-bold leading-snug text-ink">{pick.label ? `${pick.label}: ` : ""}{pick.title}</h2>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px] text-ink-mid"><StateChip state={pick.state} /><StepMeter state={pick.state} />{pick.attempts > 0 && <span className="tabular-nums">{tx(`${pick.correct} of ${pick.attempts} right`, `${num(pick.attempts)}টির ${num(pick.correct)}টি সঠিক`)}</span>}</div>
+              </div>
+              <Link to="/chapters/$chapterId" params={{ chapterId: pick.id }} className="ih-cta" data-testid="library-continue-go">{t(STATE_NEXT[pick.state])}</Link>
+            </section>
+          );
+        })()}
+
+        {/* How every chapter works here: the same three steps the chapter page walks through. */}
+        <ol className="ih-howto" aria-label={tx("How a chapter works", "একটি অধ্যায় কীভাবে শেষ করবে")}>
           {[
-            [tx("Read the chapter", "অধ্যায় পড়ো")],
-            [tx("Understand it with IntelliTutor", "ইন্টেলিটিউটরের সঙ্গে বোঝো")],
-            [tx("Practise checked questions", "যাচাই করা প্রশ্ন অনুশীলন করো")],
-            [tx("Mark it complete", "সম্পন্ন চিহ্নিত করো")],
-          ].map(([label], i) => (
-            <li key={i} className="flex items-center gap-2"><span className="font-semibold tabular-nums text-pink-text">{num(i + 1)}</span>{label}</li>
+            [tx("Learn", "শেখো"), tx("with IntelliTutor, from your textbook", "ইন্টেলিটিউটরের সঙ্গে, তোমার পাঠ্যবই থেকে")],
+            [tx("Practise", "অনুশীলন"), tx(`${5} checked questions or more`, "অন্তত ৫টি যাচাই করা প্রশ্ন")],
+            [tx("Complete", "সম্পন্ন"), tx("once 60% or more are right", "৬০% বা তার বেশি সঠিক হলে")],
+          ].map(([a, b], i) => (
+            <li key={i}><span className="ih-howto-n">{num(i + 1)}</span><span><b>{a}</b> {b}</span></li>
           ))}
         </ol>
 
@@ -91,7 +112,7 @@ function Learn() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="subj-h" className="font-display text-[20px] font-bold text-ink">{tx("Subjects", "বিষয়")}</h2>
               <p className="text-[13px] text-ink-low" aria-live="polite">
-                {data.offering?.status === "books_not_supplied" ? t(data.offering.note) : tx(`${data.books.length} books`, `${num(data.books.length)}টি বই`)}
+                {data.offering?.status === "books_not_supplied" ? t(data.offering.note) : tx(`${subjects.length} subjects · ${data.books.length} books`, `${num(subjects.length)}টি বিষয় · ${num(data.books.length)}টি বই`)}
               </p>
             </div>
             {subjects.length === 0 ? (
@@ -104,39 +125,43 @@ function Learn() {
                   return (
                     <div key={g.en}>
                       <h3 className="ih-kicker mb-2 text-ink-low">{lang === "bn" ? g.bn : g.en}</h3>
-                      <ul className="ih-panel divide-y divide-line">
+                      <ul className="grid gap-4 md:grid-cols-2">
                         {rows.map((s) => {
                           const total = chaptersOf(s);
                           const done = data.completed ? (data.completed[s.id] ?? 0) : null;
-                          const pct = done !== null ? percent(done, total) : null;
+                          const pct = done !== null ? percent(done, total) : 0;
+                          const nx = data.path.next[s.id];
                           return (
-                            <li key={s.id}>
-                              <Link to="/subjects/$subjectId" params={{ subjectId: s.id }} search={{ medium }} className="group grid items-center gap-x-6 gap-y-2 px-5 py-4 hover:bg-lilac md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_11rem_1rem]" data-testid="library-subject">
+                            <li key={s.id} className="min-w-0">
+                              <Link to="/subjects/$subjectId" params={{ subjectId: s.id }} search={{ medium }} className="ih-pcard ih-subject-card group flex h-full flex-col gap-4 p-5" data-testid="library-subject">
                                 <span className="flex min-w-0 items-center gap-3">
-                                  <SubjectPic id={s.id} size={40} />
-                                  <span className="min-w-0">
-                                    <span className="block font-display text-[16px] font-bold leading-snug text-ink">{t(s.label)}</span>
-                                    <span className="block truncate text-[13px] text-ink-low">{t({ en: s.label.bn, bn: s.label.en })}</span>
+                                  <SubjectPic id={s.id} size={48} />
+                                  <span className="min-w-0 flex-1">
+                                    <span className="block font-display text-[18px] font-bold leading-snug text-ink">{t(s.label)}</span>
+                                    <span className="block truncate text-[13px] text-ink-low">{s.books.map((b) => b.title).join(" · ")}</span>
+                                  </span>
+                                  <Icon name="arrow" size={18} className="shrink-0 text-ink-low transition-transform duration-200 group-hover:translate-x-0.5" />
+                                </span>
+                                <span className="block">
+                                  <span className="flex items-center justify-between text-[13px] tabular-nums text-ink-mid">
+                                    <span>{done !== null ? tx(`${done} of ${total} chapters complete`, `${num(total)}টির ${num(done)}টি অধ্যায় সম্পন্ন`) : tx(`${total} chapters`, `${num(total)}টি অধ্যায়`)}</span>
+                                    {done !== null && <span className="font-semibold">{num(pct)}%</span>}
+                                  </span>
+                                  <span className="ih-track mt-1.5 block h-2 overflow-hidden rounded-full" aria-hidden="true">
+                                    {pct > 0 && <span className="block h-full rounded-full bg-sage-fill" style={{ width: `${pct}%` }} />}
                                   </span>
                                 </span>
-                                <span className="min-w-0 space-y-1 max-md:pl-[22px]">
-                                  {s.books.map((b) => (
-                                    <span key={b.id} className="flex min-w-0 items-center gap-2 text-[13.5px] text-ink-mid">
-                                      <span className="truncate" lang={b.language}>{b.title}</span>
-                                      <BookStatus status={b.status} />
-                                    </span>
-                                  ))}
+                                <span className="mt-auto flex min-w-0 items-center gap-2 border-t border-line pt-3 text-[13.5px]">
+                                  {nx ? (
+                                    <>
+                                      <span className="shrink-0 font-semibold text-ink">{nx.state === "not_started" ? tx("Next:", "পরের:") : tx("Now:", "এখন:")}</span>
+                                      <span className="min-w-0 flex-1 truncate text-ink-mid">{nx.label ? `${nx.label}: ` : ""}{nx.title}</span>
+                                      {nx.state !== "not_started" && <StateChip state={nx.state} className="shrink-0" />}
+                                    </>
+                                  ) : (
+                                    <span className="font-semibold text-sage">{tx("Every chapter complete", "সব অধ্যায় সম্পন্ন")}</span>
+                                  )}
                                 </span>
-                                <span className="block max-md:pl-[22px]">
-                                  <span className="flex items-center justify-between text-[12.5px] tabular-nums text-ink-low">
-                                    <span>{tx(`${total} chapters`, `${num(total)}টি অধ্যায়`)}</span>
-                                    {done !== null && <span className="text-ink-mid">{tx(`${done} done`, `${num(done)}টি সম্পন্ন`)}</span>}
-                                  </span>
-                                  <span className="ih-track mt-1.5 block h-1.5 overflow-hidden rounded-full" aria-hidden="true">
-                                    {pct !== null && pct > 0 && <span className="block h-full rounded-full bg-sage-fill" style={{ width: `${pct}%` }} />}
-                                  </span>
-                                </span>
-                                <Icon name="arrow" size={16} className="text-ink-low transition-transform duration-200 group-hover:translate-x-0.5 max-md:hidden" />
                               </Link>
                             </li>
                           );
