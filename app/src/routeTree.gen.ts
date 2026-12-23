@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
+import { Route as BossRouteImport } from './routes/boss'
 import { Route as CardsRouteImport } from './routes/cards'
 import { Route as ClassRouteImport } from './routes/class'
 import { Route as CoachRouteImport } from './routes/coach'
@@ -113,6 +114,11 @@ const AdminRoute = AdminRouteImport.update({
 const BlueprintRoute = BlueprintRouteImport.update({
   id: '/blueprint',
   path: '/blueprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BossRoute = BossRouteImport.update({
+  id: '/boss',
+  path: '/boss',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CardsRoute = CardsRouteImport.update({
@@ -499,6 +505,7 @@ export interface FileRoutesByFullPath {
   '/achievements': typeof AchievementsRoute
   '/admin': typeof AdminRoute
   '/blueprint': typeof BlueprintRoute
+  '/boss': typeof BossRoute
   '/cards': typeof CardsRoute
   '/class': typeof ClassRoute
   '/coach': typeof CoachRoute
@@ -581,6 +588,7 @@ export interface FileRoutesByTo {
   '/achievements': typeof AchievementsRoute
   '/admin': typeof AdminRoute
   '/blueprint': typeof BlueprintRoute
+  '/boss': typeof BossRoute
   '/cards': typeof CardsRoute
   '/class': typeof ClassRoute
   '/coach': typeof CoachRoute
@@ -664,6 +672,7 @@ export interface FileRoutesById {
   '/achievements': typeof AchievementsRoute
   '/admin': typeof AdminRoute
   '/blueprint': typeof BlueprintRoute
+  '/boss': typeof BossRoute
   '/cards': typeof CardsRoute
   '/class': typeof ClassRoute
   '/coach': typeof CoachRoute
@@ -748,6 +757,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/admin'
     | '/blueprint'
+    | '/boss'
     | '/cards'
     | '/class'
     | '/coach'
@@ -830,6 +840,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/admin'
     | '/blueprint'
+    | '/boss'
     | '/cards'
     | '/class'
     | '/coach'
@@ -912,6 +923,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/admin'
     | '/blueprint'
+    | '/boss'
     | '/cards'
     | '/class'
     | '/coach'
@@ -995,6 +1007,7 @@ export interface RootRouteChildren {
   AchievementsRoute: typeof AchievementsRoute
   AdminRoute: typeof AdminRoute
   BlueprintRoute: typeof BlueprintRoute
+  BossRoute: typeof BossRoute
   CardsRoute: typeof CardsRoute
   ClassRoute: typeof ClassRoute
   CoachRoute: typeof CoachRoute
@@ -1106,6 +1119,13 @@ declare module '@tanstack/react-router' {
       path: '/blueprint'
       fullPath: '/blueprint'
       preLoaderRoute: typeof BlueprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boss': {
+      id: '/boss'
+      path: '/boss'
+      fullPath: '/boss'
+      preLoaderRoute: typeof BossRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cards': {
@@ -1654,6 +1674,7 @@ const rootRouteChildren: RootRouteChildren = {
   AchievementsRoute: AchievementsRoute,
   AdminRoute: AdminRoute,
   BlueprintRoute: BlueprintRoute,
+  BossRoute: BossRoute,
   CardsRoute: CardsRoute,
   ClassRoute: ClassRoute,
   CoachRoute: CoachRoute,

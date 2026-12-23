@@ -13,6 +13,7 @@ import { QUESTION_TYPES, QUIZ_MODES, analyseQuiz, examSeconds, feedbackFor, filt
 import { bookGrade } from "../curriculum/registry";
 import { displayAnswer } from "../learning/rules";
 import { pacing } from "../learning/study";
+import { BOSS_HEARTS, BOSS_MAX_HP, BOSS_MIN_HP, bossFor, bossHp, bossOutcome, bossRecords, bossSize, bossStars, type BossBattle } from "../learning/boss";
 import { RUSH_COUNT, RUSH_SECONDS, rushScore, rushSummary, type RushAttempt, type RushPlay } from "../learning/rush";
 
 type Fail = { ok: false; code: string; available?: number };
@@ -199,7 +200,7 @@ export const startQuiz = createServerFn({ method: "POST" })
 /* ─────────── Read a set ─────────── */
 
 async function loadSet(DB: D1, userId: string, id: string) {
-  return DB.prepare("SELECT * FROM quiz_sets WHERE id = ? AND user_id = ?").bind(id, userId).first<{ id: string; mode: QuizMode; chapter_id: string | null; topic_id: string | null; question_ids: string; feedback: "immediate" | "deferred"; time_limit_sec: number | null; status: "active" | "submitted"; started_at: string; submitted_at: string | null; result: string | null }>();
+  return DB.prepare("SELECT * FROM quiz_sets WHERE id = ? AND user_id = ?").bind(id, userId).first<{ id: string; mode: QuizMode; chapter_id: string | null; topic_id: string | null; question_ids: string; feedback: "immediate" | "deferred"; time_limit_sec: number | null; status: "active" | "submitted"; day: string | null; started_at: string; submitted_at: string | null; result: string | null }>();
 }
 async function loadQuestions(DB: D1, ids: string[]) {
   if (!ids.length) return new Map<string, QRow>();
@@ -519,4 +520,97 @@ export const finishRush = createServerFn({ method: "POST" })
     const wrongIds = att.filter((a) => !a.correct).map((a) => a.question_id);
     const missed = wrongIds.filter((q) => qs.has(q)).map((q) => ({ id: q, prompt: qs.get(q)!.prompt, ...feedbackOf(qs.get(q)!) }));
     return { ok: true as const, score: mine.score, answered: mine.answered, xp: result.xp, best: Math.max(before, mine.score), previousBest: before, newBest: mine.score > before && mine.score > 0, plays: plays.length, missed };
+  });
+
+/* ─────────── Boss Battles: a chapter's candy monster (see lib/learning/boss.ts) ─────────── */
+
+const BOSS_MARK = "boss";
+
+/** The student's finished battles: submitted chapter sets whose stored result is a boss result. */
+async function bossBattles(DB: D1, userId: string): Promise<BossBattle[]> {
+  const rows = (await DB.prepare("SELECT chapter_id, result, submitted_at FROM quiz_sets WHERE user_id = ? AND mode = 'chapter' AND day = ? AND status = 'submitted' AND result LIKE '%\"boss\":true%' ORDER BY submitted_at DESC LIMIT 500")
+    .bind(userId, BOSS_MARK)
+    .all<{ chapter_id: string | null; result: string; submitted_at: string }>()).results ?? [];
+  return rows.flatMap((r) => {
+    try {
+      const x = JSON.parse(r.result) as { won?: boolean; stars?: number };
+      return r.chapter_id ? [{ chapterId: r.chapter_id, won: !!x.won, stars: Number(x.stars ?? 0), at: r.submitted_at }] : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** Every chapter of the student's class with enough questions for a boss, its boss, and the student's record. */
+export const bossHome = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const grade = await studentGrade(g.DB, g.me.id);
+  const count = new Map<string, number>();
+  for (const q of await poolFor(g.DB, grade)) count.set(q.chapter_id, (count.get(q.chapter_id) ?? 0) + 1);
+  const ids = [...count.keys()].filter((c) => bossSize(count.get(c)!) > 0);
+  const chs = ids.length
+    ? (await g.DB.prepare(`SELECT c.id, c.title, c.position, t.title AS book, t.subject_key FROM chapters c JOIN textbooks t ON t.id = c.textbook_id WHERE c.id IN (${ids.map(() => "?").join(",")}) ORDER BY t.subject_key, c.position`)
+      .bind(...ids).all<{ id: string; title: string; position: number; book: string; subject_key: string }>()).results ?? []
+    : [];
+  const rec = bossRecords(await bossBattles(g.DB, g.me.id));
+  const bosses = chs.map((c) => {
+    const r = rec.get(c.id);
+    return { chapterId: c.id, chapter: c.title, position: c.position, book: c.book, subject: c.subject_key, hp: bossHp(bossSize(count.get(c.id)!)), boss: bossFor(c.id), wins: r?.wins ?? 0, tries: r?.tries ?? 0, stars: r?.stars ?? 0, firstWin: r?.firstWin ?? null };
+  });
+  return { ok: true as const, bosses, defeated: bosses.filter((b) => b.wins > 0).length, hearts: BOSS_HEARTS };
+});
+
+/** Start a battle: hp + 2 questions from the chapter, picked like a chapter quiz, with feedback after each answer. */
+export const startBoss = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ chapterId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const g = await guard(true);
+    if (g.error) return g.error;
+    if (!(await rateLimit(`quiz:${g.me.id}`, 60, 3600))) return fail("rate_limited");
+    const grade = await studentGrade(g.DB, g.me.id);
+    const pool = filterPool(await poolFor(g.DB, grade), { chapterIds: [data.chapterId] });
+    const size = bossSize(pool.length);
+    if (!size) return fail("not_enough", pool.length);
+    const ids = pickQuiz("chapter", pool, await history(g.DB, g.me.id), size, () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32);
+    if (ids.length < size) return fail("not_enough", ids.length);
+    const id = crypto.randomUUID();
+    await g.DB.prepare("INSERT INTO quiz_sets (id, user_id, mode, chapter_id, topic_id, question_ids, feedback, time_limit_sec, status, day, started_at) VALUES (?, ?, 'chapter', ?, NULL, ?, 'immediate', NULL, 'active', ?, ?)")
+      .bind(id, g.me.id, data.chapterId, JSON.stringify(ids), BOSS_MARK, now()).run();
+    return { ok: true as const, id, hp: bossHp(ids.length), boss: bossFor(data.chapterId) };
+  });
+
+/** End a battle: replay it from the recorded attempts, close the set with a boss result, report the outcome. */
+export const finishBoss = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const g = await guard(true);
+    if (g.error) return g.error;
+    const s = await loadSet(g.DB, g.me.id, data.id);
+    // Only sets made by startBoss (marked in the day column, which only Daily Five otherwise uses) are battles.
+    if (!s || s.mode !== "chapter" || !s.chapter_id || s.day !== BOSS_MARK) return fail("not_found");
+    const ids = JSON.parse(s.question_ids) as string[];
+    const hp = bossHp(ids.length);
+    if (hp < BOSS_MIN_HP || hp > BOSS_MAX_HP) return fail("not_found");
+    if (s.status === "submitted" && s.result) {
+      const r = JSON.parse(s.result) as { boss?: boolean };
+      if (!r.boss) return fail("not_found");
+    }
+    const att = (await g.DB.prepare("SELECT question_id, correct, misconception FROM attempts WHERE user_id = ? AND client_event_id LIKE ? ORDER BY id").bind(g.me.id, `quiz:${s.id}:%`).all<{ question_id: string; correct: number; misconception: string | null }>()).results ?? [];
+    const o = bossOutcome(att.map((a) => !!a.correct), hp);
+    const stars = bossStars(o);
+    const before = bossRecords(await bossBattles(g.DB, g.me.id)).get(s.chapter_id);
+    const qs = await loadQuestions(g.DB, att.map((a) => a.question_id));
+    const analysis = analyseQuiz(att.filter((a) => qs.has(a.question_id)).map((a) => {
+      const q = qs.get(a.question_id)!;
+      return { questionId: a.question_id, skill: q.skill, difficulty: q.difficulty, correct: !!a.correct, misconception: a.misconception, flagged: false };
+    }));
+    const earned = await g.DB.prepare(`SELECT COALESCE(SUM(xp), 0) AS xp FROM xp_events WHERE user_id = ? AND created_at >= ? AND substr(ref, 1, 36) IN (${ids.map(() => "?").join(",")})`)
+      .bind(g.me.id, s.started_at, ...ids).first<{ xp: number }>();
+    const ts = now();
+    const result = { ...analysis, seconds: Math.round((Date.parse(ts) - Date.parse(s.started_at)) / 1000), xp: Number(earned?.xp ?? 0), mode: "chapter", pacing: null, boss: true, won: o.won, stars, hits: o.hits, hp, hearts: o.hearts };
+    await g.DB.prepare("UPDATE quiz_sets SET status = 'submitted', submitted_at = ?, result = ? WHERE id = ? AND user_id = ? AND status = 'active'").bind(ts, JSON.stringify(result), s.id, g.me.id).run();
+    const stored = JSON.parse((await loadSet(g.DB, g.me.id, s.id))?.result ?? JSON.stringify(result)) as typeof result;
+    const missed = att.filter((a) => !a.correct && qs.has(a.question_id)).map((a) => ({ id: a.question_id, prompt: qs.get(a.question_id)!.prompt, ...feedbackOf(qs.get(a.question_id)!) }));
+    return { ok: true as const, won: stored.won, stars: stored.stars, hits: stored.hits, hp, hearts: stored.hearts, xp: stored.xp, firstWin: stored.won && !before?.wins, bestStars: Math.max(before?.stars ?? 0, stored.stars), boss: bossFor(s.chapter_id), missed };
   });

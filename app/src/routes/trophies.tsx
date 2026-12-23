@@ -9,7 +9,7 @@ import { SubjectPic } from "../components/universe/ModulePics";
 import { Frame } from "../components/universe/Shell";
 import { Loading, PageTitle } from "../components/universe/ui";
 import { getCatalog } from "../lib/api/learning.functions";
-import { rushStats } from "../lib/api/quiz.functions";
+import { bossHome, rushStats } from "../lib/api/quiz.functions";
 import { getRecords, getStreak } from "../lib/api/universe.functions";
 import { MONTH_GOAL, monthlyChallenges } from "../lib/learning/monthly";
 import { requireAccount } from "../lib/guard";
@@ -60,9 +60,11 @@ function Trophies() {
   const [beaten, setBeaten] = useState<string[]>([]);
   const [months, setMonths] = useState<ReturnType<typeof monthlyChallenges> | null>(null);
   const [rush, setRush] = useState<{ best: number; plays: number } | null>(null);
+  const [bosses, setBosses] = useState<{ defeated: number; total: number; stars: number } | null>(null);
   useEffect(() => {
     void call(getStreak()).then((r) => r.ok && setMonths(monthlyChallenges(r.days, r.today)));
     void call(rushStats()).then((r) => r.ok && setRush({ best: r.best, plays: r.plays }));
+    void call(bossHome()).then((r) => r.ok && setBosses({ defeated: r.defeated, total: r.bosses.length, stars: r.bosses.reduce((a, b) => a + b.stars, 0) }));
     void call(getCatalog({ data: { grade: null, medium: null } })).then((r) => r.ok && setCat(r as Cat));
     void call(getRecords()).then((r) => {
       if (!r.ok || !account) return;
@@ -149,6 +151,16 @@ function Trophies() {
                     <span className="block text-[12px] text-ink-low">{rush.plays ? tx(`in 60 seconds, from ${rush.plays} rounds`, `৬০ সেকেন্ডে, ${N(rush.plays)}টি রাউন্ড থেকে`) : tx("Play a 60-second round to set it.", "৬০ সেকেন্ডের একটি রাউন্ড খেলে এটা গড়ো।")}</span>
                   </span>
                   <span className="ih-rush-record-go">{tx("Play", "খেলো")}</span>
+                </Link>
+              )}
+              {bosses && bosses.total > 0 && (
+                <Link to="/boss" className="ih-pcard ih-rush-record" data-testid="boss-record">
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold text-ink-mid">{tx("Bosses defeated", "হারানো বস")}</span>
+                    <span className="font-display text-[26px] font-bold tabular-nums">{tx(`${bosses.defeated} of ${bosses.total}`, `${N(bosses.total)}টির ${N(bosses.defeated)}টি`)}</span>
+                    <span className="block text-[12px] text-ink-low">{tx(`${bosses.stars} of ${bosses.total * 3} stars`, `${N(bosses.total * 3)}টির মধ্যে ${N(bosses.stars)} তারা`)}</span>
+                  </span>
+                  <span className="ih-rush-record-go">{tx("Fight", "লড়ো")}</span>
                 </Link>
               )}
             </section>

@@ -2502,3 +2502,42 @@ html[data-appearance="dark"] .ih-app:not(#ih-candy) .ih-month-bar { background: 
   .ih-app :is(.ih-rush-art, .ih-rush-score, .ih-rush-count > span, .ih-rush-chip.is-hurry, .ih-rush-combo, .ih-rush-opt.is-right, .ih-rush-opt.is-wrong) { animation: none !important; }
   .ih-app :is(.ih-rush-time > span, .ih-month-bar > span) { transition: none !important; }
 }
+
+/* ─────────── Boss Battles ─────────── */
+.ih-app:not(#ih-candy) .ih-boss-tally { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 22px; font-size: 15px; font-weight: 600; background: linear-gradient(160deg, #fbf8ff, #ece5ff) !important; border: 2px solid #ffffff; box-shadow: 0 3px 0 #cdbfff; }
+.ih-app .ih-boss-tally b { font-family: var(--font-display); font-size: 22px; color: #4a3550; }
+.ih-app:not(#ih-candy) .ih-boss-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 16px; border-radius: 26px; text-align: center; background: linear-gradient(170deg, #ffffff, #fbf8ff) !important; border: 2px solid #ffffff; box-shadow: 0 4px 0 #ece5ff, 0 18px 28px -24px rgba(138, 116, 232, 0.8) !important; }
+.ih-app:not(#ih-candy) .ih-boss-card.is-beaten { background: linear-gradient(170deg, #ffffff, #fffbe8) !important; box-shadow: 0 4px 0 #fff4c2, 0 18px 28px -24px rgba(232, 178, 58, 0.8) !important; }
+.ih-app .ih-boss-name { font-family: var(--font-display); font-size: 17px; font-weight: 800; color: #4a3550; }
+.ih-app:not(#ih-candy) .ih-boss-go { padding: 11px 24px; border-radius: 999px; font-size: 15px; font-weight: 800; color: #ffffff !important; background: linear-gradient(180deg, #c2b0ff, #8a74e8) !important; border: 3px solid #ffffff; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #4a3550 !important; transition: transform 100ms ease; }
+.ih-app:not(#ih-candy) .ih-boss-go:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 1px 0 #4a3550 !important; }
+.ih-app .ih-boss-go:disabled { opacity: 0.55; }
+.ih-app:not(#ih-candy) .ih-boss-stage { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; border-radius: 30px; border: 3px solid #ffffff; background: radial-gradient(circle at 50% 40%, #ffffff 0, #f6e3ff 45%, #ece5ff 100%) !important; box-shadow: 0 5px 0 #cdbfff, 0 22px 34px -26px rgba(138, 116, 232, 0.95) !important; }
+.ih-app:not(#ih-candy) .ih-boss-stage.is-won { background: radial-gradient(circle at 50% 40%, #ffffff 0, #fff4c2 50%, #ffe07a 100%) !important; box-shadow: 0 5px 0 #ffd45c, 0 22px 34px -26px rgba(232, 178, 58, 0.95) !important; }
+.ih-app .ih-boss-art { animation: ih-boss-bob 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.ih-app .ih-boss-art.is-hurt { animation: ih-boss-hurt 420ms ease; }
+.ih-app .ih-boss-art.is-beaten { animation: ih-boss-squish 700ms ease both; }
+@keyframes ih-boss-bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5px) scale(1.02, 0.98); } }
+@keyframes ih-boss-hurt { 20% { transform: translateX(-10px) rotate(-6deg); } 40% { transform: translateX(10px) rotate(6deg); } 60% { transform: translateX(-6px); } 100% { transform: none; } }
+@keyframes ih-boss-squish { 40% { transform: scale(1.12, 0.8); } 100% { transform: scale(0.92, 0.86) translateY(6px); } }
+.ih-app .ih-boss-dmg { position: absolute; top: 8px; right: -8px; font-family: var(--font-display); font-size: 30px; font-weight: 800; color: #f0805a; text-shadow: 0 3px 0 #ffffff; animation: ih-boss-dmg 900ms ease-out both; }
+@keyframes ih-boss-dmg { from { transform: translateY(10px) scale(0.6); opacity: 0; } 30% { opacity: 1; transform: translateY(-6px) scale(1.15); } to { transform: translateY(-34px); opacity: 0; } }
+.ih-app .ih-boss-stage.is-miss .ih-boss-heart.is-empty:last-of-type { animation: ih-rush-shake 300ms ease; }
+.ih-app .ih-boss-taunt { align-self: center; max-width: 34ch; padding: 8px 14px; border-radius: 16px; text-align: center; font-size: 14px; font-weight: 700; color: #4a3550; background: rgba(255, 255, 255, 0.85); }
+.ih-app:not(#ih-candy) .ih-boss-hp { height: 16px; border-radius: 999px; border: 3px solid #ffffff; overflow: hidden; background: #ece5ff !important; }
+.ih-app:not(#ih-candy) .ih-boss-hp > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff9ccb, #f0805a) !important; transition: width 450ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ih-app .ih-boss-input { flex: 1; min-width: 180px; padding: 12px 16px; border-radius: 16px; font-size: 17px; font-weight: 600; border: 2px solid #cdbfff; background: #ffffff; }
+.ih-app .ih-boss-input:focus-visible { outline: 3px solid #8a74e8 !important; outline-offset: 2px; }
+.ih-app:not(#ih-candy) .ih-boss-fb { margin-top: 16px; padding: 14px 16px; border-radius: 18px; }
+.ih-app:not(#ih-candy) .ih-boss-fb.is-right { background: #d7f7e8 !important; }
+.ih-app:not(#ih-candy) .ih-boss-fb.is-wrong { background: #ffe3d1 !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-boss-tally, .ih-boss-card, .ih-boss-card.is-beaten, .ih-boss-stage, .ih-boss-stage.is-won) { border-color: rgba(255, 255, 255, 0.12); background: rgba(205, 191, 255, 0.1) !important; box-shadow: none !important; }
+html[data-appearance="dark"] .ih-app :is(.ih-boss-name, .ih-boss-tally b) { color: #ece5ff; }
+html[data-appearance="dark"] .ih-app .ih-boss-taunt { background: rgba(255, 255, 255, 0.08); color: #ece5ff; }
+html[data-appearance="dark"] .ih-app .ih-boss-input { background: rgba(255, 255, 255, 0.06); border-color: rgba(205, 191, 255, 0.4); color: inherit; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-boss-fb.is-right) { background: rgba(79, 185, 133, 0.2) !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-boss-fb.is-wrong) { background: rgba(240, 128, 90, 0.2) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ih-app :is(.ih-boss-art, .ih-boss-art.is-hurt, .ih-boss-art.is-beaten, .ih-boss-dmg, .ih-boss-heart) { animation: none !important; }
+  .ih-app .ih-boss-hp > span { transition: none !important; }
+}
