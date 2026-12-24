@@ -162,6 +162,7 @@ check("auto-submitted set is submitted once", sql(`SELECT status FROM quiz_sets 
 // Mistake Book
 await a.goto(`${BASE}/quiz/mistake-book`);
 await a.getByTestId("mb-list").waitFor({ timeout: 15000 });
+await a.getByTestId("question-card").nth(1).waitFor({ timeout: 10000 }).catch(() => {});
 const mbItems = await a.getByTestId("question-card").count();
 check("Mistake Book shows the wrong answers", mbItems >= 2, mbItems);
 check("each shows its attempt history", (await a.getByTestId("mb-history").count()) >= 2);

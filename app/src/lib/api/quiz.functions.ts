@@ -15,7 +15,7 @@ import { displayAnswer } from "../learning/rules";
 import { pacing } from "../learning/study";
 import { BOSS_HEARTS, BOSS_MAX_HP, BOSS_MIN_HP, bossFor, bossHp, bossOutcome, bossRecords, bossSize, bossStars, type BossBattle } from "../learning/boss";
 import { shiftDay, weekStart, weeklyQuests, type DayCounts } from "../learning/quests";
-import { RUSH_COUNT, RUSH_SECONDS, rushScore, rushSummary, type RushAttempt, type RushPlay } from "../learning/rush";
+import { RUSH_COUNT, RUSH_SECONDS, rushScore, rushSummary, type RushAttempt, type RushPlay, DUEL_MIN_QUESTIONS, duelMark, duelOrigin, duelOutcome, duelRecord, type DuelOutcome } from "../learning/rush";
 
 type Fail = { ok: false; code: string; available?: number };
 const fail = (code: string, available?: number): Fail => (available === undefined ? { ok: false, code } : { ok: false, code, available });
@@ -475,7 +475,8 @@ export const rushStats = createServerFn({ method: "GET" }).handler(async () => {
   const plays = await rushPlays(g.DB, g.me.id);
   const grade = await studentGrade(g.DB, g.me.id);
   const available = filterPool(await poolFor(g.DB, grade), { types: ["mcq"] }).length;
-  return { ok: true as const, ...rushSummary(plays), available, seconds: RUSH_SECONDS };
+  const duels = await duelsOf(g.DB, g.me.id, plays);
+  return { ok: true as const, ...rushSummary(plays), available, seconds: RUSH_SECONDS, duels, duelRecord: duelRecord(duels) };
 });
 
 /** Start a round: up to RUSH_COUNT multiple-choice questions from the student's class, picked like a quick quiz. */
@@ -520,7 +521,103 @@ export const finishRush = createServerFn({ method: "POST" })
     // What was missed, with the right answers, for the review list.
     const wrongIds = att.filter((a) => !a.correct).map((a) => a.question_id);
     const missed = wrongIds.filter((q) => qs.has(q)).map((q) => ({ id: q, prompt: qs.get(q)!.prompt, ...feedbackOf(qs.get(q)!) }));
-    return { ok: true as const, score: mine.score, answered: mine.answered, xp: result.xp, best: Math.max(before, mine.score), previousBest: before, newBest: mine.score > before && mine.score > 0, plays: plays.length, missed };
+    const origin = duelOrigin(s.day);
+    const round = origin ? await duelRound(g.DB, origin) : null;
+    const duel = round ? { owner: round.owner, theirs: round.score, outcome: duelOutcome(mine.score, round.score) } : null;
+    return { ok: true as const, id: s.id, score: mine.score, answered: mine.answered, xp: result.xp, best: Math.max(before, mine.score), previousBest: before, newBest: mine.score > before && mine.score > 0, plays: plays.length, missed, duel };
+  });
+
+/* ─────────── Candy Duels: a friend plays the same questions as your round (see lib/learning/rush.ts) ─────────── */
+
+type Player = { name: string; username: string | null };
+const player = (r: { full_name: string | null; username: string | null }): Player => ({ name: r.full_name?.trim() || r.username || "Student", username: r.username });
+
+/** The score the server counted for one round of any student. */
+async function roundScore(DB: D1, s: { id: string; user_id: string; started_at: string }) {
+  const att = (await DB.prepare("SELECT correct, created_at FROM attempts WHERE user_id = ? AND client_event_id LIKE ?").bind(s.user_id, `quiz:${s.id}:%`).all<{ correct: number; created_at: string }>()).results ?? [];
+  return rushScore(s.started_at, att).score;
+}
+
+/** A finished Candy Rush round that can be duelled: who played it, their class, its questions and its score. */
+async function duelRound(DB: D1, id: string) {
+  const r = await DB.prepare(
+    `SELECT q.id, q.user_id, q.started_at, q.question_ids, p.full_name, p.username, p.grade FROM quiz_sets q LEFT JOIN profiles p ON p.user_id = q.user_id
+     WHERE q.id = ? AND q.mode = 'quick' AND q.time_limit_sec = ? AND q.status = 'submitted'`,
+  ).bind(id, RUSH_SECONDS).first<{ id: string; user_id: string; started_at: string; question_ids: string; full_name: string | null; username: string | null; grade: number | null }>();
+  if (!r) return null;
+  return { id: r.id, userId: r.user_id, owner: player(r), grade: r.grade ? bookGrade(Number(r.grade)) : null, questionIds: JSON.parse(r.question_ids) as string[], score: await roundScore(DB, r) };
+}
+
+/** The student's recent duels both ways: rounds they played against someone, and friends who took on their rounds. */
+async function duelsOf(DB: D1, userId: string, plays: RushPlay[]) {
+  const score = new Map(plays.map((p) => [p.id, p.score]));
+  const played = (await DB.prepare("SELECT id, day, started_at FROM quiz_sets WHERE user_id = ? AND mode = 'quick' AND time_limit_sec = ? AND status = 'submitted' AND day LIKE 'duel:%' ORDER BY started_at DESC LIMIT 10")
+    .bind(userId, RUSH_SECONDS).all<{ id: string; day: string; started_at: string }>()).results ?? [];
+  const mineIds = plays.slice(0, 60).map((p) => duelMark(p.id));
+  const received = mineIds.length
+    ? (await DB.prepare(`SELECT q.id, q.user_id, q.day, q.started_at, p.full_name, p.username FROM quiz_sets q LEFT JOIN profiles p ON p.user_id = q.user_id WHERE q.status = 'submitted' AND q.mode = 'quick' AND q.day IN (${mineIds.map(() => "?").join(",")}) ORDER BY q.started_at DESC LIMIT 10`)
+      .bind(...mineIds).all<{ id: string; user_id: string; day: string; started_at: string; full_name: string | null; username: string | null }>()).results ?? []
+    : [];
+  const out: { id: string; kind: "played" | "received"; other: Player; mine: number; theirs: number; outcome: DuelOutcome; at: string }[] = [];
+  for (const d of played) {
+    const round = await duelRound(DB, duelOrigin(d.day)!);
+    if (!round) continue;
+    const mine = score.get(d.id) ?? 0;
+    out.push({ id: d.id, kind: "played", other: round.owner, mine, theirs: round.score, outcome: duelOutcome(mine, round.score), at: d.started_at });
+  }
+  for (const d of received) {
+    const theirs = await roundScore(DB, d);
+    const mine = score.get(duelOrigin(d.day)!) ?? 0;
+    out.push({ id: d.id, kind: "received", other: player(d), mine, theirs, outcome: duelOutcome(mine, theirs), at: d.started_at });
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 12);
+}
+
+/** What a duel link shows: whose round, their score, and whether this student can (or already did) take it on. */
+export const rushDuel = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const g = await guard(false);
+    if (g.error) return g.error;
+    const round = await duelRound(g.DB, data.id);
+    if (!round) return fail("not_found");
+    const own = round.userId === g.me.id;
+    const grade = await studentGrade(g.DB, g.me.id);
+    const mineRow = own ? null : await g.DB.prepare("SELECT id, user_id, started_at, status FROM quiz_sets WHERE user_id = ? AND day = ? ORDER BY started_at DESC LIMIT 1")
+      .bind(g.me.id, duelMark(round.id)).first<{ id: string; user_id: string; started_at: string; status: string }>();
+    const mine = mineRow ? await roundScore(g.DB, mineRow) : null;
+    return {
+      ok: true as const,
+      id: round.id,
+      owner: round.owner,
+      score: round.score,
+      own,
+      sameClass: round.grade == null || round.grade === grade,
+      played: mine == null ? null : { score: mine, outcome: duelOutcome(mine, round.score) },
+    };
+  });
+
+/** Take on a friend's round: the same questions (those still in the bank), once, under the usual 60 seconds. */
+export const startDuel = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const g = await guard(true);
+    if (g.error) return g.error;
+    if (!(await rateLimit(`quiz:${g.me.id}`, 60, 3600))) return fail("rate_limited");
+    const round = await duelRound(g.DB, data.id);
+    if (!round) return fail("not_found");
+    if (round.userId === g.me.id) return fail("own_round");
+    const grade = await studentGrade(g.DB, g.me.id);
+    if (round.grade != null && round.grade !== grade) return fail("other_class");
+    const taken = await g.DB.prepare("SELECT id FROM quiz_sets WHERE user_id = ? AND day = ? LIMIT 1").bind(g.me.id, duelMark(round.id)).first<{ id: string }>();
+    if (taken) return fail("already_played");
+    const bank = new Set(filterPool(await poolFor(g.DB, grade), { types: ["mcq"] }).map((q) => q.id));
+    const ids = round.questionIds.filter((q) => bank.has(q));
+    if (ids.length < Math.min(DUEL_MIN_QUESTIONS, round.questionIds.length)) return fail("no_questions");
+    const id = crypto.randomUUID();
+    await g.DB.prepare("INSERT INTO quiz_sets (id, user_id, mode, chapter_id, topic_id, question_ids, feedback, time_limit_sec, status, day, started_at) VALUES (?, ?, 'quick', NULL, NULL, ?, 'immediate', ?, 'active', ?, ?)")
+      .bind(id, g.me.id, JSON.stringify(ids), RUSH_SECONDS, duelMark(round.id), now()).run();
+    return { ok: true as const, id };
   });
 
 /* ─────────── Boss Battles: a chapter's candy monster (see lib/learning/boss.ts) ─────────── */

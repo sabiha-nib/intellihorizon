@@ -2577,3 +2577,27 @@ html[data-appearance="dark"] .ih-app .ih-wq-crowns li.is-now { color: #ffb8da; }
 }
 .ih-app .ih-wq-crowns li span { white-space: nowrap; }
 @media (max-width: 480px) { .ih-app .ih-wq-crowns { gap: 0; } .ih-app .ih-wq-crowns li { font-size: 9.5px; letter-spacing: -0.02em; } }
+
+/* ─────────── Candy Duels ─────────── */
+.ih-app:not(#ih-candy) .ih-duel-card { padding: 22px; border-radius: 28px; border: 3px solid #ffffff; text-align: center; background: linear-gradient(150deg, #ffe1ef, #ece5ff) !important; box-shadow: 0 5px 0 #c2b0ff, 0 20px 32px -26px rgba(138, 116, 232, 0.9) !important; }
+.ih-app .ih-duel-call { font-size: 19px; }
+.ih-app .ih-duel-call span { font-size: 14px; color: #6b5a72; }
+.ih-app:not(#ih-candy) .ih-rush-duel-btn { padding: 12px 22px; border-radius: 999px; border: 3px solid #ffffff; font-weight: 800; color: #ffffff; background: linear-gradient(180deg, #c2b0ff, #8a74e8) !important; box-shadow: 0 4px 0 #5b3fc4 !important; transition: transform 120ms ease; }
+.ih-app .ih-rush-duel-btn:active { transform: translateY(3px); }
+.ih-app .ih-rush-duel-btn:focus-visible { outline: 3px solid #8a74e8; outline-offset: 3px; }
+.ih-app:not(#ih-candy) .ih-duel-verdict { display: grid; justify-items: center; gap: 8px; margin: 8px auto 14px; padding: 12px 18px; max-width: 360px; border-radius: 22px; border: 2px solid #ffffff; background: #ffffff !important; box-shadow: 0 3px 0 #ece5ff !important; }
+.ih-app:not(#ih-candy) .ih-duel-verdict.is-win { background: linear-gradient(160deg, #ffffff, #d7f7e8) !important; box-shadow: 0 3px 0 #a8ecc8 !important; }
+.ih-app:not(#ih-candy) .ih-duel-verdict.is-tie { background: linear-gradient(160deg, #ffffff, #fff4c2) !important; box-shadow: 0 3px 0 #ffe08a !important; }
+.ih-app .ih-duel-verdict > b { font-family: var(--font-display, inherit); font-size: 20px; }
+.ih-app .ih-duel-vs { display: flex; align-items: center; gap: 16px; }
+.ih-app .ih-duel-vs > span { display: grid; justify-items: center; font-size: 12px; font-weight: 700; color: #6b5a72; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ih-app .ih-duel-vs i { font-style: normal; font-family: var(--font-display, inherit); font-size: 30px; font-weight: 800; color: #4a3550; line-height: 1.1; }
+.ih-app .ih-duel-vs em { font-style: normal; font-weight: 800; color: #e0619c; }
+.ih-app:not(#ih-candy) .ih-duel-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #fff7fb !important; }
+.ih-app:not(#ih-candy) .ih-duel-badge { flex: none; min-width: 64px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; color: #a8326e; background: #ffe1ef !important; }
+.ih-app:not(#ih-candy) .ih-duel-row.is-win .ih-duel-badge { color: #17694a; background: #d7f7e8 !important; }
+.ih-app:not(#ih-candy) .ih-duel-row.is-tie .ih-duel-badge { color: #8a5a00; background: #fff4c2 !important; }
+html[data-appearance="dark"] .ih-app:not(#ih-candy) :is(.ih-duel-card, .ih-duel-verdict, .ih-duel-verdict.is-win, .ih-duel-verdict.is-tie, .ih-duel-row) { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.06) !important; box-shadow: none !important; }
+html[data-appearance="dark"] .ih-app :is(.ih-duel-vs i) { color: #ffffff; }
+html[data-appearance="dark"] .ih-app :is(.ih-duel-vs > span, .ih-duel-call span) { color: #dfe6f5; }
+@media (prefers-reduced-motion: reduce) { .ih-app .ih-rush-duel-btn { transition: none; } .ih-app .ih-rush-duel-btn:active { transform: none; } }

@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { call } from "../components/auth/messages";
@@ -6,13 +6,16 @@ import { Confetti } from "../components/universe/Confetti";
 import { MascotSays } from "../components/universe/Mascot";
 import { Frame } from "../components/universe/Shell";
 import { Loading } from "../components/universe/ui";
-import { answerQuiz, finishRush, getQuiz, rushStats, startRush } from "../lib/api/quiz.functions";
+import { answerQuiz, finishRush, getQuiz, rushDuel, rushStats, startDuel, startRush } from "../lib/api/quiz.functions";
 import { requireAccount } from "../lib/guard";
 import { RUSH_SECONDS, rushCombo, rushTitle } from "../lib/learning/rush";
 import { useLearner } from "../lib/store";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const Route = createFileRoute("/rush")({
-  beforeLoad: () => requireAccount("/rush"),
+  validateSearch: (s: Record<string, unknown>): { duel?: string } => (UUID.test(String(s.duel ?? "")) ? { duel: String(s.duel) } : {}),
+  beforeLoad: ({ search }) => requireAccount(search.duel ? `/rush?duel=${search.duel}` : "/rush"),
   head: () => ({ meta: [{ title: "Candy Rush | IntelliHorizon" }, { name: "robots", content: "noindex" }] }),
   component: Rush,
 });
@@ -21,6 +24,7 @@ type Stats = Extract<Awaited<ReturnType<typeof rushStats>>, { ok: true }>;
 type Quiz = Extract<Awaited<ReturnType<typeof getQuiz>>, { ok: true }>;
 type Done = Extract<Awaited<ReturnType<typeof finishRush>>, { ok: true }>;
 type Q = Quiz["questions"][number];
+type Duel = Extract<Awaited<ReturnType<typeof rushDuel>>, { ok: true }>;
 
 const SAYS = {
   lobby: [["Sixty seconds, as many right answers as you can. I'll hold your candy.", "ষাট সেকেন্ড, যত বেশি সঠিক উত্তর পারো। তোমার ক্যান্ডি আমি ধরে রাখছি।"], ["Fast fingers, sweet brain. Ready when you are.", "দ্রুত আঙুল, মিষ্টি মাথা। তুমি তৈরি হলেই শুরু।"]],
@@ -43,14 +47,31 @@ function Rush() {
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(3);
   const loadedAt = useRef(0);
+  const { duel: duelId } = Route.useSearch();
+  const navigate = useNavigate();
+  const [duel, setDuel] = useState<Duel | "missing" | null>(null);
+  const loadDuel = useCallback(() => {
+    if (!duelId) return setDuel(null);
+    void call(rushDuel({ data: { id: duelId } })).then((r) => setDuel(r.ok ? (r as Duel) : "missing"));
+  }, [duelId]);
+  useEffect(loadDuel, [loadDuel]);
   const loadStats = useCallback(() => void call(rushStats()).then((r) => r.ok && setStats(r as Stats)), []);
   useEffect(loadStats, [loadStats]);
 
-  const begin = async () => {
+  const begin = async (asDuel = false) => {
     setError(null);
     setDone(null);
-    const r = await call(startRush());
-    if (!r.ok) return setError(tx("Couldn't start a round. Try again in a moment.", "রাউন্ড শুরু করা গেল না। একটু পরে আবার চেষ্টা করো।"));
+    const r = asDuel && duelId ? await call(startDuel({ data: { id: duelId } })) : await call(startRush());
+    if (!r.ok) {
+      const why: Record<string, [string, string]> = {
+        already_played: ["You've already played this duel. Each duel is one try.", "এই ডুয়েল তুমি আগেই খেলেছ। প্রতিটি ডুয়েলে একবারই সুযোগ।"],
+        other_class: ["This duel is for another class's questions.", "এই ডুয়েল অন্য শ্রেণির প্রশ্নের।"],
+        own_round: ["That's your own round. Send the link to a friend instead.", "এটা তোমার নিজের রাউন্ড। লিংকটা বরং বন্ধুকে পাঠাও।"],
+        no_questions: ["Some of that round's questions have been retired, so this duel can't be played fairly.", "ওই রাউন্ডের কিছু প্রশ্ন সরানো হয়েছে, তাই এই ডুয়েল ন্যায্যভাবে খেলা যাবে না।"],
+      };
+      const w = why[(r as { code?: string }).code ?? ""];
+      return setError(w ? tx(w[0], w[1]) : tx("Couldn't start a round. Try again in a moment.", "রাউন্ড শুরু করা গেল না। একটু পরে আবার চেষ্টা করো।"));
+    }
     const q = await call(getQuiz({ data: { id: r.id } }));
     if (!q.ok) return setError(tx("Couldn't load the questions. Try again.", "প্রশ্ন লোড হলো না। আবার চেষ্টা করো।"));
     loadedAt.current = Date.now();
@@ -71,7 +92,12 @@ function Rush() {
     if (r.ok) setDone(r as Done);
     setPhase("done");
     loadStats();
-  }, [loadStats]);
+    loadDuel();
+  }, [loadStats, loadDuel]);
+  const toLobby = () => {
+    setPhase("lobby");
+    if (duelId) void navigate({ to: "/rush", search: {} });
+  };
 
   if (!stats) return <Frame><Loading label={tx("Loading", "লোড হচ্ছে")} /></Frame>;
   return (
@@ -79,6 +105,7 @@ function Rush() {
       <div className="mx-auto max-w-2xl space-y-6">
         {phase === "lobby" && (
           <>
+            {duelId && duel && <DuelCard duel={duel} error={error} onAccept={() => void begin(true)} />}
             <section className="ih-rush-hero" data-testid="rush-lobby">
               <RushArt />
               <h1 className="ih-rush-title">{tx("Candy Rush", "ক্যান্ডি রাশ")}</h1>
@@ -92,9 +119,10 @@ function Rush() {
               ) : (
                 <button type="button" className="ih-rush-go" onClick={() => void begin()} data-testid="rush-start">{tx("Start the rush", "রাশ শুরু করো")}</button>
               )}
-              {error && <p role="alert" className="mt-3 text-[14px] font-semibold">{error}</p>}
+              {error && !(duelId && duel) && <p role="alert" className="mt-3 text-[14px] font-semibold">{error}</p>}
             </section>
             <MascotSays lines={SAYS.lobby} seed={stats.plays} size={64} />
+            {stats.duels.length > 0 && <DuelList stats={stats} />}
             {stats.recent.length > 0 && <RecentRounds stats={stats} />}
             <ul className="grid gap-3 sm:grid-cols-3 text-[13px] text-ink-mid">
               {[
@@ -113,7 +141,7 @@ function Rush() {
           </div>
         )}
         {phase === "play" && quiz && <Play quiz={quiz} loadedAt={loadedAt.current} onEnd={() => void finish(quiz.set.id)} />}
-        {phase === "done" && <Results done={done} onAgain={() => void begin()} onLobby={() => setPhase("lobby")} />}
+        {phase === "done" && <Results done={done} onAgain={() => { if (duelId) void navigate({ to: "/rush", search: {} }); void begin(); }} onLobby={toLobby} />}
       </div>
     </Frame>
   );
@@ -211,6 +239,7 @@ function Results({ done, onAgain, onLobby }: { done: Done | null; onAgain: () =>
       <div className={`ih-rush-hero relative overflow-hidden ${done.newBest ? "is-best" : ""}`}>
         {done.newBest && <Confetti big />}
         <p className="ih-rush-kicker">{done.newBest ? tx("New personal best!", "নিজের নতুন সেরা!") : tx("Time's up!", "সময় শেষ!")}</p>
+        {done.duel && <DuelVerdict mine={done.score} theirs={done.duel.theirs} outcome={done.duel.outcome} name={done.duel.owner.name} />}
         <p className="ih-rush-score tabular-nums" data-testid="rush-final">{N(done.score)}</p>
         <p className="ih-rush-sub">{tx(done.score === 1 ? "right answer" : "right answers", "টি সঠিক উত্তর")} · {tx(title.en, title.bn)}</p>
         <dl className="ih-rush-stats">
@@ -220,6 +249,7 @@ function Results({ done, onAgain, onLobby }: { done: Done | null; onAgain: () =>
         </dl>
         <div className="flex flex-wrap justify-center gap-3">
           <button type="button" className="ih-rush-go" onClick={onAgain} data-testid="rush-again">{tx("Play again", "আবার খেলো")}</button>
+          {!done.duel && <ShareDuel id={done.id} score={done.score} />}
           <button type="button" className="ih-rush-ghost" onClick={onLobby}>{tx("Back", "ফিরে যাও")}</button>
         </div>
       </div>
@@ -285,6 +315,133 @@ function RushArt() {
       <path d="M58 34q10-12 26-8M60 58q14 8 30-4" stroke="#ffffff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.8" />
       <circle cx="68" cy="47" r="3" fill="#5b4466" /><circle cx="84" cy="47" r="3" fill="#5b4466" />
       <path d="M71 54q5 4 10 0" stroke="#5b4466" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const OUTCOME = {
+  win: ["You won!", "তুমি জিতেছ!"],
+  lose: ["So close!", "অল্পের জন্য!"],
+  tie: ["A sweet tie!", "মিষ্টি ড্র!"],
+} as const;
+
+function DuelVerdict({ mine, theirs, outcome, name }: { mine: number; theirs: number; outcome: "win" | "lose" | "tie"; name: string }) {
+  const { tx, lang } = useLearner();
+  const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : String(n));
+  return (
+    <div className={`ih-duel-verdict is-${outcome}`} data-testid="duel-verdict" data-outcome={outcome}>
+      <b>{tx(OUTCOME[outcome][0], OUTCOME[outcome][1])}</b>
+      <span className="ih-duel-vs">
+        <span><i className="tabular-nums">{N(mine)}</i>{tx("You", "তুমি")}</span>
+        <em aria-hidden="true">vs</em>
+        <span><i className="tabular-nums">{N(theirs)}</i>{name}</span>
+      </span>
+    </div>
+  );
+}
+
+/** Send a friend this round's duel link: the phone's share sheet where there is one, otherwise the clipboard. */
+function ShareDuel({ id, score }: { id: string; score: number }) {
+  const { tx } = useLearner();
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const share = async () => {
+    const url = `${window.location.origin}/rush?duel=${id}`;
+    const text = tx(`I got ${score} in Candy Rush. Same questions, 60 seconds. Can you beat me?`, `ক্যান্ডি রাশে আমি ${score} পেয়েছি। একই প্রশ্ন, ৬০ সেকেন্ড। আমাকে হারাতে পারবে?`);
+    try {
+      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) return void (await navigator.share({ title: "Candy Duel", text, url }));
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <>
+      <button type="button" className="ih-rush-duel-btn" onClick={() => void share()} data-testid="duel-share" data-link={`/rush?duel=${id}`}>
+        {tx("Challenge a friend", "বন্ধুকে চ্যালেঞ্জ করো")}
+      </button>
+      <span className="sr-only" aria-live="polite">{state === "copied" ? tx("Duel link copied", "ডুয়েল লিংক কপি হয়েছে") : ""}</span>
+      {state !== "idle" && (
+        <p className="w-full text-center text-[13px] font-semibold" data-testid="duel-share-note">
+          {state === "copied" ? tx("Link copied! Send it to a friend in your class.", "লিংক কপি হয়েছে! তোমার শ্রেণির বন্ধুকে পাঠাও।") : tx(`Copy this link: ${window.location.origin}/rush?duel=${id}`, `এই লিংকটি কপি করো: ${window.location.origin}/rush?duel=${id}`)}
+        </p>
+      )}
+    </>
+  );
+}
+
+function DuelCard({ duel, error, onAccept }: { duel: Duel | "missing"; error: string | null; onAccept: () => void }) {
+  const { tx, lang } = useLearner();
+  const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : String(n));
+  const body = (() => {
+    if (duel === "missing") return <p className="text-[15px] font-semibold">{tx("This duel link doesn't work. Ask your friend to send it again.", "এই ডুয়েল লিংকটি কাজ করছে না। বন্ধুকে আবার পাঠাতে বলো।")}</p>;
+    const who = duel.owner.username ? `@${duel.owner.username}` : duel.owner.name;
+    if (duel.own) return (
+      <>
+        <p className="text-[15px] font-semibold">{tx(`This is your round: ${duel.score} right answers. Send the link to a friend and see who wins.`, `এটা তোমার রাউন্ড: ${N(duel.score)}টি সঠিক। লিংকটা বন্ধুকে পাঠাও, দেখো কে জেতে।`)}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-3"><ShareDuel id={duel.id} score={duel.score} /></div>
+      </>
+    );
+    if (duel.played) return <DuelVerdict mine={duel.played.score} theirs={duel.score} outcome={duel.played.outcome} name={duel.owner.name} />;
+    if (!duel.sameClass) return <p className="text-[15px] font-semibold">{tx(`${who}'s round uses another class's questions, so you can't duel it.`, `${who}-এর রাউন্ডে অন্য শ্রেণির প্রশ্ন, তাই এটা খেলা যাবে না।`)}</p>;
+    return (
+      <>
+        <p className="ih-duel-call"><b>{duel.owner.name}</b>{duel.owner.username && <span> @{duel.owner.username}</span>}</p>
+        <p className="text-[15px]">{tx(`scored ${duel.score} in Candy Rush. Same questions, 60 seconds, one try. Can you beat it?`, `ক্যান্ডি রাশে ${N(duel.score)} পেয়েছে। একই প্রশ্ন, ৬০ সেকেন্ড, একবার সুযোগ। হারাতে পারবে?`)}</p>
+        <button type="button" className="ih-rush-go mt-4" onClick={onAccept} data-testid="duel-accept">{tx("Accept the duel", "ডুয়েল গ্রহণ করো")}</button>
+      </>
+    );
+  })();
+  return (
+    <section className="ih-duel-card" data-testid="duel-card" data-state={duel === "missing" ? "missing" : duel.own ? "own" : duel.played ? "played" : duel.sameClass ? "open" : "other-class"} aria-labelledby="duel-h">
+      <DuelArt />
+      <h2 id="duel-h" className="font-display text-[22px] font-bold">{tx("Candy Duel", "ক্যান্ডি ডুয়েল")}</h2>
+      <div className="mt-1">{body}</div>
+      {error && <p role="alert" className="mt-3 text-[14px] font-semibold" data-testid="duel-error">{error}</p>}
+    </section>
+  );
+}
+
+function DuelList({ stats }: { stats: Stats }) {
+  const { tx, lang } = useLearner();
+  const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : String(n));
+  const r = stats.duelRecord;
+  return (
+    <section className="ih-pcard p-5" aria-labelledby="duel-list-h" data-testid="duel-list">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="duel-list-h" className="font-display text-[18px] font-bold">{tx("Your duels", "তোমার ডুয়েল")}</h2>
+        <span className="text-[13px] font-semibold text-ink-mid" data-testid="duel-record">{tx(`${r.wins} won · ${r.losses} lost · ${r.ties} tied`, `${N(r.wins)} জয় · ${N(r.losses)} হার · ${N(r.ties)} ড্র`)}</span>
+      </div>
+      <ul className="mt-3 space-y-2">
+        {stats.duels.map((d) => (
+          <li key={d.id} className={`ih-duel-row is-${d.outcome}`} data-kind={d.kind} data-outcome={d.outcome}>
+            <span className="ih-duel-badge">{tx(OUTCOME[d.outcome][0].replace("!", ""), OUTCOME[d.outcome][1].replace("!", ""))}</span>
+            <span className="min-w-0 flex-1 truncate text-[14px]">
+              {d.kind === "played" ? tx(`You took on ${d.other.name}'s round`, `তুমি ${d.other.name}-এর রাউন্ড খেলেছ`) : tx(`${d.other.name} took on your round`, `${d.other.name} তোমার রাউন্ড খেলেছে`)}
+            </span>
+            <span className="shrink-0 font-display text-[15px] font-bold tabular-nums">{N(d.mine)} – {N(d.theirs)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Two candy wrappers facing off. */
+function DuelArt() {
+  return (
+    <svg width="96" height="56" viewBox="0 0 96 56" aria-hidden="true" className="mx-auto">
+      <g transform="rotate(-14 26 30)">
+        <path d="M6 30 0 22v16zM46 30l6-8v16z" fill="#ffb8da" stroke="#ffffff" strokeWidth="2.5" strokeLinejoin="round" />
+        <ellipse cx="26" cy="30" rx="20" ry="14" fill="#ff7aa8" stroke="#ffffff" strokeWidth="3" />
+        <path d="M18 24q8-5 16 0" stroke="#ffffff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.7" />
+      </g>
+      <g transform="rotate(14 70 30)">
+        <path d="M50 30l-6-8v16zM90 30l6-8v16z" fill="#c2b0ff" stroke="#ffffff" strokeWidth="2.5" strokeLinejoin="round" />
+        <ellipse cx="70" cy="30" rx="20" ry="14" fill="#8a74e8" stroke="#ffffff" strokeWidth="3" />
+        <path d="M62 24q8-5 16 0" stroke="#ffffff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.7" />
+      </g>
+      <path d="M48 6v10M43 9l10 4M53 9l-10 4" stroke="#ffd45c" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

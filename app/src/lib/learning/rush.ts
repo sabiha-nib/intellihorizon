@@ -51,3 +51,21 @@ export function rushCombo(results: boolean[]): number {
   for (let i = results.length - 1; i >= 0 && results[i]; i--) n++;
   return n;
 }
+
+/* Candy Duels: a friend plays the very same questions as one of your rounds and tries to beat your score. */
+export const DUEL_PREFIX = "duel:";
+/** A duel round is marked with the round it answers, in quiz_sets.day (which only Daily Five otherwise reads). */
+export const duelMark = (roundId: string) => `${DUEL_PREFIX}${roundId}`;
+export const duelOrigin = (day: string | null | undefined) => (day && day.startsWith(DUEL_PREFIX) ? day.slice(DUEL_PREFIX.length) : null);
+/** A duel needs enough of the round's questions still in the friend's question bank to be fair. */
+export const DUEL_MIN_QUESTIONS = 10;
+export type DuelOutcome = "win" | "lose" | "tie";
+export const duelOutcome = (mine: number, theirs: number): DuelOutcome => (mine > theirs ? "win" : mine < theirs ? "lose" : "tie");
+/** Wins, losses and ties over a list of duels, from the student's side. */
+export function duelRecord(duels: { outcome: DuelOutcome }[]) {
+  return {
+    wins: duels.filter((d) => d.outcome === "win").length,
+    losses: duels.filter((d) => d.outcome === "lose").length,
+    ties: duels.filter((d) => d.outcome === "tie").length,
+  };
+}
