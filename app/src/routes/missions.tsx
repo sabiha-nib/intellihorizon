@@ -12,6 +12,8 @@ import { Frame } from "../components/universe/Shell";
 import { bnDigits } from "../components/universe/learning";
 import { Loading, PageTitle, Panel, SectionTitle } from "../components/universe/ui";
 import { getProgression } from "../lib/api/universe.functions";
+import { getQuests } from "../lib/api/quiz.functions";
+import { WeeklyQuests } from "../components/universe/WeeklyQuests";
 import { requireAccount } from "../lib/guard";
 import { XP_RULES } from "../lib/learning/rules";
 import { XP } from "../lib/learning/rules";
@@ -33,8 +35,10 @@ type Data = Extract<Awaited<ReturnType<typeof getProgression>>, { ok: true }>;
 function Missions() {
   const { tx, t, lang } = useLearner();
   const [d, setD] = useState<Data | null>(null);
+  const [wq, setWq] = useState<Extract<Awaited<ReturnType<typeof getQuests>>, { ok: true }> | null>(null);
   useEffect(() => {
     void call(getProgression()).then((r) => r.ok && setD(r as Data));
+    void call(getQuests()).then((r) => r.ok && setWq(r as NonNullable<typeof wq>));
   }, []);
   const N = (n: number) => (lang === "bn" ? bnDigits(n) : String(n));
   return (
@@ -44,8 +48,8 @@ function Missions() {
           icon="missions"
           title={tx("Missions", "মিশন")}
           sub={tx(
-            "Four small goals for today. Each one fills from what you actually do, and resets tomorrow.",
-            "আজকের জন্য চারটি ছোট লক্ষ্য। যা সত্যি করো তা দিয়েই ভরে, কাল আবার নতুন।",
+            "Four small goals for today, and four bigger quests for the week. Each one fills from what you actually do.",
+            "আজকের জন্য চারটি ছোট লক্ষ্য, আর সপ্তাহের জন্য চারটি বড় কোয়েস্ট। যা সত্যি করো তা দিয়েই ভরে।",
           )}
         />
         {!d ? (
@@ -85,6 +89,7 @@ function Missions() {
                 )}
               </p>
             </Panel>
+            {wq && <WeeklyQuests d={wq} />}
             <Panel tone="lilac" className="p-6">
               <SectionTitle
                 title={tx("How XP is earned", "এক্সপি কীভাবে আসে")}

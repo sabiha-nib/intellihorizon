@@ -9,7 +9,7 @@ import { SubjectPic } from "../components/universe/ModulePics";
 import { Frame } from "../components/universe/Shell";
 import { Loading, PageTitle } from "../components/universe/ui";
 import { getCatalog } from "../lib/api/learning.functions";
-import { bossHome, rushStats } from "../lib/api/quiz.functions";
+import { bossHome, getQuests, rushStats } from "../lib/api/quiz.functions";
 import { getRecords, getStreak } from "../lib/api/universe.functions";
 import { MONTH_GOAL, monthlyChallenges } from "../lib/learning/monthly";
 import { requireAccount } from "../lib/guard";
@@ -61,9 +61,11 @@ function Trophies() {
   const [months, setMonths] = useState<ReturnType<typeof monthlyChallenges> | null>(null);
   const [rush, setRush] = useState<{ best: number; plays: number } | null>(null);
   const [bosses, setBosses] = useState<{ defeated: number; total: number; stars: number } | null>(null);
+  const [crowns, setCrowns] = useState<{ crowns: number; done: number } | null>(null);
   useEffect(() => {
     void call(getStreak()).then((r) => r.ok && setMonths(monthlyChallenges(r.days, r.today)));
     void call(rushStats()).then((r) => r.ok && setRush({ best: r.best, plays: r.plays }));
+    void call(getQuests()).then((r) => r.ok && setCrowns({ crowns: r.crowns, done: r.done }));
     void call(bossHome()).then((r) => r.ok && setBosses({ defeated: r.defeated, total: r.bosses.length, stars: r.bosses.reduce((a, b) => a + b.stars, 0) }));
     void call(getCatalog({ data: { grade: null, medium: null } })).then((r) => r.ok && setCat(r as Cat));
     void call(getRecords()).then((r) => {
@@ -161,6 +163,16 @@ function Trophies() {
                     <span className="block text-[12px] text-ink-low">{tx(`${bosses.stars} of ${bosses.total * 3} stars`, `${N(bosses.total * 3)}টির মধ্যে ${N(bosses.stars)} তারা`)}</span>
                   </span>
                   <span className="ih-rush-record-go">{tx("Fight", "লড়ো")}</span>
+                </Link>
+              )}
+              {crowns && (
+                <Link to="/missions" className="ih-pcard ih-rush-record" data-testid="crown-record">
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold text-ink-mid">{tx("Quest crowns", "কোয়েস্টের মুকুট")}</span>
+                    <span className="font-display text-[26px] font-bold tabular-nums">{tx(`${crowns.crowns} in 9 weeks`, `৯ সপ্তাহে ${N(crowns.crowns)}টি`)}</span>
+                    <span className="block text-[12px] text-ink-low">{tx(`This week: ${crowns.done} of 4 quests`, `এ সপ্তাহে: ৪টির ${N(crowns.done)}টি কোয়েস্ট`)}</span>
+                  </span>
+                  <span className="ih-rush-record-go">{tx("Quests", "কোয়েস্ট")}</span>
                 </Link>
               )}
             </section>

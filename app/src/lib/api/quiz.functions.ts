@@ -8,12 +8,13 @@ import { afterAnswer } from "../workflows/hooks.server";
 
 import { currentUser, rateLimit, sameOrigin } from "../auth/session.server";
 import { bindings } from "../bindings.server";
-import { localDay, recordAttempt, rebrand } from "../learning/engine.server";
+import { DAY_SHIFT, localDay, recordAttempt, rebrand } from "../learning/engine.server";
 import { QUESTION_TYPES, QUIZ_MODES, analyseQuiz, examSeconds, feedbackFor, filterPool, mistakeStatus, pickQuiz, questionOrigin, type History, type QuizMode } from "../learning/quiz";
 import { bookGrade } from "../curriculum/registry";
 import { displayAnswer } from "../learning/rules";
 import { pacing } from "../learning/study";
 import { BOSS_HEARTS, BOSS_MAX_HP, BOSS_MIN_HP, bossFor, bossHp, bossOutcome, bossRecords, bossSize, bossStars, type BossBattle } from "../learning/boss";
+import { shiftDay, weekStart, weeklyQuests, type DayCounts } from "../learning/quests";
 import { RUSH_COUNT, RUSH_SECONDS, rushScore, rushSummary, type RushAttempt, type RushPlay } from "../learning/rush";
 
 type Fail = { ok: false; code: string; available?: number };
@@ -614,3 +615,41 @@ export const finishBoss = createServerFn({ method: "POST" })
     const missed = att.filter((a) => !a.correct && qs.has(a.question_id)).map((a) => ({ id: a.question_id, prompt: qs.get(a.question_id)!.prompt, ...feedbackOf(qs.get(a.question_id)!) }));
     return { ok: true as const, won: stored.won, stars: stored.stars, hits: stored.hits, hp, hearts: stored.hearts, xp: stored.xp, firstWin: stored.won && !before?.wins, bestStars: Math.max(before?.stars ?? 0, stored.stars), boss: bossFor(s.chapter_id), missed };
   });
+
+/* ─────────── Weekly Quests (see lib/learning/quests.ts) ─────────── */
+
+const dhakaDay = (iso: string) => new Date(Date.parse(iso) + 6 * 3600_000).toISOString().slice(0, 10);
+
+/** This week's four quests with progress from real activity, the chest state and the last eight weeks' crowns. */
+export const getQuests = createServerFn({ method: "GET" }).handler(async () => {
+  const g = await guard(false);
+  if (g.error) return g.error;
+  const today = localDay();
+  const from = shiftDay(weekStart(today), -7 * 8);
+  const since = `${shiftDay(from, -1)}T00:00:00.000Z`;
+  const [att, xp, ses, plays, battles, grade] = await Promise.all([
+    g.DB.prepare(`SELECT date(created_at, '${DAY_SHIFT}') AS day, COUNT(*) AS n, COALESCE(SUM(correct), 0) AS ok FROM attempts WHERE user_id = ? AND created_at >= ? GROUP BY date(created_at, '${DAY_SHIFT}')`).bind(g.me.id, since).all<{ day: string; n: number; ok: number }>(),
+    g.DB.prepare(`SELECT date(created_at, '${DAY_SHIFT}') AS day, COALESCE(SUM(xp), 0) AS xp FROM xp_events WHERE user_id = ? AND created_at >= ? GROUP BY date(created_at, '${DAY_SHIFT}')`).bind(g.me.id, since).all<{ day: string; xp: number }>(),
+    g.DB.prepare(`SELECT date(completed_at, '${DAY_SHIFT}') AS day, COUNT(*) AS n FROM learning_sessions WHERE user_id = ? AND status = 'completed' AND completed_at >= ? GROUP BY date(completed_at, '${DAY_SHIFT}')`).bind(g.me.id, since).all<{ day: string; n: number }>(),
+    rushPlays(g.DB, g.me.id),
+    bossBattles(g.DB, g.me.id),
+    studentGrade(g.DB, g.me.id),
+  ]);
+  const by = new Map<string, DayCounts>();
+  const row = (day: string) => by.get(day) ?? (by.set(day, { day }), by.get(day)!);
+  for (const r of att.results ?? []) Object.assign(row(r.day), { answers: Number(r.n), correct: Number(r.ok) });
+  for (const r of xp.results ?? []) row(r.day).xp = Number(r.xp);
+  for (const r of ses.results ?? []) row(r.day).sessions = Number(r.n);
+  for (const p of plays) {
+    const d = row(dhakaDay(p.startedAt));
+    d.rush = (d.rush ?? 0) + 1;
+    d.rushBest = Math.max(d.rushBest ?? 0, p.score);
+  }
+  for (const b of battles) if (b.won) { const d = row(dhakaDay(b.at)); d.boss = (d.boss ?? 0) + 1; }
+  // Which quests the student can do at all: Candy Rush needs multiple-choice questions, a boss needs a big enough chapter.
+  const pool = await poolFor(g.DB, grade);
+  const perChapter = new Map<string, number>();
+  for (const q of pool) perChapter.set(q.chapter_id, (perChapter.get(q.chapter_id) ?? 0) + 1);
+  const avail = { rush: pool.some((q) => q.type === "mcq"), boss: [...perChapter.values()].some((n) => bossSize(n) > 0) };
+  return { ok: true as const, today, ...weeklyQuests([...by.values()], today, avail) };
+});
