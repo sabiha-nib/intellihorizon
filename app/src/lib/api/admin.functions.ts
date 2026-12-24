@@ -10,6 +10,7 @@ import { audit, rebrand } from "../learning/engine.server";
 import { mathOcrTier } from "../learning/ocr";
 import { grade, kindOf } from "../learning/rules";
 import { findDuplicates, snapshot, type DupCandidate } from "../learning/questionbank";
+import { prescreen } from "../content/prescreen";
 import { ACTIVE_VERSION, EXCLUDED_SUBJECT_PATTERN, SUBJECT_KEYS } from "../curriculum/config";
 import { bookById, bookGrade, isSubjectId, offeringFor } from "../curriculum/registry";
 import { PROTECTED_SQL, checkPassage } from "../curriculum/quality";
@@ -635,3 +636,128 @@ export const auditTrail = createServerFn({ method: "GET" }).handler(async () => 
   const r = await g.DB.prepare("SELECT a.id, a.action, a.target, a.detail, a.created_at, p.username FROM audit_log a LEFT JOIN profiles p ON p.user_id = a.actor_id ORDER BY a.id DESC LIMIT 100").all<Row>();
   return { ok: true as const, entries: r.results ?? [] };
 });
+
+/* ─────────── Batch review: a chapter's drafts a page at a time (multiple choice) ─────────── */
+
+const BATCH_PAGE = 25;
+
+/** Chapters with drafts waiting, by class and subject, with how many are already published. */
+export const batchChapters = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ grade: z.number().int().min(1).max(12).nullable().default(null), subjectKey: z.string().max(40).nullable().default(null) }))
+  .handler(async ({ data }) => {
+    const g = await guard();
+    if (g.error) return g.error;
+    const where = ["q.type = 'mcq'"];
+    const args: (string | number)[] = [];
+    if (data.grade) { where.push("t.grade = ?"); args.push(data.grade); }
+    if (data.subjectKey) { where.push("t.subject_key = ?"); args.push(data.subjectKey); }
+    const rows = (await g.DB.prepare(
+      `SELECT c.id, c.title, c.position, t.title AS book, t.subject_key, t.grade,
+              SUM(CASE WHEN q.review_status = 'draft' THEN 1 ELSE 0 END) AS drafts,
+              SUM(CASE WHEN q.status = 'published' THEN 1 ELSE 0 END) AS published,
+              SUM(CASE WHEN q.review_status = 'rejected' THEN 1 ELSE 0 END) AS rejected
+         FROM questions q JOIN chapters c ON c.id = q.chapter_id JOIN textbooks t ON t.id = c.textbook_id
+        WHERE ${where.join(" AND ")}
+        GROUP BY c.id, c.title, c.position, t.title, t.subject_key, t.grade
+        ORDER BY t.grade, t.subject_key, c.position`,
+    ).bind(...args).all<{ id: string; title: string; position: number; book: string; subject_key: string; grade: number; drafts: number; published: number; rejected: number }>()).results ?? [];
+    return { ok: true as const, chapters: rows.map((r) => ({ ...r, position: Number(r.position), grade: Number(r.grade), drafts: Number(r.drafts), published: Number(r.published), rejected: Number(r.rejected) })) };
+  });
+
+/** One page of a chapter's multiple-choice drafts with pre-screen warnings, and the book's chapters for moving. */
+export const batchQueue = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ chapterId: z.string().uuid(), offset: z.number().int().min(0).max(100000).default(0) }))
+  .handler(async ({ data }) => {
+    const g = await guard();
+    if (g.error) return g.error;
+    const ch = await g.DB.prepare("SELECT c.id, c.title, c.position, c.textbook_id, t.title AS book, t.subject_key, t.grade FROM chapters c JOIN textbooks t ON t.id = c.textbook_id WHERE c.id = ?").bind(data.chapterId)
+      .first<{ id: string; title: string; position: number; textbook_id: string; book: string; subject_key: string; grade: number }>();
+    if (!ch) return fail("not_found");
+    const [rows, total, siblings] = await Promise.all([
+      g.DB.prepare("SELECT id, chapter_id, prompt, options, answer, hint, explanation, provenance FROM questions WHERE chapter_id = ? AND type = 'mcq' AND review_status = 'draft' ORDER BY created_at, id LIMIT ? OFFSET ?")
+        .bind(ch.id, BATCH_PAGE, data.offset).all<{ id: string; chapter_id: string; prompt: string; options: string | null; answer: string; hint: string | null; explanation: string | null; provenance: string | null }>(),
+      g.DB.prepare("SELECT COUNT(*) AS n FROM questions WHERE chapter_id = ? AND type = 'mcq' AND review_status = 'draft'").bind(ch.id).first<{ n: number }>(),
+      g.DB.prepare("SELECT id, title, position FROM chapters WHERE textbook_id = ? ORDER BY position").bind(ch.textbook_id).all<{ id: string; title: string; position: number }>(),
+    ]);
+    const questions = await Promise.all((rows.results ?? []).map(async (q) => {
+      let options: { id: string; text: string }[] = [];
+      try { options = JSON.parse(q.options ?? "[]"); } catch { /* flagged below */ }
+      const d = await duplicatesOf(g.DB, q);
+      let origin: string | null = null;
+      try { origin = q.provenance ? (JSON.parse(q.provenance) as { origin?: string }).origin ?? null : null; } catch { /* unreadable: publishing will refuse */ }
+      return {
+        id: q.id, prompt: q.prompt, options, answer: q.answer, hint: q.hint, explanation: q.explanation, origin,
+        flags: prescreen({ prompt: q.prompt, options, answer: q.answer, hint: q.explanation?.trim() ? q.explanation : q.hint, similar: d.similar.length }),
+        duplicate: d.exact.length > 0,
+      };
+    }));
+    return { ok: true as const, chapter: { ...ch, position: Number(ch.position), grade: Number(ch.grade) }, questions, total: Number(total?.n ?? 0), page: BATCH_PAGE, chapters: (siblings.results ?? []).map((c) => ({ ...c, position: Number(c.position) })) };
+  });
+
+/**
+ * Apply a page of decisions. Publish: the reviewer's explanation (or the dataset's own explanation, which they read)
+ * is saved, the answer source and the reviewer are recorded, and the usual checks run; reject: kept out of the bank
+ * (never shown to students, never deleted); move: placed on another chapter of the same book, still a draft.
+ * Every change is versioned and audited, one question at a time, and each result is reported back.
+ */
+export const batchDecide = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    chapterId: z.string().uuid(),
+    decisions: z.array(z.object({
+      id: z.string().uuid(),
+      decision: z.enum(["publish", "reject", "move"]),
+      explanation: z.string().max(2000).nullable().default(null),
+      toChapterId: z.string().uuid().nullable().default(null),
+    })).min(1).max(BATCH_PAGE * 2),
+  }))
+  .handler(async ({ data }) => {
+    const g = await guard();
+    if (g.error) return g.error;
+    if (!(await rateLimit(`batch-review:${g.admin.id}`, 120, 3600))) return fail("rate_limited");
+    const ch = await g.DB.prepare("SELECT textbook_id FROM chapters WHERE id = ?").bind(data.chapterId).first<{ textbook_id: string }>();
+    if (!ch) return fail("not_found");
+    const me = await g.DB.prepare("SELECT username FROM profiles WHERE user_id = ?").bind(g.admin.id).first<{ username: string | null }>();
+    const results: { id: string; ok: boolean; code?: string; detail?: string }[] = [];
+    for (const d of data.decisions) {
+      const q = await g.DB.prepare("SELECT id, chapter_id, type, answer_kind, answer, options, explanation, hint, source, source_page, provenance, prompt, review_status FROM questions WHERE id = ?").bind(d.id)
+        .first<{ id: string; chapter_id: string; type: string; answer_kind: string | null; answer: string; options: string | null; explanation: string | null; hint: string | null; source: string; source_page: number | null; provenance: string | null; prompt: string; review_status: string }>();
+      if (!q || q.chapter_id !== data.chapterId) { results.push({ id: d.id, ok: false, code: "not_found" }); continue; }
+      if (q.review_status !== "draft") { results.push({ id: d.id, ok: false, code: "not_a_draft" }); continue; }
+      const ts = now();
+      if (d.decision === "reject") {
+        await g.DB.prepare("UPDATE questions SET review_status = 'rejected', status = 'draft', reviewed_by = ?, reviewed_at = ?, updated_at = ? WHERE id = ? AND review_status = 'draft'").bind(g.admin.id, ts, ts, q.id).run();
+        await recordVersion(g.DB, q.id, "reject", g.admin.id);
+        await audit(g.DB, g.admin.id, "question_reject", q.id, { batch: true });
+        results.push({ id: q.id, ok: true });
+        continue;
+      }
+      if (d.decision === "move") {
+        const to = d.toChapterId ? await g.DB.prepare("SELECT id FROM chapters WHERE id = ? AND textbook_id = ?").bind(d.toChapterId, ch.textbook_id).first<{ id: string }>() : null;
+        if (!to || to.id === q.chapter_id) { results.push({ id: q.id, ok: false, code: "bad_chapter" }); continue; }
+        await g.DB.prepare("UPDATE questions SET chapter_id = ?, topic_id = NULL, updated_at = ? WHERE id = ? AND review_status = 'draft'").bind(to.id, ts, q.id).run();
+        await recordVersion(g.DB, q.id, "move_chapter", g.admin.id);
+        await audit(g.DB, g.admin.id, "question_move_chapter", q.id, { from: q.chapter_id, to: to.id });
+        results.push({ id: q.id, ok: true });
+        continue;
+      }
+      // Publish.
+      const explanation = (d.explanation ?? q.explanation ?? "").trim();
+      let prov: Record<string, unknown> = {};
+      try { prov = q.provenance ? JSON.parse(q.provenance) : {}; } catch { results.push({ id: q.id, ok: false, code: "checks_failed", detail: "provenance_unreadable" }); continue; }
+      // An open dataset's answer key is the dataset itself; anything else must already say where its answer is from.
+      if (!prov.answerFrom && prov.origin === "open-dataset") prov.answerFrom = `Answer key of ${String(prov.dataset ?? "the dataset")} (${String(prov.doi ?? "")}), checked by a reviewer`;
+      prov.checkedBy = `Reviewed by ${me?.username ? `@${me.username}` : "a reviewer"} in batch review, ${ts.slice(0, 10)}`;
+      const next = { ...q, explanation: explanation || null, provenance: JSON.stringify(prov) };
+      const checks = questionChecks(next);
+      const dup = await duplicatesOf(g.DB, q);
+      if (dup.exact.length) checks.push("duplicate");
+      if (checks.length) { results.push({ id: q.id, ok: false, code: "checks_failed", detail: checks.join(",") }); continue; }
+      await g.DB.prepare(
+        "UPDATE questions SET explanation = ?, provenance = ?, review_status = 'published', status = 'published', reviewed_by = ?, reviewed_at = ?, published_by = ?, published_at = ?, updated_at = ? WHERE id = ? AND review_status = 'draft'",
+      ).bind(explanation, next.provenance, g.admin.id, ts, g.admin.id, ts, ts, q.id).run();
+      await recordVersion(g.DB, q.id, "batch_publish", g.admin.id);
+      await audit(g.DB, g.admin.id, "question_publish", q.id, { batch: true });
+      results.push({ id: q.id, ok: true });
+    }
+    return { ok: true as const, results, published: results.filter((r, i) => r.ok && data.decisions[i].decision === "publish").length };
+  });
