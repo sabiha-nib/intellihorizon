@@ -1,7 +1,7 @@
 // G23: every script the server renders carries a per-request nonce, and the strict nonce policy produces no
 // violations on public and signed-in pages in Chromium. Runs in two modes: default (strict policy Report-Only next to
 // the unchanged enforced policy) and CSP_STRICT=enforce (strict policy enforced), chosen by the server config.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 
 const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
@@ -52,7 +52,7 @@ await page.getByRole("button", { name: "Continue" }).click(); await page.getByRo
 const signedUp = await page.getByText(/^Welcome, /).waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
 check("sign-up works under this policy", signedUp);
 await page.goto(`${BASE}/tutor?subject=mathematics`);
-await page.getByPlaceholder(/Ask a question/).fill("ধারাবাহিক অনুপাত কাকে বলে?");
+await page.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill("ধারাবাহিক অনুপাত কাকে বলে?");
 await page.getByRole("button", { name: "Send" }).click();
 check("the tutor works under this policy (question sent, answer page opened)", await page.waitForURL(/\/tutor\/[0-9a-f-]{36}/, { timeout: 40000 }).then(() => true).catch(() => false));
 for (const path of ["/dashboard", "/quiz", "/practice", "/plan", "/revision", "/model-test", "/progress", "/account", "/offline", "/chapters/f9c3f216-a09e-5c02-979e-497b60f8333a"]) {

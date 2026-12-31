@@ -2,7 +2,7 @@
 // answers, against a fresh database, the real server and the seeded, checked Class 7 Mathematics questions. Synthetic
 // students only. Also proves the MillionX features (Blind Spot Mirror, Knowledge Autopsy, Study Momentum Engine,
 // KnowledgeSpy) are gone from IntelliHorizon while the independent features around them still work.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
@@ -15,12 +15,12 @@ const check = (n, ok, x = "") => {
   (groups[group] ??= []).push(!!ok);
   console.log(ok ? "PASS" : "FAIL", `[${group}]`, n, ok ? "" : x);
 };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
 const sql = (q) =>
   JSON.parse(
     execSync(
-      `${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`,
-      { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      `${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`,
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
     ),
   )[0].results;
 const T_CONT = "a1d7c7a0-0b1e-4c2e-9d41-2a1f00000002";
@@ -162,11 +162,9 @@ await pa.goto(`${BASE}/mirror`);
 await pa.getByText("Your Mirror").first().waitFor({ timeout: 15000 });
 check("the existing 'Your Mirror' data-control page still works", true);
 await pa.goto(`${BASE}/leaderboard`);
-await pa.locator("[data-testid=join]").waitFor({ timeout: 15000 });
-check(
-  "the leaderboard is opt-in: a new student is not on it",
-  sql(`SELECT COUNT(*) AS n FROM leaderboard_members WHERE user_id = '${UA}'`)[0].n === 0,
-);
+// The weekly leaderboard lists everyone in the class by this week's learning XP (no opt-in step any more).
+await pa.getByText("Weekly leaderboard").first().waitFor({ timeout: 15000 });
+check("the weekly leaderboard opens for a new student and explains where XP comes from", (await pa.getByText(/XP comes only from learning/).count()) >= 1);
 
 // B. IntelliQuiz still records answers normally, without the removed confidence control
 group = "B quiz";
@@ -204,7 +202,8 @@ check(
     "SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_name = 'quiz_responses' AND column_name = 'confidence'",
   )[0].n === 0,
 );
-await pa.getByRole("button", { name: "Finish and submit" }).click();
+// After the last answer the feedback sheet offers "Finish and see results" (it opens the same confirmation).
+await pa.getByRole("button", { name: /^Finish and (submit|see results)$/ }).first().click();
 await pa.getByRole("button", { name: "Submit", exact: true }).click();
 await pa.waitForTimeout(1500);
 check(
@@ -399,6 +398,8 @@ check(
   (await pa.locator("[data-testid=sync-status]").innerText()).includes("not yet received") &&
     sql(`SELECT COUNT(*) AS n FROM quiz_responses WHERE set_id = '${q2.id}'`)[0].n === 0,
 );
+// On a phone, Finish appears on the last question.
+for (let k = 1; k < 5; k++) { await pa.getByRole("button", { name: /^(Next|Skip)$/ }).click(); await pa.getByText(`Question ${k + 1} of 5`).waitFor({ timeout: 10000 }); }
 await pa.getByRole("button", { name: "Finish and submit" }).click();
 await pa.getByRole("button", { name: "Submit", exact: true }).click();
 await pa.getByText(/Some answers are only on this device/).waitFor({ timeout: 15000 });

@@ -1,15 +1,15 @@
 // Spec test 7 (permanent): the production provider set-up (Gemini first, Groq as fallback; AI_RETRIES=0) against local
 // doubles of both vendors' wire formats (tests/mock-providers.mjs). Gemini times out -> Groq answers, the timeout is
 // logged and the student gets an answer; both down -> an honest message, nothing generated. Not a real-provider test.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
 const MOCK = "http://127.0.0.1:8791";
 const PW = "monsoon river kite 7";
-const CFG = process.env.WR_CONFIG ?? "/tmp/wr/wrangler.prodlike.jsonc";
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config ${CFG} --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const CFG = process.env.WR_CONFIG ?? "wrangler.prodlike.jsonc";
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config ${CFG} --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : String(x).slice(0, 300)); };
 const pmode = (m) => fetch(`${MOCK}/__pmode`, { method: "POST", body: JSON.stringify(m) });
@@ -31,7 +31,7 @@ async function ask(q) {
   const before = sql("SELECT COALESCE(MAX(id), 0) AS m FROM ai_requests")[0].m;
   const t0 = Date.now();
   await p.goto(`${BASE}/tutor?subject=mathematics`);
-  await p.getByPlaceholder(/Ask a question/).fill(q);
+  await p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill(q);
   await p.getByRole("button", { name: "Send" }).click();
   await p.waitForURL(/\/tutor\/[0-9a-f-]{36}/, { timeout: 60000 });
   await p.waitForLoadState("networkidle");

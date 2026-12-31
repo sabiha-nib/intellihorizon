@@ -1,4 +1,4 @@
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 const html = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
 <style>body{font-family:'Noto Sans Bengali',sans-serif;font-size:14pt;line-height:1.6;margin:40px} .p{page-break-after:always} h1{font-size:20pt}</style></head><body>
@@ -13,6 +13,6 @@ const b = await chromium.launch();
 const p = await b.newPage();
 await p.setContent(html, { waitUntil: "networkidle" });
 await p.evaluate(() => document.fonts.ready);
-await p.pdf({ path: "/tmp/fixture.pdf", format: "A4" });
+await p.pdf({ path: `${process.env.IH_FIXTURES ?? "/tmp/ih-fixtures"}/fixture.pdf`, format: "A4" });
 await b.close();
 console.log("ok");

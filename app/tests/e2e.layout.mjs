@@ -1,4 +1,4 @@
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 const b = await chromium.launch();
 const c = await b.newContext({ viewport: { width: 360, height: 780 } });
 const p = await c.newPage();

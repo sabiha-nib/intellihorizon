@@ -1,12 +1,12 @@
 // End-to-end curriculum + tutor tests. Needs a local Worker (wrangler dev, D1 + R2) on :8787 with a fresh database,
 // and the fixture from tests/make-fixture.mjs at /tmp/fixture.pdf. The fixture is an IntelliHorizon test document, not NCTB text.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
 const results = [];
 const check = (n, ok, x = "") => { results.push(ok); console.log(ok ? "PASS" : "FAIL", n, x); };
-const sql = (q) => JSON.parse(execSync(`/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const sql = (q) => JSON.parse(execSync(`${new URL("./support/d1-cli.sh", import.meta.url).pathname} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 
 async function register(page, { name, username, email, grade = 8, curriculum = /NCTB, Bangla Medium/ }) {
   await page.goto(`${BASE}/signup`);
@@ -60,7 +60,7 @@ await pa.getByLabel("Title as printed").fill("EDUCERRO TEST FIXTURE (not NCTB)")
 await pa.getByRole("button", { name: "Register textbook" }).click();
 await pa.waitForTimeout(1500);
 await pa.getByRole("button", { name: /Class 8 · BN · Science(?! \()/ }).click();
-await pa.getByLabel("PDF file").setInputFiles("/tmp/fixture.pdf");
+await pa.getByLabel("PDF file").setInputFiles(`${process.env.IH_FIXTURES ?? "/tmp/ih-fixtures"}/fixture.pdf`);
 await pa.getByText(/^Import (completed|failed)/).waitFor({ timeout: 60000 });
 const report = await pa.locator("text=/pages indexed into/").textContent();
 check("import report produced", !!report, report);
@@ -121,12 +121,16 @@ await pb.getByText("EDUCERRO TEST FIXTURE").first().waitFor({ timeout: 10000 });
 check("learn shows the approved book for the student's class", true);
 await pb.screenshot({ path: "/tmp/s-learn.png", fullPage: true });
 await pb.goto(`${BASE}/tutor`);
-const box = pb.getByPlaceholder(/Ask a question/);
+const box = pb.getByPlaceholder(/^Ask (in Bangla|a follow-up)/);
 async function ask(q) { await box.fill(q); await pb.getByRole("button", { name: "Send" }).click(); }
 await ask("What is photosynthesis?");
-await pb.getByText("Here's what your textbook says.").first().waitFor({ timeout: 15000 });
-check("grounded answer for a covered question", (await pb.getByText(/process by which green plants/).count()) > 0);
-check("source shows PDF page", (await pb.getByText(/PDF page 2/).count()) > 0);
+// The answer leads with the explanation; the textbook passage it was grounded in sits under "Read your <subject>".
+await pb.getByText(/^Read your Science/).first().waitFor({ timeout: 15000 });
+{
+  const first = JSON.parse(sql("SELECT payload FROM tutor_messages WHERE role = 'tutor' ORDER BY id DESC LIMIT 1")[0].payload);
+  check("grounded answer for a covered question", first.excerpts.some((e) => /process by which green plants/.test(JSON.stringify(e))), JSON.stringify(first.excerpts).slice(0, 200));
+  check("source shows PDF page", JSON.stringify(first.excerpts).includes('"pdfPage":2') || /PDF page 2/.test(await pb.locator("#main").innerText()), JSON.stringify(first.excerpts[0] ?? {}).slice(0, 300));
+}
 await pb.screenshot({ path: "/tmp/s-tutor.png", fullPage: true });
 const threadUrl = pb.url();
 await ask("Tell me about black holes and quasars");
@@ -154,7 +158,7 @@ check("other account cannot read the conversation", (await pa.getByText(/process
 const C = await browser.newContext(); const pc = await C.newPage();
 await register(pc, { name: "Class Nine", username: "class_nine", email: "c9@example.com", grade: 9 });
 await pc.goto(`${BASE}/tutor`);
-await pc.getByPlaceholder(/Ask a question/).fill("What is photosynthesis?");
+await pc.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill("What is photosynthesis?");
 await pc.getByRole("button", { name: "Send" }).click();
 await pc.getByText(/These books are registered but their text hasn't been imported and checked yet\./).first().waitFor({ timeout: 15000 });
 check("class 9 student is not served another class's book", true);

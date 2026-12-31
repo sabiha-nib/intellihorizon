@@ -16,7 +16,9 @@ import { type CallMessage, type CallOptions, type CallResult, type ProviderConfi
 type Env = Record<string, string | undefined>;
 
 export type OrchestratorCtx = { DB: D1Database; env: Env; userId: string; purpose: string; fetcher?: typeof fetch; /** Epoch ms by which every AI call must be over. */ deadlineAt?: number };
-export type CallRole = "primary" | "fallback" | "verifier" | "independent";
+// "rewrite": the author asked once more because its answer didn't follow the reference shape (logged apart so the
+// rate of rewrites, and their cost, can be seen).
+export type CallRole = "primary" | "fallback" | "verifier" | "independent" | "rewrite";
 export type Failure = { provider: ProviderId; code: string };
 
 export type GenerateOk = { ok: true; text: string; provider: ProviderId; model: string; group: string; route: Route; failures: Failure[]; fellBack: boolean };

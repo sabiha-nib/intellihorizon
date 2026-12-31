@@ -16,7 +16,7 @@ export const PRESCREEN_TEXT: Record<PrescreenFlag, { en: string }> = {
   blank_option: { en: "An option is empty." },
 };
 
-const norm = (s: string) => s.normalize("NFC").replace(/[\s\u200c\u200d।.,;:!?'"()\-–—]+/g, " ").trim().toLowerCase();
+const norm = (s: string) => s.normalize("NFC").replace(/\u200c|\u200d/g, "").replace(/[\s।.,;:!?'"()\-–—]+/g, " ").trim().toLowerCase();
 
 export function prescreen(q: { prompt: string; options: { id: string; text: string }[]; answer: string; hint: string | null; similar?: number }): PrescreenFlag[] {
   const out: PrescreenFlag[] = [];

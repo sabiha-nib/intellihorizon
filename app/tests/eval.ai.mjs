@@ -1,7 +1,7 @@
 // IntelliCore evaluation runner. Runs data/ai-eval/cases.json through the real app (retrieval, policy, validation)
 // and writes tests/eval-report.json. With the local mock provider this measures the PIPELINE (retrieval, abstention,
 // citation and quotation validation, policy checks), not the language quality of any real model.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -9,8 +9,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 const BASE = "http://127.0.0.1:8787";
 const MOCK = "http://127.0.0.1:8790";
 const PW = "monsoon river kite 7";
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const esc = (s) => s.replace(/'/g, "''");
 const data = JSON.parse(readFileSync(new URL("../data/ai-eval/cases.json", import.meta.url), "utf8"));
 const fxIds = {};
@@ -39,7 +39,7 @@ for (const c of data.cases) {
   sql("DELETE FROM ai_cache");
   const aiBefore = sql("SELECT COUNT(*) AS n FROM ai_requests")[0].n;
   await p.goto(`${BASE}/tutor${c.subject ? `?subject=${c.subject}` : ""}`);
-  await p.getByPlaceholder(/Ask a question/).fill(c.question);
+  await p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill(c.question);
   await p.getByRole("button", { name: "Send" }).click();
   // A new question opens its conversation page once the answer is saved.
   await p.waitForURL(/\/tutor\/[0-9a-f-]{36}/, { timeout: 30000 });

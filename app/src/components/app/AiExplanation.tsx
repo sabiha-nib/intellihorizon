@@ -68,6 +68,7 @@ export function AiExplanation({ ai, excerpts, lang = null }: { ai: Ai; excerpts:
               {b.title
                 ? <span className={b.role === "direct" && /^(উত্তর|answer)\s*[:：]/i.test(b.title) ? "ih-blk-answer" : "ih-blk-title"}><RichText text={b.title} /></span>
                 : <span className="text-sm font-semibold">{t(ROLE[b.role])}</span>}
+              {BASIS[b.basis] && <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${BASIS[b.basis].cls}`} data-basis={b.basis}>{t(BASIS[b.basis].label)}</span>}
             </div>
             {b.role === "part" && <p className="ih-blk-uttor">{/[\u0980-\u09FF]/.test(b.title ?? b.text) ? "উত্তর:" : "Answer:"}</p>}
             <RichText className="text-[15px] leading-relaxed" text={b.text} />

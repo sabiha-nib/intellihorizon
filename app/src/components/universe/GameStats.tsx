@@ -24,6 +24,10 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
   const [rewards, setRewards] = useState<Reward[]>([]);
   // XP gained since the last refresh (another page, a finished quiz): floats up from the star as "+10 XP".
   const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
+  // Never mid-quiz, mid-session, mid-exam, in a Candy Rush or a boss battle (or on their results, which celebrate on
+  // their own), and not on staff pages (Content Studio). A moment noticed elsewhere waits for the next regular page,
+  // and one already on screen is hidden when the student moves into one of these pages.
+  const focus = /^\/(quiz\/(?!mistake-book)[^/]+|practice\/session\/|exam|rush|boss|admin)/.test(path);
   useEffect(() => {
     if (!account) return;
     // A top bar that has already been replaced (page change) must not use up the gain or the streak moment.
@@ -50,9 +54,6 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
         }
       }
       // The top bar appears twice (desktop and phone layouts): only the full one plays the streak moment.
-      // Never mid-quiz, mid-session, mid-exam, in a Candy Rush or a boss battle (or on their results, which celebrate on their own): the change
-      // is left unread and shows on the next regular page.
-      const focus = /^\/(quiz\/(?!mistake-book)[^/]+|practice\/session\/|exam|rush|boss)/.test(path);
       if (!compact && !focus) {
         const change = takeStreakChange(account.username, r.streak);
         if (change) setPop(change);
@@ -65,15 +66,15 @@ export function GameStats({ compact = false }: { compact?: boolean }) {
     return () => {
       live = false;
     };
-  }, [account, path, compact]);
+  }, [account, path, compact, focus]);
   if (!account || !s) return null;
   const N = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : n.toLocaleString("en"));
   const L = leagueFor(s.xp);
   return (
     <>
-    {pop && <StreakPop change={pop} onClose={() => setPop(null)} />}
-    {!pop && freezeQ[0] && <FreezePop key={JSON.stringify(freezeQ[0])} moment={freezeQ[0]} onClose={() => setFreezeQ((q) => q.slice(1))} />}
-    {!pop && !freezeQ[0] && rewards[0] && <RewardPop key={JSON.stringify(rewards[0])} reward={rewards[0]} onClose={() => setRewards((q) => q.slice(1))} />}
+    {!focus && pop && <StreakPop change={pop} onClose={() => setPop(null)} />}
+    {!focus && !pop && freezeQ[0] && <FreezePop key={JSON.stringify(freezeQ[0])} moment={freezeQ[0]} onClose={() => setFreezeQ((q) => q.slice(1))} />}
+    {!focus && !pop && !freezeQ[0] && rewards[0] && <RewardPop key={JSON.stringify(rewards[0])} reward={rewards[0]} onClose={() => setRewards((q) => q.slice(1))} />}
     <span className="ih-game flex items-center gap-1 rounded-full border border-line px-1.5 py-1" data-testid="game-stats">
     <Link
       to="/streak"

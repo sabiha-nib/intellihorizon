@@ -52,7 +52,7 @@ export function BatchReview() {
     setMoveTo({});
     setErrors({});
   };
-  useEffect(() => { if (chapterId) void loadQueue(chapterId); }, [chapterId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (chapterId) void loadQueue(chapterId); }, [chapterId]);
 
   const tally = useMemo(() => {
     const t = { publish: 0, reject: 0, move: 0, leave: 0 };

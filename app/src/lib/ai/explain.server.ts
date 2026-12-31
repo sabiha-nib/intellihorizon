@@ -289,7 +289,7 @@ async function enforceShape(ctx: OrchestratorCtx, group: string, route: Route, p
   const problems = shapeProblems(situation, shaped.blocks);
   if (!problems.length || economy) return shaped;
   const prior = JSON.stringify({ blocks: first.blocks.map((b) => ({ role: b.role, ...(b.title ? { title: b.title } : {}), text: b.text, basis: b.basis, cites: b.cites })), ...(first.quotes.length ? { quotes: first.quotes.map((q) => ({ source: q.passageId, text: q.text })) } : {}) });
-  const fix = await consult(ctx, group, route, provider, "primary", {
+  const fix = await consult(ctx, group, route, provider, "rewrite", {
     system: msg.system,
     user: `${msg.user}\n\nYour previous reply (JSON, data): ${prior}\n\nIt does not follow the required format. Problems: ${problems.join("; ")}.\nRewrite the whole reply so it follows the SITUATION format and the REFERENCE ANSWER exactly: same blocks, same headings, same order. Keep the same facts and citations. Reply with the JSON object only.`,
   }, { maxTokens, json: true });

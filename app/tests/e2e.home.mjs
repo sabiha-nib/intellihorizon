@@ -1,6 +1,6 @@
 // Homepage tests: responsive layout, navigation, parallax and reduced motion, keyboard, tutor preview, curriculum
 // selector, CTA links, fonts, contrast, layout shift and weight. Thresholds fixed before running.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 
 const BASE = "http://127.0.0.1:8787";
 const results = [];
@@ -19,7 +19,7 @@ p.on("pageerror", (e) => errors.push(e.message));
 await p.goto(`${BASE}/`, { waitUntil: "networkidle" });
 await p.waitForTimeout(1500);
 check("hero headline", (await p.getByRole("heading", { level: 1 }).textContent()).includes("Learning should understand you."));
-check("scope is stated from the first screen: Classes 6–10, NCTB, both versions", /CLASSES 6–10 · NCTB BANGLADESH · BANGLA VERSION AND ENGLISH VERSION/i.test(await p.locator("#top").innerText()));
+check("scope is stated from the first screen: Classes 6–10, NCTB, Bangla Medium", /CLASSES 6–10 · NCTB BANGLADESH · BANGLA MEDIUM/i.test(await p.locator("#top").innerText()));
 const navHrefs = await p.locator('nav[aria-label="Main"] ul a').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
 check("navigation: Platform, IntelliTutor, How It Works, Curriculum, About", JSON.stringify(navHrefs) === JSON.stringify(["#platform", "#tutor", "#how", "#curriculum", "#about"]), navHrefs);
 for (const id of ["platform", "tutor", "how", "curriculum", "about"]) check(`section #${id} exists`, (await p.locator(`#${id}`).count()) === 1);
@@ -70,7 +70,7 @@ check("Class 7 Bangla Medium: partially available with real counts", (await bn7.
 check("the landing page never mentions English Version", !(await p.locator("body").innerText()).includes("English Version"));
 
 // Modules
-check("fourteen platform modules", (await p.locator("#platform [data-module]").count()) === 14);
+check("twelve platform modules in four stages", (await p.locator("#platform [data-module]").count()) === 12);
 await p.locator('#platform [data-module="exam"]').click();
 check("module preview updates and links to the module", /ExamArena/.test(await p.getByTestId("module-detail").innerText()) && (await p.getByTestId("module-detail").getByRole("link").getAttribute("href")) === "/exam-arena");
 check("responsible AI does not promise perfection", /No AI system is free of mistakes/.test(await p.locator("#trust").innerText()) && !/(100% accurate|hallucination-free|never wrong)/i.test(await p.content()));

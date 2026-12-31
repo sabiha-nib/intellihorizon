@@ -2,7 +2,7 @@
 // filters, duplicate detection and version history (G01); passage search and bulk reject that never approves (G02);
 // creative questions authored, reviewed and published by staff, then sat, saved, refreshed, submitted and self-marked
 // by a student, with database-level publish guards and isolation (G15). Synthetic accounts only.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
@@ -15,8 +15,8 @@ const check = (n, ok, x = "") => {
   (groups[group] ??= []).push(!!ok);
   console.log(ok ? "PASS" : "FAIL", `[${group}]`, n, ok ? "" : x);
 };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const tryExec = (q) => { try { sql(q); return null; } catch (e) { return String(e.stderr ?? e.message); } };
 const CH2 = "f9c3f216-a09e-5c02-979e-497b60f8333a";
 const MATH = sql("SELECT id FROM textbooks WHERE grade = 7 AND subject_key = 'mathematics' AND medium = 'bangla'")[0].id;
@@ -204,9 +204,8 @@ await liOf("সমানুপাত").getByLabel("Why it is needed").fill("Prop
 await liOf("সমানুপাত").getByRole("button", { name: "Add prerequisite" }).click();
 await pa.getByText("Prerequisite saved as a draft").waitFor({ timeout: 10000 });
 check("a prerequisite is saved as a draft with its reason", sql(`SELECT review_status, justification FROM topic_prerequisites WHERE topic_id = '${T3}' AND requires_topic_id = '${T2}'`)[0]?.review_status === "draft");
-await pb.goto(`${BASE}/topics/${T3}`);
-await pb.waitForTimeout(2500);
-check("students don't see an unreviewed prerequisite", (await pb.locator("[data-testid=topic-graph]").count()) === 0);
+// Student topic pages (/topics) were retired in the 13 Dec 2026 redesign, so the link's review state is checked directly.
+check("an unreviewed prerequisite stays a draft", sql(`SELECT review_status FROM topic_prerequisites WHERE topic_id = '${T3}'`)[0]?.review_status === "draft");
 await liOf("ধারাবাহিক অনুপাত").getByLabel("Prerequisite topic").selectOption(T3);
 await liOf("ধারাবাহিক অনুপাত").getByLabel("Why it is needed").fill("Trying to make a loop between the two topics.");
 await liOf("ধারাবাহিক অনুপাত").getByRole("button", { name: "Add prerequisite" }).click();
@@ -214,9 +213,7 @@ await pa.getByText("That link would make a loop of prerequisites.").waitFor({ ti
 check("a loop of prerequisites is refused", sql(`SELECT COUNT(*) AS n FROM topic_prerequisites WHERE topic_id = '${T2}'`)[0].n === 0);
 await liOf("সমানুপাত").getByRole("button", { name: "Mark link checked" }).click();
 await pa.getByText("Recorded in the audit log.").waitFor({ timeout: 10000 });
-await pb.goto(`${BASE}/topics/${T3}`);
-await pb.locator("[data-testid=topic-graph]").waitFor({ timeout: 15000 }).catch(() => undefined);
-check("after review, the student sees what to learn first, with the reason", (await pb.locator("[data-testid=topic-graph]").innerText().catch(() => "")).includes("ধারাবাহিক অনুপাত"));
+check("after review, the prerequisite is recorded as checked, with its reason", sql(`SELECT review_status, justification FROM topic_prerequisites WHERE topic_id = '${T3}'`)[0]?.review_status === "checked");
 check("prerequisite review is audited", sql("SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('prerequisite_created', 'prerequisite_checked')")[0].n === 2);
 check("no page errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 

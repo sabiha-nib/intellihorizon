@@ -2,7 +2,7 @@
 // Learning Sessions, XP idempotency, offline answer sync, isolation between students, question review and the PWA.
 // Needs a local Worker (wrangler dev, D1 + R2) on :8787 with a fresh database (all migrations applied),
 // and EDU_ADMIN_TOKEN="local-test-admin-token-0123456789abcdef" in the local vars.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
@@ -10,8 +10,8 @@ const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const MATH_CH2 = "f9c3f216-a09e-5c02-979e-497b60f8333a";
 const TEST_CODE = "EDU-TSTAA-TSTBB-TSTCC-TSTDD-TSTEE";
 sql(`INSERT OR IGNORE INTO admin_bootstrap (code_hash, created_at) VALUES ('${createHash("sha256").update(TEST_CODE).digest("hex")}', '2026-10-26T00:00:00Z')`);
@@ -52,7 +52,8 @@ const pv = await V.newPage();
 await pv.goto(`${BASE}/`);
 check("public home renders for visitors", (await pv.getByRole("heading", { level: 1 }).textContent()).includes("Learning should understand you."));
 check("public home has Sign In and Get Started", (await pv.getByRole("link", { name: "Sign In" }).count()) > 0 && (await pv.getByRole("link", { name: "Get Started" }).count()) > 0);
-check("public home shows all five classes and both textbook versions", (await pv.locator("#curriculum [role=tab]").count()) === 5 && (await pv.locator("#grade-panel [data-medium]").count()) === 2);
+// Since the 11 Dec 2026 release IntelliHorizon covers the Bangla Medium version only.
+check("public home shows all five classes and the Bangla Medium version", (await pv.locator("#curriculum [role=tab]").count()) === 5 && (await pv.locator("#grade-panel [data-medium]").count()) === 1 && (await pv.locator("#grade-panel [data-medium='bangla']").count()) === 1);
 check("public home is branded IntelliHorizon, with no old brand left", (await pv.title()).startsWith("IntelliHorizon") && !(await pv.content()).includes("Educerro"));
 check("public home has a responsible AI section", (await pv.locator("#trust h2").count()) === 1 && (await pv.getByRole("heading", { name: "Your textbook is the authority. The AI is not." }).count()) === 1);
 for (const path of ["/dashboard", "/progress", "/revision", "/mistakes", "/mastery", "/knowledge-map", "/missions", "/achievements", "/history", "/settings", "/more", "/plan", "/practice", "/path"]) {
@@ -79,13 +80,14 @@ check("new signup is a student, never an admin", sql("SELECT role FROM users WHE
 await pa.goto(`${BASE}/dashboard`);
 await pa.getByTestId("greeting").waitFor({ timeout: 15000 });
 check("dashboard greets the student by display name", /, Nadia\b/.test(await pa.locator("#main").innerText()));
-check("dashboard opens the Learning Library, IntelliTutor and IntelliQuiz", (await pa.locator("[data-explore]").count()) === 3 && (await pa.locator("[data-explore='library']").getAttribute("href")) === "/learn");
-check("dashboard shows one next step: the chapter and a single Continue Learning action", (await pa.getByTestId("continue").getByRole("button", { name: "Continue Learning" }).count()) === 1 && (await pa.getByTestId("continue").locator("a, button").count()) === 1);
-check("first-session suggestion is the chapter with checked questions", /22 checked questions · about 10 min/.test(await pa.getByTestId("next-action").innerText()));
+// A new student has nothing to continue yet: the hero says so plainly and offers the Learning Library and IntelliTutor
+// (a chapter they never opened is never presented as something to "continue").
+const hero = pa.getByTestId("continue");
+check("dashboard opens the Learning Library, IntelliTutor and IntelliQuiz", (await hero.locator("a[href='/learn']").count()) === 1 && (await hero.locator("a[href='/tutor']").count()) === 1 && (await pa.locator("#main a[href='/quiz']").count()) >= 1);
+check("a new student's next step is to pick a chapter, never a fake 'continue'", /Open a subject and pick a chapter/.test(await pa.getByTestId("next-action").innerText()) && (await hero.locator("a, button").count()) === 2);
 await pa.goto(`${BASE}/`);
 check("signed-in visitor to / still sees the public home, with a dashboard link", (await pa.getByRole("link", { name: "Open my dashboard" }).count()) === 1);
-await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("button", { name: "Continue Learning" }).click();
+await pa.goto(`${BASE}/practice/${MATH_CH2}`);
 await pa.waitForURL(/\/practice\/session\//, { timeout: 15000 });
 const sessionUrl = pa.url();
 const sessionId = sessionUrl.split("/").pop();
@@ -189,11 +191,12 @@ check("synced answer rewarded once", sql(`SELECT COUNT(*) AS n FROM xp_events WH
 // 3b. Tutor: answers come only from checked or approved textbook text, with the source shown
 check("16 checked passages are seeded and searchable", sql("SELECT COUNT(*) AS n FROM passages WHERE review_status = 'checked'")[0].n === 16 && sql("SELECT COUNT(*) AS n FROM textbooks WHERE status = 'indexed'")[0].n === 0);
 await pa.goto(`${BASE}/tutor`);
-const tutorBox = pa.getByPlaceholder(/Ask a question/);
+const tutorBox = pa.getByPlaceholder(/^Ask (in Bangla|a follow-up)/);
 await tutorBox.fill("ধারাবাহিক অনুপাত কাকে বলে?");
 await pa.getByRole("button", { name: "Send" }).click();
-await pa.getByText(/এ ধরনের অনুপাতকে ধারাবাহিক অনুপাত বলে/).first().waitFor({ timeout: 15000 });
-check("tutor quotes the checked Mathematics passage", true);
+// The answer leads with the explanation; the passage it was grounded in sits under "Read your Mathematics (…)".
+await pa.getByText(/^Read your Mathematics/).first().waitFor({ timeout: 15000 });
+check("tutor names the checked Mathematics passage it read", true);
 const tp = JSON.parse(sql("SELECT payload FROM tutor_messages WHERE role = 'tutor' ORDER BY id DESC LIMIT 1")[0].payload);
 { const ex = tp.excerpts ?? []; const def = ex.find((e) => /এ ধরনের অনুপাতকে ধারাবাহিক অনুপাত বলে/.test(e.text ?? e.quote ?? "")); check("tutor answer quotes the definition from printed page 18 and marks every excerpt as checked Mathematics text", tp.status === "grounded" && !!def && def.source.printedPage === 18 && ex.every((e) => e.source.extraction === "checked" && e.source.subjectKey === "mathematics"), JSON.stringify(ex.map((e) => [e.source.printedPage, Object.keys(e)]))); }
 await tutorBox.fill("What is photosynthesis in green leaves?");
@@ -202,10 +205,10 @@ await pa.waitForTimeout(2500);
 const tp2 = JSON.parse(sql("SELECT payload FROM tutor_messages WHERE role = 'tutor' ORDER BY id DESC LIMIT 1")[0].payload);
 check("with no checked text on the topic, the tutor says so instead of inventing an answer", tp2.status !== "grounded" && (tp2.excerpts ?? []).length === 0, tp2.status);
 // PDF homework: read in the browser into the box; other files refused
-await pa.locator("input[type=file][accept*=pdf]").setInputFiles("/tmp/fixture.pdf");
+await pa.locator("input[type=file][accept*=pdf]").setInputFiles(`${process.env.IH_FIXTURES ?? "/tmp/ih-fixtures"}/fixture.pdf`);
 await pa.getByText(/is in the box/).waitFor({ timeout: 20000 });
 check("a PDF's text is read into the question box for the student to check", (await tutorBox.inputValue()).includes("EDUCERRO TEST FIXTURE"));
-await pa.locator("input[type=file][accept*=pdf]").setInputFiles("/tmp/face.png");
+await pa.locator("input[type=file][accept*=pdf]").setInputFiles(`${process.env.IH_FIXTURES ?? "/tmp/ih-fixtures"}/face.png`);
 await pa.getByText(/Only PDF files with text can be read here/).waitFor({ timeout: 10000 });
 check("a photo is refused with an honest message, not pretended to be read", true);
 

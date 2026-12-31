@@ -2,19 +2,21 @@
 // (tests/mock-providers.mjs speaks the Anthropic, Gemini and OpenAI wire formats). This measures routing, fallback,
 // verification, collaboration, disagreement handling, logging and safety. It does not measure any real model's
 // language quality. Thresholds fixed before running: every check must pass.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
 const MOCK = "http://127.0.0.1:8791";
 const PW = "monsoon river kite 7";
-const CFG = process.env.WR_CONFIG ?? "/tmp/wr/wrangler.multi.jsonc";
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config ${CFG} --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const CFG = process.env.WR_CONFIG ?? "wrangler.multi.jsonc";
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config ${CFG} --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const results = [];
 const check = (name, ok, detail = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : ` [${String(detail).slice(0, 300)}]`}`); };
 const mode = (m) => fetch(`${MOCK}/__pmode`, { method: "POST", body: JSON.stringify(m) });
-const reset = () => fetch(`${MOCK}/__reset`, { method: "POST", body: "{}" });
+// Each scenario starts with healthy providers: the mock's modes are reset and earlier deliberate failures are forgotten
+// (the orchestrator tries recently failing models last, which would otherwise carry over between scenarios).
+const reset = () => { sql("DELETE FROM ai_requests WHERE status <> 'ok'"); return fetch(`${MOCK}/__reset`, { method: "POST", body: "{}" }); };
 const calls = async () => (await fetch(`${MOCK}/__calls`)).json();
 
 async function register(page, { name, username, email }) {
@@ -39,13 +41,15 @@ async function ask(question, { subject = "mathematics", persona = "mentor", clea
   await p.evaluate((v) => { try { localStorage.setItem("edu_tutor_persona_v1", v); } catch {} }, persona);
   const before = sql("SELECT COALESCE(MAX(id), 0) AS m FROM ai_requests")[0].m;
   await p.goto(`${BASE}/tutor?subject=${subject}`);
-  await p.getByPlaceholder(/Ask a question/).fill(question);
+  await p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill(question);
   await p.getByRole("button", { name: "Send" }).click();
   await p.waitForURL(/\/tutor\/[0-9a-f-]{36}/, { timeout: 40000 });
   await p.waitForLoadState("networkidle");
   const pay = JSON.parse(sql("SELECT payload FROM tutor_messages WHERE role = 'tutor' ORDER BY id DESC LIMIT 1")[0].payload);
-  const rows = sql(`SELECT provider, role, status, task, strategy, cost_usd, input_tokens, output_tokens, attempts, request_group, disagreements FROM ai_requests WHERE id > ${before} ORDER BY id`);
-  return { pay, rows, ai: pay.ai, o: pay.ai?.orchestration };
+  const all = sql(`SELECT provider, role, status, task, strategy, cost_usd, input_tokens, output_tokens, attempts, request_group, disagreements FROM ai_requests WHERE id > ${before} ORDER BY id`);
+  // A shape rewrite (the author asked once more for the reference layout) is logged as role 'rewrite'; the checks below
+  // are about authors and reviewers, so rewrites are kept apart.
+  return { pay, rows: all.filter((x) => x.role !== "rewrite"), rewrites: all.filter((x) => x.role === "rewrite"), ai: pay.ai, o: pay.ai?.orchestration };
 }
 const Q1 = "ধারাবাহিক অনুপাত কাকে বলে?";
 
@@ -87,7 +91,7 @@ check("malformed provider output: next provider authors instead", r.ai?.status =
 await reset(); await mode({ anthropic: "author:math_wrong" });
 r = await ask("৭ : ৫ এবং ৮ : ৯ কে ধারাবাহিক অনুপাতে প্রকাশ করো");
 check("maths routed to the maths task with a second-model check", r.o?.task === "math" && r.o.calls.some((x) => x.role === "reviewer" && x.provider === "gemini"), JSON.stringify(r.o));
-check("the wrong step (৭ × ৮ : ৫ × ৮ = ৫৬ : ৪৫) is removed by exact recalculation", r.ai?.status === "ok" && r.o.removed >= 1 && r.o.arithmeticChecked && !r.ai.blocks.some((b) => b.text.includes("৫৬ : ৪৫")), JSON.stringify(r.ai?.blocks?.map((b) => b.text)));
+check("the wrong step (৭ × ৮ : ৫ × ৮ = ৫৬ : ৪৫) is removed by exact recalculation", r.ai?.status === "ok" && r.o.removed >= 1 && r.o.arithmeticChecked && !r.ai.blocks.some((b) => b.text.includes("৫৬ : ৪৫")), JSON.stringify({ blocks: r.ai?.blocks?.map((b) => [b.role, b.text]), removed: r.o?.removed, situation: r.ai?.situation, calls: r.o?.calls, rows: r.rows.map((x) => [x.provider, x.role, x.status, x.task]) }));
 check("the correct step is kept", r.ai?.blocks?.some((b) => b.text.includes("৪০ : ৪৫")));
 
 // 7. A reviewer contradicts text the textbook itself supports: the evidence wins, the disagreement is counted.
@@ -164,7 +168,7 @@ check("admin: withheld answers listed for human review", /Withheld for human rev
 const html = (await pa.content()) + (await p.content());
 check("no provider key appears in any page", !["test-anthropic-key", "test-gemini-key", "test-openai-key"].some((k) => html.includes(k)));
 // Secret NAMES appear in the admin setup instructions; secret VALUES and the server-side adapter code must not ship.
-const bundles = execSync("cat /home/user/website-17609620527ef5f4f428f302/app/.output/public/assets/*.js | grep -c -E 'test-anthropic-key|test-gemini-key|test-openai-key|x-goog-api-key|anthropic-version|configuredProviders' || true", { encoding: "utf8" }).trim();
+const bundles = execSync(`cat ${new URL("../.output/public/assets", import.meta.url).pathname}/*.js | grep -c -E 'test-anthropic-key|test-gemini-key|test-openai-key|x-goog-api-key|anthropic-version|configuredProviders' || true`, { encoding: "utf8" }).trim();
 check("no provider key value or adapter code in the browser bundle", bundles === "0", bundles);
 
 await browser.close();

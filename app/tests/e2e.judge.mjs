@@ -1,15 +1,15 @@
 // Judge demo journey, end to end, from fresh browser sessions (no developer login state). Uses the multi-provider
 // config with local provider doubles, so "AI response" here means the real orchestrator talking to test doubles.
 // The real judge password is never in this file: the test sets its own credential hash in the local database.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execFileSync } from "node:child_process";
 import { pbkdf2Sync, randomBytes } from "node:crypto";
 
 const BASE = "http://127.0.0.1:8787";
-const CFG = process.env.WR_CONFIG ?? "/tmp/wr/wrangler.multi.jsonc";
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
+const CFG = process.env.WR_CONFIG ?? "wrangler.multi.jsonc";
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
 // No shell: the password hash contains "$".
-const sql = (q) => JSON.parse(execFileSync(WR, ["d1", "execute", "DB", "--local", "--config", CFG, "--json", "--command", q], { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const sql = (q) => JSON.parse(execFileSync(WR, ["d1", "execute", "DB", "--local", "--config", CFG, "--json", "--command", q], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const results = [];
 const check = (name, ok, detail = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : ` [${String(detail).slice(0, 300)}]`}`); };
 const b64 = (b) => b.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -52,7 +52,7 @@ check("an obvious IntelliTutor entry point", await p.getByRole("link", { name: "
 // 5–7. IntelliTutor: the pre-filled Bangla question gets a grounded AI answer.
 await p.locator('[data-step="1"]').click();
 await p.waitForURL(/\/tutor\?/);
-const box = p.getByPlaceholder(/Ask a question/);
+const box = p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/);
 check("guided step pre-fills a Bangla question", (await box.inputValue()) === "ধারাবাহিক অনুপাত কাকে বলে?", await box.inputValue());
 await askHere(p);
 let pay = JSON.parse(sql(`SELECT m.payload FROM tutor_messages m JOIN tutor_threads t ON t.id = m.thread_id WHERE t.user_id = '${u1.id}' AND m.role = 'tutor' ORDER BY m.id DESC LIMIT 1`)[0].payload);
@@ -62,8 +62,10 @@ const scopeText = await p.getByTestId("tutor-scope").textContent();
 check("the tutor shows the class and medium it is using", scopeText.startsWith("Class 7 · Bangla Medium · "), scopeText);
 
 // 8–9. Switch to English and ask a follow-up.
+// The tutor settings in a conversation sit behind the "Searching in: …" line.
+if (!(await p.getByRole("radio", { name: "English", exact: true }).isVisible())) await p.getByTestId("tutor-scope").click();
 await p.getByRole("radio", { name: "English", exact: true }).click();
-await p.getByPlaceholder(/Ask a question/).fill("Can you explain it again with the book's example?");
+await p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill("Can you explain it again with the book's example?");
 await p.getByRole("button", { name: "Send" }).click();
 await p.waitForFunction((n) => document.querySelectorAll("[data-ai-status]").length > n, 0, { timeout: 40000 }).catch(() => undefined);
 await p.waitForLoadState("networkidle"); await p.waitForTimeout(1500);
@@ -109,7 +111,7 @@ check("judges never see each other's tutor conversations", sql(`SELECT COUNT(*) 
 for (let i = 0; i < 5; i++) {
   sql("DELETE FROM ai_cache");
   await p2.goto(`${BASE}/tutor?subject=mathematics`);
-  await p2.getByPlaceholder(/Ask a question/).fill(i % 2 ? "সমানুপাত কাকে বলে?" : "ধারাবাহিক অনুপাত কাকে বলে?");
+  await p2.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill(i % 2 ? "সমানুপাত কাকে বলে?" : "ধারাবাহিক অনুপাত কাকে বলে?");
   await askHere(p2);
 }
 const last = JSON.parse(sql(`SELECT m.payload FROM tutor_messages m JOIN tutor_threads t ON t.id = m.thread_id WHERE t.user_id = '${u2.id}' AND m.role = 'tutor' ORDER BY m.id DESC LIMIT 1`)[0].payload);

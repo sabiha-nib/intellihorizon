@@ -1,5 +1,5 @@
 // End-to-end account tests. Run against a local Worker (wrangler dev with D1 + R2 on :8787), then: node tests/e2e.accounts.mjs
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
@@ -8,7 +8,7 @@ const PW = "monsoon river kite 7";
 const results = [];
 const check = (name, ok, extra = "") => { results.push([ok ? "PASS" : "FAIL", name, extra]); console.log(ok ? "PASS" : "FAIL", name, extra); };
 const sql = (q) => {
-  const out = execSync(`/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  const out = execSync(`${new URL("./support/d1-cli.sh", import.meta.url).pathname} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   return JSON.parse(out)[0].results;
 };
 const sha = (s) => createHash("sha256").update(s).digest("hex");
@@ -21,7 +21,7 @@ async function fillStep1(page, { name, username, email, password = PW, photo = f
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   if (photo) {
-    await page.locator("input[type=file]").setInputFiles("/tmp/face.png");
+    await page.locator("input[type=file]").setInputFiles(`${process.env.IH_FIXTURES ?? "/tmp/ih-fixtures"}/face.png`);
     await page.getByRole("button", { name: "Use photo" }).click();
   }
 }

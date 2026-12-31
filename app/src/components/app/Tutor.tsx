@@ -1,3 +1,4 @@
+import { bnDigits } from "../universe/learning";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -269,6 +270,25 @@ function TutorBubble({ m, onAppend, readOnly, onAskDifferently, onAskInSubject }
         </div>
       )}
       {p.ai && (found || generalAi) && !folded && <AiExplanation ai={p.ai} excerpts={p.excerpts} lang={p.language?.explanation ?? null} />}
+      {/* An AI answer is written in the tutor's own words; the passages it rests on stay one tap away, with book and page. */}
+      {answered && !folded && !p.ai?.general && p.excerpts.length > 0 && (
+        <details className="ih-answer-sources rounded-[16px] border border-line bg-sheet px-4 py-3" data-testid="answer-sources">
+          <summary className="cursor-pointer text-sm font-semibold text-ink-mid">{tx(`Where this is in your book (${p.excerpts.length})`, `বইয়ের কোথায় আছে (${bnDigits(p.excerpts.length)})`)}</summary>
+          <ol className="mt-3 space-y-3">
+            {p.excerpts.map((e, i) => (
+              <li key={e.source.passageId}>
+                <p className="text-xs font-semibold text-ink-mid">{tx(`Source ${i + 1}`, `উৎস ${bnDigits(i + 1)}`)}</p>
+                <SourceCard source={e.source} />
+                {!readOnly && (
+                  <button type="button" disabled={saved[i]} onClick={async () => { const r = await call(saveExcerpt({ data: { messageId: m.id, index: i } })); if (r.ok) setSaved((s) => ({ ...s, [i]: true })); }} className="mt-1 text-sm font-semibold text-brand underline decoration-dashed underline-offset-4 disabled:no-underline disabled:opacity-70">
+                    {saved[i] ? tx("Saved", "সংরক্ষিত") : tx("Save to my notes", "নোটে রাখো")}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       {p.broadened && <p className="text-xs text-ink-mid">{tx("The chapter you chose doesn't cover this, so I looked in the rest of the subject.", "তোমার বাছাই করা অধ্যায়ে এটি নেই, তাই বিষয়ের অন্য অধ্যায়েও খুঁজেছি।")}</p>}
       {found && !folded && !answered && (
         <TrustLine p={p} />

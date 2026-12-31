@@ -629,7 +629,7 @@ html[data-appearance="light"] body:has(.ih-app) { background: #fce7f3; }
 html[data-appearance="light"] .ih-app :is(section, article, div).bg-sheet { box-shadow: var(--shadow-card); }
 
 /* Light navigation (light mode only): the frame becomes paper, not charcoal. */
-html[data-appearance="light"] .ih-app :is(.ih-sidebar, .ih-topbar, .ih-tabbar) {
+html[data-appearance="light"] .ih-app :is(.ih-sidebar, .ih-topbar, .ih-tabbar, .ih-appbar) {
   --color-canvas: #fce7f3; --color-sheet: #fce7f3; --color-ink: #191d23; --color-ink-mid: #57707a; --color-ink-low: #57707a;
   --color-lilac: rgba(197, 186, 196, 0.24); --color-line: rgba(87, 112, 122, 0.24); --color-line-strong: rgba(87, 112, 122, 0.40);
   --color-brand: #191d23; --color-brand-soft: rgba(249, 168, 212, 0.40); --color-brand-deep: #191d23; --ih-surface-2: rgba(197, 186, 196, 0.24);
@@ -840,7 +840,7 @@ html[data-appearance="light"] .ih-app .ih-pick[aria-checked="true"], html[data-a
 .ih-app .ih-btn-quiet:hover { border-color: var(--color-line-strong); }
 
 /* Navigation: white frame, hairline edges, a pale horizon tint on the current section. */
-html[data-appearance="light"] .ih-app :is(.ih-sidebar, .ih-topbar, .ih-tabbar) {
+html[data-appearance="light"] .ih-app :is(.ih-sidebar, .ih-topbar, .ih-tabbar, .ih-appbar) {
   --color-canvas: #ffffff; --color-sheet: #ffffff; --color-ink: #191d23; --color-ink-mid: #5b6472; --color-ink-low: #5b6472;
   --color-lilac: #f6f7f9; --color-line: #e6e8ec; --color-line-strong: #d5d9df;
   --color-brand: #b0306f; --color-brand-soft: #fbe9f2; --color-brand-deep: #8f2459; --ih-surface-2: #f6f7f9; --ih-raised: #ffffff; --ih-focus: #b0306f;
@@ -1543,6 +1543,8 @@ html[data-appearance="dark"] .ih-app .ih-quiz-foot { background: rgba(25, 29, 35
 .ih-app .ih-quiz-nav:disabled { opacity: 0.4; }
 .ih-app .ih-quiz-nav.is-text { display: none; background: none; box-shadow: none; color: var(--color-ink-mid); }
 @media (min-width: 640px) { .ih-app .ih-quiz-nav.is-text { display: inline-flex; } }
+/* On a phone the last question has no Skip button, so "Finish and submit" fits: a student never has to guess the last answer to finish. */
+.ih-app .ih-quiz-nav.is-text.is-last { display: inline-flex; }
 html[data-appearance="dark"] .ih-app .ih-quiz-nav:not(.is-text) { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12); }
 .ih-app .ih-quiz-go { display: inline-flex; height: 52px; min-width: 150px; align-items: center; justify-content: center; border-radius: 16px; padding: 0 24px; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; color: #ffffff;
   background: linear-gradient(160deg, #f472b6 0%, #b0306f 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #8f2459, 0 12px 22px -12px rgba(176, 48, 111, 0.7);

@@ -2,6 +2,23 @@
 // POST /__mode {"mode": "ok" | "fail" | "slow" | "fabricate" | "insufficient"} switches behaviour; GET /__last returns
 // the last request (body and auth header presence) so tests can check what left the app.
 import http from "node:http";
+// The last 50 chat requests, oldest first (GET /__history).
+const history = [];
+// The first JSON value after a marker in the prompt (the app may add more instructions after it).
+function jsonAfter(text, marker) {
+  const start = text.indexOf(marker) + marker.length;
+  const rest = text.slice(start);
+  const i = rest.search(/[[{]/);
+  let depth = 0, str = false, esc = false;
+  for (let j = i; j < rest.length; j++) {
+    const c = rest[j];
+    if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
+    if (c === '"') str = true;
+    else if (c === "[" || c === "{") depth++;
+    else if ((c === "]" || c === "}") && --depth === 0) return JSON.parse(rest.slice(i, j + 1));
+  }
+  return JSON.parse(rest.trim());
+}
 
 let mode = "ok";
 let last = null;
@@ -19,6 +36,7 @@ function handle(req, res, raw) {
   {
     if (req.url === "/__mode") { mode = JSON.parse(raw).mode; return send(res, 200, { mode }); }
     if (req.url === "/__last") return send(res, 200, last ?? {});
+    if (req.url === "/__history") return send(res, 200, history);
     if (req.url === "/v1/embeddings") {
       // Deterministic bag-of-words vectors (hashed into 64 dimensions): texts sharing words are similar.
       const b = JSON.parse(raw);
@@ -30,6 +48,8 @@ function handle(req, res, raw) {
     if (req.url !== "/v1/chat/completions") return send(res, 404, {});
     const body = JSON.parse(raw);
     last = { body, auth: !!req.headers.authorization, mode };
+    history.push(last);
+    if (history.length > 50) history.shift();
     if (mode === "fail") return send(res, 503, { error: "unavailable" });
     if (mode === "slow") return setTimeout(() => { if (!res.destroyed) send(res, 200, {}); }, 15000);
     const user = body.messages.find((m) => m.role === "user");
@@ -82,11 +102,11 @@ function handle(req, res, raw) {
     }
     // Independent accuracy check of a general answer.
     if (sys.includes("for factual and mathematical accuracy")) {
-      const blocks = JSON.parse(text.slice(text.indexOf("Answer blocks (JSON):") + "Answer blocks (JSON):".length).trim());
+      const blocks = jsonAfter(text, "Answer blocks (JSON):");
       return reply1({ verdicts: blocks.map((b) => ({ block: b.block, verdict: mode === "factwrong" && b.role === "explanation" ? "wrong" : b.role === "check" ? "not_applicable" : "correct", note: "MOCK" })) });
     }
     if (!text.includes("Textbook sources (JSON):")) return send(res, 400, { error: "unexpected prompt" });
-    const sources = JSON.parse(text.slice(text.indexOf("Textbook sources (JSON):") + "Textbook sources (JSON):".length).trim());
+    const sources = jsonAfter(text, "Textbook sources (JSON):");
     const s = sources[0];
     if (mode === "malformed") return send(res, 200, { model: "mock-model-1", choices: [{ message: { content: "Sure! A continued ratio is {blocks: [unterminated" } }] });
     let reply;

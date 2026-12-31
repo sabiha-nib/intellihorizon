@@ -2,7 +2,7 @@
 // (topics, separate coverage dimensions, states, admin review) and the connected student journey from the
 // definition of done: dashboard -> subject -> topic -> tutor -> practice -> misconception -> remediation ->
 // evidence -> Knowledge Map -> revision -> Horizon Path -> progress kept after signing in again.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
@@ -10,8 +10,8 @@ const MOCK = "http://127.0.0.1:8790";
 const PW = "monsoon river kite 7";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const CH2 = "f9c3f216-a09e-5c02-979e-497b60f8333a";
 const T_CONT = "a1d7c7a0-0b1e-4c2e-9d41-2a1f00000002";
 const T_PL = "a1d7c7a0-0b1e-4c2e-9d41-2a1f00000004";
@@ -68,32 +68,18 @@ await pa.getByRole("heading", { name: "Quiz" }).waitFor({ timeout: 15000 }).catc
 await pa.goto(`${BASE}/subjects/mathematics`);
 await pa.waitForTimeout(1500);
 check("student can open the Mathematics subject", (await pa.locator("body").innerText()).length > 50);
-await pa.goto(`${BASE}/topics`);
-await pa.getByText("ধারাবাহিক অনুপাত").first().waitFor({ timeout: 15000 });
-check("topic explorer lists the four checked topics, none invented", (await pa.locator("a[href^='/topics/']").count()) === 4);
-check("an untouched topic with material is 'Available to learn', never mastered", (await pa.locator("a[href='/topics/" + T_CONT + "']").innerText()).includes("Available to learn"));
-check("questions without a checked heading are reported as not linked to a topic", (await pa.getByText(/aren't linked to a reviewed topic yet/).count()) >= 1);
-await pa.goto(`${BASE}/topics/${T_CONT}`);
-await pa.getByText("From your textbook").waitFor({ timeout: 15000 });
-check("topic page shows the checked passage with its printed page", (await pa.getByText(/এ ধরনের অনুপাতকে ধারাবাহিক অনুপাত বলে/).count()) >= 1 && (await pa.getByText(/printed page 18/).count()) >= 1);
-{ let n = 0; for (const l of ["1. Checked material", "2. Learning", "3. Assessment", "4. Evidence", "5. Revision"]) n += (await pa.getByText(l, { exact: true }).count()) === 1 ? 1 : 0; check("topic page shows five separate coverage signals", n === 5, String(n)); }
-await pa.goto(`${BASE}/topics/${T_PL}`);
-await pa.getByText("5. Revision").waitFor({ timeout: 15000 });
-check("a topic with no checked passage says so instead of showing text", (await pa.getByText("From your textbook").count()) === 0 && (await pa.getByText("Not yet").count()) >= 1);
+// The topic explorer (/topics) was retired in the 13 Dec 2026 product redesign; KnowledgeMap and the Learning Library
+// replace it, so its old checks are gone.
+const gone = await pa.request.get(`${BASE}/topics`);
+check("the retired topic explorer is not served", gone.status() === 404, String(gone.status()));
 
 // ── Tutor from the topic (grounded, cited)
 await pa.goto(`${BASE}/tutor?chapter=${CH2}`);
-await pa.getByPlaceholder(/Ask a question/).fill("ধারাবাহিক অনুপাত কাকে বলে?");
+await pa.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill("ধারাবাহিক অনুপাত কাকে বলে?");
 await pa.getByRole("button", { name: "Send" }).click();
 await pa.getByText(/MOCK-DIRECT/).first().waitFor({ timeout: 20000 });
-check("tutor answers with an AI explanation and real source cards", (await pa.getByRole("button", { name: /Source/ }).count()) >= 1);
-
-// ── Opening the chapter alone is "learning", not mastery
-await pa.goto(`${BASE}/chapters/${CH2}`);
-await pa.waitForTimeout(2000);
-await pa.goto(`${BASE}/topics`);
-await pa.getByText("ধারাবাহিক অনুপাত").first().waitFor({ timeout: 15000 });
-check("opening the chapter moves a topic to 'Learning', not to any mastery state", (await pa.locator("a[href='/topics/" + T_CONT + "']").innerText()).includes("Learning"));
+await pa.getByTestId("answer-sources").locator("summary").first().click();
+check("tutor answers with an AI explanation and real source cards", (await pa.getByTestId("answer-sources").getByRole("button", { name: /Source/ }).count()) >= 1);
 
 // ── IntelliQuiz: quick practice with immediate feedback
 await pa.goto(`${BASE}/quiz`);
@@ -146,7 +132,9 @@ if (q.type === "mcq") { await pa.keyboard.press("a"); await pa.waitForTimeout(50
 else check("keyboard: (question 5 is typed, not multiple choice)", true);
 await pa.getByRole("button", { name: "Previous" }).click();
 check("previous goes back a question", await pa.getByText("Question 4 of 5").isVisible());
-// Submit with confirmation
+// Submit with confirmation (on a phone, "Finish and submit" sits on the last question)
+await pa.getByRole("button", { name: "Skip" }).click();
+await pa.getByText("Question 5 of 5").waitFor();
 await pa.getByRole("button", { name: "Finish and submit" }).click();
 await pa.getByText("Submit this set?").waitFor();
 check("submit asks for confirmation and counts skipped and marked questions", (await pa.getByText(/will count as skipped/).count()) === 1 && (await pa.getByText(/marked for review/).count()) >= 1);
@@ -187,16 +175,12 @@ for (let k = 0; k < ids2.length; k++) {
   await pa.getByText("That's right.").waitFor({ timeout: 10000 });
   if (k < ids2.length - 1) await pa.getByRole("button", { name: "Next" }).click();
 }
-await pa.getByRole("button", { name: "Finish and submit" }).click();
+await pa.getByRole("button", { name: /^Finish and (submit|see results)$/ }).first().click();
 await pa.getByRole("button", { name: "Submit", exact: true }).click();
 await pa.getByText("Recommended next").waitFor({ timeout: 15000 });
 check("remediation: replayed mistakes answered correctly are recorded", sql(`SELECT COUNT(*) AS n FROM attempts WHERE client_event_id LIKE 'quiz:${set2}:%' AND correct = 1`)[0].n === ids2.length);
 
-// ── Evidence reaches topics, Knowledge Map, revision and Horizon Path
-await pa.goto(`${BASE}/topics`);
-await pa.getByText("ধারাবাহিক অনুপাত").first().waitFor({ timeout: 15000 });
-const tcard = await pa.locator("a[href='/topics/" + T_CONT + "']").innerText();
-check("topic state now reflects answers (not 'Available' or 'Learning'), and never 'Demonstrated' without revision evidence", !/Available to learn|Learning\n/.test(tcard) && !tcard.includes("Demonstrated"), tcard);
+// ── Evidence reaches Knowledge Map, revision and Horizon Path
 await pa.goto(`${BASE}/revision`);
 await pa.waitForTimeout(2500);
 check("Smart Revision has scheduled every answered question", sql(`SELECT COUNT(*) AS n FROM review_state WHERE user_id = '${UA}'`)[0].n === sql(`SELECT COUNT(DISTINCT question_id) AS n FROM attempts WHERE user_id = '${UA}'`)[0].n && sql(`SELECT COUNT(*) AS n FROM review_state WHERE user_id = '${UA}'`)[0].n >= 3);
@@ -209,13 +193,14 @@ check("Knowledge Map no longer shows the chapter as unexplored", /Practising|Dev
 
 // ── Exam simulation: timed, deferred feedback, time limit enforced on the server
 await pa.goto(`${BASE}/quiz`);
-await pa.getByRole("radio", { name: /Exam simulation/ }).click();
+await pa.getByRole("radio", { name: /Mock exam/ }).click();
 await pa.getByRole("button", { name: "Start" }).click();
 await pa.waitForURL(/\/quiz\/[0-9a-f-]{36}$/, { timeout: 15000 });
 const set3 = pa.url().split("/").pop();
 const s3 = sql(`SELECT question_ids, time_limit_sec, feedback FROM quiz_sets WHERE id = '${set3}'`)[0];
 const ids3 = JSON.parse(s3.question_ids);
-check("exam simulation is timed at 90 s per question with deferred feedback", s3.time_limit_sec === ids3.length * 90 && s3.feedback === "deferred" && (await pa.getByRole("timer").count()) === 1);
+await pa.getByRole("timer").first().waitFor({ timeout: 10000 }).catch(() => undefined);
+check("exam simulation is timed at 90 s per question with deferred feedback", s3.time_limit_sec === ids3.length * 90 && s3.feedback === "deferred" && (await pa.getByRole("timer").count()) === 1, JSON.stringify({ lim: s3.time_limit_sec, n: ids3.length, fb: s3.feedback, timers: await pa.getByRole("timer").count() }));
 await pa.getByText(`Question 1 of ${ids3.length}`).waitFor();
 await answer(pa, qinfo(ids3[0]));
 check("no feedback is shown before submitting in exam mode", (await pa.getByText("That's right.").count()) === 0 && (await pa.getByRole("button", { name: "Check my answer" }).count()) === 0);
@@ -276,9 +261,9 @@ await pc.getByLabel("Where it comes from").fill("Test: heading assumed on printe
 await pc.getByRole("button", { name: "Add as draft" }).click();
 await pc.getByText(/Saved as a draft/).waitFor({ timeout: 10000 });
 const draftId = sql("SELECT id FROM topics WHERE title = 'সময় ও কাজ'")[0].id;
-await pa.goto(`${BASE}/topics`);
-await pa.getByText("ধারাবাহিক অনুপাত").first().waitFor({ timeout: 15000 });
-check("a draft topic is invisible to students", (await pa.locator(`a[href='/topics/${draftId}']`).count()) === 0);
+// Students meet topics in IntelliQuiz's topic practice list.
+const topicOptions = async () => { await pa.goto(`${BASE}/quiz`); await pa.getByRole("radio", { name: /Topic practice/ }).click(); await pa.getByLabel("Topic").waitFor({ timeout: 15000 }); return pa.getByLabel("Topic").locator("option").evaluateAll((os) => os.map((o) => o.value)); };
+check("a draft topic is invisible to students", !(await topicOptions()).includes(draftId));
 // The topic's own row (other rows now list it as a possible prerequisite in a select).
 const li = pc.locator("li", { has: pc.locator("b", { hasText: /^সময় ও কাজ$/ }) }).first();
 await li.getByRole("button", { name: "Mark checked" }).click();
@@ -290,9 +275,7 @@ await pc.getByText("Recorded in the audit log.").waitFor({ timeout: 10000 });
 await li.getByRole("button", { name: "Record teacher review" }).click();
 await pc.getByText(/name of the teacher/).waitFor({ timeout: 10000 });
 check("a teacher review needs the teacher's name", sql(`SELECT review_status FROM topics WHERE id = '${draftId}'`)[0].review_status === "checked");
-await pa.goto(`${BASE}/topics`);
-await pa.getByText("সময় ও কাজ").first().waitFor({ timeout: 15000 });
-check("once checked, the topic appears for students with its questions", /Practice questions\s*3/.test(await pa.locator(`a[href='/topics/${draftId}']`).innerText()), await pa.locator(`a[href='/topics/${draftId}']`).innerText());
+check("once checked, the topic appears for students to practise", (await topicOptions()).includes(draftId));
 check("topic actions are audited", sql("SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('topic_created', 'topic_checked')")[0].n >= 2);
 const asStudent = await pa.evaluate(async () => (await fetch("/admin")).status);
 check("students still can't reach admin tools", asStudent === 200 && (await (async () => { await pa.goto(`${BASE}/admin`); return (await pa.getByRole("tab", { name: "Topics" }).count()) === 0; })()));

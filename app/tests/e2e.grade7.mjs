@@ -2,7 +2,7 @@
 // server-side subject enforcement in the tutor, search, saved notes, dashboard, and isolation between students.
 // Needs a local Worker (wrangler dev, D1 + R2) on :8787 with a fresh database (all migrations applied).
 // The text pack below is written by the IntelliHorizon team for testing; it is not NCTB text.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -11,7 +11,7 @@ const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const sql = (q) => JSON.parse(execSync(`/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const sql = (q) => JSON.parse(execSync(`${new URL("./support/d1-cli.sh", import.meta.url).pathname} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 
 const ID = { soptoborna: "dc63304a-e153-5105-af5a-6a2ffff229a5", anandapath: "bfbd8358-41b3-5dda-b2c5-af3e9c96813d", science: "41f978e8-eeda-5506-b1ea-dc96ca7fec47" };
 const T = "পরীক্ষার লেখা, ইন্টেলিহরাইজনের লেখা, এনসিটিবির নয়। ";
@@ -112,7 +112,7 @@ await pb.screenshot({ path: "/tmp/g7-learn.png", fullPage: true });
 check("the Learning Library offers no English Version switch", (await pb.getByRole("radio", { name: /English version/i }).count()) === 0);
 await pb.goto(`${BASE}/subjects/bangla-1st`);
 await pb.getByRole("heading", { name: "আনন্দপাঠ" }).waitFor({ timeout: 10000 });
-check("subject page shows both books with their own chapters", (await pb.getByRole("heading", { name: "সপ্তবর্ণা" }).count()) === 1 && (await pb.locator("a[href^='/chapters/']").count()) === 27);
+check("subject page shows both books with their own chapters", (await pb.getByRole("heading", { name: "সপ্তবর্ণা" }).count()) === 1 && (await pb.locator("section[aria-labelledby^='b-'] a[href^='/chapters/']").count()) === 27);
 await pb.screenshot({ path: "/tmp/g7-subject.png", fullPage: true });
 await pb.goto(`${BASE}/subjects/religion`);
 await pb.getByText("Not one of our subjects").waitFor({ timeout: 10000 });
@@ -120,15 +120,18 @@ check("unknown subject id is refused", true);
 
 // 3. Tutor: subject enforcement
 await pb.goto(`${BASE}/tutor?subject=bangla-1st`);
-const box = pb.getByPlaceholder(/Ask a question/);
+const box = pb.getByPlaceholder(/^Ask (in Bangla|a follow-up)/);
 await box.waitFor({ timeout: 10000 });
 async function ask(q) { const n = sql("SELECT COUNT(*) AS n FROM tutor_messages")[0].n; await box.fill(q); await pb.getByRole("button", { name: "Send" }).click(); for (let i = 0; i < 40; i++) { await pb.waitForTimeout(400); if (sql("SELECT COUNT(*) AS n FROM tutor_messages")[0].n >= n + 2) break; } await pb.waitForTimeout(800); }
 await ask("কাবুলিওয়ালা মিনিকে কী দিত?");
 let p = lastPayload();
 check("grounded answer led by Soptoborna, all excerpts inside Bangla 1st Paper", p.status === "grounded" && p.excerpts[0]?.source.textbookId === ID.soptoborna && p.excerpts.every((e) => e.source.subjectKey === "bangla-1st") && p.scope.subjectKey === "bangla-1st", JSON.stringify({ s: p.status, n: p.excerpts.length }));
 check("excerpt is marked as OCR text with its confidence", p.excerpts[0]?.source.extraction === "ocr" && p.excerpts[0]?.source.ocrConfidence === 92);
-await pb.getByText("Searched:").first().waitFor({ timeout: 5000 });
-await pb.getByRole("button", { name: "Source" }).first().click();
+// An answered question names what was read ("Read your …"); an unanswered one what was searched ("Searched: …").
+await pb.getByText(/^(Read your |Searched:)/).first().waitFor({ timeout: 5000 });
+// An AI answer keeps its passages under "Where this is in your book".
+if (await pb.getByTestId("answer-sources").count()) await pb.getByTestId("answer-sources").last().locator("summary").click();
+await pb.getByRole("button", { name: "Source" }).last().click();
 check("source card says the text was read by OCR", (await pb.getByText(/Read from the page image by OCR/).count()) > 0);
 await pb.getByRole("button", { name: "Save to my notes" }).first().click();
 await pb.waitForTimeout(1200);
@@ -144,19 +147,21 @@ p = lastPayload();
 check("'Ask me questions instead' returns guiding questions over the same verified passages", p.teach?.style === "questions" && p.teach.guide?.length >= 2 && p.status === "grounded" && p.excerpts.map((e) => e.source.passageId).sort().join(",") === firstSources, JSON.stringify(p.teach));
 const bubble = pb.locator("ol[aria-live] > li").last();
 check("the passage stays folded until the student has tried", (await bubble.locator("blockquote").count()) === 0);
-await bubble.getByRole("button", { name: /Show the passage/ }).click();
-check("the passage opens on request", (await bubble.locator("blockquote").count()) > 0);
-const n2 = sql("SELECT COUNT(*) AS n FROM tutor_messages")[0].n;
-await bubble.getByRole("button", { name: "Explain in Bangla" }).click();
-for (let i = 0; i < 40; i++) { await pb.waitForTimeout(400); if (sql("SELECT COUNT(*) AS n FROM tutor_messages")[0].n >= n2 + 2) break; }
+await bubble.getByRole("button", { name: /Show the (passage|answer)/ }).click();
+check("the passage opens on request", (await bubble.locator("blockquote").count()) > 0 || (await bubble.getByTestId("answer-sources").count()) > 0);
+// Explanation language and teaching approach are set in the tutor's settings panel.
+const settings = async () => { if (!(await pb.getByRole("radio", { name: "বাংলা", exact: true }).isVisible())) await pb.getByTestId("tutor-scope").click(); };
+await settings();
+await pb.getByRole("radio", { name: "English", exact: true }).click();
+await ask("কাবুলিওয়ালা মিনিকে কী দিত?");
 p = lastPayload();
-check("'Explain in Bangla' changes the framing language only", p.teach?.lang === "bn" && p.status === "grounded");
-await pb.getByRole("button", { name: "Change" }).click();
+check("choosing English changes the explanation language only, not the passages", p.language?.explanation === "en" && p.status === "grounded" && p.excerpts.every((e) => e.source.language === "bn"), JSON.stringify({ s: p.status, language: p.language }));
+await settings();
 await pb.getByRole("radio", { name: "The Exam Coach" }).click();
 await ask("কাবুলিওয়ালা মিনিকে কী দিত?");
 p = lastPayload();
 check("Exam Coach attaches the chapter's own outcomes and exercise count, inventing nothing", p.teach?.persona === "exam" && p.teach.exam && Array.isArray(p.teach.exam.objectives) && p.teach.exam.exercises === 0 && p.status === "grounded", JSON.stringify(p.teach));
-check("Exam Coach says plainly when no exercises are checked", (await pb.getByText(/No textbook exercise questions have been checked/).count()) > 0);
+check("Exam Coach offers practice when no exercises are checked", (await pb.getByText(/Ask me for practice questions on this chapter|এই অধ্যায়ের অনুশীলনী প্রশ্ন চাইলে আমাকে বলো/).count()) > 0);
 await pb.screenshot({ path: "/tmp/g7-tutor.png", fullPage: true });
 
 await pb.goto(`${BASE}/tutor`);
@@ -238,7 +243,7 @@ check("signed-out search shows the catalogue only, no textbook text", (await pc.
 // 7. Students of another class: a Class 9 student (books registered, no text imported in this test) gets no Class 7 text
 await register(pc, { name: "Class Nine", username: "class_nine", email: "c9@example.com", grade: 9 });
 await pc.goto(`${BASE}/tutor`);
-await pc.getByPlaceholder(/Ask a question/).fill("কাবুলিওয়ালা মিনিকে কী দিত?");
+await pc.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill("কাবুলিওয়ালা মিনিকে কী দিত?");
 await pc.getByRole("button", { name: "Send" }).click();
 await pc.getByText(/These books are registered but their text hasn't been imported and checked yet\./).first().waitFor({ timeout: 15000 });
 check("class 9 student is told honestly, with no other class's text served", lastPayload().excerpts.length === 0 && lastPayload().status === "no_books");

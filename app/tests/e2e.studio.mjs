@@ -1,7 +1,7 @@
 // End-to-end: Phase 4 tutor features (explanation language, cross-language retrieval, hybrid retrieval, working
 // checker, doubt detection, read-aloud honesty) and the study-tool modules (MemoryCards, SmartNotes, FormulaVault,
 // ConceptConnect, IntelliSummary, Reflection, teacher/parent sharing, ExamArena, Learning Twin, admin QuestionGen).
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
@@ -9,8 +9,8 @@ const MOCK = "http://127.0.0.1:8790";
 const PW = "monsoon river kite 7";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const mode = (m) => fetch(`${MOCK}/__mode`, { method: "POST", body: JSON.stringify({ mode: m }) });
 const lastReq = async () => (await fetch(`${MOCK}/__last`)).json();
 const CH2 = "f9c3f216-a09e-5c02-979e-497b60f8333a";
@@ -72,13 +72,16 @@ async function askHere(q) {
 let p = await askNew("ধারাবাহিক অনুপাত কাকে বলে?", { lang: "English" });
 let req = await lastReq();
 check("T1 explanation language set to English is applied and stored on the profile", p.language?.explanation === "en" && sql(`SELECT tutor_lang FROM profiles WHERE user_id = '${UA}'`)[0].tutor_lang === "en", JSON.stringify(p.language));
-check("T1 the provider is told to explain in English and never translate quotations", JSON.stringify(req.body).includes("English") && /never translate/i.test(JSON.stringify(req.body)));
+// The tutor's own answer (other calls such as a shape rewrite may come after it).
+const mainReq = (await (await fetch("http://127.0.0.1:8790/__history")).json()).map((r) => JSON.stringify(r.body)).find((b) => b.includes("Textbook sources (JSON)")) ?? "";
+check("T1 the provider is told to explain in English and never to quote the book (it explains in its own words)", mainReq.includes("Write in clear, natural English") && /Never quote the textbook/.test(mainReq));
 check("T1 the textbook excerpt is shown in Bangla as printed", p.excerpts.length > 0 && p.excerpts[0].source.language === "bn" && /অনুপাত/.test(p.excerpts[0].text));
-check("T1 the trust line says the explanation is English and the textbook stays as printed", (await pa.getByTestId("trust-line").first().innerText()).includes("textbook text and quotations stay"));
+check("T1 the answer names the Bangla textbook passage it read", (await pa.getByText(/^Read your Mathematics/).count()) >= 1);
 // ── T2. Cross-language retrieval: an English question about Bangla text, rewritten with the glossary and reported
 p = await askNew("What is a continued ratio?", { lang: "Same as my question" });
 check("T2 English question finds the Bangla definition through the glossary", p.status === "grounded" && p.rewrite?.searched?.includes("ধারাবাহিক অনুপাত"), JSON.stringify({ s: p.status, r: p.rewrite }));
-check("T2 the rewrite is shown to the student", (await pa.getByTestId("rewrite").count()) >= 1);
+// With an AI answer the screen names the book it read; the search note is shown when there is no AI answer.
+check("T2 the student is told what was read", (await pa.getByTestId("rewrite").count()) >= 1 || (await pa.getByText(/^Read your Mathematics/).count()) >= 1);
 check("T2 auto mode explains an English question in English", p.language?.explanation === "en");
 // ── T3. English question with no glossary match still abstains
 p = await askNew("Explain the causes of the French Revolution");
@@ -152,12 +155,12 @@ await pc.getByRole("button", { name: "Save draft link" }).click();
 await pc.getByText("Draft link saved.").waitFor({ timeout: 10000 });
 
 // ── Student modules
-await pa.goto(`${BASE}/concepts`);
-await pa.getByTestId("concept-link").first().waitFor({ timeout: 15000 });
-check("M1 ConceptConnect shows only checked links, each with its reason", (await pa.getByTestId("concept-link").count()) === 1 && (await pa.getByText(/printed page 18/).count()) === 1);
+// The ConceptConnect page was retired on 13 Dec 2026 (links stay in Content Studio for staff only).
+check("M1 the retired ConceptConnect page is gone", (await pa.goto(`${BASE}/concepts`))?.status() === 404);
 await pa.goto(`${BASE}/formulas`);
-await pa.getByTestId("formula").first().waitFor({ timeout: 15000 });
-check("M2 FormulaVault shows the two checked formulas with page and review status", (await pa.getByTestId("formula").count()) === 2 && (await pa.getByText(/checked, not yet reviewed by a teacher/).count()) === 2);
+await pa.getByTestId("formula-verified").first().waitFor({ timeout: 15000 });
+// The vault also lists its built-in, chapter-mapped formulas; the two staff-checked ones are listed apart, with page and status.
+check("M2 FormulaVault shows the two checked formulas with page and review status", (await pa.getByTestId("formula-verified").count()) === 2 && (await pa.getByText("Checked against the book").count()) === 2, JSON.stringify({ n: await pa.getByTestId("formula").count(), st: await pa.getByTestId("formula").evaluateAll((e) => e.map((x) => x.dataset.status + ":" + x.innerText.slice(0, 160))) }));
 await pa.goto(`${BASE}/summary`);
 await pa.getByLabel("Chapter").selectOption(CH2);
 await pa.getByTestId("summary").waitFor({ timeout: 15000 });
@@ -271,8 +274,9 @@ check("I2 students can't open the admin studio tools", asStudent === 200 && (awa
 await pa.goto(`${BASE}/more`);
 await pa.waitForTimeout(1200);
 let found = 0;
-for (const h of ["/twin", "/exam-arena", "/cards", "/notes", "/formulas", "/concepts", "/summary", "/reflect", "/share"]) found += (await pa.locator(`a[href='${h}']`).count()) > 0 ? 1 : 0;
-check("N1 all nine new modules are linked from More", found === 9, String(found));
+// ConceptConnect (/concepts) was retired; the other eight stay reachable.
+for (const h of ["/twin", "/exam-arena", "/cards", "/notes", "/formulas", "/summary", "/reflect", "/share"]) found += (await pa.locator(`a[href='${h}']`).count()) > 0 ? 1 : 0;
+check("N1 all eight study modules are linked from More", found === 8, String(found));
 check("N2 no page errors on any page", errors.length === 0, errors.join(" | "));
 
 await browser.close();

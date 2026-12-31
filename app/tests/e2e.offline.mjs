@@ -1,7 +1,7 @@
 // End-to-end for offline chapter reading (G19), against a fresh local database and the real server. A synthetic student
 // saves a chapter, the browser is really disconnected (context.setOffline and then the server stopped), and the saved
 // chapter still opens. Also: content-version invalidation, expiry, licence gating, removal, privacy and sign-out.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
@@ -11,12 +11,12 @@ const check = (n, ok, x = "") => {
   results.push(!!ok);
   console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x);
 };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
 const sql = (q) =>
   JSON.parse(
     execSync(
-      `${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`,
-      { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      `${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`,
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
     ),
   )[0].results;
 const CH2 = "f9c3f216-a09e-5c02-979e-497b60f8333a";

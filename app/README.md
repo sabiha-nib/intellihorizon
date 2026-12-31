@@ -209,13 +209,17 @@ bun install
 bun test tests/                 # unit tests
 bunx tsc --noEmit               # types
 bunx vite build                 # production build
-# end-to-end: tests/support/run-e2e.sh (fresh local Postgres with all supabase/migrations, mock AI providers, Node server on :8787)
-node tests/e2e.universe.mjs && node tests/e2e.grade7.mjs && node tests/e2e.curriculum.mjs && node tests/e2e.accounts.mjs
-node tests/e2e.ai.mjs && node tests/e2e.content.mjs && node tests/e2e.inputs.mjs && node tests/e2e.security.mjs
-node tests/e2e.quiz.mjs && node tests/e2e.studio.mjs && node tests/eval.ai.mjs   # eval writes tests/eval-report.json
-# the AI suites need the test double: node tests/mock-ai.mjs (port 8790) and AI_* / EMBED_* vars pointing at it
-# Phase 5 (three-provider doubles on :8791, config with ANTHROPIC_/GEMINI_/OPENAI_* pointing at them):
-node tests/mock-providers.mjs & node tests/e2e.multi.mjs && node tests/e2e.judge.mjs && node tests/e2e.home.mjs && node tests/e2e.eval.mjs
+bun run lint                    # ESLint (errors fail CI)
+tests/run-pg-unit.sh            # Postgres tests: fresh database, every migration (PG_URL, default postgres://postgres@127.0.0.1:54329)
+# End-to-end (Playwright): one command runs every browser suite, or the ones named.
+tests/support/run-e2e.sh --build              # all suites; logs, screenshots and summary.txt in ./e2e-logs
+tests/support/run-e2e.sh e2e.quiz e2e.ai      # only these (reuses the last build)
+# For each suite it creates a fresh database (all supabase/migrations), starts the AI test doubles (tests/mock-ai.mjs on
+# :8790, tests/mock-providers.mjs on :8791) and the built server on :8787 with a settings profile from
+# tests/support/profiles/ (default, multi, prodlike), generates sample uploads (tests/support/fixtures.mjs), then runs it.
+# Set PLAYWRIGHT to Playwright's index.mjs if it isn't resolvable, PG_URL for another Postgres. When a suite stops on an
+# error, its log shows each open page's address and text and E2E_OUT/<suite>.shots holds screenshots.
+# e2e.intellitutor needs the real Class 7 Science text pack (textbook text, not in the repo): PACK_SQL_DIR=<folder>.
 # Real providers: set the real keys on a staging copy and run node tests/eval.ai.mjs; mock results are never reported
 # as real-model results.
 ```

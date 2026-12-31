@@ -1,7 +1,7 @@
 // End to end: answers -> Workflow A (assessment), D (Mistake Replay), B (gap intervention) -> Learning Coach page;
 // typed working checker (math agent, no model); Career Navigator; tutor answers checked by the intent and quality
 // agents with a stored trace; admin observability. Runs on mock AI providers (no live model is verified here).
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
@@ -9,7 +9,7 @@ const PW = "monsoon river kite 77";
 const MATH_CH2 = "f9c3f216-a09e-5c02-979e-497b60f8333a";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const sql = (q) => JSON.parse(execSync(`/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const sql = (q) => JSON.parse(execSync(`${new URL("./support/d1-cli.sh", import.meta.url).pathname} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 
 async function register(page, { name, username, email, grade = 7 }) {
   await page.goto(`${BASE}/signup`);
@@ -86,7 +86,7 @@ check("career pathway with skills, a study route, a dated source and an 'explora
 
 // 5. Tutor answers are checked by agents and traced
 await p.goto(`${BASE}/tutor`);
-const box = p.getByPlaceholder(/Ask a question/);
+const box = p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/);
 await box.waitFor({ timeout: 10000 });
 const before = sql("SELECT COUNT(*) AS n FROM tutor_messages")[0].n;
 await box.fill("ধারাবাহিক অনুপাত কাকে বলে?");

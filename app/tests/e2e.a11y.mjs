@@ -3,7 +3,7 @@
 // page language, one main landmark, a page heading, accessible names for every control and link, image alt text,
 // form fields with labels, no positive tabindex, heading levels not skipped, 24px minimum targets (WCAG 2.2 AA 2.5.8)
 // and no horizontal scroll at 320px (reflow, 1.4.10). Contrast, screen readers and real devices are NOT covered here.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 
 const BASE = "http://127.0.0.1:8787";
 const results = [];

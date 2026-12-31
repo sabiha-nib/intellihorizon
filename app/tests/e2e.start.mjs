@@ -1,14 +1,14 @@
 // Curriculum selection (/start): Classes 6–10, NCTB Bangla Medium only (English Version is out of scope), persistence,
 // honest availability, interface language kept separate, and no cross-class textbook use in the tutor.
 // Thresholds fixed before running: every check must pass.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execFileSync } from "node:child_process";
 
 const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
-const CFG = process.env.WR_CONFIG ?? "/tmp/wr/wrangler.jsonc";
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execFileSync(WR, ["d1", "execute", "DB", "--local", "--config", CFG, "--json", "--command", q], { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const CFG = process.env.WR_CONFIG ?? "wrangler.jsonc";
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execFileSync(WR, ["d1", "execute", "DB", "--local", "--config", CFG, "--json", "--command", q], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const results = [];
 const check = (name, ok, detail = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : ` [${String(detail).slice(0, 300)}]`}`); };
 const browser = await chromium.launch();

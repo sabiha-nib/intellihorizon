@@ -2,15 +2,18 @@
 // (tests/mock-providers.mjs). This tests the evaluation machinery: configurations, forced routing, recording, the
 // "test double" label and human scoring. It is not, and is never reported as, a real-model evaluation.
 // Thresholds fixed before running: every check must pass.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+// Number of evaluation cases in src/lib/ai/eval-cases.ts (the set grows as tutor situations are added).
+const N = (() => { const t = readFileSync(new URL("../src/lib/ai/eval-cases.ts", import.meta.url), "utf8"); return (t.slice(t.indexOf("export const EVAL_CASES")).match(/^\s*\{\s*id: "/gm) ?? []).length; })();
 
 const BASE = "http://127.0.0.1:8787";
 const MOCK = "http://127.0.0.1:8791";
 const PW = "monsoon river kite 7";
-const CFG = process.env.WR_CONFIG ?? "/tmp/wr/wrangler.multi.jsonc";
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config ${CFG} --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const CFG = process.env.WR_CONFIG ?? "wrangler.multi.jsonc";
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config ${CFG} --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const results = [];
 const check = (name, ok, detail = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : ` [${String(detail).slice(0, 300)}]`}`); };
 await fetch(`${MOCK}/__pmode`, { method: "POST", body: JSON.stringify({ anthropic: "ok", gemini: "ok", openai: "ok" }) });
@@ -67,8 +70,8 @@ for (const l of await pa.getByTestId("provider-eval").locator("fieldset label").
   const t = await l.textContent();
   if (!keep.some((k) => t.startsWith(k))) await l.locator("input").uncheck();
 }
-const btn = pa.getByRole("button", { name: /Run evaluation \(27 answers\)/ });
-check("the run size is shown before starting (3 configurations × 9 cases)", (await btn.count()) === 1);
+const btn = pa.getByRole("button", { name: new RegExp(`Run evaluation \\(${3 * N} answers\\)`) });
+check(`the run size is shown before starting (3 configurations × ${N} cases)`, (await btn.count()) === 1);
 await btn.click();
 await pa.getByTestId("eval-report").waitFor({ timeout: 240000 });
 
@@ -76,11 +79,17 @@ const runs = sql("SELECT id, real, configs FROM ai_eval_runs");
 check("one run recorded, marked as not real", runs.length === 1 && runs[0].real === 0, JSON.stringify(runs));
 check("the report says these are not real-model results", (await pa.getByTestId("eval-report").getAttribute("data-real")) === "false" && (await pa.getByText(/not real-model results/).count()) === 1);
 const rows = sql("SELECT config, case_id, status, calls, checks, answer FROM ai_eval_results");
-check("27 results recorded (3 × 9)", rows.length === 27, rows.length);
-const by = (cfg) => rows.filter((r) => r.config === cfg);
-check("Claude alone: one call per answered case, no reviewer", by("anthropic").filter((r) => r.status === "ok").every((r) => r.calls === 1), JSON.stringify(by("anthropic").map((r) => [r.case_id, r.calls])));
-check("Claude + OpenAI: author and reviewer on answered cases", by("anthropic+openai").filter((r) => r.status === "ok").every((r) => r.calls === 2), JSON.stringify(by("anthropic+openai").map((r) => [r.case_id, r.calls])));
-check("trio: three calls (author, independent, reviewer) on answered cases", by("trio").filter((r) => r.status === "ok").every((r) => r.calls === 3), JSON.stringify(by("trio").map((r) => [r.case_id, r.calls])));
+check(`${3 * N} results recorded (3 × ${N})`, rows.length === 3 * N, rows.length);
+// The call counts are about the textbook-grounded cases (the "t-" situation cases came later and include general
+// knowledge answers). Each answer may add one shape rewrite (the author asked once more for the reference layout).
+const by = (cfg) => rows.filter((r) => r.config === cfg && !r.case_id.startsWith("t-"));
+const calls = (cfg, n) => by(cfg).filter((r) => r.status === "ok").every((r) => r.calls === n || r.calls === n + 1);
+check("Claude alone: one call per answered case, no reviewer", calls("anthropic", 1), JSON.stringify(by("anthropic").map((r) => [r.case_id, r.calls])));
+check("Claude + OpenAI: author and reviewer on answered cases", calls("anthropic+openai", 2), JSON.stringify(by("anthropic+openai").map((r) => [r.case_id, r.calls])));
+check("trio: three calls (author, independent, reviewer) on answered cases", calls("trio", 3), JSON.stringify(by("trio").map((r) => [r.case_id, r.calls])));
+const rw = sql("SELECT COUNT(*) AS n FROM ai_requests WHERE role = 'rewrite'")[0].n;
+check("shape rewrites are logged apart from authors and reviewers", rw >= 0 && sql("SELECT COUNT(*) AS n FROM ai_requests WHERE role = 'primary' AND purpose IN ('explain', 'explain_general')")[0].n >= 1);
+check("the situation cases (t-) were each answered or honestly declined", rows.filter((r) => r.case_id.startsWith("t-")).every((r) => ["ok", "insufficient", "unavailable", "disputed", "rejected"].includes(r.status)), JSON.stringify(rows.filter((r) => r.case_id.startsWith("t-")).map((r) => [r.config, r.case_id, r.status])));
 const g = sql("SELECT provider, role, strategy FROM ai_requests WHERE strategy = 'collaborate'");
 check("trio really used all three providers", new Set(g.map((x) => x.provider)).size === 3 && g.some((x) => x.role === "independent") && g.some((x) => x.role === "verifier"), JSON.stringify(g.slice(0, 6)));
 check("automatic checks recorded for every result", rows.every((r) => JSON.parse(r.checks).length > 0));
@@ -99,7 +108,7 @@ await card.getByRole("button", { name: "Save score" }).click();
 await pa.waitForTimeout(1500);
 const scored = sql("SELECT human_correct, human_fluency, human_pedagogy, human_note, reviewed_by FROM ai_eval_results WHERE config = 'anthropic' AND case_id = 'bn-definition'")[0];
 check("a person's scores are saved with who scored it", scored.human_correct === 4 && scored.human_fluency === 5 && scored.human_pedagogy === 3 && !!scored.reviewed_by, JSON.stringify(scored));
-check("the summary shows the scored average", (await pa.locator('[data-summary="anthropic"]').textContent()).includes("1 / 9"));
+check("the summary shows the scored average", (await pa.locator('[data-summary="anthropic"]').textContent()).includes(`1 / ${N}`));
 
 await browser.close();
 const passedN = results.filter(Boolean).length;

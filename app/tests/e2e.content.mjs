@@ -1,18 +1,18 @@
 // End-to-end tests for content trust: the repeatable import pipeline (idempotency, metadata validation, quality flags),
 // the passage review workspace (correct, check, teacher review, approve, publish, withdraw, reject) with audit history,
 // optimistic concurrency, server-side admin enforcement, and that only published or approved-book text reaches students.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync, spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
-const APP = "/home/user/website-17609620527ef5f4f428f302/app";
+const APP = new URL("..", import.meta.url).pathname;
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
-const applyFile = (f) => execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --file ${f}`, { cwd: "/tmp/wr", stdio: "ignore" });
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const applyFile = (f) => execSync(`${WR} d1 execute DB --local --config local --file ${f}`, { stdio: "ignore" });
 const SCI = "41f978e8-eeda-5506-b1ea-dc96ca7fec47";
 const MATH = "95402820-a31b-54ab-83e6-55a0dabe844b";
 
@@ -76,7 +76,7 @@ const ps = await S.newPage();
 await register(ps, { name: "Student Tester", username: "stud_c", email: "stud.c@example.com" });
 const askSci = async (q) => {
   await ps.goto(`${BASE}/tutor?subject=science`);
-  await ps.getByPlaceholder(/Ask a question/).fill(q);
+  await ps.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill(q);
   await ps.getByRole("button", { name: "Send" }).click();
   await ps.waitForTimeout(3500);
   return JSON.parse(sql("SELECT m.payload FROM tutor_messages m JOIN tutor_threads t ON t.id = m.thread_id JOIN users u ON u.id = t.user_id WHERE u.email = 'stud.c@example.com' AND m.role = 'tutor' ORDER BY m.id DESC LIMIT 1")[0].payload);

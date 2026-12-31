@@ -2,9 +2,9 @@
 // test double for the AI provider (tests/mock-ai.mjs). Covers the original Banglish Pluto failure, Banglish, Bangla and
 // English questions, follow-ups, questions the books don't cover (taught from general knowledge, labelled), declined
 // non-school messages and provider outage. What the live model writes is checked separately against the live site.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const BASE = "http://127.0.0.1:8787";
 const MOCK = "http://127.0.0.1:8790";
@@ -13,15 +13,17 @@ const results = [];
 const groups = {};
 let group = "";
 const check = (n, ok, x = "") => { results.push(!!ok); (groups[group] ??= []).push(!!ok); console.log(ok ? "PASS" : "FAIL", `[${group}]`, n, ok ? "" : x); };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const mode = (m) => fetch(`${MOCK}/__mode`, { method: "POST", body: JSON.stringify({ mode: m }) });
 const lastReq = async () => (await fetch(`${MOCK}/__last`)).json();
 const lastPayload = () => JSON.parse(sql("SELECT payload FROM tutor_messages WHERE role = 'tutor' ORDER BY id DESC LIMIT 1")[0].payload);
 
 // The real Class 7 Science pack, approved for students.
+// It is textbook text, so it is not kept in the repository: point PACK_SQL_DIR at the folder holding science.sql.
 const PACK = process.env.PACK_SQL_DIR || "/home/user/packsql";
-execSync(`/home/user/.bun/bin/bun scripts/content/apply-sql-pg.ts ${PACK}/science.sql`, { stdio: "ignore", env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL || "postgres://postgres:local-test-only@127.0.0.1:54329/postgres" } });
+if (!existsSync(`${PACK}/science.sql`)) { console.log(`SKIP needs the Class 7 Science text pack: set PACK_SQL_DIR to the folder with science.sql`); process.exit(0); }
+execSync(`bun scripts/content/apply-sql-pg.ts ${PACK}/science.sql`, { stdio: "ignore", env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL || "postgres://postgres:local-test-only@127.0.0.1:54329/postgres" } });
 sql("UPDATE textbooks SET status = 'indexed' WHERE book_key = 'science' AND grade = 7");
 const sci7 = JSON.parse(readFileSync(new URL("../src/lib/curriculum/data/grade7-books.json", import.meta.url), "utf8")).find((b) => b.key === "science");
 const CH12 = sci7.chapters.find((c) => c.position === 12);
@@ -50,7 +52,7 @@ await page.getByRole("button", { name: "Create account" }).click();
 await page.getByText(/^Welcome, /).waitFor({ timeout: 15000 });
 await mode("ok");
 
-const box = () => page.getByPlaceholder(/Ask a question/);
+const box = () => page.getByPlaceholder(/^Ask (in Bangla|a follow-up)/);
 const send = async (q) => {
   sql("DELETE FROM ai_cache");
   const before = sql("SELECT COUNT(*) AS n FROM tutor_messages")[0].n;

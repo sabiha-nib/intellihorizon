@@ -116,8 +116,10 @@ export function planItems(raw: RawItem[], createdAt: string) {
     if (/সবগুলো|সবকটি|উপরের সব|কোনোটিই নয়|all of the above|none of the above/i.test([answer, ...distractors.slice(0, 3)].join(" "))) { hold("'all/none of the above' options change meaning when re-ordered"); continue; }
     const four = [answer, ...distractors.slice(0, 3)];
     // Text damaged in the dataset: control characters or LaTeX whose backslashes were eaten (\t of \times -> "imes").
+    // eslint-disable-next-line no-control-regex -- looking for control characters is the point
     if (/[\u0000-\u001f]/.test(four.join("") + prompt) || /(^|[^\\a-z])(imes|ext\{|frac\{)/.test(four.join(" ") + " " + prompt)) { hold("damaged maths markup"); continue; }
     // Script that doesn't belong in a Bangla science item (e.g. Chinese characters left by machine translation).
+    // eslint-disable-next-line no-misleading-character-class -- whole Unicode script ranges, combining marks included on purpose
     if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0600-\u06ff\u0900-\u0963\u0966-\u097f]/.test(four.join(" ") + prompt)) { hold("stray foreign script"); continue; }
     // Two options that are really the same answer (one contains the other) make the item ambiguous.
     const ks = four.map(key);

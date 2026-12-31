@@ -3,7 +3,7 @@
 // By default the text pack below is written by the IntelliHorizon team for testing; it is not NCTB text (the repository
 // holds no textbook pages). FIXTURE_910=<pack.json.gz> runs the same test on a pack of real OCR pages instead
 // (three pages of the Physics book, PDF pages 37-39, were run this way on 9 Dec 2026; that file is kept outside the repo).
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -12,7 +12,7 @@ const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 9";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const sql = (q) => JSON.parse(execSync(`/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const sql = (q) => JSON.parse(execSync(`${new URL("./support/d1-cli.sh", import.meta.url).pathname} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const PHYSICS = "d6367e1c-fd8a-5189-b8f0-563bd1244d92";
 const T = "পরীক্ষার লেখা, ইন্টেলিহরাইজনের লেখা, এনসিটিবির নয়। ";
 const TEST_PACK = {
@@ -51,7 +51,7 @@ const subjectHrefs = (p) => p.locator("main ul > li a[href^='/subjects/']").eval
 async function ask(p, q) {
   const n = sql("SELECT COUNT(*) AS n FROM tutor_messages WHERE role = 'tutor'")[0].n;
   await p.goto(`${BASE}/tutor`);
-  const box = p.getByPlaceholder(/Ask a question/);
+  const box = p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/);
   await box.waitFor({ timeout: 10000 });
   await box.fill(q);
   await p.getByRole("button", { name: "Send" }).click();
@@ -100,7 +100,7 @@ check("Class 7 still sees its eight subjects and no Physics", lists[7].length ==
 check("the profile keeps the student's own class", sql("SELECT grade FROM profiles WHERE username = 'ten_student'")[0].grade === 10);
 await p10.goto(`${BASE}/subjects/physics`);
 await p10.getByRole("heading", { name: "পদার্থবিজ্ঞান" }).waitFor({ timeout: 10000 });
-check("Class 10 subject page lists the thirteen Physics chapters", (await p10.locator("a[href^='/chapters/']").count()) === 13);
+check("Class 10 subject page lists the thirteen Physics chapters", (await p10.locator("section[aria-labelledby^='b-'] a[href^='/chapters/']").count()) === 13);
 await p10.goto(`${BASE}/subjects/bangla-1st`);
 await p10.getByRole("heading", { name: "বাংলা সহপাঠ" }).waitFor({ timeout: 10000 });
 check("Class 10 Bangla 1st Paper holds Bangla Sahitya and Bangla Sahapath", (await p10.getByRole("heading", { name: "বাংলা সাহিত্য" }).count()) === 1);

@@ -1,7 +1,7 @@
 // One theme for the whole app: every main screen uses the homepage palette and typefaces, no old violet colour is
 // left anywhere, every visible text meets WCAG AA contrast, and nothing scrolls sideways on a phone.
 // Thresholds fixed before running: zero old colours, zero contrast failures, zero overflow, fonts on every page.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 
 const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
@@ -62,7 +62,8 @@ async function sweep(page, label, paths) {
     const a = await audit(page);
     check(`${label} ${path}: no old violet colours`, a.old.length === 0, a.old.join(" | "));
     check(`${label} ${path}: text contrast meets WCAG AA`, a.lowContrast.length === 0, a.lowContrast.join(" | "));
-    check(`${label} ${path}: Baloo Da 2 headings and Open Sans text`, /^"?Open Sans/.test(a.body) && (!a.heading || /^"?Baloo Da 2/.test(a.heading) || a.headingLang === "bn"), `${a.heading} / ${a.body}`);
+    // App pages: Anek Bangla headings (it carries both scripts); the public home sets its headings in Montserrat.
+    check(`${label} ${path}: display headings and Open Sans text`, /^"?Open Sans/.test(a.body) && (!a.heading || /^"?(Anek Bangla|Montserrat)/.test(a.heading) || a.headingLang === "bn"), `${a.heading} / ${a.body}`);
     check(`${label} ${path}: no sideways scroll`, a.overflow <= 0, a.overflow);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}${path.replace(/[/?=&]/g, "_") || "_root"}.jpg`, type: "jpeg", quality: 50 });
   }
@@ -87,7 +88,7 @@ await p.getByRole("button", { name: "Continue" }).click(); await p.getByRole("ch
 await p.getByText(/^Welcome, /).waitFor({ timeout: 15000 });
 // A tutor conversation, so the answer view is audited too.
 await p.goto(`${BASE}/tutor?subject=mathematics`);
-await p.getByPlaceholder(/Ask a question/).fill("ধারাবাহিক অনুপাত কাকে বলে?");
+await p.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill("ধারাবাহিক অনুপাত কাকে বলে?");
 await p.getByRole("button", { name: "Send" }).click();
 await p.waitForURL(/\/tutor\/[0-9a-f-]{36}/, { timeout: 40000 });
 const thread = new URL(p.url()).pathname;

@@ -1,7 +1,7 @@
 // Security end-to-end tests: admin endpoints refused for students and signed-out visitors, owner code single use,
 // XP can't be inflated from the client, another student's session can't be answered or completed, an unfinished
 // session pays no completion reward, security headers, and no secrets or owner codes in the browser bundle.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -11,8 +11,8 @@ const BASE = "http://127.0.0.1:8787";
 const PW = "monsoon river kite 7";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const CODE = "EDU-SECAA-SECBB-SECCC-SECDD-SECEE";
 sql(`INSERT OR IGNORE INTO admin_bootstrap (code_hash, created_at) VALUES ('${createHash("sha256").update(CODE).digest("hex")}', '2026-11-15T00:00:00Z')`);
 
@@ -86,8 +86,8 @@ const anonOut = await replay(pn, adminCalls[0]);
 check("admin data endpoints refuse a signed-out visitor", anonOut.includes("not_admin") || anonOut.includes("signed_out"), anonOut.slice(0, 120));
 
 // 3. Learning session integrity
-await pa.goto(`${BASE}/dashboard`);
-await pa.getByRole("button", { name: "Continue Learning" }).click();
+// A new student starts from a chapter (the dashboard offers "Browse subjects"; a chapter's Practise opens a session).
+await pa.goto(`${BASE}/practice/f9c3f216-a09e-5c02-979e-497b60f8333a`);
 await pa.waitForURL(/\/practice\/session\//, { timeout: 15000 });
 const sessionId = pa.url().split("/").pop();
 await pa.getByRole("button", { name: "Start the session" }).click();
@@ -131,7 +131,7 @@ const h = res.headers();
 check("security headers are set (CSP, HSTS, referrer, permissions with camera off, no framing by other sites)", /frame-ancestors 'none'/.test(h["content-security-policy"] ?? "") && h["x-frame-options"] === "DENY" && !!h["strict-transport-security"] && !!h["referrer-policy"] && /camera=\(\)/.test(h["permissions-policy"] ?? ""), JSON.stringify(h).slice(0, 400));
 const files = [];
 const walk = (d) => { for (const f of readdirSync(d)) { const x = join(d, f); if (statSync(x).isDirectory()) walk(x); else if (/\.(js|html|json)$/.test(f)) files.push(x); } };
-walk("/home/user/website-17609620527ef5f4f428f302/app/.output/public");
+walk(new URL("../.output/public", import.meta.url).pathname + "");
 const bundle = files.map((f) => readFileSync(f, "utf8")).join("\n");
 check("no owner code, admin token, owner-code hash or provider key in the browser bundle", !/EDU-[A-Z0-9]{5}-/.test(bundle) && !bundle.includes("local-test-admin-token") && !bundle.includes("919536ad4158793900e08e65d55d0bb81ebb984d06418d4d42c9588322eecabe") && !bundle.includes("test-key-not-secret"));
 

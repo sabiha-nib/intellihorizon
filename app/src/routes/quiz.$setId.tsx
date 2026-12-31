@@ -606,7 +606,7 @@ function QuizPlayer() {
               )}
               {immediate && active && !q.result && (
                 <>
-                  <button type="button" className="ih-quiz-nav is-text" onClick={() => setConfirm(true)}>
+                  <button type="button" className={`ih-quiz-nav is-text${last ? " is-last" : ""}`} onClick={() => setConfirm(true)}>
                     {tx("Finish and submit", "শেষ করে জমা দাও")}
                   </button>
                   <button

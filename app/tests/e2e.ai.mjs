@@ -3,7 +3,7 @@
 // Covers: grounded answer with real citations, dropped fabrications, out-of-scope refusal, ambiguous context,
 // provider outage, timeout, fabricated reply, insufficient evidence, request logging without content, and that the
 // provider key never reaches the browser bundle.
-import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+const { chromium } = await import("./support/pw.mjs");
 import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -13,8 +13,8 @@ const MOCK = "http://127.0.0.1:8790";
 const PW = "monsoon river kite 7";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log(ok ? "PASS" : "FAIL", n, ok ? "" : x); };
-const WR = "/home/user/website-17609620527ef5f4f428f302/app/tests/support/d1-cli.sh";
-const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config /tmp/wr/wrangler.jsonc --json --command ${JSON.stringify(q)}`, { cwd: "/tmp/wr", encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const WR = new URL("./support/d1-cli.sh", import.meta.url).pathname;
+const sql = (q) => JSON.parse(execSync(`${WR} d1 execute DB --local --config local --json --command ${JSON.stringify(q)}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
 const mode = (m) => fetch(`${MOCK}/__mode`, { method: "POST", body: JSON.stringify({ mode: m }) });
 const lastReq = async () => (await fetch(`${MOCK}/__last`)).json();
 const lastPayload = () => JSON.parse(sql("SELECT payload FROM tutor_messages WHERE role = 'tutor' ORDER BY id DESC LIMIT 1")[0].payload);
@@ -56,7 +56,7 @@ const ask = async (q, waitFor) => {
   // Validated answers are cached per student and question (Phase 5); each check here needs a fresh provider call.
   sql("DELETE FROM ai_cache");
   await pa.goto(`${BASE}/tutor`);
-  await pa.getByPlaceholder(/Ask a question/).fill(q);
+  await pa.getByPlaceholder(/^Ask (in Bangla|a follow-up)/).fill(q);
   await pa.getByRole("button", { name: "Send" }).click();
   if (waitFor) await pa.getByText(waitFor).first().waitFor({ timeout: 20000 });
   else await pa.waitForTimeout(3000);
@@ -80,14 +80,15 @@ check("structured maths markup renders as a fraction", (await pa.locator("[role=
 const req = await lastReq();
 const sent = JSON.stringify(req.body);
 check("the provider receives the question and retrieved sources, not the student's name, username or email", sent.includes("ধারাবাহিক অনুপাত") && !sent.includes("Mitu") && !sent.includes("mitu_ai") && !sent.includes("mitu.ai@example.com") && req.auth);
-const log = sql("SELECT * FROM ai_requests ORDER BY id DESC LIMIT 1")[0];
+// The first call of the request (a shape rewrite, when the answer's layout is off, is logged after it).
+const log = sql("SELECT * FROM ai_requests WHERE request_group = (SELECT request_group FROM ai_requests ORDER BY id DESC LIMIT 1) ORDER BY id LIMIT 1")[0];
 check("the request is logged as metadata only", log.status === "ok" && log.model === "mock-model-1" && log.sources >= 1 && !Object.values(log).some((v) => String(v).includes("অনুপাত")), JSON.stringify(log));
 
 // 2. Not in the books: the tutor still teaches, from general knowledge, labelled, with nothing presented as the book
 p = await ask("Explain the causes of the French Revolution", /not from your book|not from your textbook/);
 check("an academic question the books don't cover gets a general explanation, not a refusal", p.status === "not_found" && p.ai?.status === "ok" && p.ai.general === true && p.excerpts.length === 0, p.status + " " + p.ai?.status);
 check("a general answer cites nothing, quotes nothing, names no page and claims nothing from the book", p.ai.blocks.every((b) => b.cites.length === 0 && (b.basis === "general" || b.basis === "practice")) && p.ai.quotes.length === 0 && !JSON.stringify(p.ai.blocks).includes("page 45") && p.ai.checks.droppedCites >= 1 && p.ai.checks.droppedQuotes >= 1);
-check("it is labelled on screen as general knowledge, not from the textbook", (await pa.getByText("AI explanation from general knowledge, not from your textbook").count()) === 1 && (await pa.getByText(/won't guess/).count()) === 0);
+check("it is labelled on screen as general knowledge, not from the textbook", (await pa.getByText("General explanation, not from your book").count()) >= 1 && (await pa.getByText(/won't guess/).count()) === 0);
 
 // 3. Ambiguous curriculum context: asks which subject
 p = await ask("What is zentrofol?", /more than one subject/);
@@ -105,7 +106,8 @@ check("provider outage: textbook text still shown, no generated text, honest not
 check("provider outage is logged", sql("SELECT status FROM ai_requests ORDER BY id DESC LIMIT 1")[0].status === "provider_error");
 await mode("slow");
 p = await ask("ধারাবাহিক অনুপাত কাকে বলে?", /couldn't be made just now/);
-check("provider timeout falls back the same way", p.ai.status === "unavailable" && sql("SELECT status FROM ai_requests ORDER BY id DESC LIMIT 1")[0].status === "timeout");
+{ const st = sql("SELECT status FROM ai_requests ORDER BY id DESC LIMIT 3").map((x) => x.status);
+  check("provider timeout falls back the same way", p.ai.status === "unavailable" && st.includes("timeout"), JSON.stringify({ ai: p.ai.status, st })); }
 await mode("fabricate");
 p = await ask("ধারাবাহিক অনুপাত কাকে বলে?", /didn't match your textbook closely enough/);
 check("a reply built on invented sources and quotations is rejected entirely", p.ai.status === "rejected" && p.ai.blocks.length === 0 && (await pa.getByText(/page 77/).count()) === 0);
@@ -123,7 +125,7 @@ await mode("ok");
 // 5. Keys stay on the server
 const files = [];
 const walk = (d) => { for (const f of readdirSync(d)) { const x = join(d, f); if (statSync(x).isDirectory()) walk(x); else if (/\.(js|html|css|json)$/.test(f)) files.push(x); } };
-walk("/home/user/website-17609620527ef5f4f428f302/app/.output/public");
+walk(new URL("../.output/public", import.meta.url).pathname + "");
 check("the provider key never appears in the browser bundle", files.length > 0 && !files.some((f) => { const s = readFileSync(f, "utf8"); return s.includes("test-key-not-secret"); }));
 
 await browser.close();

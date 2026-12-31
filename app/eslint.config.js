@@ -1,12 +1,12 @@
 import js from "@eslint/js";
-import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  // Formatting is not linted (prettier's line width doesn't match this code base; run `bun run format` to check style).
+  { ignores: ["dist", ".output", ".vinxi", "e2e-logs", "packages"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -36,5 +36,6 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
-  eslintPluginPrettier,
+  // TanStack Router route files export `Route` next to their components by design.
+  { files: ["src/routes/**/*.tsx"], rules: { "react-refresh/only-export-components": "off" } },
 );
